@@ -18,8 +18,8 @@ struct EnrichmentTests {
     private let indexer = Indexer()
 
     // MARK: - Initializer
-    init() throws {
-        home = try MemoryHome()
+    init() async throws {
+        home = try await MemoryHome()
     }
     
     // MARK: - Test
@@ -132,14 +132,12 @@ struct EnrichmentTests {
         
         let queue = try home.storage.connect()
         
-        try home.storage.writeLock {
-            try queue.write { db in
-                try db.execute(sql: """
-                    UPDATE note_retrieval_terms
-                    SET status='rejected', reject_reason='round-trip-stale', validated_at=1
-                    WHERE note_id='enr-ro1'
-                    """)
-            }
+        try queue.write { db in
+            try db.execute(sql: """
+                UPDATE note_retrieval_terms
+                SET status='rejected', reject_reason='round-trip-stale', validated_at=1
+                WHERE note_id='enr-ro1'
+                """)
         }
         
         #expect(home.apply([[
@@ -218,17 +216,15 @@ struct EnrichmentTests {
         let now = home.now
         
         // When
-        try home.storage.writeLock {
-            try queue.write { db in
-                try db.execute(sql: """
-                    INSERT INTO note_retrieval_terms (note_id, kind, term, status, created_at, reject_reason, validated_at)
-                    VALUES ('mts-into', 'alias', 'xylophone', 'rejected', ?, 'idf', ?)
-                    """, arguments: [now - 86400 * 60, now - 86400 * 59])
-                try db.execute(sql: """
-                    INSERT INTO note_retrieval_terms (note_id, kind, term, status, created_at)
-                    VALUES ('mts-from', 'alias', 'xylophone', 'pending', ?)
-                    """, arguments: [now])
-            }
+        try queue.write { db in
+            try db.execute(sql: """
+                INSERT INTO note_retrieval_terms (note_id, kind, term, status, created_at, reject_reason, validated_at)
+                VALUES ('mts-into', 'alias', 'xylophone', 'rejected', ?, 'idf', ?)
+                """, arguments: [now - 86400 * 60, now - 86400 * 59])
+            try db.execute(sql: """
+                INSERT INTO note_retrieval_terms (note_id, kind, term, status, created_at)
+                VALUES ('mts-from', 'alias', 'xylophone', 'pending', ?)
+                """, arguments: [now])
         }
         
         // Then
@@ -834,11 +830,8 @@ struct EnrichmentTests {
         // Then
         #expect(status == "pending")
         
-        let rejected = try home.storage.writeLock { () -> Int in
-            let writeQueue = try home.storage.connect()
-            
-            return try writeQueue.write { db in try RejectStalePendingTermsOperation(maxAgeSec: 0).execute(db) }
-        }
+        let writeQueue = try home.storage.connect()
+        let rejected = try writeQueue.write { db in try RejectStalePendingTermsOperation(maxAgeSec: 0).execute(db) }
         
         #expect(rejected >= 1)
     }

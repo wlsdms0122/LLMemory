@@ -38,8 +38,8 @@ struct TemplateTests {
     private var detector: CandidateDetector { CandidateDetector(brain: home.brain) }
 
     // MARK: - Initializer
-    init() throws {
-        home = try MemoryHome()
+    init() async throws {
+        home = try await MemoryHome()
     }
     
     // MARK: - Test
@@ -408,7 +408,7 @@ struct TemplateTests {
         
         try (text + "# C\nguidance C.\n").write(to: templateFile, atomically: true, encoding: .utf8)
         
-        _ = try home.storage.writeLock { try queue.write { db in try ReindexNoteFileOperation(noteId: try home.brain.requireNoteId(of: templateFile), path: templateFile).execute(db) } }
+        _ = try queue.write { db in try ReindexNoteFileOperation(noteId: try home.brain.requireNoteId(of: templateFile), path: templateFile).execute(db) }
         
         let result = OperationsEngine.apply(home.storage, home.brain, ["ops": [[
             "op": "delete_note", "id": "doc-d", "reason": "drift cleanup"

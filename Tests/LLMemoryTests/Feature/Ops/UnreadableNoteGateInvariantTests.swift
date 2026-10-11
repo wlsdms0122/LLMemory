@@ -24,8 +24,8 @@ struct UnreadableNoteGateInvariantTests {
     private var detector: CandidateDetector { CandidateDetector(brain: home.brain) }
 
     // MARK: - Initializer
-    init() throws {
-        home = try MemoryHome()
+    init() async throws {
+        home = try await MemoryHome()
     }
     
     // MARK: - Test
@@ -111,12 +111,10 @@ struct UnreadableNoteGateInvariantTests {
         _ = try corrupt(id: "fts-bad", body: "garbage\n")
         
         // When
-        let output = try home.storage.writeLock {
-            try home.database().write { database -> (orphansPruned: Int, refilled: Int, unreadable: [String]) in
-                try database.execute(sql: "DELETE FROM notes_fts WHERE id IN ('fts-ok','fts-bad')")
-                
-                return try CorpusReconciler().reconcileSearchIndex(database, home.brain)
-            }
+        let output = try home.write { database -> (orphansPruned: Int, refilled: Int, unreadable: [String]) in
+            try database.execute(sql: "DELETE FROM notes_fts WHERE id IN ('fts-ok','fts-bad')")
+
+            return try CorpusReconciler().reconcileSearchIndex(database, home.brain)
         }
         
         // Then
@@ -310,10 +308,8 @@ struct UnreadableNoteGateInvariantTests {
     }
     
     private func stampLifecycle(of noteId: String) throws {
-        try home.storage.writeLock {
-            try home.database().write { database in
-                try StampNoteLifecycleOperation(nid: noteId, file: home.brain.layout.file(forId: noteId), now: 1, isNew: false).execute(database)
-            }
+        try home.write { database in
+            try StampNoteLifecycleOperation(nid: noteId, file: home.brain.layout.file(forId: noteId), now: 1, isNew: false).execute(database)
         }
     }
     

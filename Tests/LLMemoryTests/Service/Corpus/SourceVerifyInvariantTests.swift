@@ -18,8 +18,8 @@ struct SourceVerifyInvariantTests {
     private let sourceFingerprint = SourceFingerprint()
 
     // MARK: - Initializer
-    init() throws {
-        home = try MemoryHome()
+    init() async throws {
+        home = try await MemoryHome()
     }
     
     // MARK: - Test

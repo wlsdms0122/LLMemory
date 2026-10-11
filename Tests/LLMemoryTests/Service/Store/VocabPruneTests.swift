@@ -17,8 +17,8 @@ struct VocabPruneTests {
     private let lifecycle: NoteLifecycle
     
     // MARK: - Initializer
-    init() throws {
-        home = try MemoryHome()
+    init() async throws {
+        home = try await MemoryHome()
         lifecycle = NoteLifecycle(home)
     }
     

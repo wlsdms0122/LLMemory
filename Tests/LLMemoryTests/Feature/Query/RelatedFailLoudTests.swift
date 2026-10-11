@@ -18,8 +18,8 @@ struct RelatedFailLoudTests {
     private let home: MemoryHome
     
     // MARK: - Initializer
-    init() throws {
-        home = try MemoryHome()
+    init() async throws {
+        home = try await MemoryHome()
     }
     
     // MARK: - Test
@@ -28,12 +28,15 @@ struct RelatedFailLoudTests {
         // Given — every query surface reaches the database through connect, so the
         // gate that used to live inside `related` now fires before it is even reachable.
         let uninitialized = FileManager.default.temporaryDirectory
-            .appendingPathComponent("llmemory-related-ghost-\(UUID().uuidString)").path
-        let ghost = Session(home: uninitialized)
+            .appendingPathComponent("llmemory-related-ghost-\(UUID().uuidString)")
+        let ghost = GRDBStorage(
+            databaseURL: uninitialized.appendingPathComponent("data/memory.db"),
+            migrations: Session.migrations
+        )
         
         // Then
         #expect(throws: DBError.self) {
-            _ = try ghost.storage.connect()
+            _ = try ghost.connect()
         }
     }
     

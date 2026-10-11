@@ -25,19 +25,19 @@ final class MemoryHome: BrainHome, @unchecked Sendable {
     var genes: Genes { session.context.genes }
 
     var config: Config { session.context.config }
-    
+
     // The window init/update plant inside, so a test can exercise seeding the way
     // the commands do rather than a shape only tests can produce.
     func bootstrapScope() throws -> BootstrapScope {
-        BootstrapScope(queue: try session.storage.connect(), context: session.context)
+        BootstrapScope(queue: try session.store.driver.connect(), context: session.context)
     }
 
     // MARK: - Initializer
-    init(prefix: String = "llmemory-test") throws {
+    init(prefix: String = "llmemory-test") async throws {
         url = FileManager.default.temporaryDirectory
             .appendingPathComponent("\(prefix)-\(UUID().uuidString)")
         now = Int(Date().timeIntervalSince1970)
-        
+
         let fileManager = FileManager.default
 
         try fileManager.createDirectory(
@@ -49,22 +49,20 @@ final class MemoryHome: BrainHome, @unchecked Sendable {
             withIntermediateDirectories: true
         )
 
-        session = Session(home: url.path)
+        session = try await Session.open(home: url.path)
 
-        try session.storage.prepare()
-
-        _ = try session.storage.connect()
-
-        // The Session warmed against a database that did not exist yet.
-        session.rewarm()
+        // The brain exists as directories and nothing else, so the schema has to
+        // be carried forward before anything reads it. This is the bootstrap
+        // `init` runs, which is also what re-warms the caches the open could not.
+        try await session.bootstrap()
     }
-    
+
     deinit {
         try? FileManager.default.removeItem(at: url)
-        
-        session.storage.disconnect()
+
+        session.store.driver.disconnect()
     }
-    
+
     // MARK: - Public
     // MARK: - Private
 }

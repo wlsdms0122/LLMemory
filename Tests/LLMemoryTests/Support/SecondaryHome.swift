@@ -19,7 +19,7 @@ final class SecondaryHome: BrainHome {
     let session: Session
     
     // MARK: - Initializer
-    init(prefix: String = "llmemory-test-secondary") throws {
+    init(prefix: String = "llmemory-test-secondary") async throws {
         url = FileManager.default.temporaryDirectory
             .appendingPathComponent("\(prefix)-\(UUID().uuidString)")
         now = Int(Date().timeIntervalSince1970)
@@ -35,7 +35,7 @@ final class SecondaryHome: BrainHome {
             withIntermediateDirectories: true
         )
         
-        session = Session(home: url.path)
+        session = try await Session.open(home: url.path)
     }
     
     deinit {

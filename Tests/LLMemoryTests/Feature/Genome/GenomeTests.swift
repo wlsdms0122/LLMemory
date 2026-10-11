@@ -18,8 +18,8 @@ struct GenomeTests {
     private let home: MemoryHome
     
     // MARK: - Initializer
-    init() throws {
-        home = try MemoryHome()
+    init() async throws {
+        home = try await MemoryHome()
     }
     
     // MARK: - Test
@@ -57,13 +57,13 @@ struct GenomeTests {
     }
 
     @Test("a gene with no row reads as wild-type, config beats wild-type, and a genome row beats both")
-    func valueResolution() throws {
+    func valueResolution() async throws {
         // Then — no row anywhere.
         #expect(home.genes.double("links.sibling_rank_weight") == 0.3)
         #expect(home.genes.source("links.sibling_rank_weight") == "wild_type")
         
         // When — a legacy config value exists.
-        try Config.set(home.session, "priming.alpha", value: 0.8)
+        try await Config.set(home.session, "priming.alpha", value: 0.8)
         
         // Then
         #expect(home.genes.double("priming.alpha") == 0.8)
@@ -152,7 +152,7 @@ struct GenomeTests {
         home.createNote(id: "seed")
         home.createNote(id: "dead-expand")
         
-        try Config.set(home.session, "homeostasis.min_sample", value: 10)
+        try await Config.set(home.session, "homeostasis.min_sample", value: 10)
         
         let base = home.now - 50_000
         
@@ -195,12 +195,12 @@ struct GenomeTests {
     }
     
     @Test("windows recorded before landing was tracked are not evidence — zero there means unmeasured")
-    func blindCohortGuard() throws {
+    func blindCohortGuard() async throws {
         // Given — the same shape as the narrowing case, minus the get that makes landing observable.
         home.createNote(id: "seed")
         home.createNote(id: "dead-expand")
         
-        try Config.set(home.session, "homeostasis.min_sample", value: 10)
+        try await Config.set(home.session, "homeostasis.min_sample", value: 10)
         
         let base = home.now - 50_000
         
@@ -227,12 +227,12 @@ struct GenomeTests {
     }
     
     @Test("expansion that lands restores the hop count toward wild-type, and stops there")
-    func homeostasisRestores() throws {
+    func homeostasisRestores() async throws {
         // Given
         home.createNote(id: "seed")
         home.createNote(id: "landed-expand")
         
-        try Config.set(home.session, "homeostasis.min_sample", value: 10)
+        try await Config.set(home.session, "homeostasis.min_sample", value: 10)
         
         let base = home.now - 50_000
         
@@ -281,12 +281,12 @@ struct GenomeTests {
     }
     
     @Test("the report states the sample the verdict used, not what happens to be left after it")
-    func reportStatesEvaluatedSample() throws {
+    func reportStatesEvaluatedSample() async throws {
         // Given
         home.createNote(id: "seed")
         home.createNote(id: "dead-expand")
         
-        try Config.set(home.session, "homeostasis.min_sample", value: 10)
+        try await Config.set(home.session, "homeostasis.min_sample", value: 10)
         
         let base = home.now - 50_000
         

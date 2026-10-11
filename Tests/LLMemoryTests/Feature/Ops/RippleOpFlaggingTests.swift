@@ -19,8 +19,8 @@ struct RippleOpFlaggingTests {
     private let links: LinkGraph
     
     // MARK: - Initializer
-    init() throws {
-        home = try MemoryHome()
+    init() async throws {
+        home = try await MemoryHome()
         links = LinkGraph(home)
     }
     

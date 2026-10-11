@@ -22,7 +22,11 @@ extension BrainHome {
     // MARK: - Public
     var path: String { url.path }
 
-    var storage: GRDBStorage { session.storage }
+    // The store the services take, and the driver underneath it for the
+    // probes that want a connection rather than a transaction.
+    var store: BrainStore { session.store }
+
+    var storage: GRDBStorage { session.store.driver }
 
     // What the services take alongside the store — this home's brain.
     var brain: BrainContext { session.context }
@@ -41,18 +45,32 @@ extension BrainHome {
         try database().read { db in try body(db) }
     }
 
+    // No fence around it: a fixture owns its own temporary brain, so there is
+    // nothing to be exclusive against. The fence a production write takes is
+    // `BrainStore.exclusive`, and the suites that drive it go through the store.
+    //
+    // The caches are reloaded on the way out, which is what the store's
+    // announcement does for a production write. Without it a fixture that
+    // wrote a config or gene row would go on reading the value the process
+    // warmed with.
     func write<T>(_ body: (Database) throws -> T) throws -> T {
-        try storage.writeLock { try database().write(body) }
+        try database().write { database in
+            let result = try body(database)
+
+            try brain.loadCommitted(database)
+
+            return result
+        }
     }
 
-    var container: Container { Container(storage: storage, brain: brain) }
+    var container: Container { Container(storage: store, brain: brain) }
 
     // Concrete services, for the tests that drive a scope-taking core
     // directly. The container hands out contracts, and those contracts carry
     // only what a production collaborator calls — so a test that wants the
     // sync core inside an open scope assembles the implementation itself
     // rather than widening the contract until the test fits through it.
-    var retrievalService: RetrievalService { RetrievalService(storage: storage, brain: brain, keywords: FrequencyKeywordExtractor(), entities: PatternEntityHinter()) }
+    var retrievalService: RetrievalService { RetrievalService(storage: store, brain: brain, keywords: FrequencyKeywordExtractor(), entities: PatternEntityHinter()) }
 
     var lintScanner: LintScanner { LintScanner(rules: LintRuleRegistry(), brain: brain) }
 
@@ -67,18 +85,18 @@ extension BrainHome {
 
     var lintTuning: LintTuning { LintTuning(brain.config) }
 
-    var lintService: LintService { LintService(storage: storage, brain: brain, scanner: lintScanner) }
+    var lintService: LintService { LintService(storage: store, brain: brain, scanner: lintScanner) }
 
     var genomeService: GenomeService {
-        GenomeService(storage: storage, brain: brain, keywords: FrequencyKeywordExtractor(), entities: PatternEntityHinter())
+        GenomeService(storage: store, brain: brain, keywords: FrequencyKeywordExtractor(), entities: PatternEntityHinter())
     }
 
     var notesService: NotesService {
-        NotesService(storage: storage, brain: brain, retrieval: retrievalService)
+        NotesService(storage: store, brain: brain, retrieval: retrievalService)
     }
 
     var consolidateService: ConsolidateService {
-        ConsolidateService(storage: storage, brain: brain, keywords: FrequencyKeywordExtractor())
+        ConsolidateService(storage: store, brain: brain, keywords: FrequencyKeywordExtractor())
     }
 
     var operationsEngine: OperationsEngine { OperationsEngine(lint: lintScanner, keywords: FrequencyKeywordExtractor(), brain: brain) }

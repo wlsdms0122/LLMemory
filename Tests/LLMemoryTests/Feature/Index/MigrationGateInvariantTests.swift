@@ -16,8 +16,8 @@ struct MigrationGateInvariantTests {
     private let home: MemoryHome
 
     // MARK: - Initializer
-    init() throws {
-        home = try MemoryHome()
+    init() async throws {
+        home = try await MemoryHome()
     }
 
     // MARK: - Test
@@ -32,7 +32,7 @@ struct MigrationGateInvariantTests {
 
         // When
         #expect(throws: DBError.self) {
-            try home.storage.prepare()
+            try home.storage.migrateSchema()
         }
 
         // Then — the drift stays visible to the verify layer.
@@ -58,7 +58,7 @@ struct MigrationGateInvariantTests {
 
         // When
         #expect(throws: DBError.self) {
-            try home.storage.prepare()
+            try home.storage.migrateSchema()
         }
 
         // Then

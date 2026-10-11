@@ -18,8 +18,8 @@ struct LintFindingIdentityInvariantTests {
     private let home: MemoryHome
     
     // MARK: - Initializer
-    init() throws {
-        home = try MemoryHome()
+    init() async throws {
+        home = try await MemoryHome()
     }
     
     // MARK: - Test
@@ -150,9 +150,7 @@ struct LintFindingIdentityInvariantTests {
         try text.replacingOccurrences(of: "summary:", with: "priorty: x\nsumary: y\nsummary:")
             .write(to: file, atomically: true, encoding: .utf8)
         
-        _ = try home.storage.writeLock {
-            try home.database().write { database in try ReindexNoteFileOperation(noteId: try home.brain.requireNoteId(of: file), path: file).execute(database) }
-        }
+        _ = try home.database().write { database in try ReindexNoteFileOperation(noteId: try home.brain.requireNoteId(of: file), path: file).execute(database) }
         
         // When
         let issues = try home.readScope { db in try home.lintScanner.lintAll(db) }

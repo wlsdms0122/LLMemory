@@ -10,100 +10,107 @@ import Foundation
 import GRDB
 @testable import LLMemory
 
-// `open(readOnly:_:)` is the one path an operation reaches the database
-// through, so what it does with the flag is the whole gating contract: a write
-// waits for the cross-process lock, a read never asks for it. Two storages over
-// one file contend exactly as two CLI processes do.
-//
-// The tests stay synchronous so they can block on a semaphore — the operation
-// under test is the async one, and it runs in a Task that signals when it lands.
+// `run` is the one path an operation reaches the database through, so what it
+// does with the operation's `readOnly` is the whole gating contract: a write
+// waits for the cross-process fence, a read never asks for it. Two stores over
+// one brain contend exactly as two CLI processes do.
 @Suite("OpenRouting Tests", .serialized)
 struct OpenRoutingTests {
     // MARK: - Property
     private let home: MemoryHome
+    private let rival: BrainStore
 
     // MARK: - Initializer
-    init() throws {
-        home = try MemoryHome()
+    init() async throws {
+        home = try await MemoryHome()
+        // A store of its own over the same brain, with its own connection and
+        // its own descriptor. That is what makes the fence contend rather than
+        // nest.
+        rival = try await BrainStore.open(
+            GRDBStorage(
+                databaseURL: home.layout.db,
+                migrations: Session.migrations
+            ),
+            dataDirectory: home.layout.dataDirectory
+        )
     }
 
     // MARK: - Test
-    @Test("a read operation runs while another storage holds the write lock")
-    func readsDoNotWaitForTheWriteLock() throws {
-        // Given — a rival storage over the same file, and the lock held elsewhere.
-        let rival = makeRival()
-        let release = DispatchSemaphore(value: 0)
+    @Test("a read operation runs while another store holds the fence")
+    func readsDoNotWaitForTheFence() async throws {
+        // Given the fence held elsewhere.
+        let release = Gate()
+        let holder = await holdFence(until: release)
 
-        holdWriteLock(until: release)
+        // When the rival runs a read while the holder is still inside.
+        let landed = Gate()
 
-        defer { release.signal() }
-
-        // When — the rival runs a read while the holder is still inside.
-        let finished = DispatchSemaphore(value: 0)
-
-        Task {
-            defer { finished.signal() }
-
+        Task.detached {
             _ = try await rival.run(CountEagerNotesOperation())
+
+            landed.open()
         }
 
-        // Then — it came back without the holder ever leaving.
-        #expect(
-            finished.wait(timeout: .now() + 5) == .success,
-            "the read waited on a lock it has no business taking"
-        )
+        // Then it came back without the holder ever leaving. Bounded on
+        // purpose: a read that took the fence would wait for a holder that is
+        // waiting for this assertion, and an unbounded wait turns that into a
+        // hung suite instead of a failure.
+        try await Task.sleep(for: .milliseconds(500))
+
+        #expect(landed.isOpen, "the read waited on a fence it has no business taking")
+
+        release.open()
+
+        try await holder.value
     }
 
-    @Test("a write operation waits for the lock another storage holds")
-    func writesWaitForTheWriteLock() throws {
+    @Test("a write operation waits for the fence another store holds")
+    func writesWaitForTheFence() async throws {
         // Given
-        let rival = makeRival()
-        let release = DispatchSemaphore(value: 0)
+        let release = Gate()
+        let holder = await holdFence(until: release)
 
-        holdWriteLock(until: release)
-
-        // When — the rival writes while the holder is still inside.
-        let finished = DispatchSemaphore(value: 0)
-
-        Task {
-            defer { finished.signal() }
-
-            try await rival.run(
-                RecordEventOperation(kind: .consolidation, payload: EventPayload([:]), ts: home.now)
+        // When the rival writes while the holder is still inside.
+        let landed = Gate()
+        let writer = Task.detached {
+            try await self.rival.run(
+                RecordEventOperation(kind: .consolidation, payload: EventPayload([:]), ts: self.home.now)
             )
+
+            landed.open()
         }
 
-        // Then — it is still waiting, and only lands once the holder leaves.
-        #expect(
-            finished.wait(timeout: .now() + 1) == .timedOut,
-            "the write slipped past a lock another storage was holding"
-        )
+        try await Task.sleep(for: .milliseconds(500))
 
-        release.signal()
+        // Then it is still waiting, and only lands once the holder leaves.
+        #expect(!landed.isOpen, "the write slipped past a fence another store was holding")
 
-        #expect(finished.wait(timeout: .now() + 5) == .success, "the write never acquired the lock")
+        release.open()
+
+        try await writer.value
+        try await holder.value
+
+        #expect(landed.isOpen, "the write never acquired the fence")
     }
 
     // MARK: - Private
-    private func makeRival() -> GRDBStorage {
-        GRDBStorage(
-            databaseURL: home.url.appendingPathComponent("data/memory.db"),
-            migrations: Session.migrations
-        )
-    }
+    // Takes the brain's fence in a task of its own and stays there until
+    // released: the other process, standing still.
+    // It returns only once the fence is actually held, so what the test does
+    // next is contending rather than racing the holder to the lock.
+    private func holdFence(until release: Gate) async -> Task<Void, any Error> {
+        let held = Gate()
+        let directory = home.layout.dataDirectory
+        let holder = Task.detached {
+            try await BrainLock(dataDirectory: directory).exclusive {
+                held.open()
 
-    // Takes the fixture storage's write section on a thread of its own and stays
-    // there until released — the other process, standing still.
-    private func holdWriteLock(until release: DispatchSemaphore) {
-        let held = DispatchSemaphore(value: 0)
-        let holder = Thread {
-            try? home.storage.writeLock {
-                held.signal()
-                release.wait()
+                await release.wait()
             }
         }
 
-        holder.start()
-        held.wait()
+        await held.wait()
+
+        return holder
     }
 }

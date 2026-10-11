@@ -21,8 +21,8 @@ struct NoteExtraProjectionTests {
     private let indexer = Indexer()
 
     // MARK: - Initializer
-    init() throws {
-        home = try MemoryHome()
+    init() async throws {
+        home = try await MemoryHome()
     }
 
     // MARK: - Test

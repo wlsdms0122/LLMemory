@@ -18,8 +18,8 @@ struct EnrichmentReviewTests {
     private var detector: CandidateDetector { CandidateDetector(brain: home.brain) }
 
     // MARK: - Initializer
-    init() throws {
-        home = try MemoryHome()
+    init() async throws {
+        home = try await MemoryHome()
     }
     
     // MARK: - Test
@@ -92,12 +92,10 @@ struct EnrichmentReviewTests {
         _ = try home.database().write { db in try BuildVectorsOperation(dimension: home.config.getInt("vectors.dim", default: 48)).execute(db) }
         
         let now = home.now
-        let flagged = try home.storage.writeLock { () -> Int in
-            let queue = try home.storage.connect()
-        
+        let queue = try home.storage.connect()
+
         // When
-            return try queue.write { db in try FlagEnrichmentDisagreementsOperation(now: now, disagreeFloor: EnrichmentTuning(home.config).disagreeFloor).execute(db).flagged }
-        }
+        let flagged = try queue.write { db in try FlagEnrichmentDisagreementsOperation(now: now, disagreeFloor: EnrichmentTuning(home.config).disagreeFloor).execute(db).flagged }
         
         // Then
         #expect(flagged >= 0)
@@ -174,13 +172,11 @@ struct EnrichmentReviewTests {
         let now = home.now
         let queue = try home.storage.connect()
         
-        try home.storage.writeLock {
-            try queue.write { db in
-                try Self.putVector(db, id: "rev-h1", vector: [1, 0])
-                try Self.putVector(db, id: "rev-h2", vector: [0, 1])
-                
-                _ = try FlagEnrichmentDisagreementsOperation(now: now, disagreeFloor: EnrichmentTuning(home.config).disagreeFloor).execute(db)
-            }
+        try queue.write { db in
+            try Self.putVector(db, id: "rev-h1", vector: [1, 0])
+            try Self.putVector(db, id: "rev-h2", vector: [0, 1])
+            
+            _ = try FlagEnrichmentDisagreementsOperation(now: now, disagreeFloor: EnrichmentTuning(home.config).disagreeFloor).execute(db)
         }
         
         // When
@@ -189,12 +185,10 @@ struct EnrichmentReviewTests {
         // Then
         #expect(openBefore == 2)
         
-        try home.storage.writeLock {
-            try queue.write { db in
-                try Self.putVector(db, id: "rev-h2", vector: [1, 0])
-                
-                _ = try FlagEnrichmentDisagreementsOperation(now: now + 1, disagreeFloor: EnrichmentTuning(home.config).disagreeFloor).execute(db)
-            }
+        try queue.write { db in
+            try Self.putVector(db, id: "rev-h2", vector: [1, 0])
+            
+            _ = try FlagEnrichmentDisagreementsOperation(now: now + 1, disagreeFloor: EnrichmentTuning(home.config).disagreeFloor).execute(db)
         }
         
         let (openAfter, events) = try queue.read { db in
@@ -220,13 +214,11 @@ struct EnrichmentReviewTests {
         let now = home.now
         let queue = try home.storage.connect()
         
-        try home.storage.writeLock {
-            try queue.write { db in
-                try Self.putVector(db, id: "rev-e1", vector: [1, 0])
-                try Self.putVector(db, id: "rev-e2", vector: [0, 1])
-                
-                _ = try FlagEnrichmentDisagreementsOperation(now: now, disagreeFloor: EnrichmentTuning(home.config).disagreeFloor).execute(db)
-            }
+        try queue.write { db in
+            try Self.putVector(db, id: "rev-e1", vector: [1, 0])
+            try Self.putVector(db, id: "rev-e2", vector: [0, 1])
+            
+            _ = try FlagEnrichmentDisagreementsOperation(now: now, disagreeFloor: EnrichmentTuning(home.config).disagreeFloor).execute(db)
         }
         
         // When
@@ -235,13 +227,11 @@ struct EnrichmentReviewTests {
         // Then
         #expect(openBefore == 2)
         
-        try home.storage.writeLock {
-            try queue.write { db in
-                try db.execute(sql: "DELETE FROM note_links WHERE kind = ?",
-                    arguments: [LinkKind.assoc.rawValue])
-                
-                _ = try FlagEnrichmentDisagreementsOperation(now: now + 1, disagreeFloor: EnrichmentTuning(home.config).disagreeFloor).execute(db)
-            }
+        try queue.write { db in
+            try db.execute(sql: "DELETE FROM note_links WHERE kind = ?",
+                arguments: [LinkKind.assoc.rawValue])
+            
+            _ = try FlagEnrichmentDisagreementsOperation(now: now + 1, disagreeFloor: EnrichmentTuning(home.config).disagreeFloor).execute(db)
         }
         
         let openAfter = try queue.read { db in try Self.unresolvedReviewFlags(db) }
@@ -260,21 +250,17 @@ struct EnrichmentReviewTests {
         let now = home.now
         let queue = try home.storage.connect()
         
-        try home.storage.writeLock {
-            try queue.write { db in
-                try Self.putVector(db, id: "rev-k1", vector: [1, 0])
-                try Self.putVector(db, id: "rev-k2", vector: [0, 1])
-                
-                _ = try FlagEnrichmentDisagreementsOperation(now: now, disagreeFloor: EnrichmentTuning(home.config).disagreeFloor).execute(db)
-            }
+        try queue.write { db in
+            try Self.putVector(db, id: "rev-k1", vector: [1, 0])
+            try Self.putVector(db, id: "rev-k2", vector: [0, 1])
+            
+            _ = try FlagEnrichmentDisagreementsOperation(now: now, disagreeFloor: EnrichmentTuning(home.config).disagreeFloor).execute(db)
         }
         
-        try home.storage.writeLock {
-            try queue.write { db in
-                try db.execute(sql: "DELETE FROM note_vectors")
-                
-                _ = try FlagEnrichmentDisagreementsOperation(now: now + 1, disagreeFloor: EnrichmentTuning(home.config).disagreeFloor).execute(db)
-            }
+        try queue.write { db in
+            try db.execute(sql: "DELETE FROM note_vectors")
+            
+            _ = try FlagEnrichmentDisagreementsOperation(now: now + 1, disagreeFloor: EnrichmentTuning(home.config).disagreeFloor).execute(db)
         }
         
         // When
@@ -296,13 +282,11 @@ struct EnrichmentReviewTests {
         let now = home.now
         let queue = try home.storage.connect()
         
-        try home.storage.writeLock {
-            try queue.write { db in
-                try Self.putVector(db, id: "rev-j1", vector: [1, 0])
-                try Self.putVector(db, id: "rev-j2", vector: [0, 1])
-                
-                _ = try FlagEnrichmentDisagreementsOperation(now: now, disagreeFloor: EnrichmentTuning(home.config).disagreeFloor).execute(db)
-            }
+        try queue.write { db in
+            try Self.putVector(db, id: "rev-j1", vector: [1, 0])
+            try Self.putVector(db, id: "rev-j2", vector: [0, 1])
+            
+            _ = try FlagEnrichmentDisagreementsOperation(now: now, disagreeFloor: EnrichmentTuning(home.config).disagreeFloor).execute(db)
         }
         
         // When
@@ -327,10 +311,8 @@ struct EnrichmentReviewTests {
         
         #expect(openAfterResolve == 1, "only rev-j1 closes — rev-j2 must stay open")
         
-        try home.storage.writeLock {
-            try queue.write { db in
-                _ = try FlagEnrichmentDisagreementsOperation(now: now + 1, disagreeFloor: EnrichmentTuning(home.config).disagreeFloor).execute(db)
-            }
+        try queue.write { db in
+            _ = try FlagEnrichmentDisagreementsOperation(now: now + 1, disagreeFloor: EnrichmentTuning(home.config).disagreeFloor).execute(db)
         }
         
         let openAfterReflag = try queue.read { db in try Self.unresolvedReviewFlags(db) }
@@ -369,12 +351,10 @@ struct EnrichmentReviewTests {
         ]])
         
         let now = home.now
-        let flagged = try home.storage.writeLock { () -> Int in
-            let queue = try home.storage.connect()
-        
+        let queue = try home.storage.connect()
+
         // When
-            return try queue.write { db in try FlagEnrichmentDisagreementsOperation(now: now, disagreeFloor: EnrichmentTuning(home.config).disagreeFloor).execute(db).flagged }
-        }
+        let flagged = try queue.write { db in try FlagEnrichmentDisagreementsOperation(now: now, disagreeFloor: EnrichmentTuning(home.config).disagreeFloor).execute(db).flagged }
         
         // Then
         #expect(flagged == 0)

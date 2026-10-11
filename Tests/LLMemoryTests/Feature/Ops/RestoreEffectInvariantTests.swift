@@ -19,8 +19,8 @@ struct RestoreEffectInvariantTests {
     private var trashLookup: TrashedNoteLookup { TrashedNoteLookup(layout: home.layout) }
 
     // MARK: - Initializer
-    init() throws {
-        home = try MemoryHome()
+    init() async throws {
+        home = try await MemoryHome()
     }
     
     // MARK: - Test

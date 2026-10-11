@@ -24,8 +24,8 @@ struct SeedTests {
     private var seeding: Seeding { Seeding(layout: home.layout) }
 
     // MARK: - Initializer
-    init() throws {
-        home = try MemoryHome()
+    init() async throws {
+        home = try await MemoryHome()
     }
 
     // MARK: - Test

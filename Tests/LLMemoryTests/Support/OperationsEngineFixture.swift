@@ -11,9 +11,9 @@ import GRDB
 
 // Fixture adapter over the production entry — the payload is serialized to the
 // JSON string the CLI would send, decoded through the service's single decode
-// door, and applied through the engine's scope body. The write lock rides
-// writeLock (the sync gate) because unit tests stay synchronous; the async
-// `storage.write` gate is covered by the CLI suite.
+// door, and applied through the engine's transaction body. It opens the
+// transaction and takes no wider fence: a fixture owns its brain, and the
+// store's exclusive scope is what the CLI suite covers.
 extension OperationsEngine {
     static func apply(
         _ storage: GRDBStorage,
@@ -40,10 +40,12 @@ extension OperationsEngine {
                 )
             }
 
-            return try storage.writeLock {
-                try storage.connect().write { db in
-                    engine.apply(db, decoded, sessionId: sessionId)
-                }
+            return try storage.connect().write { db in
+                let result = engine.apply(db, decoded, sessionId: sessionId)
+
+                try brain.loadCommitted(db)
+
+                return result
             }
         } catch {
             return OperationsResult(

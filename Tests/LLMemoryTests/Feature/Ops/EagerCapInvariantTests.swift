@@ -19,8 +19,8 @@ struct EagerCapInvariantTests {
     private let cap: Int
     
     // MARK: - Initializer
-    init() throws {
-        home = try MemoryHome()
+    init() async throws {
+        home = try await MemoryHome()
         cap = home.config.getInt("eager.max_count", default: 20)
     }
     
@@ -59,10 +59,8 @@ struct EagerCapInvariantTests {
         // Given — pushed over the cap behind the gate's back, the way a hand-edited brain would be.
         #expect(home.apply((0 ..< cap).map { index in eagerNote("cap-\(index)") }).status == "ok")
         
-        try home.storage.writeLock {
-            try home.database().write { database in
-                try database.execute(sql: "UPDATE notes SET priority = 'eager'")
-            }
+        try home.write { database in
+            try database.execute(sql: "UPDATE notes SET priority = 'eager'")
         }
         
         // When
