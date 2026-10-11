@@ -18,7 +18,7 @@ import Storage
 // and it is the reason no caller has to remember to take the second one.
 public final class BrainStore: GRDBStorable {
     // MARK: - Property
-    private let driver: GRDBStorage
+    let driver: GRDBStorage
     private let db: DB<Database>
     private let lock: BrainLock
 
