@@ -25,3 +25,7 @@ public protocol GRDBOperation: DBOperation where Transaction == Database { }
 // accepts nothing else. A write issued from inside a read body is a runtime
 // SQLITE_READONLY, as SQLite always said it would be.
 public protocol GRDBReadOperation: GRDBOperation { }
+
+public extension GRDBReadOperation {
+    var readOnly: Bool { true }
+}
