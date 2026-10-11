@@ -9,9 +9,10 @@ import Foundation
 import GRDB
 import Storage
 
-// How this one database is put together and opened. Nothing about the brain
-// around it is here — no lock, no cache, no announcement; that is `BrainStore`,
-// which owns one of these and is the only thing that holds it.
+// How this one database is put together and opened. No lock, no cache and no
+// announcement: a driver connects, migrates and opens transactions, and
+// whatever else a particular corpus needs around that belongs to the store
+// that holds it.
 public final class GRDBStorage: DBDriver, DBStorable, @unchecked Sendable {
     // MARK: - Property
     private let databaseURL: URL
