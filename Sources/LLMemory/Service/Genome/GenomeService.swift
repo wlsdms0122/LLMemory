@@ -70,16 +70,15 @@ public struct GenomeService: GenomeServiceable {
     ) async throws -> GenomeShadowResult {
         if let rejection = Genes.rejection(gene, value: value) { throw rejection }
 
-        let outcome = try await storage.run(
-            ReplayRetrievalQueriesOperation(
-                baseline: RetrievalTuning(brain.genes),
-                candidate: RetrievalTuning(brain.shadowing(gene: gene, value: value).genes),
-                limit: limit,
-                sampleDivergences: sampleDiffs,
-                keywords: keywords,
-                entities: entities
-            )
+        let replay = RetrievalReplay(
+            baseline: RetrievalTuning(brain.genes),
+            candidate: RetrievalTuning(brain.shadowing(gene: gene, value: value).genes),
+            keywords: keywords,
+            entities: entities
         )
+        let outcome = try await storage.read { db in
+            try replay.run(db, limit: limit, sampleDivergences: sampleDiffs)
+        }
 
         return GenomeShadowResult(
             gene: gene,
