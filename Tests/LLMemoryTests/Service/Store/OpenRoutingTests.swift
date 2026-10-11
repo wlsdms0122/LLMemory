@@ -102,7 +102,7 @@ struct OpenRoutingTests {
         let held = Gate()
         let directory = home.layout.dataDirectory
         let holder = Task.detached {
-            try await BrainLock(dataDirectory: directory).exclusive {
+            try await FileLock(url: directory.appendingPathComponent(".write.lock")).exclusive {
                 held.open()
 
                 await release.wait()

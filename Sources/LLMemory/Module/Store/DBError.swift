@@ -13,7 +13,6 @@ enum DBError: Error, CustomStringConvertible {
     case pendingMigrations(brainRoot: String)
     case superseded(brainRoot: String)
     case schemaShapeMismatch(brainRoot: String, mismatches: [String])
-    case lockFailed(errno: Int32)
 
     var description: String {
         switch self {
@@ -54,9 +53,6 @@ enum DBError: Error, CustomStringConvertible {
                 + "(IF NOT EXISTS DDL never alters existing tables):\n"
                 + mismatches.joined(separator: "\n") + "\n"
                 + runbook
-        
-        case let .lockFailed(errorNumber):
-            return "write lock failed: errno=\(errorNumber)"
         }
     }
 }

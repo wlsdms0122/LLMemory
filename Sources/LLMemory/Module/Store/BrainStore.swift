@@ -12,15 +12,25 @@ import Storage
 // The store the rest of the package holds: a database, the fence around the
 // brain it belongs to, and the announcement that committed state moved.
 //
+// The fence is wider than the database on purpose. A brain is markdown under
+// `cortex/` and a SQLite catalogue derived from it, and the two have to move
+// together. A transaction cannot say that, since it knows only rows, so what
+// can is a lock on a file beside them. SQLite already serializes concurrent
+// writers to the database itself (WAL, plus a busy timeout); this covers the
+// work database locking cannot see.
+//
 // The database knows nothing of the fence and the fence nothing of the
-// database — one is a `DB` from the storage package, the other a file lock
-// over this brain's directory. Putting them together is this type's whole job,
-// and it is the reason no caller has to remember to take the second one.
+// database. Putting them together is this type's whole job, and it is the
+// reason no caller has to remember to take the second one.
 public final class BrainStore: GRDBStorable {
     // MARK: - Property
+    // Beside the catalogue rather than being it: a lock on the database file
+    // would be a lock SQLite also wants.
+    private static let lockFile = ".write.lock"
+
     let driver: GRDBStorage
     private let db: DB<Database>
-    private let lock: BrainLock
+    private let lock: FileLock
 
     // What the owner of this store does once committed state has changed. The
     // store does not know what a brain is — it knows when the answer to "what
@@ -32,7 +42,7 @@ public final class BrainStore: GRDBStorable {
     private init(
         driver: GRDBStorage,
         db: DB<Database>,
-        lock: BrainLock,
+        lock: FileLock,
         didCommit: @escaping @Sendable (any GRDBStorable) async -> Void
     ) {
         self.driver = driver
@@ -50,7 +60,7 @@ public final class BrainStore: GRDBStorable {
         BrainStore(
             driver: driver,
             db: try await DB.connect(driver),
-            lock: BrainLock(dataDirectory: dataDirectory),
+            lock: FileLock(url: dataDirectory.appendingPathComponent(Self.lockFile)),
             didCommit: didCommit
         )
     }
