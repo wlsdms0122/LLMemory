@@ -1,0 +1,46 @@
+{
+  "note": "What a note writes of its own id is rewritten when it is renamed, so it cites no note that takes the id later.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "T",
+      "summary": "S",
+      "text": "I am [[a]]\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "rename": "a",
+      "into": "z"
+    },
+    {
+      "at": 0,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: T\nsummary: S\ntags: [x, y]\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "open": "z",
+      "says": {
+        "text": "I am [[z]]\n"
+      }
+    },
+    {
+      "at": 0,
+      "pair": [
+        "a",
+        "z"
+      ],
+      "weight": 0
+    }
+  ]
+}

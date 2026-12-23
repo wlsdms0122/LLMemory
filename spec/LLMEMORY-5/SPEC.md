@@ -121,16 +121,19 @@ A reading is refused, and changes nothing, when `cortex/` is not a folder that i
 
 A caller may ask for a reading of some files by their paths. Each is a reading by itself of that one file, and is refused when nothing is at the path, when it is no note's place, or when it cannot be read.
 
-Opening a note reads its file and gives what it says then. Nothing else knows of it until the next reading. When the file is gone there is no such note to open, and when it cannot be read the opening is refused.
+Opening a note that is known reads its file and gives what it says then. Nothing else knows of it until the next reading. When the file is gone there is no such note to open, as there is none when a file is there that was not read yet, and when it cannot be read the opening is refused.
 
 ### What an operation writes
+
+The operations of a request are done one after another, each as if the request were only what is left of it by then, and all of them are kept or none. What is not kept leaves every file as it was.
 
 An operation goes by the notes as they are known: which there are, and which cite which. The files it needs it takes as they are at that moment, and what it writes is known from then on. It is refused when
 
 - `cortex/` is not a folder that can be looked into
-- a file it would write is not there, or one it would write, move or remove cannot be read
-- the file of a note it changes or ends, or in which it rewrites a citation, says that the note is `locked`
-- the file of a note it changes or ends, or in which it rewrites a citation, has a fault. The refusal names the first, in the order in which a reading names them
+- the file of a note it changes, or of one known to cite a note that it renames, is not there
+- the file of one of these, or of a note it ends, cannot be read
+- one of those files says that its note is `locked`
+- one of those files has a fault. The refusal names the first, in the order in which a reading names them
 - it would make a note, or give a note another id, where a file is already, though the file was not read yet
 - it would make a note below a link to a folder, where no reading comes
 
@@ -151,14 +154,16 @@ Such a file reads back, without a fault, as the note the operation meant ([proof
 |---|---|
 | `title`, `summary` | a text with no line feed or carriage return in it |
 | `priority` | `eager` or `lazy` |
-| `tags`, `entities`, `promoted_from`, `governs` | a list of texts, each with a character that is not a space, and with no `,`, line feed or carriage return in it. For `governs` each is an action |
+| `tags` | a list of one text or more, each with a character that is not a space, and with no `,`, line feed or carriage return in it |
+| `entities`, `promoted_from`, `governs` | such a list, or an empty one. For `governs` each text is an action |
 | `source` | a text or a list of texts, none of them empty. Each is kept as it is given |
-| the text of a note, `template`, a reason | a text |
+| `template` | the id of a note there is |
+| the text of a note, a reason | a text |
 | a field of the user's own | a text as for `title` with a character that is not a space, or null, which takes the field away. The key is of the form `key` |
 
-Anything else is refused, a number or a boolean among it, and so is any other key of the table when it is given as a field. Which operation gives those is not decided here. But for a source and the text of a note, spaces at the ends of what is given are no part of it.
+Anything else is refused, a number or a boolean among it, and so is any other key of the table when it is given as a field. Which operation gives those, and which of these an operation may leave out, is not decided here. For one that may be left out beside the operation's name, null is leaving it out. But for a source and the text of a note, spaces at the ends of what is given are no part of it.
 
-The text of a note is written less the empty lines at its start, which a file does not say. A text that is given whole, to make a note or to stand for merged ones, is written with one line feed in place of all the spaces and line ends after its last line.
+A text that is given whole, to make a note or to stand for merged ones, is written less the empty lines at its start, which a file does not say, and with one line feed in place of all the spaces and line ends at its end.
 
 `invalidated_reason` and `trashed_reason` hold the first 200 code points of the reason given, with a space for each line feed and carriage return in them, less the spaces that are then at the ends.
 
@@ -175,8 +180,8 @@ The text of a note is written less the empty lines at its start, which a file do
 ## Interactions
 
 - [LLMEMORY-1](../LLMEMORY-1/SPEC.md) gives what a note is and what happens to its links when it goes. Its front matter and its text are read by the rules here.
-- [LLMEMORY-3](../LLMEMORY-3/SPEC.md) looks for words in the title, the summary and the text. A fault takes the words of its line out of the title or the summary.
-- [LLMEMORY-4](../LLMEMORY-4/SPEC.md) gives the form of an action. A note whose `governs` is a fault governs none, and the reading says so.
+- [LLMEMORY-3](../LLMEMORY-3/SPEC.md) looks for words in the title, the summary and the text. A line that says nothing gives no words to the title or the summary.
+- [LLMEMORY-4](../LLMEMORY-4/SPEC.md) gives the form of an action. A note whose last `governs` is not of its form governs none, and the reading says so.
 
 ## Alternatives considered
 
@@ -197,6 +202,7 @@ The text of a note is written less the empty lines at its start, which a file do
 
 - a folder or a file that cannot be read, and symbolic links, read or written
 - which fault or path a refusal names
+- requests of several operations, and that one that is not kept leaves the files as they were
 - the operations a case has no event for, and what they take for a text
 - the layout of a file an operation writes, beyond that it reads back
 - that a reading of some files is a reading of each by itself

@@ -161,7 +161,7 @@ What it does is
 
 | Operation | The notes | `cooccur` | `assoc` | `reference` | `sibling` | other asserted links |
 |---|---|---|---|---|---|---|
-| rename or move a to x | a is x from then on, and every text that cites a is rewritten to cite x | go with it | go with it | stand | go with it | go with it |
+| rename or move a to x | a is x from then on, every text that cites a is rewritten to cite x, and what a's own text writes of its id is rewritten too | go with it | go with it | stand | go with it | go with it |
 | merge a into b | b stands with the text given for it, and a is no note | what is left is added to what is left between b and the other note | the greater of what is left stands, with its own provenance, and b's when they are equal | as the texts cite. A text that cited a still writes a, and cites no note | go over | go over |
 | split a into n notes | the notes made, and a if it keeps some of its text | what is left is divided equally among the notes that hold the text now | below | as the texts cite | each of those notes has the ones a had, and each two of them are joined by one | stay with a, and go when it goes |
 | delete a | a is no note | go | go | go | go | go |
@@ -191,6 +191,6 @@ This is the first spec, so there is nothing yet for it to meet.
 
 **Note.** Forgetting has a cost that repeats. A pair that is only ever read among sixty notes or more, in one window at a time, gains less than the forget floor each time and is never linked, though without that floor reading it among sixty twice a day would come to weigh 0.65 ([proof](proof/PROOF.md#8-what-the-forget-floor-costs)).
 
-**Note.** Four things here have no case, since a case has no event for them: reading a note in part or by its contents opens it as reading it whole does, a reading of the notes from their files takes up what closed before it, a new note has no learned link, and an answer counts what closed before it though nothing took it up. An implementation holds these by tests of its own. So it does that an unrecorded retrieval leaves nothing, of which the case not-recorded holds only what follows for the weights.
+**Note.** Four things here have no case: reading a note in part or by its contents opens it as reading it whole does, a reading of the notes from their files takes up what closed before it, a new note has no learned link, and an answer counts what closed before it though nothing took it up. An implementation holds these by tests of its own. So it does that an unrecorded retrieval leaves nothing, of which the case not-recorded holds only what follows for the weights.
 
 **Note.** A new note has no learned link until it has been read beside another. Until then only its words, its tags and its citations lead to it.
