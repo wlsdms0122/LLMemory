@@ -106,6 +106,10 @@ struct QuerySearch: AsyncParsableCommand {
     
     // MARK: - Initializer
     // MARK: - Public
+    func validate() throws {
+        guard limit >= 0, expand >= 0 else { throw ValidationError("--limit and --expand must not be negative") }
+    }
+    
     func run() async throws {
         let brain = try await Brain.open(home: global.home, recordsUse: recording.recordsUse)
         
