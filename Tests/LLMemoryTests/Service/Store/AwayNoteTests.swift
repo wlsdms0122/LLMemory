@@ -145,6 +145,23 @@ struct AwayNoteTests {
         #expect(messages.isEmpty, "\(messages)")
     }
     
+    @Test("reading a note that is away opens it no more than an id nobody has")
+    func opensNoAwayNote() throws {
+        // Given
+        try takeAway("harbor")
+        try index(rebuild: false)
+        
+        // When
+        let (found, missing, record) = try home.readScope { db in
+            try home.notesService.get(db, ids: ["harbor"], sessionId: nil)
+        }
+        
+        // Then
+        #expect(found.isEmpty)
+        #expect(missing == ["harbor"])
+        #expect(record == nil)
+    }
+    
     // MARK: - Private
     private func takeAway(_ id: String) throws {
         try FileManager.default.removeItem(at: home.layout.file(forId: id))

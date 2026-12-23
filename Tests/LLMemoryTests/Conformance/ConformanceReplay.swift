@@ -72,7 +72,11 @@ struct ConformanceReplay {
         if let path = event.write { try write(event, at: path) }
         if let path = event.remove { try FileManager.default.removeItem(at: home.url.appendingPathComponent(path)) }
         if let reading = event.reading { try read(reading, event, db, at: now) }
-        if let ids = event.read, event.recorded != false { try record(.get, ids, event, db, at: now) }
+        if let ids = event.read, event.recorded != false {
+            let (found, _, _) = try home.notesService.get(db, ids: ids, sessionId: SessionId(event.session))
+            
+            if !found.isEmpty { try record(.get, found.map(\.id), event, db, at: now) }
+        }
         if let ids = event.show, event.recorded != false { try record(.search, ids, event, db, at: now) }
         if event.upkeep == true { try takeUp(db, at: now) }
         if let pair = event.propose {
