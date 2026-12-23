@@ -63,7 +63,7 @@ A(n) = Σ A(m) · c(m, n)      over the notes m at distance k that a followed pa
 
 where c(m, n) is what the pair counts for. The terms are added from the greatest to the least, in double precision, so equal terms give equal sums.
 
-**Note.** This is spreading activation. A note that every starting note leads to by a citation has as much activation as there are starting notes, and a further note at the same distance that leads to it never lowers it ([proof](proof/PROOF.md#4-more-that-leads-to-a-note-never-lowers-it)).
+**Note.** This is spreading activation ([background](background/BACKGROUND.md)). A note that every starting note leads to by a citation has as much activation as there are starting notes, and a further note at the same distance that leads to it never lowers it ([proof](proof/PROOF.md#4-more-that-leads-to-a-note-never-lowers-it)).
 
 ### The order of an answer
 

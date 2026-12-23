@@ -221,3 +221,5 @@ An operation is done to a note that is away only to end it, by deleting it or by
 **Note.** Four things here have no case: reading a note in part or by its contents opens it as reading it whole does, a new note has no learned link, an answer counts what closed before it though nothing took it up, and a note that is made by itself under the id of one that is away has nothing that was kept of that. An implementation holds these by tests of its own. So it does that an unrecorded retrieval leaves nothing, of which the case not-recorded holds only what follows for the weights.
 
 **Note.** A new note has no learned link until it has been read beside another. Until then only its words, its tags, its entities and its citations lead to it.
+
+**Note.** Strength that use adds to and time takes away has the shape that models of human memory give it ([background](background/BACKGROUND.md)). The decay parts from them, for the reason [proven](proof/PROOF.md#2-only-an-exponential-will-do).

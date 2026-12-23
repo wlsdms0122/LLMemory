@@ -128,3 +128,5 @@ A merge does this whether or not a is stale, and leaves b as stale as it was. A 
 - that what was done and then undone does not count
 - that each note comes with its title and summary, and the rest of the answer is as it would be
 - that times are cut down to whole seconds
+
+**Note.** A note tied to an action beforehand is modeled on how a person remembers at the moment to act ([background](background/BACKGROUND.md)).
