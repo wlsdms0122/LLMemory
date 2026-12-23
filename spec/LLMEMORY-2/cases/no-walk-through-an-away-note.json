@@ -1,0 +1,65 @@
+{
+  "note": "A walk does not go through a note that is away, and does again when it is back.",
+  "events": [
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "b"
+      ],
+      "kind": "supersedes"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "b",
+        "c"
+      ],
+      "kind": "supersedes"
+    },
+    {
+      "at": 1,
+      "remove": "cortex/b.md"
+    },
+    {
+      "at": 1,
+      "reading": true
+    },
+    {
+      "at": 2,
+      "write": "cortex/b.md",
+      "content": "---\ntitle: b\npriority: lazy\ntags: [tech]\nsummary: b\n---\n\nback\n"
+    },
+    {
+      "at": 2,
+      "reading": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 1,
+      "from": [
+        "a"
+      ],
+      "hops": 2,
+      "answer": []
+    },
+    {
+      "at": 2,
+      "from": [
+        "a"
+      ],
+      "hops": 2,
+      "answer": [
+        {
+          "note": "b",
+          "activation": 1.0
+        },
+        {
+          "note": "c",
+          "activation": 1.0
+        }
+      ]
+    }
+  ]
+}

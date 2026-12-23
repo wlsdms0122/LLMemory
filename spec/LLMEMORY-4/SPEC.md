@@ -91,7 +91,7 @@ Giving a note is not opening it or showing it, and is not an event of an [activi
 |---|---|
 | a note is made, or its front matter is set | what the operation gives. Setting other fields leaves `governs` as it was |
 | rename or move a to x | x names what a named |
-| merge a into b | b names what either named |
+| merge a into b | b names what it named and what the file of a names. When there is no such file, a adds nothing |
 | split a into n notes | if a keeps some of its text, a names what it named and the others name nothing. Otherwise each of the n notes names what a named |
 | delete a | what a named goes with it |
 

@@ -1,0 +1,60 @@
+{
+  "note": "The retrieval terms of a note that is away are shown nowhere, and are there when it is back.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nx\n",
+      "terms": [
+        "graph"
+      ]
+    },
+    {
+      "id": "b",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nx\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 10,
+      "remove": "cortex/a.md"
+    },
+    {
+      "at": 10,
+      "reading": true
+    },
+    {
+      "at": 20,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: a\npriority: lazy\ntags: [tech]\nsummary: a\n---\n\nback\n"
+    },
+    {
+      "at": 20,
+      "reading": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "text": "graph",
+      "matches": [
+        "a"
+      ]
+    },
+    {
+      "at": 10,
+      "text": "graph",
+      "matches": []
+    },
+    {
+      "at": 20,
+      "text": "graph",
+      "matches": [
+        "a"
+      ]
+    }
+  ]
+}

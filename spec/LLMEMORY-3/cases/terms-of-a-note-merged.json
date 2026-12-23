@@ -1,0 +1,36 @@
+{
+  "note": "A note that another is merged into has the retrieval terms of both.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nx\n",
+      "terms": [
+        "graph"
+      ]
+    },
+    {
+      "id": "b",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nx\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 11,
+      "merge": "a",
+      "into": "b"
+    }
+  ],
+  "expect": [
+    {
+      "at": 11,
+      "text": "graph",
+      "matches": [
+        "b"
+      ]
+    }
+  ]
+}

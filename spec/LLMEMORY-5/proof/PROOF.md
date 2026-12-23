@@ -18,7 +18,7 @@ Let a reading of all the files be done and not refused. The notes are then { id(
 
 - two brains with the same files have the same notes after a reading, whatever each knew,
 - a second reading right after the first changes nothing and names the same faults,
-- a file need not be taken in again when it holds what it held when its note was last known from it, whether by a reading or by an operation that wrote it.
+- a file need not be taken in again when its note is known and it holds what it held when the note was last known from it, whether by a reading or by an operation that wrote it.
 
 The last holds since read has nothing in it but what the file holds. It does not hold of a file that is as it was at the reading before when an operation wrote it in between. ∎
 

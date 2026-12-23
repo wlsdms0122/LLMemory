@@ -1,0 +1,84 @@
+{
+  "note": "A file that is back as it was when its note was last known makes it a note again.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nx\n"
+    },
+    {
+      "id": "b",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nx\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: same\npriority: lazy\ntags: [tech]\nsummary: a\n---\n\nback\n"
+    },
+    {
+      "at": 0,
+      "reading": true
+    },
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 1000,
+      "remove": "cortex/a.md"
+    },
+    {
+      "at": 1000,
+      "reading": true
+    },
+    {
+      "at": 1002,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: same\npriority: lazy\ntags: [tech]\nsummary: a\n---\n\nback\n"
+    },
+    {
+      "at": 1002,
+      "reading": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 1000,
+      "known": true,
+      "notes": [
+        "b"
+      ]
+    },
+    {
+      "at": 1002,
+      "known": true,
+      "notes": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 1002,
+      "note": "a",
+      "says": {
+        "title": "same"
+      }
+    },
+    {
+      "at": 1002,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0.9500412128703084
+    }
+  ]
+}

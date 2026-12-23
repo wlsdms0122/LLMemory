@@ -115,7 +115,7 @@ After a reading of all the files, the notes are those whose files are there, and
 
 A reading is refused, and changes nothing, when `cortex/` is not a folder that is there, or when a folder in it or a file at a place cannot be read. What is in `.trash/` and `.archive/` is not looked at. The refusal names the path.
 
-**Note.** A reading changes the notes, so it is not upkeep, and when it is asked for matters. A file that is away at one reading and back at the next is a note that no answer had in between, with what was learned of it still there.
+**Note.** A reading changes the notes, so it is not upkeep, and when it is asked for matters. A file that is gone at one reading and back at the next is a note that no answer had in between, with what was learned of it still there.
 
 **Note.** What cannot be looked at is not known to be gone. A disk that is not there, or a folder closed to whoever runs LLMemory, would otherwise be a brain that knows nothing and says so as if that were the answer.
 
@@ -135,6 +135,7 @@ An operation goes by the notes as they are known: which there are, and which cit
 - one of those files says that its note is `locked`
 - one of those files has a fault. The refusal names the first, in the order in which a reading names them
 - it would make a note, or give a note another id, where a file is already, though the file was not read yet
+- it would end a note that is away, and a file is at its place that was not read yet
 - it would make a note below a link to a folder, where no reading comes
 
 An operation that writes no file, such as a proposal of a link, is held to the first of these alone. A note whose file is gone can still be deleted, or merged into another, before the next reading and after it.
@@ -171,7 +172,7 @@ A text that is given whole, to make a note or to stand for merged ones, is writt
 
 **Note.** A number can be written several ways, such as `1` and `1.0`, and what a caller wrote is often lost before LLMemory sees it. So the caller gives the text.
 
-**Note.** Without the first of these, the first note made while a disk is away would make `cortex/` again, and the next reading would find every other note away.
+**Note.** Without the first of these, the first note made while a disk is not there would make `cortex/` again, and the next reading would find every other note away.
 
 **Note.** A tag may have been given an old name by which it is still asked for. A tag that an operation gives by that name is written by the new one. A file that has the old name says the old name. How tags are renamed is not decided here.
 

@@ -1,0 +1,41 @@
+{
+  "note": "A reading by id that opens no note is no event, so it holds no window open.",
+  "events": [
+    {
+      "at": 0,
+      "remove": "cortex/a.md"
+    },
+    {
+      "at": 0,
+      "reading": true
+    },
+    {
+      "at": 0,
+      "read": [
+        "b"
+      ]
+    },
+    {
+      "at": 800,
+      "read": [
+        "a"
+      ]
+    },
+    {
+      "at": 1600,
+      "read": [
+        "c"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 2501,
+      "pair": [
+        "b",
+        "c"
+      ],
+      "weight": 0
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "note": "Nothing is refused for a link that is kept: a note that is away is deleted without insisting, though an asserted link leads to it and a sibling is joined to it.",
+  "events": [
+    {
+      "at": 0,
+      "assert": [
+        "c",
+        "a"
+      ],
+      "kind": "promoted_to"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "d"
+      ],
+      "kind": "sibling"
+    },
+    {
+      "at": 1,
+      "remove": "cortex/a.md"
+    },
+    {
+      "at": 1,
+      "reading": true
+    },
+    {
+      "at": 2,
+      "delete": "a"
+    },
+    {
+      "at": 3,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: a\npriority: lazy\ntags: [tech]\nsummary: a\n---\n\nback\n"
+    },
+    {
+      "at": 3,
+      "reading": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 3,
+      "pair": [
+        "a",
+        "c"
+      ],
+      "weight": 0
+    },
+    {
+      "at": 3,
+      "pair": [
+        "a",
+        "d"
+      ],
+      "weight": 0
+    }
+  ]
+}

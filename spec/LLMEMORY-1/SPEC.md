@@ -10,11 +10,13 @@ A link joins two notes and has a weight from 0 to 1. A link is either asserted, 
 
 What comes to mind beside a note is worked out over its links, so the weights decide what is found. Only LLMemory sees every read, so its users cannot keep the weights themselves.
 
-A learned weight has to answer one question: how much have these two notes lately been needed together. Two choices decide whether it can.
+A learned weight has to answer one question: how much have these two notes lately been needed together. Three choices decide whether it can.
 
 The first is what counts as evidence. Notes that appear in one answer appear together because LLMemory put them there. Two notes that both match a search already share the words that matched, and a note shown because of a link would strengthen the link that showed it. Reading is the caller's choice, so notes read in one stretch of work are evidence LLMemory did not make.
 
 The second is what time does. Suppose a link is weakened by a fixed factor each time upkeep runs. Two brains with the same notes and the same reads then differ because one ran upkeep daily and the other never. Suppose a link reaches its full weight at the first piece of evidence. A pair read together once then weighs the same as a pair read together every day.
+
+The third is what a missing file does. A file can be away without anybody having decided so: another branch of a repository is checked out, or a folder is synced. The note's text comes back with its file. What was learned of it is in no file, so nothing brings it back once it is dropped.
 
 ## Rules
 
@@ -93,11 +95,11 @@ An activity window is a stretch of events with no silence longer than G between 
 | Retrieval | Opens notes |
 |---|---|
 | a search, what a text is related to, what a note's neighbors are | none. The notes of the answer are shown |
-| reading notes by id | the notes given, whether whole, in part or by their contents |
+| reading notes by id | those of the notes given that are there, whether whole, in part or by their contents |
 
-Events that carry the same session label are divided into windows among themselves, and so are the events that carry none. A retrieval that its caller asks not to be recorded is not an event, and nothing is kept of it. A window is closed once more than G has passed since its last event, and a closed window is not opened again. When G is changed, a window that is closed stays so, and one that is open goes on under the new G.
+Events that carry the same session label are divided into windows among themselves, and so are the events that carry none. A retrieval that its caller asks not to be recorded is not an event, and nothing is kept of it. Nor is a reading by id that opens no note. A window is closed once more than G has passed since its last event, and a closed window is not opened again. When G is changed, a window that is closed stays so, and one that is open goes on under the new G.
 
-Let R be the distinct notes opened in a closed window that are still notes when the window closes and whose priority is not `eager` then. A note that was renamed is the same note. Let n be how many there are. When n is at least 2, each pair of notes in R gains
+Let R be the distinct notes opened in a closed window that are still notes when the window closes and whose priority is not `eager` then. A note that was renamed is the same note, and one that was deleted and made again under its id is another. Let n be how many there are. When n is at least 2, each pair of notes in R gains
 
 ```
 g / (n - 1)
@@ -180,19 +182,23 @@ A note whose file is gone when the notes are [read from their files](../LLMEMORY
 |---|---|
 | its `reference` links, both ways | go. They are again as the texts cite when it is a note again |
 | its other links | are kept, and are no links while either of their notes is away: they weigh nothing, no answer shows them and nothing is refused for them. Time halves a strength and forgets it as it does any other |
-| its [retrieval terms](../LLMEMORY-3/SPEC.md), and what else is recorded of it | is kept and shown nowhere |
+| its [retrieval terms](../LLMEMORY-3/SPEC.md#what-is-searched) | are kept, and no text matches it by them |
+| what its file said | is not kept |
 
-A change made while a note is away does to a link that is kept what it does to any other: the tables above, a withdrawal by provenance and a change of a parameter reach it. In a split, an `assoc` link with a note that is away, of which the caller says nothing, is divided like a `cooccur` link whether or not a keeps some of its text.
+A change made while a note is away does to a link that is kept what it does to any other: the tables above, a withdrawal by provenance and a change of a parameter reach it. In a split the caller may say where an `assoc` link with a note that is away goes, as of any other. One of which nothing is said is divided like a `cooccur` link, whether or not the note that is split keeps some of its text.
 
-An operation names a note that is away only to end it, by deleting it or by merging it into another, and only while no file is at its place. What is kept of it then goes, or goes over, by the tables above. An operation that makes a note, or gives a note another id, under the id of a note that is away makes another note than that one: what is kept of the one that is away goes first.
+An operation is done to a note that is away only to end it, by deleting it or by merging it into another, and only while [no file is at its place](../LLMEMORY-5/SPEC.md#what-an-operation-writes). What is kept of it then goes, or goes over, by the tables above and by [LLMEMORY-3](../LLMEMORY-3/SPEC.md#notes-that-change). An operation that makes a note, or gives a note another id, under the id of a note that is away makes another note than that one: what is kept of the one that is away goes first. That a note of its id was opened stays in the record of use, whatever becomes of the note.
 
-**Note.** A file can be away without anybody having decided so: another branch of a repository is checked out, or a folder is synced. Deleting is an operation, and says what was meant.
+**Note.** Deleting is an operation, and says what was meant. A file that is gone does not.
 
-**Note.** A note that was away weighs with every other what it would have weighed had it stayed, but for what was read or changed of it meanwhile, and a learned link of one that never comes back is forgotten like any that is not used ([proof](proof/PROOF.md#10-being-away-changes-nothing-that-was-learned)). With the defaults one window of two notes is forgotten after 41 days. An asserted link and a retrieval term have no such end, and are kept until the note is deleted.
+**Note.** A note that was away weighs with every other what it would have weighed had it stayed, but for what a window gave that closed meanwhile, and what was asked or changed of it meanwhile. A learned link of one that never comes back is forgotten like any that is not used ([proof](proof/PROOF.md#10-being-away-changes-nothing-that-was-learned)). With the defaults one window of two notes is forgotten after 41 days. An asserted link and a retrieval term have no such end, and are kept until an operation ends them.
+
+**Note.** What else an implementation records of a note for itself, such as how often it was opened, is in no file either, and is best kept with the rest.
 
 ## Interactions
 
-This is the first spec, so there is nothing yet for it to meet.
+- [LLMEMORY-5](../LLMEMORY-5/SPEC.md) decides when files are read, and so when a note is away and when it is back.
+- [LLMEMORY-3](../LLMEMORY-3/SPEC.md) gives the retrieval terms, which are kept of a note that is away as its links are.
 
 ## Alternatives considered
 
@@ -212,6 +218,6 @@ This is the first spec, so there is nothing yet for it to meet.
 
 **Note.** Forgetting has a cost that repeats. A pair that is only ever read among sixty notes or more, in one window at a time, gains less than the forget floor each time and is never linked, though without that floor reading it among sixty twice a day would come to weigh 0.65 ([proof](proof/PROOF.md#8-what-the-forget-floor-costs)).
 
-**Note.** Five things here have no case: reading a note in part or by its contents opens it as reading it whole does, a new note has no learned link, an answer counts what closed before it though nothing took it up, a note made under the id of one that is away has nothing that was kept of that, and what else is recorded of a note that is away is shown nowhere and is there when it is back. An implementation holds these by tests of its own. So it does that an unrecorded retrieval leaves nothing, of which the case not-recorded holds only what follows for the weights.
+**Note.** Four things here have no case: reading a note in part or by its contents opens it as reading it whole does, a new note has no learned link, an answer counts what closed before it though nothing took it up, and a note that is made by itself under the id of one that is away has nothing that was kept of that. An implementation holds these by tests of its own. So it does that an unrecorded retrieval leaves nothing, of which the case not-recorded holds only what follows for the weights.
 
 **Note.** A new note has no learned link until it has been read beside another. Until then only its words, its tags and its citations lead to it.

@@ -1,0 +1,58 @@
+{
+  "note": "Of two proposals with a note that is away the stronger stands with its own provenance.",
+  "events": [
+    {
+      "at": 0,
+      "propose": [
+        "a",
+        "c"
+      ],
+      "provenance": "p"
+    },
+    {
+      "at": 0,
+      "propose": [
+        "b",
+        "c"
+      ],
+      "provenance": "q",
+      "confidence": 0.5
+    },
+    {
+      "at": 1,
+      "remove": "cortex/c.md"
+    },
+    {
+      "at": 1,
+      "reading": true
+    },
+    {
+      "at": 2,
+      "merge": "a",
+      "into": "b"
+    },
+    {
+      "at": 2,
+      "withdraw": "q"
+    },
+    {
+      "at": 3,
+      "write": "cortex/c.md",
+      "content": "---\ntitle: c\npriority: lazy\ntags: [tech]\nsummary: c\n---\n\nback\n"
+    },
+    {
+      "at": 3,
+      "reading": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 3,
+      "pair": [
+        "b",
+        "c"
+      ],
+      "weight": 0.48499882499238123
+    }
+  ]
+}

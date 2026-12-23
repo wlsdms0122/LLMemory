@@ -1,0 +1,61 @@
+{
+  "note": "The entries of a note that is away are not counted in how rare a stem is. Counted, c comes before b.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nred graph node\n"
+    },
+    {
+      "id": "b",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nedge graph\n"
+    },
+    {
+      "id": "c",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nedge walk\n## B\nwalk\n"
+    },
+    {
+      "id": "d",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\none\n"
+    },
+    {
+      "id": "e",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\ntwo\n"
+    },
+    {
+      "id": "f",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nthree\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 10,
+      "remove": "cortex/a.md"
+    },
+    {
+      "at": 10,
+      "reading": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 10,
+      "text": "walk graph",
+      "matches": [
+        "b",
+        "c"
+      ]
+    }
+  ]
+}

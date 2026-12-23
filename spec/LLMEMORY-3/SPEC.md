@@ -75,10 +75,25 @@ A note scores what its best entry scores, rounded to the nearest number of nine 
 
 An answer may be made from another order, which what the session has been reading gives. That order is not decided here.
 
+A note that is [away](../LLMEMORY-1/SPEC.md#notes-that-are-away) is no note: it has no entry, so it is counted in nothing here.
+
 **Note.** A stem is met by at least as many entries as the word it was cut from, so its idf is not greater while there are under a million entries ([proof](proof/PROOF.md#4-a-stems-idf-is-not-greater-than-its-cues)). A stem that many words start with says little and is counted for little.
+
+### Notes that change
+
+| Operation | What becomes of the retrieval terms |
+|---|---|
+| a note is made | it has none |
+| rename or move a to x | they go with it |
+| merge a into b | b has its own and those of a. One that both had is one |
+| split a into n notes | they stay with a when it keeps some of its text. Otherwise the caller says of each to which of the notes made it goes, or to none, and it is accepted for them anew. The split is refused while nothing is said of one |
+| delete a | they go |
+
+**Note.** A term was accepted for one text. After a merge that text is part of b's. After a split LLMemory cannot tell which part it was about.
 
 ## Interactions
 
+- [LLMEMORY-1](../LLMEMORY-1/SPEC.md) decides when a note is away, and keeps its terms until it is back or an operation ends it.
 - [LLMEMORY-2](../LLMEMORY-2/SPEC.md) starts its walk from the notes this spec finds, in this order.
 
 ## Alternatives considered

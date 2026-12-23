@@ -73,21 +73,27 @@ A strength is worked out from the one stored and never stored again for being lo
 
 ## 10. Being away changes nothing that was learned
 
-Take a record in which a is away from a reading at u to a reading at v, and the record that differs from it only in that those readings find the file of a, as it is at v. Suppose that between u and v
+Take a record in which a is away from a reading at u to a reading at v, and a second that differs from it only in that those readings, and every one between them, find the file of a as it is at v. Let t be a time from v on, and suppose that
 
-1. no window that opened a closes,
-2. no operation names a or takes its id, and
-3. every operation done in one record is done in the other, saying the same.
+1. no window that opened a closes between u and v,
+2. between u and v no operation is done to a or gives its id to a note, and no reading by id asks for a, and
+3. every operation from u to t is done in both records or in neither, saying the same.
 
-Then from v on every link but a `reference` is the same in both, and weighs the same.
+Then every link but a `reference` is the same in both at t, and weighs the same.
 
-Before u the records are one. At u the second takes nothing from a, and the first takes only the `reference` links of a and leaves what is stored of the rest: for a learned link the strength S₀ and the time t₀ it was set at. Between u and v a stored link is changed by a window, by an operation, by a change of a parameter, or by being removed once forgotten. By 1 no window gives a pair of a anything, and it counts the same notes in both, since a was not opened in it. An operation and a change of a parameter do to a link of a in the first what they do in the second, since the rules make no difference of it, and by 3 that includes the split of a note with an `assoc` link to a of which the caller says nothing. Removing changes no answer, by 7. So at v both hold the same S₀ and t₀, and what is left at t is R_(t - t₀)(S₀) in both, in which nothing says that a was away. A link of a is a link again when both its notes are notes, which at v they are in both or in neither. ∎
+Before u the records are one. At u the second takes nothing from a, and the first takes only the `reference` links of a and leaves what is stored of the rest: for a learned link the strength S₀ and the time t₀ it was set at. After u a stored link is changed by a window, by an operation, by a change of a parameter, or by being removed once forgotten.
 
-So readings while a is away can be many or one, and going from one set of files to another and back leaves what was learned as it was. `reference` links are as the texts cite after the reading at v, but for a citation of a note that was renamed meanwhile: the text of a was not there to be rewritten.
+A window that closes between u and v did not open a, by 1, so it gives a pair of a nothing in either record and counts the same notes in both. One that closes at v or later opened the same notes in both: what was opened before u and after v is the same, and between them a was not asked for, by 2. When it closes a is a note in both or in neither. So it gives the same to every pair.
+
+An operation, and a change of a parameter, do to a link of a that is kept what they do in the other record to one that is there. The rules make one difference, in a split with an `assoc` link to a of which the caller says nothing: in the second record that split is refused unless the note keeps some of its text, and then the link is divided in both. By 3 it is not one that was refused. Removing changes no answer, by 7.
+
+So from v on both hold the same strengths, set at the same times, and what is left at t is R_(t - t₀)(S₀) in both, in which nothing says that a was away. ∎
+
+So readings while a is away can be many or one, and going from one set of files to another and back leaves what was learned as it was. The `reference` links are as the texts cite after each reading. They can differ when a note that a cites was renamed meanwhile, since the text of a was not there to be rewritten, and then 3 may fail later: a deletion that such a citation refuses in one record is done in the other.
 
 *It ends.* A learned link that gets nothing more is forgotten once h · log2(S / κ) has passed since its strength was S, whether its notes are away or not. With the defaults that is 41.1 days for one window of two notes. Reading a pair alone once a day brings its strength up to g / (1 - 2^(-1 / h)) at most, 31.8, which is forgotten after 64.9 days. ∎
 
-Without 1 a gain is lost: a window that closes while a is away does not count it, and gives the other notes of the window what they gain without it.
+Without 1 a gain is lost: a window that was open when a went and closes while it is away does not count it, and gives the other notes of the window what they gain without it.
 
 ## What is not proven
 

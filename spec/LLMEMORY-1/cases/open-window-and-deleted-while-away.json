@@ -1,0 +1,52 @@
+{
+  "note": "A note opened, then away, deleted and made again by hand before the window closes is a new note and was not opened.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "b",
+        "d"
+      ]
+    },
+    {
+      "at": 100,
+      "remove": "cortex/a.md"
+    },
+    {
+      "at": 100,
+      "reading": true
+    },
+    {
+      "at": 200,
+      "delete": "a"
+    },
+    {
+      "at": 300,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: a\npriority: lazy\ntags: [tech]\nsummary: a\n---\n\nback\n"
+    },
+    {
+      "at": 300,
+      "reading": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 901,
+      "pair": [
+        "b",
+        "d"
+      ],
+      "weight": 0.9500585397067751
+    },
+    {
+      "at": 901,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0
+    }
+  ]
+}
