@@ -63,24 +63,24 @@ struct GenomeTests {
         #expect(home.genes.source("links.sibling_rank_weight") == "wild_type")
         
         // When — a legacy config value exists.
-        try await Config.set(home.session, "priming.alpha", value: 0.8)
+        try await Config.set(home.session, "priming.weight", value: 0.8)
         
         // Then
-        #expect(home.genes.double("priming.alpha") == 0.8)
-        #expect(home.genes.source("priming.alpha") == "config")
+        #expect(home.genes.double("priming.weight") == 0.8)
+        #expect(home.genes.source("priming.weight") == "config")
         
         // When — the genome itself carries a value.
         try home.write { database in
             try GenomeWriter(config: home.config).set(
                 StoreTransaction(database),
-                geneId: "priming.alpha", value: 1.2, cause: "set_gene",
+                geneId: "priming.weight", value: 0.9, cause: "set_gene",
                 ts: 1
             )
         }
         
         // Then
-        #expect(home.genes.double("priming.alpha") == 1.2)
-        #expect(home.genes.source("priming.alpha") == "genome")
+        #expect(home.genes.double("priming.weight") == 0.9)
+        #expect(home.genes.source("priming.weight") == "genome")
     }
     
     @Test("set_gene enforces bounds, refuses an unknown gene, and resets to wild-type without a value")
@@ -114,7 +114,7 @@ struct GenomeTests {
     func writeDoorGuards() {
         // When
         let fraction = home.apply(["op": "set_gene", "gene": "related.expand_hops", "value": 1.5])
-        let boolean = home.apply(["op": "set_gene", "gene": "priming.alpha", "value": true])
+        let boolean = home.apply(["op": "set_gene", "gene": "priming.weight", "value": true])
         
         // Then
         #expect(fraction.status != "ok")
@@ -389,7 +389,7 @@ struct GenomeTests {
         
         // When
         let unchanged = try await home.genomeService.shadow(
-            gene: "priming.alpha", value: home.genes.double("priming.alpha"), limit: 10, sampleDiffs: 5
+            gene: "priming.weight", value: home.genes.double("priming.weight"), limit: 10, sampleDiffs: 5
         )
         
         // Then
@@ -397,10 +397,10 @@ struct GenomeTests {
         #expect(unchanged.queriesChanged == 0)
         await #expect(throws: GenomeWriteError.self) {
             _ = try await home.genomeService.shadow(
-                gene: "priming.alpha", value: 99, limit: 10, sampleDiffs: 5
+                gene: "priming.weight", value: 99, limit: 10, sampleDiffs: 5
             )
         }
-        #expect(home.genes.source("priming.alpha") == "wild_type", "a shadow run must not write the gene")
+        #expect(home.genes.source("priming.weight") == "wild_type", "a shadow run must not write the gene")
     }
     
     // MARK: - Private

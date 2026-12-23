@@ -18,5 +18,34 @@ struct RetrievalLog: Sendable {
         return Array(events.lazy.compactMap(RetrievalEvent.init).compactMap(LoggedQuery.init).prefix(limit))
     }
     
+    /// The stems of the query a session asked last before one that looks for `stems` (LLMEMORY-7). One that looked for
+    /// nothing, or for the same, is passed over. `eventId` is that of the query itself when it is in the log.
+    func stemsAskedBefore(
+        _ db: StoreTransaction,
+        stems: [String],
+        sessionId: SessionId?,
+        windowSec: Int,
+        at now: Int,
+        eventId: Int? = nil
+    ) throws -> [String] {
+        guard let sessionId else { return [] }
+        
+        // By their bytes, since strings compare equal across normalization forms and the index does not.
+        let own = Set(stems.map { stem in Array(stem.utf8) })
+        
+        return try FetchEventsOperation(
+            kind: .retrieval,
+            beforeId: eventId,
+            since: now - windowSec,
+            sessionId: sessionId.rawValue
+        )
+            .execute(db)
+            .reversed()
+            .lazy
+            .compactMap(RetrievalEvent.init)
+            .map(\.stems)
+            .first { asked in !asked.isEmpty && Set(asked.map { stem in Array(stem.utf8) }) != own } ?? []
+    }
+    
     // MARK: - Private
 }

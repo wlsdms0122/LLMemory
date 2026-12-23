@@ -93,17 +93,6 @@ struct SearchTests {
         #expect(hits.count == 35)
     }
     
-    @Test("the fetch pool is wide enough to rerank, and exactly the limit when there is nothing to rerank")
-    func fetchPoolSizeFollowsTheRerankNeed() {
-        // Given
-        let sut = TagPrior(weights: ["flow": 1])
-        
-        // Then
-        #expect(sut.poolSize(limit: 40) == 70)
-        #expect(sut.poolSize(limit: 5) == 15)
-        #expect(TagPrior.none.poolSize(limit: 40) == 40)
-    }
-    
     @Test("a malformed raw query throws a named error instead of leaking the SQLite one")
     func rawMalformedThrowsCleanError() throws {
         // Given

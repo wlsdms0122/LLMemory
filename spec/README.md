@@ -10,7 +10,7 @@ LLMemory keeps what one agent knows as notes, and works out from the notes and f
 
 - **The notes are the knowledge.** What a note says is in its file and nowhere else. What LLMemory holds beside the files is either worked out from them, and can be worked out again, or learned from use, and cannot.
 - **Every answer is computed.** The same notes, the same record of use, the same parameters and the same time give the same answer. No language model takes part in an answer or in learning.
-- **Structure follows use.** What LLMemory learns is a function of the record of use. How often its upkeep runs, and how often or in what order it is asked something, is not use and changes nothing that is learned. A change of the notes is another matter, and a reading of their files is one.
+- **Structure follows use.** What LLMemory learns is a function of the record of use. How often its upkeep runs is not use and changes nothing that is learned. What it is asked is use, and what that counts for is said where it counts. A change of the notes is another matter, and a reading of their files is one.
 - **It offers and does not judge.** What a note should say, whether two notes belong together and what to do with a finding are its user's. LLMemory gives what is needed to decide and the next place to look.
 - **It assumes no caller.** It is told where the notes are and nothing else about who calls it or why.
 
@@ -43,7 +43,7 @@ A draft makes the changes it needs in accepted specs beside it, before it is rev
 
 LLMemory as it stands is every accepted spec that no accepted spec supersedes, the live set. Which specs those are is worked out from the heads and never written down. The specification is kept the way spec-series keeps one, and its tools check and write what this page decides without judgement.
 
-Links come first ([LLMEMORY-1](LLMEMORY-1/SPEC.md)), since what comes to mind is worked out over them. Then what several notes lead to over their links ([LLMEMORY-2](LLMEMORY-2/SPEC.md)), and which notes a text starts from ([LLMEMORY-3](LLMEMORY-3/SPEC.md)). What comes to mind without being asked for, by what is being done, is next ([LLMEMORY-4](LLMEMORY-4/SPEC.md)). All of them begin from what a note says, and how a file says it follows ([LLMEMORY-5](LLMEMORY-5/SPEC.md)). Last is which notes are near one note, by its words, its entities and its links together ([LLMEMORY-6](LLMEMORY-6/SPEC.md)).
+Links come first ([LLMEMORY-1](LLMEMORY-1/SPEC.md)), since what comes to mind is worked out over them. Then what several notes lead to over their links ([LLMEMORY-2](LLMEMORY-2/SPEC.md)), and which notes a text starts from ([LLMEMORY-3](LLMEMORY-3/SPEC.md)). What comes to mind without being asked for, by what is being done, is next ([LLMEMORY-4](LLMEMORY-4/SPEC.md)). All of them begin from what a note says, and how a file says it follows ([LLMEMORY-5](LLMEMORY-5/SPEC.md)). Then which notes are near one note, by its words, its entities and its links together ([LLMEMORY-6](LLMEMORY-6/SPEC.md)). What a session asked just before has a part in what its next text brings to mind ([LLMEMORY-7](LLMEMORY-7/SPEC.md)).
 
 ## Conformance
 
@@ -72,6 +72,7 @@ An event and an expectation have `at`, the seconds from the start of the case. A
 | Event | What is done |
 |---|---|
 | `read`, `show` | the notes are opened by id, or shown in the answer to a search, under the label `session` when it is given. With `recorded` false the caller asks for it not to be recorded |
+| `ask`, `relate` | the text is searched for, or asked for what it is related to, under the label `session` when it is given. With `recorded` false the caller asks for it not to be recorded |
 | `propose` | a proposal for the pair, with `confidence` and `provenance` when given |
 | `withdraw` | the proposals of this provenance are withdrawn |
 | `assert` | a link of `kind` is made from the first note to the second. A `reference` is made by the first note's text, and a `sibling` is put there as a split would have left it |
@@ -94,15 +95,17 @@ An event with `refused` true is one that must be refused, and changes no note, l
 |---|---|
 | `pair` | `weight`: what the two notes are to each other |
 | `from`, `hops`, and `limit` and `kind` when given | `answer`: the notes a walk from those notes finds, each with its `activation`. `limit` is 10 when not given |
-| `text`, and `limit` when given | `matches`: the notes the text matches. `limit` is 10 when not given |
-| `related` | `matches` and `answer`: what the text is related to |
+| `text`, and `limit` and `session` when given | `matches`: the notes the text matches. `limit` is 10 when not given |
+| `related`, and `session` when given | `matches` and `answer`: what the text is related to |
 | `take`, with `session` when given | `given`: the notes given when operations of these names are applied under the label. Each operation gives its name alone, so all are refused. What is given here counts as given for the expectations after it |
 | `governs` | `governing`: the notes that govern the action, asked for by its name, or `refused` true when the question must be refused |
 | `known`, always true | `notes`: the ids of all the notes there are |
 | `note` | `says`: what the note is known to say, for each key given, `null` being that it says nothing there. Names of a list may be in any order |
 | `open` | `says`: what the note says when it is opened, its text under `text`, or `refused` true when there is no such note |
-| `near`, and `limit` when given | `neighbors`: the notes near this one, each with its `score`, or `refused` true when the question must be refused. `limit` is 10 when not given |
-| `linked`, with `limit` and `count` | `matches` and `answer`: a search for the text that asks for `limit` matches and `count` linked notes beside them |
+| `near`, and `limit` and `session` when given | `neighbors`: the notes near this one, each with its `score`, or `refused` true when the question must be refused. `limit` is 10 when not given |
+| `linked`, with `limit` and `count`, and `session` when given | `matches` and `answer`: a search for the text that asks for `limit` matches and `count` linked notes beside them |
+
+An expectation that asks about a text or a note asks under the label `session` when it is given, and is not recorded.
 
 A number is met when it is within 1e-9 of the one expected.
 

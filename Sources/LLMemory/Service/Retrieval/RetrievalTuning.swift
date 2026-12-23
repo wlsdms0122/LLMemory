@@ -27,11 +27,11 @@ struct RetrievalTuning: Sendable {
     // How much a sibling link is discounted against a deliberate one.
     let siblingDiscount: Double
 
-    // Minutes of session history that prime the tag rerank.
-    let primingWindowMin: Int
+    // How long a query stays the one before the next.
+    let primingWindowSec: Int
 
-    // How strongly the primed tags pull a hit up the ranking.
-    let primingAlpha: Double
+    // What a stem of the query before counts for against one of this.
+    let primingWeight: Double
 
     // MARK: - Initializer
     init(
@@ -39,15 +39,15 @@ struct RetrievalTuning: Sendable {
         expandHops: Int,
         plasticity: LinkPlasticity,
         siblingDiscount: Double,
-        primingWindowMin: Int,
-        primingAlpha: Double
+        primingWindowSec: Int,
+        primingWeight: Double
     ) {
         self.similarLimit = similarLimit
         self.expandHops = expandHops
         self.plasticity = plasticity
         self.siblingDiscount = siblingDiscount
-        self.primingWindowMin = primingWindowMin
-        self.primingAlpha = primingAlpha
+        self.primingWindowSec = primingWindowSec
+        self.primingWeight = primingWeight
     }
 
     // MARK: - Public

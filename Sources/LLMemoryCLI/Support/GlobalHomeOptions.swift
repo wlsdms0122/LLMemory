@@ -27,7 +27,7 @@ struct GlobalHomeOptions: ParsableArguments {
     @Option(
         name: .long,
         help: ArgumentHelp(
-            "Session id for priming/event trace.",
+            "The session this call belongs to, for the event trace and priming.",
             discussion: """
                 Overrides MEMORY_SESSION_ID env. Stable across calls within \
                 the same conversation/thread. Owner is normally the runtime \

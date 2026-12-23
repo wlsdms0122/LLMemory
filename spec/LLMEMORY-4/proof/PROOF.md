@@ -27,7 +27,7 @@ A merge and a split can add: merging a stale note into one that is not, or split
 
 ## 4. Giving changes nothing decided elsewhere
 
-[LLMEMORY-1](../../LLMEMORY-1/SPEC.md) works a weight out from links, parameters, and the events of activity windows. [LLMEMORY-2](../../LLMEMORY-2/SPEC.md) and [LLMEMORY-3](../../LLMEMORY-3/SPEC.md) work their answers out from weights, notes, terms, and parameters. A giving is by its rule no event, and it makes no link and sets no parameter, so none of these is a function of it. Two brains that differ only in what notes name and in what was given therefore have the same weights and the same answers, as long as their users do the same.
+[LLMEMORY-1](../../LLMEMORY-1/SPEC.md) works a weight out from links, parameters, and the events of activity windows. [LLMEMORY-2](../../LLMEMORY-2/SPEC.md) and [LLMEMORY-3](../../LLMEMORY-3/SPEC.md) work their answers out from weights, notes, terms, and parameters, and [LLMEMORY-7](../../LLMEMORY-7/SPEC.md) orders them by what a session asked before. A giving is by its rule no event and no query, and it makes no link and sets no parameter, so none of these is a function of it. Two brains that differ only in what notes name and in what was given therefore have the same weights and the same answers, as long as their users do the same.
 
 That last assumption is not idle. The purpose is that a user who is given a note opens it, and an opening is an event. What is ruled out is that LLMemory's own giving feeds what it learns. ∎
 

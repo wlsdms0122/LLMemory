@@ -17,6 +17,8 @@ struct ConformanceCase: Decodable, Sendable, CustomTestStringConvertible {
         let session: String?
         let read: [String]?
         let show: [String]?
+        let ask: String?
+        let relate: String?
         let propose: [String]?
         let confidence: Double?
         let provenance: String?

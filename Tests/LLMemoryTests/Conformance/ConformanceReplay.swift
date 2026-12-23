@@ -81,6 +81,20 @@ struct ConformanceReplay {
             if !found.isEmpty { try record(.get, found.map(\.id), event, db, at: now) }
         }
         if let ids = event.show, event.recorded != false { try record(.search, ids, event, db, at: now) }
+        if event.recorded != false {
+            if let text = event.ask {
+                let asked = try home.retrievalService
+                    .search(db, query: text, sessionId: SessionId(event.session), at: now)
+                
+                try record(asked.record, db, at: now)
+            }
+            if let text = event.relate {
+                let asked = try home.retrievalService
+                    .related(db, text: text, kind: nil, sessionId: SessionId(event.session), includeBodies: false, at: now)
+                
+                try record(asked.record, db, at: now)
+            }
+        }
         if event.upkeep == true { try takeUp(db, at: now) }
         if let pair = event.propose {
             var operation: [String: Any] = ["op": "propose_link", "src": pair[0], "dst": pair[1], "kind": "assoc"]
@@ -262,6 +276,12 @@ struct ConformanceReplay {
             ts: now
         )
             .execute(db)
+    }
+    
+    private func record(_ record: RetrievalRecord, _ db: StoreTransaction, at now: Int) throws {
+        let degraded = try RetrievalRecorder(learner: LinkLearner(home.brain)).record(db, record, at: now)
+        
+        #expect(degraded.isEmpty)
     }
     
     private func takeUp(_ db: StoreTransaction, at now: Int) throws {

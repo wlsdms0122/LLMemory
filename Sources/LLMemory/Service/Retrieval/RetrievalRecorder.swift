@@ -15,8 +15,11 @@ struct RetrievalRecorder: Sendable {
     
     // MARK: - Initializer
     // MARK: - Public
-    func record(_ db: StoreTransaction, _ record: RetrievalRecord) throws -> [String] {
-        let now = Int(Date().timeIntervalSince1970)
+    func record(
+        _ db: StoreTransaction,
+        _ record: RetrievalRecord,
+        at now: Int = Int(Date().timeIntervalSince1970)
+    ) throws -> [String] {
         var degraded: [String] = []
         
         func attempt(_ name: String, _ body: () throws -> Void) {

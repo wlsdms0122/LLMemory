@@ -8,7 +8,7 @@ A text finds notes by the words the two share. This spec decides which words of 
 
 ## Motivation
 
-[LLMEMORY-2](../LLMEMORY-2/SPEC.md) starts from the notes a text matched, in the order of the match. What a text matches is worked out from an index that only LLMemory holds, so only LLMemory can decide it.
+[LLMEMORY-2](../LLMEMORY-2/SPEC.md) starts from the notes a text matched, the best first. What a text matches is worked out from an index that only LLMemory holds, so only LLMemory can decide it.
 
 Suppose a word is met only by the very same word. Korean writes a particle or an ending onto the end of a word, so `가중치가`, `가중치를` and `가중치` are three words, and a text that asks with one does not find a note that writes only another. A user cannot mend this from outside. The one who asks does not know which form the note wrote, and the one who wrote the note cannot write every form.
 
@@ -73,7 +73,7 @@ where f is how often p occurs in e, |e| is how many words e has, avg is the mean
 
 A note scores what its best entry scores, rounded to the nearest number of nine decimal places, a half going up. The notes that match are ordered by the greater score, and between equals by the id that comes first by code point. An answer of at most k notes is the first k, where k is a whole number not less than 0. Asking for fewer is refused.
 
-An answer may be made from another order, which what the session has been reading gives. That order is not decided here.
+What a session asked just before has a part in the order in which it is answered, and [LLMEMORY-7](../LLMEMORY-7/SPEC.md#the-order-of-an-answer) decides which. Without it that order is this one.
 
 A note that is [away](../LLMEMORY-1/SPEC.md#notes-that-are-away) is no note: it has no entry, so it is counted in nothing here.
 
@@ -96,8 +96,9 @@ A note that is [away](../LLMEMORY-1/SPEC.md#notes-that-are-away) is no note: it 
 ## Interactions
 
 - [LLMEMORY-1](../LLMEMORY-1/SPEC.md) decides when a note is away, and keeps its terms until it is back or an operation ends it.
-- [LLMEMORY-2](../LLMEMORY-2/SPEC.md) starts its walk from the notes this spec finds, in this order.
+- [LLMEMORY-2](../LLMEMORY-2/SPEC.md) starts its walk from the notes this spec finds, in the order that LLMEMORY-7 gives them.
 - [LLMEMORY-6](../LLMEMORY-6/SPEC.md) takes a note's own title and text as a text, and the notes it matches as near to it by their words.
+- [LLMEMORY-7](../LLMEMORY-7/SPEC.md) adds what an entry scores for the query before.
 
 ## Alternatives considered
 

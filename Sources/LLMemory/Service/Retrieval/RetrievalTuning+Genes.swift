@@ -18,8 +18,8 @@ extension RetrievalTuning {
             expandHops: genes.int("related.expand_hops"),
             plasticity: LinkPlasticity(genes),
             siblingDiscount: genes.double("links.sibling_rank_weight"),
-            primingWindowMin: genes.int("priming.window_min"),
-            primingAlpha: genes.double("priming.alpha")
+            primingWindowSec: genes.int("activation.window_gap_sec"),
+            primingWeight: genes.double("priming.weight")
         )
     }
 }

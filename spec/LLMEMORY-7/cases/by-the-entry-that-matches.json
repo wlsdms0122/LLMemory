@@ -1,0 +1,83 @@
+{
+  "note": "What the query before finds in another section of a note does not count.",
+  "notes": [
+    {
+      "id": "m-link",
+      "title": "x y",
+      "summary": "s",
+      "text": "## A\ndefault one\n## B\nwalk two\n"
+    },
+    {
+      "id": "a-font",
+      "title": "x y",
+      "summary": "s",
+      "text": "## A\ndefault one\n## B\nsize two\n"
+    },
+    {
+      "id": "z0",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it 0\n"
+    },
+    {
+      "id": "z1",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it 1\n"
+    },
+    {
+      "id": "z2",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it 2\n"
+    },
+    {
+      "id": "z3",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it 3\n"
+    },
+    {
+      "id": "z4",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it 4\n"
+    },
+    {
+      "id": "z5",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it 5\n"
+    },
+    {
+      "id": "z6",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it 6\n"
+    },
+    {
+      "id": "z7",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it 7\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "ask": "walk",
+      "session": "s"
+    }
+  ],
+  "expect": [
+    {
+      "at": 1,
+      "text": "default",
+      "session": "s",
+      "matches": [
+        "a-font",
+        "m-link"
+      ]
+    }
+  ]
+}
