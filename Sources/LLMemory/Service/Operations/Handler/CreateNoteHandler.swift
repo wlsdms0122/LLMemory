@@ -33,6 +33,7 @@ struct CreateNoteHandler: OperationHandling {
     private let bookkeeper = NoteWriteBookkeeper()
     
     private let frontmatter = Frontmatter()
+    private let noteIndexer = NoteIndexer()
     
     // MARK: - Initializer
     // MARK: - Public
@@ -139,8 +140,8 @@ struct CreateNoteHandler: OperationHandling {
         try composer.mergeFields(&doc, schema.undeclaredFields(in: op))
         try (frontmatter.dump(doc) + body).write(to: path, atomically: true, encoding: .utf8)
         
-        try ReindexNoteFileOperation(noteId: try context.brain.requireNoteId(of: path), path: path).execute(db)
-        try StampNoteLifecycleOperation(nid: noteId, file: context.brain.layout.file(forId: noteId), now: now, isNew: true).execute(db)
+        try noteIndexer.reindex(db, context.brain, file: path)
+        try StampNoteLifecycleOperation(noteId: noteId, now: now, isNew: true).execute(db)
         try RecordNoteLifecycleEventOperation(nid: noteId,
         kind: "created",
         reason: op["rationale"] as? String,

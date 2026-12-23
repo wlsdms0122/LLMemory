@@ -8,39 +8,27 @@
 import Foundation
 import SQLite
 
+/// Records what a note cites, and links it both ways to whatever those markers address: the notes it cites, and the
+/// notes that already cited it.
 struct RefreshReferenceLinksOperation: StoreOperation {
     // MARK: - Property
-    typealias Parameter = (String, String, Int)
+    typealias Parameter = (String, Set<String>, Int)
     let nid: String
-    let body: String
+    let markers: Set<String>
     let now: Int
 
     // MARK: - Initializer
-    init(nid: String, body: String, now: Int) {
+    init(nid: String, markers: Set<String>, now: Int) {
         self.nid = nid
-        self.body = body
+        self.markers = markers
         self.now = now
     }
 
     // MARK: - Public
     func execute(_ db: Database) throws {
-        let nsBody = body as NSString
-        let range = NSRange(location: 0, length: nsBody.length)
-        var candidates = Set<String>()
-
-        for regex in [NoteFile.backtickIdRegex, NoteFile.wikilinkRegex] {
-            regex.enumerateMatches(in: body, range: range) { match, _, _ in
-                guard let match else { return }
-
-                candidates.insert(nsBody.substring(with: match.range(at: 1)))
-            }
-        }
-
-        candidates.remove(nid)
-
         try db.execute(sql: "DELETE FROM note_ref_markers WHERE src = ?", arguments: [nid])
 
-        for marker in candidates.sorted() {
+        for marker in markers.sorted() {
             try db.execute(sql: """
                 INSERT INTO note_ref_markers (src, marker, created_at) VALUES (?, ?, ?)
                 """, arguments: [nid, marker, now])

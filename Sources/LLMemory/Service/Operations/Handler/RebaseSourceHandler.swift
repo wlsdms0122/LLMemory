@@ -48,11 +48,11 @@ struct RebaseSourceHandler: OperationHandling {
         let now = context.now
         let noteId = op["id"] as! String
         
-        try RebaseNoteSourceOperation(
+        try SourceBaseline().rebase(
+            db,
             noteId: noteId,
-            paths: try SourceVerifier().declaredPaths(db, context.brain, noteId: noteId),
-            now: now
-        ).execute(db)
+            paths: try SourceVerifier().declaredPaths(db, context.brain, noteId: noteId)
+        )
         try RecordNoteLifecycleEventOperation(nid: noteId,
         kind: "source_rebased",
         reason: op["reason"] as? String,

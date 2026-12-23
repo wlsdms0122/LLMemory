@@ -21,6 +21,7 @@ struct InvalidateHandler: OperationHandling {
     private let noteExistence = NoteExistence()
     
     private let frontmatter = Frontmatter()
+    private let noteIndexer = NoteIndexer()
     
     // MARK: - Initializer
     // MARK: - Public
@@ -65,7 +66,7 @@ struct InvalidateHandler: OperationHandling {
         }
         
         try (frontmatter.dump(doc) + body).write(to: path, atomically: true, encoding: .utf8)
-        try ReindexNoteFileOperation(noteId: try context.brain.requireNoteId(of: path), path: path).execute(db)
+        try noteIndexer.reindex(db, context.brain, file: path)
         try SetNoteStaleOperation(nid: noteId, stale: true).execute(db)
         try RecordNoteLifecycleEventOperation(nid: noteId,
         kind: "invalidated",

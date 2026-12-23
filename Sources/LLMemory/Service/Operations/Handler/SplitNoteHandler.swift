@@ -26,6 +26,8 @@ struct SplitNoteHandler: OperationHandling {
     private let sectionEdit = SectionEdit()
     
     private let frontmatter = Frontmatter()
+    private let noteIndexer = NoteIndexer()
+    private let splitRouter = SplitRouter()
     
     
     // MARK: - Initializer
@@ -218,9 +220,9 @@ struct SplitNoteHandler: OperationHandling {
                 atomically: true,
                 encoding: .utf8
             )
-            try ReindexNoteFileOperation(noteId: try context.brain.requireNoteId(of: childPath), path: childPath).execute(db)
+            try noteIndexer.reindex(db, context.brain, file: childPath)
             try InheritSourceObservationOperation(from: fromId, to: childId).execute(db)
-            try StampNoteLifecycleOperation(nid: childId, file: context.brain.layout.file(forId: childId), now: now, isNew: true).execute(db)
+            try StampNoteLifecycleOperation(noteId: childId, now: now, isNew: true).execute(db)
             
             written.append(childPath)
             newIds.append(childId)
@@ -244,8 +246,8 @@ struct SplitNoteHandler: OperationHandling {
                 atomically: true,
                 encoding: .utf8
             )
-            try ReindexNoteFileOperation(noteId: try context.brain.requireNoteId(of: srcPath), path: srcPath).execute(db)
-            try StampNoteLifecycleOperation(nid: fromId, file: context.brain.layout.file(forId: fromId), now: now, isNew: false).execute(db)
+            try noteIndexer.reindex(db, context.brain, file: srcPath)
+            try StampNoteLifecycleOperation(noteId: fromId, now: now, isNew: false).execute(db)
         } else {
             _ = try FlagInboundReferrersOperation(
                 targetId: fromId,
@@ -289,7 +291,7 @@ struct SplitNoteHandler: OperationHandling {
                 // like a learned one — the reading that neither rebuilds it
                 // from a source it has no reader for nor throws it away.
                 let policy = LinkKind(rawValue: edge.kind)
-                    .map { kind in NoteArtifactPolicy.splitPolicy(for: kind) }
+                    .map { kind in SplitPolicy(kind) }
 
                 switch policy ?? .autoRedistribute {
                 case .rebuild, .drop:
@@ -482,7 +484,7 @@ struct SplitNoteHandler: OperationHandling {
         fromId: String,
         routing: [String: [String]]
     ) throws -> [RouteArtifact] {
-        try FetchSplitRouteTargetsOperation(noteId: fromId).execute(db).filter { artifact in
+        try splitRouter.artifacts(db, of: fromId).filter { artifact in
             routing[routeArtifactKey(artifact)] == nil
         }
     }

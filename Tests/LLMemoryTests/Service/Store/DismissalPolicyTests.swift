@@ -134,7 +134,7 @@ struct DismissalsTests {
         
         // When
         let targets = try home.read { database in
-            try FetchSplitRouteTargetsOperation(noteId: "big-6").execute(database)
+            try SplitRouter().artifacts(StoreTransaction(database), of: "big-6")
         }
         
         // Then

@@ -28,6 +28,7 @@ struct MergeNotesHandler: OperationHandling {
     private let sourceInput = NoteSourceInput()
     
     private let frontmatter = Frontmatter()
+    private let noteIndexer = NoteIndexer()
     
     
     // MARK: - Initializer
@@ -118,8 +119,8 @@ struct MergeNotesHandler: OperationHandling {
             atomically: true,
             encoding: .utf8
         )
-        try ReindexNoteFileOperation(noteId: try context.brain.requireNoteId(of: intoPath), path: intoPath).execute(db)
-        try StampNoteLifecycleOperation(nid: intoId, file: context.brain.layout.file(forId: intoId), now: now, isNew: false).execute(db)
+        try noteIndexer.reindex(db, context.brain, file: intoPath)
+        try StampNoteLifecycleOperation(noteId: intoId, now: now, isNew: false).execute(db)
         
         for fromId in fromIds {
             _ = try FlagInboundReferrersOperation(

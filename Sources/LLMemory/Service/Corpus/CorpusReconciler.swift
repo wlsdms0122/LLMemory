@@ -15,6 +15,7 @@ import Foundation
 struct CorpusReconciler {
     // MARK: - Property
     private let noteFile = NoteFile()
+    private let noteIndexer = NoteIndexer()
 
     // MARK: - Initializer
     // MARK: - Public
@@ -80,12 +81,13 @@ struct CorpusReconciler {
                 continue
             }
 
-            try ReindexNoteFTSOperation(
+            try noteIndexer.indexText(
+                db,
                 noteId: noteId,
                 title: header.title,
                 summary: header.summary ?? "",
                 body: body
-            ).execute(db)
+            )
             refilled += 1
         }
 

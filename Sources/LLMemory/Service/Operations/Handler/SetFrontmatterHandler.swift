@@ -23,6 +23,7 @@ struct SetFrontmatterHandler: OperationHandling {
     private let bookkeeper = NoteWriteBookkeeper()
     
     private let frontmatter = Frontmatter()
+    private let noteIndexer = NoteIndexer()
     
     private let noteFile = NoteFile()
     
@@ -89,11 +90,11 @@ struct SetFrontmatterHandler: OperationHandling {
         
         try composer.mergeFields(&doc, fields)
         try (frontmatter.dump(doc) + body).write(to: path, atomically: true, encoding: .utf8)
-        try ReindexNoteFileOperation(noteId: try context.brain.requireNoteId(of: path), path: path).execute(db)
+        try noteIndexer.reindex(db, context.brain, file: path)
         
         let now = context.now
         
-        try StampNoteLifecycleOperation(nid: noteId, file: context.brain.layout.file(forId: noteId), now: now, isNew: false).execute(db)
+        try StampNoteLifecycleOperation(noteId: noteId, now: now, isNew: false).execute(db)
         
         let keys = fields.keys.sorted().joined(separator: ",")
         

@@ -225,11 +225,7 @@ extension BrainHome {
 
     func reindexFile(at file: URL) throws {
         try write { database in
-            _ = try ReindexNoteFileOperation(
-                noteId: try brain.requireNoteId(of: file),
-                path: file
-            )
-                .execute(database)
+            _ = try NoteIndexer().reindex(StoreTransaction(database), brain, file: file)
         }
     }
 

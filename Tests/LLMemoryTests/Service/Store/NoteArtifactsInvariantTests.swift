@@ -51,14 +51,14 @@ struct NoteArtifactsInvariantTests {
         
         // Then
         for table in cascade where table != "note_links" {
-            #expect(NoteArtifactPolicy.tableSplitPolicy[table] != nil,
-                "cascade table '\(table)' has no SplitPolicy — classify it in NoteArtifactPolicy.tableSplitPolicy")
+            #expect(SplitPolicy.byTable[table] != nil,
+                "cascade table '\(table)' has no SplitPolicy — classify it in SplitPolicy.byTable")
         }
         
-        for (table, _) in NoteArtifactPolicy.tableSplitPolicy {
-            #expect(cascade.contains(table), "tableSplitPolicy '\(table)' is not a real cascade table")
+        for (table, _) in SplitPolicy.byTable {
+            #expect(cascade.contains(table), "SplitPolicy.byTable '\(table)' is not a real cascade table")
             #expect(table != "note_links",
-                "note_links is classified by kind (NoteArtifactPolicy.splitPolicy), not as a table")
+                "note_links is classified by kind (SplitPolicy.init), not as a table")
         }
     }
     

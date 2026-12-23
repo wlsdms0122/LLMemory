@@ -21,6 +21,7 @@ struct RestoreHandler: OperationHandling {
     private let noteExistence = NoteExistence()
     
     private let frontmatter = Frontmatter()
+    private let noteIndexer = NoteIndexer()
     
     // MARK: - Initializer
     // MARK: - Public
@@ -75,7 +76,7 @@ struct RestoreHandler: OperationHandling {
             encoding: .utf8
         )
         try FileManager.default.removeItem(at: trashFile)
-        try ReindexNoteFileOperation(noteId: try context.brain.requireNoteId(of: destination), path: destination).execute(db)
+        try noteIndexer.reindex(db, context.brain, file: destination)
         try TouchNoteUsageOperation(noteId: noteId, now: now).execute(db)
         try RecordNoteLifecycleEventOperation(nid: noteId,
         kind: "restored",

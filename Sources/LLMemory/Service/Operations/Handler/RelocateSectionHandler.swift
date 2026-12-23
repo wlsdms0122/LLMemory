@@ -26,6 +26,7 @@ struct RelocateSectionHandler: OperationHandling {
     private let sectionEdit = SectionEdit()
     
     private let frontmatter = Frontmatter()
+    private let noteIndexer = NoteIndexer()
     
     // MARK: - Initializer
     // MARK: - Public
@@ -143,13 +144,13 @@ struct RelocateSectionHandler: OperationHandling {
             atomically: true,
             encoding: .utf8
         )
-        try ReindexNoteFileOperation(noteId: try context.brain.requireNoteId(of: srcPath), path: srcPath).execute(db)
-        try ReindexNoteFileOperation(noteId: try context.brain.requireNoteId(of: dstPath), path: dstPath).execute(db)
+        try noteIndexer.reindex(db, context.brain, file: srcPath)
+        try noteIndexer.reindex(db, context.brain, file: dstPath)
         
         let now = context.now
         
-        try StampNoteLifecycleOperation(nid: fromId, file: context.brain.layout.file(forId: fromId), now: now, isNew: false).execute(db)
-        try StampNoteLifecycleOperation(nid: toId, file: context.brain.layout.file(forId: toId), now: now, isNew: false).execute(db)
+        try StampNoteLifecycleOperation(noteId: fromId, now: now, isNew: false).execute(db)
+        try StampNoteLifecycleOperation(noteId: toId, now: now, isNew: false).execute(db)
         try bookkeeper.recordEdit(
             db,
             nid: fromId,

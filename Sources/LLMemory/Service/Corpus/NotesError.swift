@@ -11,6 +11,7 @@ enum NotesError: Error, CustomStringConvertible {
     case notUnderBrainRoot(String)
     case notALiveNote(path: String, reason: String)
     case unknownIds([String])
+    case invalidPriority(String)
     case trashUnreadable(nid: String, files: [String], matched: Bool)
     
     var description: String {
@@ -23,6 +24,9 @@ enum NotesError: Error, CustomStringConvertible {
         
         case .unknownIds(let ids):
             return "unknown id: \(ids.joined(separator: ", "))"
+        
+        case .invalidPriority(let priority):
+            return "invalid priority: \(priority)"
         
         case .trashUnreadable(let nid, let files, let matched):
             let why = matched

@@ -21,6 +21,7 @@ struct MigrateNoteHandler: OperationHandling {
     private let noteExistence = NoteExistence()
     
     private let frontmatter = Frontmatter()
+    private let noteIndexer = NoteIndexer()
     
     private let citationRewriter = CitationRewriter()
     
@@ -88,7 +89,7 @@ struct MigrateNoteHandler: OperationHandling {
             ? try FetchNoteEntityHitsOperation(noteId: targetId).execute(db)
             : []
         
-        try ReindexNoteFileOperation(noteId: try context.brain.requireNoteId(of: newPath), path: newPath).execute(db)
+        try noteIndexer.reindex(db, context.brain, file: newPath)
         
         var rewritten: [String] = []
         
@@ -109,7 +110,7 @@ struct MigrateNoteHandler: OperationHandling {
             rewritten = try citationRewriter.rewrite(db, context.brain, from: targetId, to: newId)
         }
         
-        try StampNoteLifecycleOperation(nid: newId, file: context.brain.layout.file(forId: newId), now: now, isNew: false).execute(db)
+        try StampNoteLifecycleOperation(noteId: newId, now: now, isNew: false).execute(db)
         
         let citations = rewritten.isEmpty
             ? ""

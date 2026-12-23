@@ -27,6 +27,7 @@ struct PatchSectionHandler: OperationHandling {
     private let sectionEdit = SectionEdit()
     
     private let frontmatter = Frontmatter()
+    private let noteIndexer = NoteIndexer()
     
     // MARK: - Initializer
     // MARK: - Public
@@ -118,11 +119,11 @@ struct PatchSectionHandler: OperationHandling {
         )
         
         try (frontmatter.dump(doc) + newBody).write(to: path, atomically: true, encoding: .utf8)
-        try ReindexNoteFileOperation(noteId: try context.brain.requireNoteId(of: path), path: path).execute(db)
+        try noteIndexer.reindex(db, context.brain, file: path)
         
         let now = context.now
         
-        try StampNoteLifecycleOperation(nid: noteId, file: context.brain.layout.file(forId: noteId), now: now, isNew: false).execute(db)
+        try StampNoteLifecycleOperation(noteId: noteId, now: now, isNew: false).execute(db)
         try bookkeeper.recordEdit(
             db,
             nid: noteId,

@@ -18,6 +18,7 @@ struct SourceVerifier {
     // MARK: - Property
     private let noteFile = NoteFile()
     private let fingerprint = SourceFingerprint()
+    private let baseline = SourceBaseline()
 
     // MARK: - Initializer
     // MARK: - Public
@@ -38,10 +39,8 @@ struct SourceVerifier {
     // access to it is the finding.
     func verifyAll(
         _ db: StoreTransaction,
-        _ brain: BrainContext,
-        now: Int? = nil
+        _ brain: BrainContext
     ) throws -> SourceVerifyResult {
-        let timestamp = now ?? Int(Date().timeIntervalSince1970)
         let tracked = try FetchSourceTrackingOperation().execute(db)
         var result = SourceVerifyResult(
             total: tracked.count,
@@ -72,7 +71,7 @@ struct SourceVerifier {
             }
 
             if fingerprint.computeDeclHash(declared) != tracking.declHash {
-                try RebaseNoteSourceOperation(noteId: noteId, paths: declared, now: timestamp).execute(db)
+                try baseline.rebase(db, noteId: noteId, paths: declared)
                 result.rechecked += 1
 
                 if tracking.stale { result.recovered += 1 }

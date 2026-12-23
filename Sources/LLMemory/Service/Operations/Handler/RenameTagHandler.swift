@@ -20,6 +20,7 @@ struct RenameTagHandler: OperationHandling {
     )
     
     private let frontmatter = Frontmatter()
+    private let noteIndexer = NoteIndexer()
     
     // MARK: - Initializer
     // MARK: - Public
@@ -111,7 +112,7 @@ struct RenameTagHandler: OperationHandling {
         for noteId in affectedIds {
             guard let path = try context.brain.notePath(db, noteId) else { continue }
             
-            try ReindexNoteFileOperation(noteId: try context.brain.requireNoteId(of: path), path: path).execute(db)
+            try noteIndexer.reindex(db, context.brain, file: path)
         }
         
         if addAlias {

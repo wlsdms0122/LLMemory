@@ -408,7 +408,7 @@ struct TemplateTests {
         
         try (text + "# C\nguidance C.\n").write(to: templateFile, atomically: true, encoding: .utf8)
         
-        _ = try queue.write { db in try ReindexNoteFileOperation(noteId: try home.brain.requireNoteId(of: templateFile), path: templateFile).execute(db) }
+        _ = try queue.write { db in try NoteIndexer().reindex(StoreTransaction(db), home.brain, file: templateFile) }
         
         let result = OperationsEngine.apply(home.storage, home.brain, ["ops": [[
             "op": "delete_note", "id": "doc-d", "reason": "drift cleanup"

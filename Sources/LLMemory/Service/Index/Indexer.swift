@@ -63,6 +63,7 @@ public struct Indexer: Sendable {
     }
 
     // MARK: - Property
+    private let noteIndexer = NoteIndexer()
     private let frontmatter = Frontmatter()
 
     private let noteFile = NoteFile()
@@ -172,11 +173,7 @@ public struct Indexer: Sendable {
             }
 
             let attempt = try db.savepoint {
-                let noteId = try ReindexNoteFileOperation(
-                    noteId: try brain.requireNoteId(of: path),
-                    path: path
-                )
-                    .execute(db)
+                let noteId = try noteIndexer.reindex(db, brain, file: path)
 
                 return (noteId: noteId, relativePath: brain.layout.relative(of: path) ?? path.path)
             }
@@ -235,15 +232,15 @@ public struct Indexer: Sendable {
                 return
             }
 
-            try UpsertNoteOperation(
-                noteId: try brain.requireNoteId(of: note.file),
+            try noteIndexer.index(
+                db,
+                brain,
                 file: note.file,
-                fields: note.fields,
+                document: note.fields,
                 body: note.body,
-                raw: note.raw,
+                text: note.raw,
                 now: now
             )
-                .execute(db)
             changed += 1
         }
 

@@ -191,7 +191,7 @@ public struct ConsolidateService: ConsolidateServiceable {
 
         let eventsCompacted = try CompactOldEventsOperation(now: now, retentionSec: retentionSec).execute(db).compacted
         let tagSummary = try FetchTagReportOperation().execute(db)
-        let sourceVerify = try SourceVerifier().verifyAll(db, brain, now: now)
+        let sourceVerify = try SourceVerifier().verifyAll(db, brain)
 
         let prunedTags = try PruneUnusedVocabTagsOperation().execute(db)
         let prunedRippleFlags = try PruneResolvedRippleFlagsOperation(now: now).execute(db)
