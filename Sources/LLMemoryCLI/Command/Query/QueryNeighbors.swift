@@ -56,8 +56,6 @@ struct QueryNeighbors: AsyncParsableCommand {
     // MARK: - Initializer
     // MARK: - Public
     func run() async throws {
-        guard k >= 0 else { throw ValidationError("--k must not be negative") }
-        
         let brain = try await Brain.open(home: global.home, recordsUse: recording.recordsUse)
         
         let scores = try await brain.query.neighbors(
