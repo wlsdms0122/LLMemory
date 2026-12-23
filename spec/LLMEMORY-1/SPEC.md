@@ -172,6 +172,24 @@ In a split the caller may say of an `assoc` link which of the notes made it goes
 
 A new note has the links its text asserts and no learned link.
 
+### Notes that are away
+
+A note whose file is gone when the notes are [read from their files](../LLMEMORY-5/SPEC.md#when-files-are-read) is **away**, and is no note until a reading finds a file at its place again. It is then the note it was. While it is away, what LLMemory holds of it that no file says is kept under its id:
+
+| Of a note that is away | What becomes of it |
+|---|---|
+| its `reference` links, both ways | go. They are again as the texts cite when it is a note again |
+| its other links | are kept, and are no links while either of their notes is away: they weigh nothing, no answer shows them and nothing is refused for them. Time halves a strength and forgets it as it does any other |
+| its [retrieval terms](../LLMEMORY-3/SPEC.md), and what else is recorded of it | is kept and shown nowhere |
+
+A change made while a note is away does to a link that is kept what it does to any other: the tables above, a withdrawal by provenance and a change of a parameter reach it. In a split, an `assoc` link with a note that is away, of which the caller says nothing, is divided like a `cooccur` link whether or not a keeps some of its text.
+
+An operation names a note that is away only to end it, by deleting it or by merging it into another, and only while no file is at its place. What is kept of it then goes, or goes over, by the tables above. An operation that makes a note, or gives a note another id, under the id of a note that is away makes another note than that one: what is kept of the one that is away goes first.
+
+**Note.** A file can be away without anybody having decided so: another branch of a repository is checked out, or a folder is synced. Deleting is an operation, and says what was meant.
+
+**Note.** A note that was away weighs with every other what it would have weighed had it stayed, but for what was read or changed of it meanwhile, and a learned link of one that never comes back is forgotten like any that is not used ([proof](proof/PROOF.md#10-being-away-changes-nothing-that-was-learned)). With the defaults one window of two notes is forgotten after 41 days. An asserted link and a retrieval term have no such end, and are kept until the note is deleted.
+
 ## Interactions
 
 This is the first spec, so there is nothing yet for it to meet.
@@ -183,6 +201,9 @@ This is the first spec, so there is nothing yet for it to meet.
 - **A clock that counts windows and not days.** A brain left alone would forget nothing, which suits structure following use. It needs a count kept beside the time of every event, and on the record the defaults were chosen by it did no better.
 - **Links from shared tags when a note is made.** Shared tags say what two notes are about and not that they were needed together, and they can be worked out at any time from the notes, so storing them as something learned would keep one fact in two places.
 - **Strengthening a proposal by a factor.** A factor leaves a strength of 0 at 0 and makes the gain depend on the order the evidence came in. Adding does neither, and keeps what reading gave apart from what was proposed.
+- **Taking a note whose file is gone for deleted.** What is learned would then depend on whether a reading happened to be done while the file was away, which is not use, and no file gives it back.
+- **Keeping what was learned of a note that is away for a set time.** The forget floor already ends every learned link by how strong it was, so a time of its own would be a second rule for one thing.
+- **Showing that something is linked to a note that is away.** There is nothing to open, so the answer would cost its reader a line and lead nowhere.
 - **A cap in place of the exponential.** Once a sum reaches its cap, more evidence changes nothing, and pairs of very different use weigh the same.
 
 ## Notes
@@ -191,6 +212,6 @@ This is the first spec, so there is nothing yet for it to meet.
 
 **Note.** Forgetting has a cost that repeats. A pair that is only ever read among sixty notes or more, in one window at a time, gains less than the forget floor each time and is never linked, though without that floor reading it among sixty twice a day would come to weigh 0.65 ([proof](proof/PROOF.md#8-what-the-forget-floor-costs)).
 
-**Note.** Four things here have no case: reading a note in part or by its contents opens it as reading it whole does, a reading of the notes from their files takes up what closed before it, a new note has no learned link, and an answer counts what closed before it though nothing took it up. An implementation holds these by tests of its own. So it does that an unrecorded retrieval leaves nothing, of which the case not-recorded holds only what follows for the weights.
+**Note.** Five things here have no case: reading a note in part or by its contents opens it as reading it whole does, a new note has no learned link, an answer counts what closed before it though nothing took it up, a note made under the id of one that is away has nothing that was kept of that, and what else is recorded of a note that is away is shown nowhere and is there when it is back. An implementation holds these by tests of its own. So it does that an unrecorded retrieval leaves nothing, of which the case not-recorded holds only what follows for the weights.
 
 **Note.** A new note has no learned link until it has been read beside another. Until then only its words, its tags and its citations lead to it.

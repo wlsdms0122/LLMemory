@@ -1,0 +1,64 @@
+{
+  "note": "What a note cites when it is back is what its text cites then.",
+  "events": [
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "b"
+      ],
+      "kind": "reference"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "c"
+      ],
+      "kind": "reference"
+    },
+    {
+      "at": 1,
+      "remove": "cortex/a.md"
+    },
+    {
+      "at": 1,
+      "reading": true
+    },
+    {
+      "at": 2,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: a\npriority: lazy\ntags: [tech]\nsummary: a\n---\n\n[[b]]\n"
+    },
+    {
+      "at": 2,
+      "reading": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 1,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0
+    },
+    {
+      "at": 2,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 1
+    },
+    {
+      "at": 2,
+      "pair": [
+        "a",
+        "c"
+      ],
+      "weight": 0
+    }
+  ]
+}

@@ -111,13 +111,13 @@ What is left is what the file says. So every file at a place says what one note 
 
 LLMemory knows notes as their files were when they were last read. They are read when a reading is asked for, and when a brain is made or brought up to a new version.
 
-After a reading of all the files, the notes are those whose files are there, and each is what its file says. A note that was there before and is there still is the same note. A note whose file is gone is gone, as if [deleted](../LLMEMORY-1/SPEC.md#notes-that-change) by a caller who insists, and one whose file is new is new. The answer to the reading names every fault and every stray there is, in the order of paths by code point and then of lines, whether or not it was there at the reading before. Reading changes no file.
+After a reading of all the files, the notes are those whose files are there, and each is what its file says. A note that was there before and is there still is the same note. A note whose file is gone is [away](../LLMEMORY-1/SPEC.md#notes-that-are-away), and is no note until its file is back. One whose file is back is the note it was, whatever the file says now, and one whose file is new is new. The answer to the reading names every fault and every stray there is, in the order of paths by code point and then of lines, whether or not it was there at the reading before. Reading changes no file.
 
 A reading is refused, and changes nothing, when `cortex/` is not a folder that is there, or when a folder in it or a file at a place cannot be read. What is in `.trash/` and `.archive/` is not looked at. The refusal names the path.
 
-**Note.** A reading changes the notes, so it is not upkeep, and when it is asked for matters. A file that is away at one reading and back at the next is a note gone and a new one.
+**Note.** A reading changes the notes, so it is not upkeep, and when it is asked for matters. A file that is away at one reading and back at the next is a note that no answer had in between, with what was learned of it still there.
 
-**Note.** What cannot be looked at is not known to be gone. A disk that is not there, or a folder closed to whoever runs LLMemory, would otherwise be a brain whose every note was deleted, and with the notes what was learned of them, which no file gives back.
+**Note.** What cannot be looked at is not known to be gone. A disk that is not there, or a folder closed to whoever runs LLMemory, would otherwise be a brain that knows nothing and says so as if that were the answer.
 
 A caller may ask for a reading of some files by their paths. Each is a reading by itself of that one file, and is refused when nothing is at the path, when it is no note's place, or when it cannot be read.
 
@@ -137,7 +137,7 @@ An operation goes by the notes as they are known: which there are, and which cit
 - it would make a note, or give a note another id, where a file is already, though the file was not read yet
 - it would make a note below a link to a folder, where no reading comes
 
-An operation that writes no file, such as a proposal of a link, is held to the first of these alone. A note whose file is gone can still be deleted, or merged into another.
+An operation that writes no file, such as a proposal of a link, is held to the first of these alone. A note whose file is gone can still be deleted, or merged into another, before the next reading and after it.
 
 When it writes a note's file, the file is
 
@@ -171,7 +171,7 @@ A text that is given whole, to make a note or to stand for merged ones, is writt
 
 **Note.** A number can be written several ways, such as `1` and `1.0`, and what a caller wrote is often lost before LLMemory sees it. So the caller gives the text.
 
-**Note.** Without the first of these, the first note made while a disk is away would make `cortex/` again, and the next reading would take every other note for deleted.
+**Note.** Without the first of these, the first note made while a disk is away would make `cortex/` again, and the next reading would find every other note away.
 
 **Note.** A tag may have been given an old name by which it is still asked for. A tag that an operation gives by that name is written by the new one. A file that has the old name says the old name. How tags are renamed is not decided here.
 
@@ -194,7 +194,7 @@ A text that is given whole, to make a note or to stand for merged ones, is writt
 
 ## Notes
 
-**Note.** A note moved by hand is a note gone and a new one, and what was learned of the first goes with it. The same is so of a folder taken away while its files are read. Only a missing `cortex/`, and what cannot be read, are told apart from what was deleted.
+**Note.** A note moved by hand is a note that is away and a new one. What was learned stays with the old id, and is there again when the file is moved back. So it is when a note was renamed by an operation and its old file is then put back by hand: what was learned went to the new id.
 
 **Note.** Whether the sources a note gives have changed since is kept by LLMemory from looking at them, and is decided nowhere here. It is in no file, so work that keeps such a thing should not let a `source` that is a fault take it away.
 

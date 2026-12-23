@@ -1,0 +1,48 @@
+{
+  "note": "A note that is back before the window closes was read in it all the same.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
+      "at": 100,
+      "remove": "cortex/a.md"
+    },
+    {
+      "at": 100,
+      "reading": true
+    },
+    {
+      "at": 200,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: a\npriority: lazy\ntags: [tech]\nsummary: a\n---\n\nback\n"
+    },
+    {
+      "at": 200,
+      "reading": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 901,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0.7765241393500746
+    },
+    {
+      "at": 901,
+      "pair": [
+        "b",
+        "c"
+      ],
+      "weight": 0.7765241393500746
+    }
+  ]
+}

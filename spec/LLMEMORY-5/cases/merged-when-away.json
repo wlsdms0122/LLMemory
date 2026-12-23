@@ -1,5 +1,5 @@
 {
-  "note": "What was learned of a note goes when its file is gone at a reading, and does not come back with the file.",
+  "note": "A note that is away can be merged into another.",
   "notes": [
     {
       "id": "a",
@@ -17,28 +17,21 @@
   "events": [
     {
       "at": 0,
-      "read": [
-        "a",
-        "b"
-      ]
-    },
-    {
-      "at": 2000,
       "remove": "cortex/a.md"
     },
     {
-      "at": 2000,
+      "at": 0,
       "reading": true,
       "faults": [],
       "strays": []
     },
     {
-      "at": 2001,
-      "write": "cortex/a.md",
-      "content": "---\ntitle: T\nsummary: S\ntags: [x, y]\n---\n\nwords\n"
+      "at": 0,
+      "merge": "a",
+      "into": "b"
     },
     {
-      "at": 2001,
+      "at": 0,
       "reading": true,
       "faults": [],
       "strays": []
@@ -46,12 +39,11 @@
   ],
   "expect": [
     {
-      "at": 2001,
-      "pair": [
-        "a",
+      "at": 0,
+      "notes": [
         "b"
       ],
-      "weight": 0
+      "known": true
     }
   ]
 }

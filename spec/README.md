@@ -84,7 +84,7 @@ An event and an expectation have `at`, the seconds from the start of the case. A
 | `parameters` | the parameters are set |
 | `upkeep` | upkeep runs |
 | `write` | the file at this path from the brain's home is made to hold `content`, or the bytes that `base64` gives, by hand |
-| `remove` | the file or folder at this path is taken away by hand |
+| `remove` | the file or folder at this path is taken away by hand. A `write` puts one back |
 | `reading` | the notes are read from their files, all of them when it is true, and otherwise those at the paths it lists. `faults` are the faults it must name, each a path and a line, and `strays` the paths of the strays |
 | `set` | the note's front matter is set to `fields` |
 

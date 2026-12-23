@@ -1,0 +1,72 @@
+{
+  "note": "An asserted link is no link while one of its notes is away, and is kept however long that is.",
+  "events": [
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "b"
+      ],
+      "kind": "supersedes"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "c",
+        "a"
+      ],
+      "kind": "promoted_to"
+    },
+    {
+      "at": 1,
+      "remove": "cortex/a.md"
+    },
+    {
+      "at": 1,
+      "reading": true
+    },
+    {
+      "at": 77760000,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: a\npriority: lazy\ntags: [tech]\nsummary: a\n---\n\nback\n"
+    },
+    {
+      "at": 77760000,
+      "reading": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 1,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0
+    },
+    {
+      "at": 1,
+      "pair": [
+        "a",
+        "c"
+      ],
+      "weight": 0
+    },
+    {
+      "at": 77760000,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 1
+    },
+    {
+      "at": 77760000,
+      "pair": [
+        "a",
+        "c"
+      ],
+      "weight": 1
+    }
+  ]
+}

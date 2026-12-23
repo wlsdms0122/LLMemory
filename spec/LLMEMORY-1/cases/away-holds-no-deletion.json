@@ -1,0 +1,49 @@
+{
+  "note": "A link from a note that is away does not keep the note it leads to from being deleted.",
+  "events": [
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "b"
+      ],
+      "kind": "supersedes"
+    },
+    {
+      "at": 1,
+      "remove": "cortex/a.md"
+    },
+    {
+      "at": 1,
+      "reading": true
+    },
+    {
+      "at": 2,
+      "delete": "b"
+    },
+    {
+      "at": 3,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: a\npriority: lazy\ntags: [tech]\nsummary: a\n---\n\nback\n"
+    },
+    {
+      "at": 3,
+      "write": "cortex/b.md",
+      "content": "---\ntitle: b\npriority: lazy\ntags: [tech]\nsummary: b\n---\n\nback\n"
+    },
+    {
+      "at": 3,
+      "reading": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 3,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0
+    }
+  ]
+}
