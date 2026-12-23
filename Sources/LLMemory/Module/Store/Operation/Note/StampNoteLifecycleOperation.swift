@@ -32,7 +32,7 @@ struct StampNoteLifecycleOperation: StoreOperation {
     // MARK: - Public
     func execute(_ db: Database) throws {
         guard try NoteExistsOperation(nid: nid).execute(db) else {
-            throw NotesError.stampedFileVanished(nid: nid, path: "(no notes row)")
+            throw NoteProjectionError.stampedFileVanished(nid: nid, path: "(no notes row)")
         }
 
         let previousCreated = (try Int.fetchOne(

@@ -20,5 +20,5 @@ protocol IndexServiceable: Sendable {
 
     func verifySources() async throws -> SourceVerifyResult
 
-    func validateTerms(rejectStale: Bool) async throws -> Indexer.ValidateResult
+    func validateTerms(rejectStale: Bool) async throws -> ValidateTermsResult
 }

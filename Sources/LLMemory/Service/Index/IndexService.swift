@@ -80,7 +80,7 @@ public struct IndexService: IndexServiceable {
 
     public func validateTerms(
         rejectStale: Bool
-    ) async throws -> Indexer.ValidateResult {
+    ) async throws -> ValidateTermsResult {
         try await storage.run(
             ValidateTermsOperation(
                 rejectStale: rejectStale,

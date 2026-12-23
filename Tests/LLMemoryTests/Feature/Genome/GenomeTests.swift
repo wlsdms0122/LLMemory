@@ -71,10 +71,11 @@ struct GenomeTests {
         
         // When — the genome itself carries a value.
         try home.write { database in
-            _ = try ApplyGeneValueOperation(
+            try GenomeWriter(config: home.config).set(
+                database,
                 geneId: "priming.alpha", value: 1.2, cause: "set_gene",
-                requireMutable: false, ts: 1, configured: nil
-            ).execute(database)
+                ts: 1
+            )
         }
         
         // Then
@@ -138,10 +139,11 @@ struct GenomeTests {
     func lockedGeneGuard() throws {
         try home.write { database in
             #expect(throws: GenomeWriteError.self) {
-                try ApplyGeneValueOperation(
+                try GenomeWriter(config: home.config).set(
+                database,
                     geneId: "links.decay_factor", value: 0.8,
-                    cause: "homeostasis:test", requireMutable: true, ts: 1, configured: nil
-                ).execute(database)
+                    cause: "homeostasis:test", requireMutable: true, ts: 1
+                )
             }
         }
     }
@@ -237,10 +239,11 @@ struct GenomeTests {
         let base = home.now - 50_000
         
         try home.write { database in
-            _ = try ApplyGeneValueOperation(
+            try GenomeWriter(config: home.config).set(
+                database,
                 geneId: "related.expand_hops", value: 0, cause: "set_gene",
-                detail: "test setup", requireMutable: false, ts: home.now, configured: nil
-            ).execute(database)
+                detail: "test setup", ts: home.now
+            )
             
             for index in 0 ..< 12 {
                 let timestamp = base + index * 3600

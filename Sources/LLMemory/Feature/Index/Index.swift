@@ -75,7 +75,7 @@ public struct Index {
         try await service.verifySources()
     }
 
-    public func validateTerms(rejectStale: Bool) async throws -> Indexer.ValidateResult {
+    public func validateTerms(rejectStale: Bool) async throws -> ValidateTermsResult {
         try await service.validateTerms(rejectStale: rejectStale)
     }
     

@@ -366,15 +366,15 @@ public struct ConsolidateService: ConsolidateServiceable {
             }
 
             if target != current {
-                let result = try ApplyGeneValueOperation(
+                let result = try GenomeWriter(config: brain.config).set(
+                    db,
                     geneId: gene,
                     value: target,
                     cause: "homeostasis:expand_landing",
                     detail: "rate=\(String(format: "%.4f", landingRate)) n=\(sampleSeen)",
                     requireMutable: true,
-                    ts: now,
-                    configured: brain.config.double(gene)
-                ).execute(db)
+                    ts: now
+                )
                 adjustedGene = gene
                 oldValue = result.old
                 newValue = result.new

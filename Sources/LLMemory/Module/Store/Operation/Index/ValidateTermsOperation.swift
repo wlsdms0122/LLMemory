@@ -30,7 +30,7 @@ struct ValidateTermsOperation: StoreOperation {
     }
 
     // MARK: - Public
-    func execute(_ db: Database) throws -> Indexer.ValidateResult {
+    func execute(_ db: Database) throws -> ValidateTermsResult {
         let pass = try ValidatePendingTermsOperation(
             noteIds: nil,
             keywords: keywords,
@@ -40,7 +40,7 @@ struct ValidateTermsOperation: StoreOperation {
             .execute(db)
         let staleRejected = rejectStale ? try RejectStalePendingTermsOperation().execute(db) : 0
 
-        return Indexer.ValidateResult(
+        return ValidateTermsResult(
             activated: pass.activated,
             rejected: pass.rejected,
             stillPending: pass.stillPending,

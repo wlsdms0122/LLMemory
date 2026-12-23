@@ -27,7 +27,7 @@ struct SetConfigValueOperation: StoreOperation {
         try db.execute(sql: """
             INSERT INTO meta (key, value) VALUES (?, ?)
             ON CONFLICT(key) DO UPDATE SET value = excluded.value
-            """, arguments: [Config.prefix + key, value])
+            """, arguments: [ConfigKey.prefix + key, value])
     }
 
     // MARK: - Private

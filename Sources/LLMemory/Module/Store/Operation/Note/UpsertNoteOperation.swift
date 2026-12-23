@@ -53,7 +53,7 @@ struct UpsertNoteOperation: StoreOperation {
         let priority = fields.priority.isEmpty ? "lazy" : fields.priority
 
         guard ["eager", "lazy"].contains(priority) else {
-            throw NotesError.invalidPriority(priority)
+            throw NoteProjectionError.invalidPriority(priority)
         }
 
         let attributes = try FileManager.default.attributesOfItem(atPath: file.path)

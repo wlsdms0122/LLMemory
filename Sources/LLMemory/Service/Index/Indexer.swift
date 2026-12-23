@@ -27,16 +27,6 @@ public struct Indexer: Sendable {
         case l0 = 0, l1 = 1, l2 = 2, l3 = 3, l4 = 4
     }
 
-    public struct ValidateResult: Sendable {
-        // MARK: - Property
-        public let activated, rejected, stillPending, staleRejected: Int
-        public let rejectBreakdown: [String: Int]
-
-        // MARK: - Initializer
-        // MARK: - Public
-        // MARK: - Private
-    }
-
     public struct ReindexOutcome: Sendable {
         public enum Result: Sendable {
             case reindexed(noteId: String, relativePath: String)

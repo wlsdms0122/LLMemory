@@ -165,11 +165,11 @@ struct LintScanner: LintScanning {
         return try issues.filter { issue in
             guard issue.severity == "warn" else { return true }
             
-            let fine = dismissalPolicy.lintKind(issue.code, fingerprint: issue.dismissalKey)
-            let coarse = dismissalPolicy.lintKind(issue.code)
+            let fine = LintDismissalKind(code: issue.code, finding: issue.dismissalKey)
+            let coarse = LintDismissalKind(code: issue.code)
             
-            guard let dismissal = dismissals[dismissalPolicy.lintLookupKey(issue.target, fine)]
-                ?? dismissals[dismissalPolicy.lintLookupKey(issue.target, coarse)]
+            guard let dismissal = dismissals[DismissalKey(target: issue.target, kind: fine.rawValue)]
+                ?? dismissals[DismissalKey(target: issue.target, kind: coarse.rawValue)]
             else {
                 return true
             }

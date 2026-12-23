@@ -28,7 +28,7 @@ struct FetchConfigValueOperation: StoreReadOperation {
         try String.fetchOne(
             db,
             sql: "SELECT value FROM meta WHERE key = ?",
-            arguments: [Config.prefix + key]
+            arguments: [ConfigKey.prefix + key]
         ) ?? defaultValue
     }
 

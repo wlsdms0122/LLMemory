@@ -25,12 +25,12 @@ struct FetchConfigRowsOperation: StoreReadOperation {
         try Row.fetchAll(
             db,
             sql: "SELECT key, value FROM meta WHERE substr(key, 1, ?) = ?",
-            arguments: [Config.prefix.count, Config.prefix]
+            arguments: [ConfigKey.prefix.count, ConfigKey.prefix]
         )
             .reduce(into: [:]) { rows, row in
                 let key: String = row["key"]
                 
-                rows.updateValue(row["value"], forKey: String(key.dropFirst(Config.prefix.count)))
+                rows.updateValue(row["value"], forKey: String(key.dropFirst(ConfigKey.prefix.count)))
             }
     }
 

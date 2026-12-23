@@ -12,25 +12,23 @@ struct FetchLintDismissalsOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = Never
 
-    private let dismissalPolicy = DismissalPolicy()
-
     // MARK: - Initializer
     init() { }
 
     // MARK: - Public
-    func execute(_ db: Database) throws -> [String: DismissalPolicy.Dismissal] {
-        var dismissals: [String: DismissalPolicy.Dismissal] = [:]
+    func execute(_ db: Database) throws -> [DismissalKey: Dismissal] {
+        var dismissals: [DismissalKey: Dismissal] = [:]
         let noteRows = try Row.fetchAll(db, sql: """
             SELECT note_id, kind, dismiss_count, word_count, section_count, generation
             FROM candidate_dismissals WHERE kind LIKE ?
-            """, arguments: [DismissalPolicy.lintPrefix + "%"])
+            """, arguments: [LintDismissalKind.prefix + "%"])
         
         for row in noteRows {
             let kind: String = row["kind"]
             
-            guard dismissalPolicy.lintCode(of: kind) != nil else { continue }
+            guard LintDismissalKind(rawValue: kind) != nil else { continue }
             
-            dismissals[dismissalPolicy.lintLookupKey(.note(row["note_id"]), kind)] = DismissalPolicy.Dismissal(
+            dismissals[DismissalKey(target: .note(row["note_id"]), kind: kind)] = Dismissal(
                 kind: kind,
                 dismissCount: row["dismiss_count"] as Int? ?? 1,
                 wordCount: row["word_count"] as Int? ?? 0,
@@ -42,14 +40,14 @@ struct FetchLintDismissalsOperation: StoreReadOperation {
         let corpusRows = try Row.fetchAll(db, sql: """
             SELECT target_key, kind, dismiss_count, generation
             FROM corpus_dismissals WHERE kind LIKE ?
-            """, arguments: [DismissalPolicy.lintPrefix + "%"])
+            """, arguments: [LintDismissalKind.prefix + "%"])
         
         for row in corpusRows {
             let kind: String = row["kind"]
             
-            guard dismissalPolicy.lintCode(of: kind) != nil else { continue }
+            guard LintDismissalKind(rawValue: kind) != nil else { continue }
             
-            dismissals[dismissalPolicy.lintLookupKey(.corpus(row["target_key"]), kind)] = DismissalPolicy.Dismissal(
+            dismissals[DismissalKey(target: .corpus(row["target_key"]), kind: kind)] = Dismissal(
                 kind: kind,
                 dismissCount: row["dismiss_count"] as Int? ?? 1,
                 wordCount: 0,

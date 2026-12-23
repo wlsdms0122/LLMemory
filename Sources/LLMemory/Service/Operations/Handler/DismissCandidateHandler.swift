@@ -35,8 +35,6 @@ struct DismissCandidateHandler: OperationHandling {
     
     private let noteExistence = NoteExistence()
     
-    private let dismissalPolicy = DismissalPolicy()
-    
     // MARK: - Initializer
     // MARK: - Public
     func validate(
@@ -52,7 +50,7 @@ struct DismissCandidateHandler: OperationHandling {
             return "pass `id` (note-db) or `target` (corpus-db), not both — a finding has one target"
         }
         
-        if let code = dismissalPolicy.lintCode(of: kind) {
+        if let code = LintDismissalKind(rawValue: kind)?.code {
             if !lint.dismissibleCodes.contains(code) {
                 let known = lint.dismissibleCodes.sorted().joined(separator: ", ")
                 
@@ -121,8 +119,8 @@ struct DismissCandidateHandler: OperationHandling {
             .map { subject in LintTarget.corpus(subject) } ?? .note(op["id"] as! String)
         var kind = op["kind"] as! String
         
-        if let code = dismissalPolicy.lintCode(of: kind),
-            dismissalPolicy.lintFingerprint(of: kind) == nil {
+        if let lintKind = LintDismissalKind(rawValue: kind), lintKind.fingerprint == nil {
+            let code = lintKind.code
             let liveFindings = try lint.scan(
                 db,
                 id: nil,
@@ -142,7 +140,7 @@ struct DismissCandidateHandler: OperationHandling {
                 throw OperationError.findingVanished(code: code, subject: target.subject)
             }
             
-            kind = dismissalPolicy.lintKind(code, fingerprint: matched.dismissalKey)
+            kind = LintDismissalKind(code: code, finding: matched.dismissalKey).rawValue
         }
         
         try RecordDismissalOperation(target: target,
