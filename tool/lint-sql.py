@@ -43,10 +43,10 @@ GATE_PREDICATES = re.compile(
     r"|NOT EXISTS ?\(SELECT 1 FROM candidate_dismissals"
 )
 
-POLICY_OWNER = "Sources/LLMemory/Module/Store/SQL/Policy.swift"
+POLICY_OWNER = "Sources/LLMemory/Module/Store/Clause/Policy.swift"
 
 FTS_INSERT = "INSERT INTO notes_fts"
-FTS_OWNER = "Sources/LLMemory/Module/Store/Operation/Note/ReindexNoteFTSOperation.swift"
+FTS_OWNER = "Sources/LLMemory/Module/Store/Operation/Search/ReindexNoteFTSOperation.swift"
 
 TRIPLE_QUOTED = re.compile(r'"""(.*?)"""', re.DOTALL)
 

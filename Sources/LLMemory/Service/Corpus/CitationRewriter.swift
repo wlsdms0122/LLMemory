@@ -32,10 +32,10 @@ struct CitationRewriter {
     ) throws -> [String] {
         guard from != to else { return [] }
 
-        let citers = try FetchInboundCitersOperation(marker: from, excluding: to).execute(db)
+        let citers = try FetchCitingNoteIdsOperation(marker: from).execute(db)
         var rewritten: [String] = []
 
-        for citer in citers {
+        for citer in citers where citer != to {
             let file = brain.layout.file(forId: citer)
             let text = try String(contentsOf: file, encoding: .utf8)
 
