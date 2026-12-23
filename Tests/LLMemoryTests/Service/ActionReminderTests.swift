@@ -105,8 +105,21 @@ struct ActionReminderTests {
         #expect(deleted.governedBy.isEmpty)
     }
     
+    @Test("what was done and then undone does not count")
+    func undoneDoesNotCount() {
+        // When
+        let result = home.apply([
+            ["op": "set_frontmatter", "id": "other", "fields": ["governs": ["patch_section"]]],
+            ["op": "patch_section", "id": "other", "section": "## A", "action": "append", "content": "## A\nagain"]
+        ])
+        
+        // Then
+        #expect(result.status == "failed", "it has to fail after the first operation was carried out")
+        #expect(result.governedBy.isEmpty)
+    }
+    
     @Test("a file whose list is of another form is refused by note", arguments: [
-        "[create-note]", "[flag, Commit]", "[\"flag\"]", "create_note", "", "[flag", "[2]"
+        "[create-note]", "[flag, Commit]", "[flag] x", "[\"flag\"]", "create_note", "", "[flag", "[2]"
     ])
     func fileWithAnotherForm(list: String) throws {
         // Given
@@ -123,12 +136,12 @@ struct ActionReminderTests {
         #expect(result.errors.first?.contains("rule") == true)
     }
     
-    @Test("spaces around a name and items with nothing in them are no names")
+    @Test("spaces around a name and items with nothing in them are no names, and the last line counts")
     func fileWithSpaces() throws {
         // Given
         let file = try home.indexedPath(of: "rule")
         let text = try String(contentsOf: file, encoding: .utf8)
-        try text.replacingOccurrences(of: "governs: [flag]", with: "governs: [ restore ,, flag, ]")
+        try text.replacingOccurrences(of: "governs: [flag]", with: "governs: [create_note]\ngoverns:[ restore ,, flag, ]\t ")
             .write(to: file, atomically: true, encoding: .utf8)
         
         // When
@@ -137,6 +150,7 @@ struct ActionReminderTests {
         // Then
         #expect(result.errors.isEmpty)
         #expect(home.apply(["op": "restore"]).governedBy.map(\.id) == ["rule"])
+        #expect(home.apply(["op": "create_note"]).governedBy.isEmpty)
         #expect(home.apply(["op": "flag"]).governedBy.map(\.id) == ["rule"])
     }
     
