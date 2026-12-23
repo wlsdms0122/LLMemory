@@ -1,6 +1,6 @@
 # LLMEMORY-6: The neighbors of a note
 
-Status: draft
+Status: accepted
 
 ## Summary
 
