@@ -340,6 +340,8 @@ CREATE TABLE IF NOT EXISTS retrieval_hits (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   window_id INTEGER NOT NULL REFERENCES activity_windows(id) ON DELETE CASCADE,
   note_id TEXT NOT NULL,
+  -- The note was deleted or merged since, so a note that has the id now is another.
+  note_ended INTEGER NOT NULL DEFAULT 0 CHECK (note_ended IN (0,1)),
   surfaced_at INTEGER NOT NULL,
   cmd TEXT NOT NULL,
   surface_kind TEXT NOT NULL CHECK (surface_kind IN ('hit','expand')),

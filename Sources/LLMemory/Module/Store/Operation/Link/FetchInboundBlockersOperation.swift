@@ -8,6 +8,7 @@
 import Foundation
 import SQLite
 
+/// The notes that hold a note from being deleted. One that is away is held by none.
 struct FetchInboundBlockersOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = (String, Int)
@@ -30,6 +31,7 @@ struct FetchInboundBlockersOperation: StoreReadOperation {
         arguments.append(contentsOf: directed as [ValueConvertible?])
         arguments.append(contentsOf: [noteId, noteId, noteId] as [ValueConvertible?])
         arguments.append(contentsOf: symmetric as [ValueConvertible?])
+        arguments.append(noteId)
         arguments.append(limit)
 
         return try String.fetchAll(db, sql: """
@@ -38,7 +40,7 @@ struct FetchInboundBlockersOperation: StoreReadOperation {
               UNION
               SELECT CASE WHEN src = ? THEN dst ELSE src END AS other FROM note_links
               WHERE (src = ? OR dst = ?) AND kind IN (\(symmetricPlaceholders))
-            ) WHERE \(Policy.present("other")) ORDER BY other LIMIT ?
+            ) WHERE \(Policy.present("other", "?")) ORDER BY other LIMIT ?
             """, arguments: Arguments(arguments))
     }
 

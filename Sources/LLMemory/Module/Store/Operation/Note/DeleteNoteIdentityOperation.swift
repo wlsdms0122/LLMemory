@@ -22,6 +22,7 @@ struct DeleteNoteIdentityOperation: StoreOperation {
     // MARK: - Public
     func execute(_ db: Database) throws {
         try db.execute(sql: "DELETE FROM note_identities WHERE id = ?", arguments: [nid])
+        try db.execute(sql: "UPDATE retrieval_hits SET note_ended = 1 WHERE note_id = ?", arguments: [nid])
         try db.execute(sql: "DELETE FROM notes_fts WHERE id = ?", arguments: [nid])
     }
 

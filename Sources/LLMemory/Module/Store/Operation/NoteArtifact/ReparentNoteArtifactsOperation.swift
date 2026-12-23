@@ -35,7 +35,7 @@ struct ReparentNoteArtifactsOperation: StoreOperation {
         }
         
         try db.execute(
-            sql: "UPDATE retrieval_hits SET note_id = ? WHERE note_id = ?",
+            sql: "UPDATE retrieval_hits SET note_id = ? WHERE note_id = ? AND note_ended = 0",
             arguments: [to, self.from]
         )
         

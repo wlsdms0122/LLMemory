@@ -8,7 +8,8 @@
 import Foundation
 import SQLite
 
-/// The notes one command touched in the windows that ended in a span of time, by when the window ended.
+/// The notes one command touched in the windows that ended in a span of time, by when the window ended. What was touched
+/// of a note that has ended since is left out, for its id may be another's by now.
 struct FetchWindowHitsOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = (String, Int, Int)
@@ -29,7 +30,7 @@ struct FetchWindowHitsOperation: StoreReadOperation {
         let rows = try Row.fetchAll(db, sql: """
             SELECT DISTINCT w.id, w.ended_at, h.note_id
             FROM activity_windows w JOIN retrieval_hits h ON h.window_id = w.id
-            WHERE w.ended_at >= ? AND w.ended_at < ? AND h.cmd = ?
+            WHERE w.ended_at >= ? AND w.ended_at < ? AND h.cmd = ? AND h.note_ended = 0
             ORDER BY w.ended_at, w.id, h.note_id
             """, arguments: [endedFrom, endedBefore, command])
         
