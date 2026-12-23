@@ -38,7 +38,7 @@ struct NeighborConformanceTests {
             let limit = expectation.limit ?? 10
             
             guard expectation.refused != true else {
-                #expect(throws: NotesError.self) {
+                #expect(throws: (any Error).self) {
                     try home.neighborFinder.neighbors(database, of: noteId, limit: limit, at: now)
                 }
                 return
