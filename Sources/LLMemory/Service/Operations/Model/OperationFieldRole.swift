@@ -9,6 +9,7 @@ import Foundation
 
 public enum OperationFieldRole: Sendable, Equatable {
     case plain
+    case text
     case noteId
     case noteIdList
     case childSpecs

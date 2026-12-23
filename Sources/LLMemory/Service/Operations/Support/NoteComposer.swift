@@ -25,8 +25,7 @@ struct NoteComposer {
         _ db: StoreTransaction,
         _ brain: BrainContext
     ) throws -> String {
-        let raw = op["content"] as? String ?? ""
-        var content = String(raw.reversed().drop(while: { character in character.isWhitespace }).reversed())
+        var content = trimmedEnd(op["content"] as? String ?? "")
         let templateId = (op["template"] as? String).flatMap { value in value.isEmpty ? nil : value }
         
         if let templateId, content.isEmpty,
@@ -34,7 +33,31 @@ struct NoteComposer {
             content = template.scaffold(frame)
         }
         
-        return content + "\n"
+        return wholeText(content)
+    }
+    
+    /// The text of a note that is given whole: without the empty lines at its start, and with one line feed at its end.
+    func wholeText(_ text: String) -> String {
+        let scalars = trimmedEnd(text).unicodeScalars
+        
+        return String(scalars.drop(while: FrontmatterValue.lineEnds.contains)) + "\n"
+    }
+    
+    /// A text less the spaces and line ends at its end.
+    func trimmedEnd(_ text: String) -> String {
+        let form = FrontmatterValue()
+        var scalars = text.unicodeScalars[...]
+        
+        while let last = scalars.last, form.isSpace(last) || FrontmatterValue.lineEnds.contains(last) {
+            scalars.removeLast()
+        }
+        
+        return String(scalars)
+    }
+    
+    /// The tags an operation gives, each as the tag its alias stands for.
+    func canonicalTags(_ db: StoreTransaction, _ tags: [String]) throws -> [String] {
+        try tags.map { tag in try CanonicalizeTagOperation(tag: FrontmatterValue().trimmed(tag)).execute(db) }
     }
     
     func mergeFields(_ doc: inout FrontmatterDocument, _ fields: [String: Any]) throws {
@@ -58,36 +81,18 @@ struct NoteComposer {
             return array.compactMap { element in element as? String }
         }
         
-        // A custom field is one frontmatter line, so its value must be a scalar that
+        // A custom field is one frontmatter line, so its value must be a text that
         // survives the `key: value` round trip — no newlines, no nesting.
         func scalar(_ key: String, _ value: Any) throws -> String {
-            let text: String
-            
-            switch value {
-            case let bool as Bool:
-                text = bool ? "true" : "false"
-            
-            case let int as Int:
-                text = String(int)
-            
-            case let double as Double:
-                text = String(double)
-            
-            case let string as String:
-                text = string
-            
-            default:
-                throw FieldTypeError(field: key, expected: "string, number or bool", got: value)
+            // A number has several spellings, and which one the field is to hold is for whoever gives it to say.
+            guard let text = value as? String else {
+                throw FieldTypeError(field: key, expected: "a string (write a number or a boolean as one)", got: value)
             }
             
-            let trimmed = text.trimmingCharacters(in: .whitespaces)
+            let trimmed = FrontmatterValue().trimmed(text)
             
-            guard !trimmed.isEmpty, !trimmed.contains(where: \.isNewline) else {
-                throw FieldTypeError(
-                    field: key,
-                    expected: "a non-empty single-line value (null removes the field)",
-                    got: value
-                )
+            guard !trimmed.isEmpty else {
+                throw FieldTypeError(field: key, expected: "a text with something in it (null removes the field)", got: value)
             }
             
             return trimmed
@@ -119,7 +124,7 @@ struct NoteComposer {
                 doc.entities = entities.isEmpty ? nil : entities
             
             case "governs":
-                let actions = try list(key, value)
+                let actions = try list(key, value).map(FrontmatterValue().trimmed)
                 
                 for action in actions where ActionName(action) == nil { throw NotesError.invalidAction(action) }
                 
@@ -136,7 +141,7 @@ struct NoteComposer {
                 ) != nil else {
                     throw FieldTypeError(
                         field: key,
-                        expected: "a frontmatter key ([A-Za-z_]\\w*)",
+                        expected: "a frontmatter key (letters a-z in either case, digits and _, no digit first)",
                         got: value
                     )
                 }

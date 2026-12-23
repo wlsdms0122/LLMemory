@@ -1,0 +1,57 @@
+{
+  "note": "The file is taken as it is when the operation is asked for, though it was not read since it changed.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: new\ntags: x\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "set": "a",
+      "fields": {
+        "title": "other"
+      },
+      "refused": true
+    },
+    {
+      "at": 1,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: new\nown: 1\n---\n\nwords\n"
+    },
+    {
+      "at": 1,
+      "set": "a",
+      "fields": {
+        "summary": "other"
+      }
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "note": "a",
+      "says": {
+        "title": "T",
+        "own": null
+      }
+    },
+    {
+      "at": 1,
+      "note": "a",
+      "says": {
+        "title": "new",
+        "own": "1",
+        "summary": "other"
+      }
+    }
+  ]
+}

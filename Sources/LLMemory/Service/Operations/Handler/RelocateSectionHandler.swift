@@ -9,6 +9,7 @@ import Foundation
 
 struct RelocateSectionHandler: OperationHandling {
     // MARK: - Property
+    let writesNotes = true
     let schema = OperationSchema(
         summary: "move a section from one note to another (extract from src + insert into dst)",
         fields: [
@@ -26,6 +27,7 @@ struct RelocateSectionHandler: OperationHandling {
     private let sectionEdit = SectionEdit()
     
     private let frontmatter = Frontmatter()
+    private let noteFile = NoteFile()
     private let noteIndexer = NoteIndexer()
     
     // MARK: - Initializer
@@ -97,12 +99,8 @@ struct RelocateSectionHandler: OperationHandling {
             throw OperationError.noteFileMissing(op: "relocate_section", id: "\(fromId) or \(toId)")
         }
         
-        let (srcDoc, srcBody) = try frontmatter.parse(
-            try String(contentsOf: srcPath, encoding: .utf8)
-        )
-        let (dstDoc, dstBody) = try frontmatter.parse(
-            try String(contentsOf: dstPath, encoding: .utf8)
-        )
+        let (srcDoc, srcBody) = try noteFile.parse(at: srcPath)
+        let (dstDoc, dstBody) = try noteFile.parse(at: dstPath)
         let sectionPath = try sectionEdit.parsePath(op["section"] as! String)
         let (extracted, srcRemaining) = try sectionEdit.extract(srcBody, paths: [sectionPath])
         let position = op["position"] ?? "end"

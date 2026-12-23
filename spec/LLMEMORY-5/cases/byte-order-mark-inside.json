@@ -1,0 +1,27 @@
+{
+  "note": "U+FEFF anywhere but at the start is a character.",
+  "notes": [],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: ﻿T\n---\n\n﻿words\n"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "open": "a",
+      "says": {
+        "title": "﻿T",
+        "text": "﻿words\n"
+      }
+    }
+  ]
+}

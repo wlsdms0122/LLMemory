@@ -336,7 +336,7 @@ struct SectionEditTests {
         // Then
         #expect(titles == ["Real"], "an example heading inside a four-backtick fence was projected as a section: \(titles)")
         
-        let mask = sectionEdit.fenceMask(body.unicodeLines())
+        let mask = sectionEdit.fenceMask(body.textLines())
         
         #expect(mask[3...7].allSatisfy { masked in masked }, "the whole fenced block must be masked: \(mask)")
     }

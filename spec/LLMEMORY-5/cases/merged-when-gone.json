@@ -1,0 +1,43 @@
+{
+  "note": "A note whose file is gone can be merged into another.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n"
+    },
+    {
+      "id": "b",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "remove": "cortex/a.md"
+    },
+    {
+      "at": 0,
+      "merge": "a",
+      "into": "b"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "notes": [
+        "b"
+      ],
+      "known": true
+    }
+  ]
+}

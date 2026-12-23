@@ -1,0 +1,28 @@
+{
+  "note": "A carriage return is a line feed, with a line feed after it or not.",
+  "notes": [],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/a.md",
+      "content": "---\r\ntitle: T\rsummary: S\r\n---\r\n\r\nwords\rmore\r\n\r\nlast"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "open": "a",
+      "says": {
+        "title": "T",
+        "summary": "S",
+        "text": "words\nmore\n\nlast"
+      }
+    }
+  ]
+}

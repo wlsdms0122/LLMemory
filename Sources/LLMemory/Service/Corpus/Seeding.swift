@@ -60,7 +60,7 @@ public struct Seeding: Sendable {
 
     private let layout: BrainLayout
 
-    private let frontmatter = Frontmatter()
+    private let noteFile = NoteFile()
 
     private let trash: Trash
 
@@ -170,11 +170,7 @@ public struct Seeding: Sendable {
 
             // Confirmed against the file, not taken from the row: what is there
             // now may no longer be the copy the catalog remembers.
-            guard let text = try? String(contentsOf: file, encoding: .utf8),
-                let (fields, _) = try? frontmatter.parse(text), fields.seed
-            else {
-                continue
-            }
+            guard let reading = try? noteFile.requireNote(at: file), reading.document.seed else { continue }
 
             do {
                 try db.removeNote(
@@ -207,21 +203,14 @@ public struct Seeding: Sendable {
     private func claimant(of seed: Seed.Note) -> Claimant {
         let canonical = layout.file(forId: seed.id)
 
-        guard FileManager.default.fileExists(atPath: canonical.path) else { return .absent }
-
-        let text: String
         do {
-            text = try String(contentsOf: canonical, encoding: .utf8)
+            guard try noteFile.isPresent(at: canonical) else { return .absent }
+            
+            if try noteFile.contents(of: canonical) == Data(seed.markdown.utf8) { return .identical }
+            
+            return try noteFile.requireNote(at: canonical).document.seed ? .ours : .foreign
         } catch {
             return .unreadable("\(error)")
         }
-
-        if text == seed.markdown { return .identical }
-
-        // An unparseable file cannot show the mark, and a file that cannot show
-        // the mark is not one this release may overwrite.
-        guard let (fields, _) = try? frontmatter.parse(text) else { return .foreign }
-
-        return fields.seed ? .ours : .foreign
     }
 }

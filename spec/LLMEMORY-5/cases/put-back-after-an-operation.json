@@ -1,0 +1,58 @@
+{
+  "note": "A file put back to what it held at the last reading says that again, though an operation wrote it in between.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: old\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [],
+      "strays": []
+    },
+    {
+      "at": 0,
+      "set": "a",
+      "fields": {
+        "title": "new"
+      }
+    },
+    {
+      "at": 1,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: old\n---\n\nwords\n"
+    },
+    {
+      "at": 1,
+      "reading": true,
+      "faults": [],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "note": "a",
+      "says": {
+        "title": "new"
+      }
+    },
+    {
+      "at": 1,
+      "note": "a",
+      "says": {
+        "title": "old"
+      }
+    }
+  ]
+}

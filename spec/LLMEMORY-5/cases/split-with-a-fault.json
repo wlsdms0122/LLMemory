@@ -1,0 +1,54 @@
+{
+  "note": "A note with a fault is not split.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "T",
+      "summary": "S",
+      "text": "## A\nx\n## B\ny\n## C\nz\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: A\nx\n---\n\n## A\nx\n## B\ny\n## C\nz\n"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [
+        [
+          "cortex/a.md",
+          3
+        ]
+      ],
+      "strays": []
+    },
+    {
+      "at": 0,
+      "split": "a",
+      "into": [
+        "c",
+        "b"
+      ],
+      "refused": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "notes": [
+        "a"
+      ],
+      "known": true
+    },
+    {
+      "at": 0,
+      "open": "a",
+      "says": {
+        "text": "## A\nx\n## B\ny\n## C\nz\n"
+      }
+    }
+  ]
+}

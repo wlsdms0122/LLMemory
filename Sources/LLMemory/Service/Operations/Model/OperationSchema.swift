@@ -41,7 +41,7 @@ public struct OperationSchema: Sendable, Encodable {
                     }
                 }
             
-            case .plain:
+            case .text, .plain:
                 break
             }
         }
@@ -60,6 +60,28 @@ public struct OperationSchema: Sendable, Encodable {
             
             return true
         }.map(\.name)
+    }
+    
+    /// The first field that has to be a text and is given as something else, by its name.
+    func mistypedText(in op: [String: Any]) -> String? {
+        for field in fields {
+            switch field.role {
+            case .text, .noteId:
+                if !isText(op[field.name]) { return field.name }
+            
+            case .childSpecs:
+                for child in op[field.name] as? [[String: Any]] ?? [] {
+                    for name in ["id", "title", "summary", "priority", "content_prefix"] where !isText(child[name]) {
+                        return "\(field.name).\(name)"
+                    }
+                }
+            
+            case .noteIdList, .plain:
+                break
+            }
+        }
+        
+        return nil
     }
     
     // Whatever an op carries that this schema does not name. For the ops that
@@ -89,4 +111,8 @@ public struct OperationSchema: Sendable, Encodable {
     }
     
     // MARK: - Private
+    /// Null is as if the field were not given.
+    private func isText(_ value: Any?) -> Bool {
+        value == nil || value is String || value is NSNull
+    }
 }

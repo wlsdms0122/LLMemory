@@ -1,0 +1,80 @@
+{
+  "note": "A reading of some files takes in those and leaves what is known of the others.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n"
+    },
+    {
+      "id": "b",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: new\nx\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "write": "cortex/b.md",
+      "content": "---\ntitle: new\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "write": "cortex/c.md",
+      "content": "---\ntitle: new\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "reading": [
+        "cortex/a.md",
+        "cortex/c.md"
+      ],
+      "faults": [
+        [
+          "cortex/a.md",
+          3
+        ]
+      ],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "notes": [
+        "a",
+        "b",
+        "c"
+      ],
+      "known": true
+    },
+    {
+      "at": 0,
+      "note": "a",
+      "says": {
+        "title": "new"
+      }
+    },
+    {
+      "at": 0,
+      "note": "b",
+      "says": {
+        "title": "T"
+      }
+    },
+    {
+      "at": 0,
+      "note": "c",
+      "says": {
+        "title": "new"
+      }
+    }
+  ]
+}

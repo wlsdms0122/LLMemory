@@ -30,7 +30,7 @@ struct TrashedNoteLookup {
     func trashName(_ url: URL) -> (nid: String, counter: Int) {
         let stem = url.deletingPathExtension().lastPathComponent
         
-        if let last = stem.split(separator: ".").last, let counter = Int(last) {
+        if let last = stem.split(separator: ".").last, last.count < stem.count, let counter = Int(last) {
             return (String(stem.dropLast(last.count + 1)), counter)
         }
         
@@ -79,7 +79,9 @@ struct TrashedNoteLookup {
             do {
                 guard let read = try noteFile.readNoteIfPresent(at: url) else { continue }
                 
-                (doc, body) = read
+                if let fault = read.faults.first { throw NoteUnreadable(path: url.path, reason: "\(fault)") }
+                
+                (doc, body) = (read.document, read.body)
             } catch let error as NoteUnreadable {
                 if trashStemId(url) == nid {
                     unreadable.append("\(url.lastPathComponent): \(error.reason)")

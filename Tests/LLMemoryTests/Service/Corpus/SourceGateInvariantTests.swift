@@ -27,7 +27,6 @@ struct SourceGateInvariantTests {
     private static func note(id: String, source: String) -> String {
         """
         ---
-        id: \(id)
         title: t
         priority: lazy
         tags: [flow]
@@ -90,6 +89,31 @@ struct SourceGateInvariantTests {
         
         #expect(row != nil, "baseline row was deleted by a note whose markdown still declares a source")
         #expect(row?["source_stale"] as Int? == 1, "drift flag was laundered by the unreadable declaration")
+    }
+    
+    @Test("a reading while the sources are a fault keeps the drift that was seen, for when the line is mended")
+    func readingKeepsTheBaselineThroughAFault() throws {
+        // Given
+        let grounding = home.url.appendingPathComponent("g.txt")
+        
+        try "alpha".write(to: grounding, atomically: true, encoding: .utf8)
+        
+        let path = try Self.writeNote(home.layout, "gate-7", source: "[\"\(grounding.path)\"]")
+        let indexer = Indexer()
+        
+        _ = try indexer.buildLocked(home.connection(), home.brain)
+        try "alpha changed".write(to: grounding, atomically: true, encoding: .utf8)
+        
+        // When
+        for source in ["[\(grounding.path)]", "[\"\(grounding.path)\"]"] {
+            try Self.note(id: "gate-7", source: source).write(to: path, atomically: true, encoding: .utf8)
+            _ = try indexer.buildLocked(home.connection(), home.brain)
+        }
+        
+        let result = try home.write { db in try SourceVerifier().verifyAll(StoreTransaction(db), home.brain) }
+        
+        // Then
+        #expect(result.becameStale == 1)
     }
     
     @Test("an unreadable note fails verification for the same reason")
@@ -248,7 +272,7 @@ struct SourceGateInvariantTests {
         let result = home.apply([[
             "op": "create_note", "id": "gate-5", "axis": "flow",
             "title": "t", "summary": "s", "tags": ["flow"], "content": "# body",
-            "source": ["/abs/a.swift", ["path": "/abs/b.swift"]] as [Any]
+            "source": ["/abs/a.swift", "/abs/b.swift"]
         ]])
         
         // Then

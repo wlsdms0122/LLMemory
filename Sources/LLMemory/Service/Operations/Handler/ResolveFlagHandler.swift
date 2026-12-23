@@ -13,8 +13,8 @@ struct ResolveFlagHandler: OperationHandling {
         summary: "mark a ripple_flag as resolved (sets resolved_at). idempotent — already-resolved flags are no-op.",
         fields: [
             .required("id", role: .noteId, "target note id"),
-            .required("kind", "flag kind to resolve (reconsolidate / stale_ref / enrich_review)"),
-            .optional("reason", "what changed to resolve it (recorded in note_lifecycle_events)")
+            .required("kind", role: .text, "flag kind to resolve (reconsolidate / stale_ref / enrich_review)"),
+            .optional("reason", role: .text, "what changed to resolve it (recorded in note_lifecycle_events)")
         ],
         example: ##"{"op":"resolve_flag","id":"my-note","kind":"reconsolidate","reason":"merged with sibling"}"##
     )

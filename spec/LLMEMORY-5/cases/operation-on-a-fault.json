@@ -1,0 +1,81 @@
+{
+  "note": "An operation that would write a file with a fault is refused, and the file stays as it is.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: new\ntags: x\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [
+        [
+          "cortex/a.md",
+          3
+        ]
+      ],
+      "strays": []
+    },
+    {
+      "at": 0,
+      "set": "a",
+      "fields": {
+        "title": "other"
+      },
+      "refused": true
+    },
+    {
+      "at": 0,
+      "stale": "a",
+      "refused": true
+    },
+    {
+      "at": 0,
+      "delete": "a",
+      "refused": true
+    },
+    {
+      "at": 0,
+      "rename": "a",
+      "into": "z",
+      "refused": true
+    },
+    {
+      "at": 1,
+      "reading": true,
+      "faults": [
+        [
+          "cortex/a.md",
+          3
+        ]
+      ],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 1,
+      "notes": [
+        "a"
+      ],
+      "known": true
+    },
+    {
+      "at": 1,
+      "open": "a",
+      "says": {
+        "title": "new",
+        "stale": null
+      }
+    }
+  ]
+}

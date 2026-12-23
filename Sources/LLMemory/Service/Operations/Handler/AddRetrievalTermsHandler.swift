@@ -13,9 +13,9 @@ struct AddRetrievalTermsHandler: OperationHandling {
         summary: "attach LLM-emitted retrieval terms (alias/cue) to a note — inserted as status=pending, then promoted to active/rejected by llmemory's own round-trip + IDF validation pass (LLM never decides). 'alias' = synonym/abbrev/한↔영 짝/조사 뗀 어근 covering BM25 synonymy blind spots; 'cue' = a question this note would answer (write-time HyDE). Active terms are indexed into notes_fts.enrich and become searchable with no read-time cost.",
         fields: [
             .required("id", role: .noteId, "target note id"),
-            .required("kind", "'alias' | 'cue'"),
+            .required("kind", role: .text, "'alias' | 'cue'"),
             .required("terms", "non-empty string list of alias phrases or cue questions (capped by config enrich.max_terms_per_op, default 12)"),
-            .optional("provenance", "producer id, e.g. 'forge:capture:claude-sonnet-4-6'; used for batch audit + purge_enrichment recall")
+            .optional("provenance", role: .text, "producer id, e.g. 'forge:capture:claude-sonnet-4-6'; used for batch audit + purge_enrichment recall")
         ],
         example: ##"{"op":"add_retrieval_terms","id":"my-note","kind":"alias","terms":["검색 동의어","retrieval synonym"],"provenance":"forge:capture:claude-sonnet-4-6"}"##
     )

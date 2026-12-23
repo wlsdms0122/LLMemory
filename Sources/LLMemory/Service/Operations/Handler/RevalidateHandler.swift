@@ -9,11 +9,12 @@ import Foundation
 
 struct RevalidateHandler: OperationHandling {
     // MARK: - Property
+    let writesNotes = true
     let schema = OperationSchema(
         summary: "clear stale flag on a previously-invalidated note",
         fields: [
             .required("id", role: .noteId, "target note id; must currently be stale=true"),
-            .required("reason", "why it's valid again; recorded in lifecycle")
+            .required("reason", role: .text, "why it's valid again; recorded in lifecycle")
         ],
         example: ##"{"op":"revalidate","id":"my-note","reason":"verified against current source"}"##
     )
@@ -21,6 +22,7 @@ struct RevalidateHandler: OperationHandling {
     private let noteExistence = NoteExistence()
     
     private let frontmatter = Frontmatter()
+    private let noteFile = NoteFile()
     private let noteIndexer = NoteIndexer()
     
     // MARK: - Initializer
@@ -36,11 +38,9 @@ struct RevalidateHandler: OperationHandling {
             return rejection
         }
         
-        guard let stale = try FetchNoteStaleStateOperation(nid: noteId).execute(db) else {
-            return "unknown id: \(noteId)"
-        }
+        let reading = try noteFile.readNoteIfPresent(at: context.brain.layout.file(forId: noteId))
         
-        if !stale { return "note is not stale: \(noteId)" }
+        if reading?.document.stale == false { return "note is not stale: \(noteId)" }
         
         return nil
     }
@@ -59,7 +59,7 @@ struct RevalidateHandler: OperationHandling {
             throw OperationError.noteFileMissing(op: "revalidate", id: noteId)
         }
         
-        var (doc, body) = try frontmatter.parse(try String(contentsOf: path, encoding: .utf8))
+        var (doc, body) = try noteFile.parse(at: path)
         doc.stale = false
         doc.invalidatedAt = nil
         doc.invalidatedReason = nil

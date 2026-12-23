@@ -1,0 +1,27 @@
+{
+  "note": "An empty file is a note that says nothing.",
+  "notes": [],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/a.md",
+      "content": ""
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "open": "a",
+      "says": {
+        "title": null,
+        "text": ""
+      }
+    }
+  ]
+}

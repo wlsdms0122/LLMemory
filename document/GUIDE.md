@@ -153,7 +153,7 @@ llmemory query list --tag journal --field affect=high --home <state-root>
 `--tag` 와 `--field` 는 반복 가능하고 전부 만족해야 걸린다.
 
 **분류는 태그, 주소는 id.** **id 는 파일이 놓인 자리 그 자체다** — `cortex/a/b/c.md` 를 만들면
-그 노트의 id 가 `a.b.c` 다. frontmatter 에 `id:` 를 쓰지 않는다(써도 무시된다). 주소를 적는
+그 노트의 id 가 `a.b.c` 다. frontmatter 에 `id:` 를 쓰지 않는다(쓰면 못 읽은 줄로 알린다). 주소를 적는
 자리가 하나뿐이라 어긋날 두 값이 없고, `index build` 는 파일 위치만 보고 전부 맞춘다.
 지식의 분류는 전적으로 태그가 한다 — 하나의 지식이 여러 갈래에 걸치므로 단일 값인 주소로는
 분류가 안 된다. 검색·나열·세션 priming 전부 태그 위에서 돈다.
@@ -172,8 +172,22 @@ llmemory query tree --prefix journal --home <state-root>   # 그 아래 한 단�
 **커스텀 frontmatter 필드.** frontmatter 는 일급 필드(title/summary/tags/…) 외에
 아무 키나 실을 수 있고, 그 값은 `note_extra` 로 투영돼 `--field` 로 질의된다.
 `create_note`·`set_frontmatter` 둘 다 op 스키마에 없는 키를 그대로 노트의 필드로 받는다
-(스칼라 1줄, `set_frontmatter` 에서 값이 `null` 이면 삭제). 파일이 언제나 SSoT 다 —
+(한 줄 문자열, 숫자도 문자열로 준다. `set_frontmatter` 에서 값이 `null` 이면 삭제). 파일이 언제나 SSoT 다 —
 지식만 옮긴 뇌에서도 이 값은 파일과 함께 따라온다.
+
+**손으로 고친 파일은 줄 단위로 읽힌다.** `index build` 는 파일을 거절하지 않는다. 꼴이 틀린 줄(`tags: a, b`,
+`stale: yes`, 닫히지 않은 목록)은 없는 줄로 치고 나머지를 읽은 뒤, 고칠 때까지 매번 파일과 줄 번호로 알린다(exit 1).
+
+```
+$ llmemory index build --home <state-root>
+ERROR cortex/a/b.md: line 4: 'tags' must be a list in brackets, such as [a, b]
+```
+
+- 그런 줄이 있는 파일에는 op 이 거절된다. 다시 쓰면 그 줄이 사라지기 때문이다. 파일을 열어 고치고 다시 부른다.
+- frontmatter 가 아예 없는 파일은 제목 없는 노트다. 본문은 그대로 검색된다.
+- 이름이 id 가 될 수 없는 파일(`README.md`, `a.b.md`)은 노트가 아니고, 있다고 알린다.
+- `cortex/` 가 없거나 그 안의 폴더나 파일을 못 읽으면 아무것도 바꾸지 않는다. 못 본 것은 지워진 것이 아니다.
+- `query get` 은 파일을 지금 있는 대로 보여 주고, 검색과 나열은 마지막 `index build` 때의 내용으로 답한다.
 
 **행위가 불러오는 노트.** 노트는 `governs` 에 자기가 다스리는 행위의 이름을 적는다. 그 행위를 하려는 순간,
 찾지 않았어도 답 옆에 `governed_by` 로 그 노트의 id 와 title, summary 가 따라온다. 쓰는 법을 다룬 노트는

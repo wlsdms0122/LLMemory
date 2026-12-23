@@ -1,0 +1,45 @@
+{
+  "note": "A rename rewrites the text of a note that cites it, and not its title or a field of its own.",
+  "notes": [
+    {
+      "id": "abc",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n"
+    },
+    {
+      "id": "b",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/b.md",
+      "content": "---\ntitle: on [[abc]]\nown: `abc`\n---\n\n[[abc]] and `abc`, not abc or `abcd`\n"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [],
+      "strays": []
+    },
+    {
+      "at": 0,
+      "rename": "abc",
+      "into": "z"
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "open": "b",
+      "says": {
+        "title": "on [[abc]]",
+        "own": "`abc`"
+      }
+    }
+  ]
+}

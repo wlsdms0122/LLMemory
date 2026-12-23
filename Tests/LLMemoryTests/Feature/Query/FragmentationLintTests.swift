@@ -380,7 +380,7 @@ struct FragmentationLintTests {
         
         // When
         let result = home.apply([
-            "op": "dismiss_candidate", "id": "frag-e", "kind": "lint:invalid-id", "reason": "nope"
+            "op": "dismiss_candidate", "id": "frag-e", "kind": "lint:fence-unclosed", "reason": "nope"
         ])
         
         // Then

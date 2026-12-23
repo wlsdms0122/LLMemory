@@ -1,0 +1,58 @@
+{
+  "note": "A note is not renamed while a note that cites it has a fault.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n"
+    },
+    {
+      "id": "b",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/b.md",
+      "content": "---\ntitle: B\nx\n---\n\nsee [[a]]\n"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [
+        [
+          "cortex/b.md",
+          3
+        ]
+      ],
+      "strays": []
+    },
+    {
+      "at": 0,
+      "rename": "a",
+      "into": "z",
+      "refused": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "notes": [
+        "a",
+        "b"
+      ],
+      "known": true
+    },
+    {
+      "at": 0,
+      "open": "b",
+      "says": {
+        "text": "see [[a]]\n"
+      }
+    }
+  ]
+}

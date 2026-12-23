@@ -10,8 +10,8 @@ import Foundation
 import SQLite
 @testable import LLMemory
 
-// An orphan is a note whose file is gone. A file that merely failed to parse is still there, and
-// treating the two the same deletes rows that markdown cannot rebuild.
+// An orphan is a note whose file is gone. A file with a fault is still there, and one that cannot be looked at is not
+// known to be gone. Taking either for the first deletes what no file can give back.
 @Suite("IndexOrphanPopulationInvariant Tests", .serialized)
 struct IndexOrphanPopulationInvariantTests {
     // MARK: - Property
@@ -25,74 +25,110 @@ struct IndexOrphanPopulationInvariantTests {
     }
     
     // MARK: - Test
-    @Test("a file that fails to parse is an error, not an orphan — its row and usage survive")
-    func incrementalParseFailureDoesNotOrphanTheNote() throws {
+    @Test("a file with a fault is still its note, and its usage and the rest of what it says stay", arguments: [false, true])
+    func aFaultyFileIsStillItsNote(rebuild: Bool) throws {
         // Given
         home.createNote(id: "opx", content: "## A\nbody\n")
         
-        try breakFrontmatter(at: try home.indexedPath(of: "opx"))
+        let file = try home.indexedPath(of: "opx")
+        
+        try "---\ntitle: kept\ntags: unclosed]\n---\n\nwords\n".write(to: file, atomically: true, encoding: .utf8)
+        
+        // When
+        let result = try indexer.buildLocked(home.connection(), home.brain, rebuild: rebuild)
+        
+        // Then
+        let title = try home.read { database in try String.fetchOne(database, sql: "SELECT title FROM notes WHERE id='opx'") }
+        let usage = try home.read { database in
+            try Int.fetchOne(database, sql: "SELECT COUNT(*) FROM note_usage WHERE note_id='opx'")
+        }
+        
+        #expect(result.orphans == 0)
+        #expect(result.faults.map(\.fault.line) == [3])
+        #expect(title == "kept")
+        #expect(usage == 1)
+    }
+    
+    @Test("a folder or a file that cannot be looked at stops the reading, and every note stays", arguments: ["cortex/shut", "cortex/shut/in.md"])
+    func whatCannotBeLookedAtIsNotGone(path: String) throws {
+        // Given
+        home.createNote(id: "shut.in", content: "## A\nbody\n")
+        home.createNote(id: "gone", content: "## A\nbody\n")
+        
+        try FileManager.default.removeItem(at: try home.indexedPath(of: "gone"))
+        
+        let shut = home.url.appendingPathComponent(path).path
+        
+        try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: shut)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: shut) }
+        
+        // When
+        #expect { try indexer.buildLocked(home.connection(), home.brain, rebuild: false) } throws: { error in
+            "\(error)".contains(path)
+        }
+        
+        // Then
+        #expect(try ids() == ["gone", "shut.in"])
+    }
+    
+    @Test("what cannot be looked at in the trash stops nothing")
+    func theTrashIsNotLookedAt() throws {
+        // Given
+        home.createNote(id: "here", content: "## A\nbody\n")
+        
+        let trash = home.layout.trash
+        
+        try FileManager.default.createDirectory(at: trash, withIntermediateDirectories: true)
+        try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: trash.path)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: trash.path) }
+        
+        // Then
+        #expect(try indexer.buildLocked(home.connection(), home.brain, rebuild: false).count == 1)
+    }
+    
+    @Test("a link to a file is a file, and a link to a folder is not entered")
+    func links() throws {
+        // Given
+        let outside = home.url.appendingPathComponent("outside")
+        
+        try FileManager.default.createDirectory(at: outside, withIntermediateDirectories: true)
+        try "words\n".write(to: outside.appendingPathComponent("a.md"), atomically: true, encoding: .utf8)
+        
+        for (link, target) in [("linked.md", outside.appendingPathComponent("a.md")), ("folder", outside)] {
+            try FileManager.default.createSymbolicLink(
+                at: home.layout.cortexRoot.appendingPathComponent(link),
+                withDestinationURL: target
+            )
+        }
+        
+        // When
+        let built = try indexer.buildLocked(home.connection(), home.brain, rebuild: false)
+        let read = try home.write { database in
+            try indexer.reindexFiles(StoreTransaction(database), home.brain, filePaths: ["cortex/linked.md"])
+        }
+        
+        // Then
+        #expect(built.errors.isEmpty)
+        #expect(try ids() == ["linked"])
+        #expect(read.allSatisfy { outcome in if case .reindexed("linked", _, _) = outcome.result { true } else { false } })
+    }
+    
+    @Test("a cortex that is itself a link to a folder is looked into")
+    func linkedCortex() throws {
+        // Given
+        home.createNote(id: "a", content: "## A\nbody\n")
+        
+        let moved = home.url.appendingPathComponent("elsewhere")
+        
+        try FileManager.default.moveItem(at: home.layout.cortexRoot, to: moved)
+        try FileManager.default.createSymbolicLink(at: home.layout.cortexRoot, withDestinationURL: moved)
         
         // When
         let result = try indexer.buildLocked(home.connection(), home.brain, rebuild: false)
         
         // Then
-        let survived = try home.read { database in
-            (
-                try Int.fetchOne(database, sql: "SELECT COUNT(*) FROM notes WHERE id='opx'") ?? 0,
-                try Int.fetchOne(database, sql: "SELECT COUNT(*) FROM note_usage WHERE note_id='opx'") ?? 0
-            )
-        }
-        
-        #expect(result.orphans == 0, "a parse-failed file was counted as an orphan")
-        #expect(result.errors.contains { error in error.contains("opx") },
-            "a parse failure must surface in errors")
-        #expect(survived == (1, 1),
-            "the parse failure cascaded into note deletion — non-recoverable state was lost")
-    }
-    
-    @Test("a rebuild aborts when any file fails to parse rather than committing a lossy snapshot")
-    func rebuildAbortsWhenAnyFileFailsParse() throws {
-        // Given
-        home.createNote(id: "rbx-ok", content: "## A\nbody\n")
-        home.createNote(id: "rbx-bad", content: "## A\nbody\n")
-        
-        try breakFrontmatter(at: try home.indexedPath(of: "rbx-bad"))
-        
-        // When
-        #expect(throws: Error.self, "rebuild must fail loud instead of committing a lossy snapshot") {
-            try indexer.buildLocked(home.connection(), home.brain, rebuild: true)
-        }
-        
-        // Then
-        let counts = try home.read { database in
-            (
-                try Int.fetchOne(database, sql: "SELECT COUNT(*) FROM notes") ?? 0,
-                try Int.fetchOne(database, sql: "SELECT COUNT(*) FROM note_usage") ?? 0
-            )
-        }
-        
-        #expect(counts == (2, 2), "an aborted rebuild must leave the database untouched")
-    }
-    
-    @Test("a file that both moved and broke defers the orphan verdict — its old path is not a deletion")
-    func movedAndBrokenFileDefersOrphanDeletion() throws {
-        // Given
-        home.createNote(id: "mvb", content: "## A\nbody\n")
-        
-        let destination = try move(id: "mvb", to: "skill/mvb.md")
-        
-        try breakFrontmatter(at: destination)
-        
-        // When
-        let result = try indexer.buildLocked(home.connection(), home.brain, rebuild: false)
-        
-        // Then
-        let rows = try home.read { database in
-            try Int.fetchOne(database, sql: "SELECT COUNT(*) FROM notes WHERE id='mvb'") ?? -1
-        }
-        
-        #expect(result.orphans == 0, "the old path of a moved-and-broken file was judged a deletion")
-        #expect(rows == 1, "a live note was deleted while its file had merely failed to parse")
+        #expect(result.count == 1)
+        #expect(result.orphans == 0)
     }
     
     // Moving a file *is* re-addressing it — the location is the id, so there is
@@ -140,8 +176,8 @@ struct IndexOrphanPopulationInvariantTests {
     
     // MARK: - Private
     
-    private func breakFrontmatter(at url: URL) throws {
-        try "---\nid: broken\ntitle: [unclosed\n".write(to: url, atomically: true, encoding: .utf8)
+    private func ids() throws -> [String] {
+        try home.read { database in try String.fetchAll(database, sql: "SELECT id FROM notes ORDER BY id") }
     }
     
     @discardableResult

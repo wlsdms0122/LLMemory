@@ -172,33 +172,7 @@ public struct OperationsEngine: Sendable {
             )
         }
         
-        let affected = try affectedPaths(opsRaw, context: applyContext, db: db)
-        let backups: [(URL, String?)]
-        do {
-            backups = try snapshotFiles(affected)
-        } catch {
-            let message = "snapshot failed: \(error)"
-            
-            try? RecordEventOperation(
-                kind: .capture,
-                payload: EventPayload([
-                    "tx_status": "rejected",
-                    "error": .string(message),
-                    "op_count": .integer(opsRaw.count)
-                ]).json,
-                sessionId: sessionId?.rawValue
-            ).execute(db)
-            
-            return OperationsResult(
-                status: "rejected",
-                opResults: [],
-                error: message,
-                rejectedIndex: nil,
-                rationale: rationale,
-                recoveryFailed: []
-            )
-        }
-        
+        var snapshots: [FileSnapshot] = []
         var results: [OperationOutcome] = []
         let eagerBefore = (try? CountEagerNotesOperation().execute(db)) ?? 0
         let applied: Result<Void, any Error>
@@ -207,7 +181,19 @@ public struct OperationsEngine: Sendable {
             applied = try db.savepoint {
                 for (index, op) in opsRaw.enumerated() {
                     do {
+                        // Asked again, since what an operation meets is what those before it left.
+                        for file in try registry[op["op"] as! String]!.touches(op, applyContext, db)
+                        where !snapshots.contains(where: { snapshot in snapshot.file.path == file.path }) {
+                            snapshots.append(try FileSnapshot(of: file))
+                        }
+                        
+                        if let message = try fileGate(op: op, context: applyContext, db: db) {
+                            throw ApplyRollback.failed(index: index, message: "op[\(index)] \(op["op"] ?? ""): \(message)")
+                        }
+                        
                         results.append(try dispatchApply(op, context: applyContext, db: db))
+                    } catch let rollback as ApplyRollback {
+                        throw rollback
                     } catch let conflict as SplitConflict {
                         throw ApplyRollback.conflict(index: index, conflict)
                     } catch {
@@ -215,10 +201,12 @@ public struct OperationsEngine: Sendable {
                     }
                 }
                 
+                let affected = snapshots.map(\.file)
+                
                 if let sectionError = checkSectionInvariants(
                     brain.layout,
                     affected: affected,
-                    backups: backups
+                    backups: snapshots.map { snapshot in (snapshot.file, snapshot.text) }
                 ) {
                     throw ApplyRollback.failed(index: nil, message: sectionError)
                 }
@@ -236,7 +224,7 @@ public struct OperationsEngine: Sendable {
         }
         
         if case let .failure(ApplyRollback.conflict(index, conflict)) = applied {
-            let recovery = restoreFiles(backups)
+            let recovery = restore(snapshots)
             
             return OperationsResult(
                 status: "conflict",
@@ -255,7 +243,7 @@ public struct OperationsEngine: Sendable {
             } else {
                 (nil as Int?, "savepoint failed: \(error)")
             }
-            let recovery = restoreFiles(backups)
+            let recovery = restore(snapshots)
             var payload: [String: JSONValue?] = [
                 "tx_status": "failed",
                 "error": .string(message),
@@ -468,6 +456,13 @@ public struct OperationsEngine: Sendable {
         sessionId: SessionId? = nil,
         now: Int = Int(Date().timeIntervalSince1970)
     ) throws -> (String, Int?)? {
+        // Making the folder again would have the next reading take every note it had for deleted.
+        do {
+            _ = try FileManager.default.contentsOfDirectory(atPath: brain.layout.cortexRoot.path)
+        } catch {
+            return ("\(NotesError.unreadableFolder(path: "cortex", reason: error.localizedDescription))", nil)
+        }
+        
         var context = HandlerContext(sessionId: sessionId, now: now, brain: brain)
         
         for (index, op) in ops.enumerated() {
@@ -477,17 +472,19 @@ public struct OperationsEngine: Sendable {
                 return ("op[\(index)] unknown: \(op["op"] ?? "nil")", index)
             }
             
-            if let message = try lockedGate(
-                op: op,
-                name: name,
-                handler: handler,
-                context: context,
-                db: db
-            ) {
+            if let message = handler.schema.missingRequiredField(in: op) {
                 return ("op[\(index)] \(name): \(message)", index)
             }
             
-            if let message = handler.schema.missingRequiredField(in: op) {
+            if let field = handler.schema.mistypedText(in: op) {
+                return ("op[\(index)] \(name): '\(field)' must be a string", index)
+            }
+            
+            if let message = lockedGate(op: op, name: name, handler: handler, context: context) {
+                return ("op[\(index)] \(name): \(message)", index)
+            }
+            
+            if let message = try fileGate(op: op, context: context, db: db) {
                 return ("op[\(index)] \(name): \(message)", index)
             }
             
@@ -507,8 +504,10 @@ public struct OperationsEngine: Sendable {
             
             let effect = handler.effect(op)
             context.inFlightIds.formUnion(effect["creates"] ?? [])
+            context.removedIds.subtract(effect["creates"] ?? [])
             context.invalidatedIds.formUnion(effect["invalidates"] ?? [])
             context.removedIds.formUnion(effect["removes"] ?? [])
+            context.inFlightIds.subtract(effect["removes"] ?? [])
             
             if name == "create_note", (op["locked"] as? Bool) == true,
                 let noteId = op["id"] as? String, !noteId.isEmpty {
@@ -519,26 +518,16 @@ public struct OperationsEngine: Sendable {
         return nil
     }
     
+    /// Refuses a note that this request made locked. Its file is not there to say so yet.
     private func lockedGate(
         op: [String: Any],
         name: String,
         handler: any OperationHandling,
-        context: HandlerContext,
-        db: StoreTransaction
-    ) throws -> String? {
-        if name != "create_note", !context.lockedInFlightIds.isEmpty {
+        context: HandlerContext
+    ) -> String? {
+        if handler.writesNotes, name != "create_note", !context.lockedInFlightIds.isEmpty {
             for noteId in handler.schema.mentionedNoteIds(in: op)
             where context.lockedInFlightIds.contains(noteId) {
-                return "note is locked (human-only) — edit the file directly, not via ops: \(noteId)"
-            }
-        }
-        
-        let urls = try handler.touches(op, context, db)
-        
-        for url in urls {
-            guard let noteId = brain.layout.id(ofFile: url) else { continue }
-            
-            if try NoteLockedOperation(nid: noteId).execute(db) {
                 return "note is locked (human-only) — edit the file directly, not via ops: \(noteId)"
             }
         }
@@ -546,70 +535,64 @@ public struct OperationsEngine: Sendable {
         return nil
     }
     
-    private func affectedPaths(
-        _ ops: [[String: Any]],
+    /// Refuses a file that says it is its user's alone, one with a line that says nothing, which writing it again would
+    /// lose, and one that is not where the operation needs it. Asked of the files as they are, since a user changes them
+    /// by hand.
+    private func fileGate(
+        op: [String: Any],
         context: HandlerContext,
         db: StoreTransaction
-    ) throws -> [URL] {
-        var seen = Set<String>()
-        var paths: [URL] = []
+    ) throws -> String? {
+        guard let name = op["op"] as? String, let handler = registry[name] else { return nil }
         
-        for op in ops {
-            guard let name = op["op"] as? String,
-                let handler = registry[name]
-            else {
-                continue
+        // A note can be ended without its file. Any other change of it is a change of the file.
+        let ended = ["delete_note", "merge_notes"].contains(name) ? handler.effect(op)["removes"] ?? [] : []
+        let files = try handler.touches(op, context, db)
+            .sorted { lhs, rhs in lhs.path.utf8.lexicographicallyPrecedes(rhs.path.utf8) }
+        
+        for url in files {
+            let reading: NoteReading?
+            do {
+                reading = try noteFile.readNoteIfPresent(at: url)
+            } catch {
+                return "\(error)"
             }
             
-            for url in try handler.touches(op, context, db) {
-                if !seen.contains(url.path) {
-                    seen.insert(url.path)
-                    paths.append(url)
-                }
-            }
-        }
-        
-        return paths
-    }
-    
-    private func snapshotFiles(_ targets: [URL]) throws -> [(URL, String?)] {
-        var snapshot: [(URL, String?)] = []
-        
-        for path in targets {
-            if !FileManager.default.fileExists(atPath: path.path) {
-                snapshot.append((path, nil))
-                continue
+            if reading?.document.locked == true, let noteId = brain.layout.id(ofFile: url) {
+                return "note is locked (human-only) — edit the file directly, not via ops: \(noteId)"
             }
             
-            do {
-                let text = try String(contentsOf: path, encoding: .utf8)
-                snapshot.append((path, text))
-            } catch {
-                throw OperationError.snapshotUnreadable(path: path.path, reason: "\(error)")
+            if let noteId = brain.layout.id(ofFile: url) {
+                if brain.layout.isBelowLink(url) {
+                    return "\(brain.layout.relativeFile(forId: noteId)) is below a folder that is a symbolic link, which no reading enters"
+                }
+                
+                if reading == nil, !ended.contains(noteId), !context.removedIds.contains(noteId),
+                    try NoteExistsOperation(nid: noteId).execute(db) {
+                    return "the file of \(noteId) is not there: \(brain.layout.relativeFile(forId: noteId))"
+                }
             }
+            
+            guard let fault = reading?.faults.first else { continue }
+            
+            return "\(brain.layout.relative(of: url) ?? url.path) \(fault). "
+                + "The operation would write the file without that line, so mend it in the file first"
         }
         
-        return snapshot
+        return nil
     }
     
-    private func restoreFiles(_ backups: [(URL, String?)]) -> [String] {
-        var failed: [String] = []
-        
-        for (path, text) in backups {
+    /// Puts every file back as it was, the last written first. Returns those that could not be.
+    private func restore(_ snapshots: [FileSnapshot]) -> [String] {
+        snapshots.reversed().compactMap { snapshot in
             do {
-                if let text {
-                    try text.write(to: path, atomically: true, encoding: .utf8)
-                } else {
-                    if FileManager.default.fileExists(atPath: path.path) {
-                        try FileManager.default.removeItem(at: path)
-                    }
-                }
+                try snapshot.restore()
+                
+                return nil
             } catch {
-                failed.append(path.path)
+                return snapshot.file.path
             }
         }
-        
-        return failed
     }
     
     private func preImage(
@@ -671,7 +654,7 @@ public struct OperationsEngine: Sendable {
             do {
                 guard let read = try noteFile.readNoteIfPresent(at: path) else { continue }
                 
-                (doc, body) = read
+                (doc, body) = (read.document, read.body)
             } catch {
                 let noteId = brain.layout.id(ofFile: path) ?? path.lastPathComponent
                 violations.append("\(noteId): unreadable, template frame unverifiable: \(error)")

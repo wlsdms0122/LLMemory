@@ -1,0 +1,45 @@
+{
+  "note": "Without a cortex folder the reading is refused, and every note stays.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n"
+    },
+    {
+      "id": "b",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "remove": "cortex"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "refused": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "notes": [
+        "a",
+        "b"
+      ],
+      "known": true
+    },
+    {
+      "at": 0,
+      "note": "a",
+      "says": {
+        "title": "T"
+      }
+    }
+  ]
+}

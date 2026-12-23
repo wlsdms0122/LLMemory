@@ -33,5 +33,5 @@ public enum OperationVocabulary {
         "stale", "invalidated_at", "invalidated_reason",
         "trashed_at", "trashed_reason"
     ]
-    public static let extraKeyRegex = try! NSRegularExpression(pattern: #"^[A-Za-z_]\w*$"#)
+    public static let extraKeyRegex = try! NSRegularExpression(pattern: #"^[A-Za-z_][A-Za-z0-9_]*\z"#)
 }

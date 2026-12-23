@@ -85,17 +85,11 @@ struct PathIdInvariantTests {
     @Test("only a dot-joined kebab id is an address — everything else is refused")
     func idSyntaxIsLabelsJoinedByDots() {
         for accepted in ["a", "a-b", "a.b", "a.b-c.d", "2026", "a.2026.08.x"] {
-            #expect(NoteAddress.idRegex.firstMatch(
-                in: accepted,
-                range: NSRange(location: 0, length: (accepted as NSString).length)
-            ) != nil, "refused a valid address: \(accepted)")
+            #expect(NoteAddress.isID(accepted), "refused a valid address: \(accepted)")
         }
 
-        for refused in ["", ".a", "a.", "a..b", "-a", "a.-b", "A.b", "a b", "a_b", "a/b"] {
-            #expect(NoteAddress.idRegex.firstMatch(
-                in: refused,
-                range: NSRange(location: 0, length: (refused as NSString).length)
-            ) == nil, "admitted an invalid address: \(refused)")
+        for refused in ["", ".a", "a.", "a..b", "-a", "a.-b", "A.b", "a b", "a_b", "a/b", "a\n"] {
+            #expect(!NoteAddress.isID(refused), "admitted an invalid address: \(refused)")
         }
     }
 
@@ -210,7 +204,7 @@ struct PathIdInvariantTests {
         ## A
         body
         """.write(to: file, atomically: true, encoding: .utf8)
-        try home.reindexFile(at: file)
+        _ = try indexer.buildLocked(home.connection(), home.brain, rebuild: false)
 
         // Then — the location wins, and the lie is named rather than obeyed.
         let ids = try home.read { database in
@@ -220,7 +214,7 @@ struct PathIdInvariantTests {
         #expect(ids.contains("stale.decl") && !ids.contains("something.else"), "\(ids)")
 
         let issues = try home.readScope { db in try home.lintScanner.lintAll(db) }
-            .filter { issue in issue.code == "address-in-frontmatter" }
+            .filter { issue in issue.code == "file-fault" }
 
         #expect(!issues.isEmpty, "no rule named the declared address")
     }

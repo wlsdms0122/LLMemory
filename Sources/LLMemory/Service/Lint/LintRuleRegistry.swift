@@ -54,9 +54,6 @@ struct LintRuleRegistry: Sendable {
             EmptySectionRule()
         ],
         noteRules: [any NoteLintRule] = [
-            InvalidIDRule(),
-            InvalidPriorityRule(),
-            AddressInFrontmatterRule(),
             NoTagsRule(),
             EmptySummaryRule(),
             SummaryLongRule(),
@@ -91,7 +88,7 @@ struct LintRuleRegistry: Sendable {
     
     // MARK: - Public
     func document(nid: String, body: String) -> LintDocument {
-        let lines = body.unicodeLines()
+        let lines = body.textLines()
         let fences = sectionEdit.scanFences(lines)
         var ancestors: [(level: Int, marker: String)] = []
         let sections = sectionEdit.splitSections(body).map { section -> LintSection in

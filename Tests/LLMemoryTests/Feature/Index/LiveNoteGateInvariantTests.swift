@@ -106,7 +106,7 @@ struct LiveNoteGateInvariantTests {
         }
         
         // When
-        let walked = Set(home.layout.scanNotes().map { url in url.standardized.path })
+        let walked = Set(try home.layout.scanNotes().map { found in home.layout.canonicalPath(found.file) })
         let enumerator = fileManager.enumerator(at: cortex, includingPropertiesForKeys: [.isRegularFileKey])!
         
         // Then
@@ -117,7 +117,7 @@ struct LiveNoteGateInvariantTests {
             
             guard home.layout.liveNoteRejection(of: resolved) == nil else { continue }
             
-            #expect(walked.contains(resolved.path),
+            #expect(walked.contains(home.layout.canonicalPath(resolved)),
                 "the gate admits a file the walk never discovers: \(resolved.path)")
         }
         

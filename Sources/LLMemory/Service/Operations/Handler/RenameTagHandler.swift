@@ -9,17 +9,19 @@ import Foundation
 
 struct RenameTagHandler: OperationHandling {
     // MARK: - Property
+    let writesNotes = true
     let schema = OperationSchema(
         summary: "rename a tag across all notes",
         fields: [
-            .required("from_tag", "current tag; must exist (in vocab or in use)"),
-            .required("to_tag", "new tag (lowercase + [a-z0-9-])"),
+            .required("from_tag", role: .text, "current tag; must exist (in vocab or in use)"),
+            .required("to_tag", role: .text, "new tag (lowercase + [a-z0-9-])"),
             .optional("add_alias", "boolean; if true, persist from_tag → to_tag as a vocab alias")
         ],
         example: ##"{"op":"rename_tag","from_tag":"oldtag","to_tag":"newtag","add_alias":true}"##
     )
     
     private let frontmatter = Frontmatter()
+    private let noteFile = NoteFile()
     private let noteIndexer = NoteIndexer()
     
     // MARK: - Initializer
@@ -75,9 +77,7 @@ struct RenameTagHandler: OperationHandling {
                 throw OperationError.noteFileMissing(op: "rename_tag", id: noteId)
             }
             
-            var (doc, body) = try frontmatter.parse(
-                try String(contentsOf: path, encoding: .utf8)
-            )
+            var (doc, body) = try noteFile.parse(at: path)
             var newTags: [String] = []
             var replaced = false
             

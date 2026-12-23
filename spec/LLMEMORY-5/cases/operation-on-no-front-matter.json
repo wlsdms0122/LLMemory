@@ -1,0 +1,47 @@
+{
+  "note": "A file without front matter has no fault, and an operation gives it some.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/a.md",
+      "content": "plain\n"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [],
+      "strays": []
+    },
+    {
+      "at": 0,
+      "set": "a",
+      "fields": {
+        "title": "T",
+        "tags": [
+          "x"
+        ]
+      }
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "open": "a",
+      "says": {
+        "title": "T",
+        "tags": [
+          "x"
+        ],
+        "text": "plain\n"
+      }
+    }
+  ]
+}

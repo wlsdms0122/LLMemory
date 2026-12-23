@@ -1,0 +1,36 @@
+{
+  "note": "A file outside cortex is no note and is not named.",
+  "notes": [],
+  "events": [
+    {
+      "at": 0,
+      "write": "a.md",
+      "content": "---\ntitle: T\nsummary: S\ntags: [x, y]\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "write": "notes/a.md",
+      "content": "---\ntitle: T\nsummary: S\ntags: [x, y]\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "write": "cortex/d.md",
+      "content": "---\ntitle: T\nsummary: S\ntags: [x, y]\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "notes": [
+        "d"
+      ],
+      "known": true
+    }
+  ]
+}

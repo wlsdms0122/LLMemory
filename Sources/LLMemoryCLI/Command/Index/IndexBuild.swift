@@ -26,7 +26,7 @@ struct IndexBuild: AsyncParsableCommand {
     struct ReindexOutput: Encodable {
         struct File: Encodable {
             enum CodingKeys: String, CodingKey {
-                case path, error
+                case path, error, faults
                 case noteId = "note_id"
                 case relativePath = "relative_path"
             }
@@ -39,6 +39,7 @@ struct IndexBuild: AsyncParsableCommand {
             let relativePath: String?
             let noteId: String?
             let error: String?
+            let faults: [String]
             
             // MARK: - Initializer
             // MARK: - Public
@@ -65,12 +66,13 @@ struct IndexBuild: AsyncParsableCommand {
         init(outcomes: [Indexer.ReindexOutcome]) {
             let files = outcomes.map { outcome -> File in
                 switch outcome.result {
-                case .reindexed(let noteId, let relativePath):
+                case let .reindexed(noteId, relativePath, faults):
                     return File(
                         path: outcome.filePath,
                         relativePath: relativePath,
                         noteId: noteId,
-                        error: nil
+                        error: nil,
+                        faults: faults.map(\.description)
                     )
                 
                 case .failure(let message):
@@ -78,7 +80,8 @@ struct IndexBuild: AsyncParsableCommand {
                         path: outcome.filePath,
                         relativePath: nil,
                         noteId: nil,
-                        error: message
+                        error: message,
+                        faults: []
                     )
                 }
             }
@@ -86,7 +89,7 @@ struct IndexBuild: AsyncParsableCommand {
             
             self.files = files
             self.reindexed = files.count - failed
-            self.returnCode = failed == 0 ? 0 : 1
+            self.returnCode = files.allSatisfy { file in file.error == nil && file.faults.isEmpty } ? 0 : 1
         }
         
         // MARK: - Public
@@ -98,7 +101,10 @@ struct IndexBuild: AsyncParsableCommand {
         commandName: "build",
         abstract: "Scan cortex/ and sync notes/tags/FTS/entity into the DB.",
         discussion: """
-            Incremental by default — only changed mtimes are re-parsed. Markdown-
+            Every file is read, and one that holds what it held is left as it is
+            indexed. A line of a file that is not of its form says nothing, and is
+            named on stderr with its number until it is mended (exit 1). When a file
+            or folder cannot be read, nothing changes. Markdown-
             derived layers (tags/FTS/reference links/entity mapping) are recomputed;
             DB-only learned/authored state (retrieval terms, cooccur/assoc edges,
             meta, flags, lifecycle, hit_count/last_retrieved) is preserved.
@@ -149,6 +155,10 @@ struct IndexBuild: AsyncParsableCommand {
                 FileHandle.standardError.write(
                     "ERROR \(failure.path): \(failure.error ?? "")\n".data(using: .utf8)!
                 )
+            }
+            
+            for fault in output.files.flatMap(\.faults) {
+                FileHandle.standardError.write(Data("ERROR \(fault)\n".utf8))
             }
             
             CommandOutput().render(output, json: format.json) { output in

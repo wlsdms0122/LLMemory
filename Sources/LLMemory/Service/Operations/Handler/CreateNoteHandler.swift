@@ -9,21 +9,22 @@ import Foundation
 
 struct CreateNoteHandler: OperationHandling {
     // MARK: - Property
+    let writesNotes = true
     let schema = OperationSchema(
         summary: "create a new note (file + DB row)",
         fields: [
             .required("id", role: .noteId, "the note's address — dot-joined lowercase labels ([a-z0-9-]); `a.b.c` puts the file at cortex/a/b/c.md. unique across active notes"),
-            .required("title", "human-readable note title"),
+            .required("title", role: .text, "human-readable note title"),
             .required("tags", "non-empty string list — how the note is classified"),
-            .required("summary", "one-line summary used by retrieval"),
-            .required("content", unless: "template", "markdown body (frontmatter is generated). optional when 'template' is set — the template frame is scaffolded as empty sections"),
-            .optional("priority", "'eager' | 'lazy' (default 'lazy'); eager has cap"),
+            .required("summary", role: .text, "one-line summary used by retrieval"),
+            .required("content", unless: "template", role: .text, "markdown body (frontmatter is generated). optional when 'template' is set — the template frame is scaffolded as empty sections"),
+            .optional("priority", role: .text, "'eager' | 'lazy' (default 'lazy'); eager has cap"),
             .optional("source", "string or list of source refs. Local absolute paths are drift-tracked (source_stale); URLs/dates/relative refs are kept as provenance only."),
             .optional("entities", "string list of named entities"),
             .optional("governs", "string list of the actions this note is about (op names, or names your callers use); the note is given when one of them is taken"),
-            .optional("template", "id of a template note this note follows (structured document). body must conform to the template frame; empty content is scaffolded"),
+            .optional("template", role: .text, "id of a template note this note follows (structured document). body must conform to the template frame; empty content is scaffolded"),
             .optional("locked", "bool. true → human-only: subsequent operations mutation is refused, file is edited directly"),
-            .optional("rationale", "lifecycle event reason recorded on creation")
+            .optional("rationale", role: .text, "lifecycle event reason recorded on creation")
         ],
         example: ##"{"op":"create_note","id":"persona.my-note","title":"...","tags":["persona"],"summary":"...","content":"# body"}"##
     )
@@ -56,14 +57,8 @@ struct CreateNoteHandler: OperationHandling {
         }
         
         let noteId = op["id"] as? String ?? ""
-        let nsNoteId = noteId as NSString
         
-        if NoteAddress.idRegex.firstMatch(
-            in: noteId,
-            range: NSRange(location: 0, length: nsNoteId.length)
-        ) == nil {
-            return "invalid id format: \(noteId)"
-        }
+        guard NoteAddress.isID(noteId) else { return "invalid id format: \(noteId)" }
         
         guard let tags = op["tags"] as? [Any], !tags.isEmpty else {
             return "tags must be non-empty list"
@@ -73,28 +68,20 @@ struct CreateNoteHandler: OperationHandling {
         
         if !OperationVocabulary.validPriority.contains(priority) { return "invalid priority: \(priority)" }
         
-        if let entities = op["entities"], !(entities is [Any]) { return "entities must be list" }
-        
         if let rejection = sourceInput.sourceInputError(op["source"]) { return rejection }
         
         do {
             var probe = FrontmatterDocument()
             
+            try composer.mergeFields(&probe, op.filter { entry in ["title", "summary", "tags", "entities"].contains(entry.key) })
             try composer.mergeFields(&probe, noteFields(of: op))
+            _ = try frontmatter.dump(probe)
         } catch {
             return "\(error)"
         }
         
         if try noteExistence.isTaken(noteId, context: context, db: db) {
             return "id collision: \(noteId) (use patch_section to update)"
-        }
-        
-        let path = context.brain.layout.file(forId: noteId)
-        
-        if FileManager.default.fileExists(atPath: path.path) {
-            let relativePath = context.brain.layout.relative(of: path) ?? path.path
-            
-            return "path already exists: \(relativePath) (use patch_section)"
         }
         
         return nil
@@ -131,11 +118,9 @@ struct CreateNoteHandler: OperationHandling {
             doc.source = try sourceInput.finalizeSource(op["source"])
         }
         
-        let entities = (op["entities"] as? [Any])?
-            .compactMap { entity in entity as? String }
-            .filter { entity in !entity.trimmingCharacters(in: .whitespaces).isEmpty } ?? []
+        doc.entities = (op["entities"] as? [Any])?.compactMap { entity in entity as? String }
         
-        if !entities.isEmpty { doc.entities = entities }
+        doc.tags = try composer.canonicalTags(db, doc.tags)
         
         try composer.mergeFields(&doc, noteFields(of: op))
         try (frontmatter.dump(doc) + body).write(to: path, atomically: true, encoding: .utf8)

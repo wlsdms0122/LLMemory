@@ -1,0 +1,54 @@
+{
+  "note": "A line that is no field is a fault, and costs what is on it.",
+  "notes": [],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: T\n- item\nsummary: S\nlast-seen: x\n9a: x\n own: x\nown : x\n노트: x\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [
+        [
+          "cortex/a.md",
+          3
+        ],
+        [
+          "cortex/a.md",
+          5
+        ],
+        [
+          "cortex/a.md",
+          6
+        ],
+        [
+          "cortex/a.md",
+          7
+        ],
+        [
+          "cortex/a.md",
+          8
+        ],
+        [
+          "cortex/a.md",
+          9
+        ]
+      ],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "open": "a",
+      "says": {
+        "title": "T",
+        "summary": "S",
+        "own": null,
+        "text": "words\n"
+      }
+    }
+  ]
+}

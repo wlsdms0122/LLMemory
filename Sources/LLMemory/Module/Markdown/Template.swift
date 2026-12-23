@@ -36,7 +36,7 @@ public struct Template: Sendable {
     }
     
     func parseTree(_ body: String, withGuides: Bool) -> [TemplateFrameNode] {
-        let lines = body.unicodeLines()
+        let lines = body.textLines()
         let sections = sectionEdit.splitSections(body)
         
         if sections.isEmpty { return [] }

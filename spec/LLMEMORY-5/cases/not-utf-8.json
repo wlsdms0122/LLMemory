@@ -1,0 +1,41 @@
+{
+  "note": "Bytes that are not UTF-8 are a fault of their line, and are taken as U+FFFD.",
+  "notes": [],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/a.md",
+      "base64": "LS0tCnRpdGxlOiBh/2IKc3VtbWFyeTogUwotLS0KCngKYWLigmMKevCfCg=="
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [
+        [
+          "cortex/a.md",
+          2
+        ],
+        [
+          "cortex/a.md",
+          7
+        ],
+        [
+          "cortex/a.md",
+          8
+        ]
+      ],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "open": "a",
+      "says": {
+        "title": "a�b",
+        "summary": "S",
+        "text": "x\nab�c\nz�\n"
+      }
+    }
+  ]
+}

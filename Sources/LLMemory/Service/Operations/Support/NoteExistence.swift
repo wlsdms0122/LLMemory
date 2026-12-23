@@ -21,8 +21,11 @@ struct NoteExistence {
     // row left to say the second note ever existed.
     func isTaken(_ nid: String, context: HandlerContext, db: StoreTransaction) throws -> Bool {
         if context.inFlightIds.contains(nid) { return true }
-
-        return try NoteExistsOperation(nid: nid).execute(db)
+        if context.removedIds.contains(nid) { return false }
+        if try NoteExistsOperation(nid: nid).execute(db) { return true }
+        
+        // A file there is that note's, though it was not read yet.
+        return try NoteFile().isPresent(at: context.brain.layout.file(forId: nid))
     }
 
     func rejectionForUnknown(
@@ -31,6 +34,7 @@ struct NoteExistence {
         db: StoreTransaction
     ) throws -> String? {
         if context.inFlightIds.contains(nid) { return nil }
+        if context.removedIds.contains(nid) { return "unknown id: \(nid)" }
         if try NoteExistsOperation(nid: nid).execute(db) { return nil }
         
         return "unknown id: \(nid)"

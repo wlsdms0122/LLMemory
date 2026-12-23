@@ -9,13 +9,14 @@ import Foundation
 
 struct PatchSectionHandler: OperationHandling {
     // MARK: - Property
+    let writesNotes = true
     let schema = OperationSchema(
         summary: "section-level surgical edit (replace/append/prepend/remove)",
         fields: [
             .required("id", role: .noteId, "target note id"),
             .required("section", ###"section path with heading marker, e.g. "## 제목" or "## A > ### B" (level must strictly increase across ' > '). Use "(preamble)" to target the body before the first heading (the whole body when heading-free — e.g. an index/pointer note)."###),
-            .required("action", "one of: replace | append | prepend | remove"),
-            .optional("content", "body text; required for all actions except 'remove'. For 'replace': body only — must NOT start with a heading at level ≤ leaf"),
+            .required("action", role: .text, "one of: replace | append | prepend | remove"),
+            .optional("content", role: .text, "body text; required for all actions except 'remove'. For 'replace': body only — must NOT start with a heading at level ≤ leaf"),
             .optional("subtree", ###"bool, default false. 'replace': false 면 직속 본문만 교체하고 하위 섹션 보존, true 면 서브트리 전체 교체. 'append': false 면 직속 본문 끝(첫 자식 heading 앞)에 삽입, true 면 서브트리 끝(마지막 자식 뒤)에 삽입. 'remove': 대상에 하위 섹션이 있으면 false 는 거부(동반 삭제 방지), true 면 서브트리째 삭제."###)
         ],
         example: ###"{"op":"patch_section","id":"my-note","section":"## 관련","action":"append","content":"- 새 항목"}"###
@@ -27,6 +28,7 @@ struct PatchSectionHandler: OperationHandling {
     private let sectionEdit = SectionEdit()
     
     private let frontmatter = Frontmatter()
+    private let noteFile = NoteFile()
     private let noteIndexer = NoteIndexer()
     
     // MARK: - Initializer
@@ -65,7 +67,7 @@ struct PatchSectionHandler: OperationHandling {
             let leafLevel = sectionPath.parts.last?.level ?? 1
             let content = op["content"] as? String ?? ""
             
-            for line in content.components(separatedBy: "\n") {
+            for line in content.textLines() {
                 if line.trimmingCharacters(in: .whitespaces).isEmpty { continue }
                 
                 let nsLine = line as NSString
@@ -104,8 +106,7 @@ struct PatchSectionHandler: OperationHandling {
             throw OperationError.noteFileMissing(op: "patch_section", id: noteId)
         }
         
-        let raw = try String(contentsOf: path, encoding: .utf8)
-        let (doc, body) = try frontmatter.parse(raw)
+        let (doc, body) = try noteFile.parse(at: path)
         let section = op["section"] as! String
         let action = op["action"] as! String
         let content = op["content"] as? String ?? ""

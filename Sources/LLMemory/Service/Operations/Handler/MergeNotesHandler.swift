@@ -9,25 +9,28 @@ import Foundation
 
 struct MergeNotesHandler: OperationHandling {
     // MARK: - Property
+    let writesNotes = true
     let schema = OperationSchema(
         summary: "merge several notes into one (existing) target; from_ids are deleted, links redirected",
         fields: [
             .required("into_id", role: .noteId, "target note id; must exist (pre-create with create_note in the same txn for fresh umbrella)"),
             .required("from_ids", role: .noteIdList, "non-empty list of note ids to merge in; must not include into_id"),
-            .required("merged_content", "full body for the merged note (replaces target body)"),
-            .required("summary", "new summary for the merged note"),
+            .required("merged_content", role: .text, "full body for the merged note (replaces target body)"),
+            .required("summary", role: .text, "new summary for the merged note"),
             .required("tags", "non-empty tag list for the merged note"),
-            .optional("title", "override title; defaults to existing or into_id"),
-            .optional("priority", "'eager' | 'lazy'"),
+            .optional("title", role: .text, "override title; defaults to existing or into_id"),
+            .optional("priority", role: .text, "'eager' | 'lazy'"),
             .optional("source", "string or list of source refs. Local absolute paths are drift-tracked; URLs/dates/relative refs kept as provenance only.")
         ],
         example: ##"{"op":"merge_notes","into_id":"umbrella","from_ids":["a","b"],"merged_content":"...","summary":"...","tags":["persona"]}"##
     )
     
+    private let composer = NoteComposer()
     private let noteExistence = NoteExistence()
     private let sourceInput = NoteSourceInput()
     
     private let frontmatter = Frontmatter()
+    private let noteFile = NoteFile()
     private let noteIndexer = NoteIndexer()
     
     
@@ -66,6 +69,18 @@ struct MergeNotesHandler: OperationHandling {
         
         if let rejection = sourceInput.sourceInputError(op["source"]) { return rejection }
         
+        do {
+            var probe = FrontmatterDocument()
+            
+            try composer.mergeFields(
+                &probe,
+                op.filter { entry in ["title", "summary", "tags", "priority"].contains(entry.key) }
+            )
+            _ = try frontmatter.dump(probe)
+        } catch {
+            return "\(error)"
+        }
+        
         return nil
     }
     
@@ -83,13 +98,13 @@ struct MergeNotesHandler: OperationHandling {
             throw OperationError.noteFileMissing(op: "merge_notes", id: intoId)
         }
         
-        var (intoDoc, _) = try frontmatter.parse(
-            try String(contentsOf: intoPath, encoding: .utf8)
-        )
+        var (intoDoc, _) = try noteFile.parse(at: intoPath)
         intoDoc.title = (op["title"] as? String)
             ?? (intoDoc.title.isEmpty ? intoId : intoDoc.title)
-        intoDoc.tags = (op["tags"] as? [Any])?.compactMap { tag in tag as? String }
-            ?? intoDoc.tags
+        intoDoc.tags = try composer.canonicalTags(
+            db,
+            (op["tags"] as? [Any])?.compactMap { tag in tag as? String } ?? []
+        )
         intoDoc.summary = (op["summary"] as? String) ?? intoDoc.summary
         
         if let priority = op["priority"] as? String { intoDoc.priority = priority }
@@ -98,17 +113,13 @@ struct MergeNotesHandler: OperationHandling {
             intoDoc.source = try sourceInput.finalizeSource(op["source"])
         }
         
-        let rawMerged = op["merged_content"] as? String ?? ""
-        let merged = String(
-            rawMerged.reversed().drop(while: { character in character.isWhitespace }).reversed()
-        )
-        let body = merged + "\n"
+        let body = composer.wholeText(op["merged_content"] as? String ?? "")
         var fromPaths: [URL] = []
         
         for fromId in fromIds {
             if let path = try context.brain.notePath(db, fromId),
                 FileManager.default.fileExists(atPath: path.path) {
-                let (fromDoc, _) = try frontmatter.parse(try String(contentsOf: path, encoding: .utf8))
+                let (fromDoc, _) = try noteFile.parse(at: path)
                 
                 intoDoc.governs += fromDoc.governs.filter { action in !intoDoc.governs.contains(action) }
                 fromPaths.append(path)

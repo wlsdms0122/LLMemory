@@ -19,6 +19,7 @@ public struct Trash: Sendable {
     private let layout: BrainLayout
 
     private let frontmatter = Frontmatter()
+    private let noteFile = NoteFile()
 
     // MARK: - Initializer
     init(layout: BrainLayout) {
@@ -58,9 +59,9 @@ public struct Trash: Sendable {
         guard FileManager.default.fileExists(atPath: source.path) else { return nil }
 
         let relativePath = try layout.requireRelative(of: source)
-        var (doc, body) = try frontmatter.parse(try String(contentsOf: source, encoding: .utf8))
+        var (doc, body) = try noteFile.parse(at: source)
         doc.trashedAt = now
-        doc.trashedReason = reason.unicodeScalarPrefix(200)
+        doc.trashedReason = frontmatter.reasonLine(reason)
 
         let trashPath = try resolvePath(relativePath)
 

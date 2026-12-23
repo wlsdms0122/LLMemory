@@ -23,7 +23,7 @@ struct SourceVerifier {
     // MARK: - Initializer
     // MARK: - Public
     // What the note declares as its sources, or nothing when the brain has no
-    // such note. Throws NoteUnreadable for a note whose file cannot be parsed.
+    // such note. Throws NoteUnreadable for a note whose sources cannot be told.
     func declaredPaths(
         _ db: StoreTransaction,
         _ brain: BrainContext,
@@ -31,7 +31,13 @@ struct SourceVerifier {
     ) throws -> [String] {
         guard let file = try brain.notePath(db, noteId) else { return [] }
 
-        return try noteFile.requireNote(at: file).doc.source
+        let reading = try noteFile.requireNote(at: file)
+        
+        if let fault = reading.faults.first, reading.isMalformed("source") {
+            throw NoteUnreadable(path: file.path, reason: "\(fault)")
+        }
+        
+        return reading.document.source
     }
 
     // Every tracked note, counted. A note whose file cannot be read is

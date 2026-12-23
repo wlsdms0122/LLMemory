@@ -118,8 +118,8 @@ struct ActionReminderTests {
         #expect(result.governedBy.isEmpty)
     }
     
-    @Test("a file whose list is of another form is refused by note", arguments: [
-        "[create-note]", "[flag, Commit]", "[flag] x", "[\"flag\"]", "create_note", "", "[flag", "[2]"
+    @Test("a file whose list is of another form names no action, and the line is a fault", arguments: [
+        "[create-note]", "[flag, Commit]", "[flag] x", "[\"flag\"]", "create_note", "[flag", "[2]"
     ])
     func fileWithAnotherForm(list: String) throws {
         // Given
@@ -132,16 +132,16 @@ struct ActionReminderTests {
         let result = try Indexer().buildLocked(home.connection(), home.brain, rebuild: false)
         
         // Then
-        #expect(result.errors.count == 1)
-        #expect(result.errors.first?.contains("rule") == true)
+        #expect(result.faults.map(\.path) == ["cortex/rule.md"])
+        #expect(home.apply(["op": "flag"]).governedBy.isEmpty)
     }
     
-    @Test("spaces around a name and items with nothing in them are no names, and the last line counts")
+    @Test("spaces around a name and items with nothing in them are no names")
     func fileWithSpaces() throws {
         // Given
         let file = try home.indexedPath(of: "rule")
         let text = try String(contentsOf: file, encoding: .utf8)
-        try text.replacingOccurrences(of: "governs: [flag]", with: "governs: [create_note]\ngoverns:[ restore ,, flag, ]\t ")
+        try text.replacingOccurrences(of: "governs: [flag]", with: "governs:[ restore ,, flag, ]\t ")
             .write(to: file, atomically: true, encoding: .utf8)
         
         // When

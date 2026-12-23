@@ -1,0 +1,64 @@
+{
+  "note": "What is known of a note stays until its file is read, and opening it gives what the file says.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n",
+      "tags": [
+        "o"
+      ]
+    }
+  ],
+  "events": [
+    {
+      "at": 1,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: new\ntags: [n]\n---\n\nother\n"
+    },
+    {
+      "at": 5,
+      "reading": true,
+      "faults": [],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 2,
+      "note": "a",
+      "says": {
+        "title": "T",
+        "tags": [
+          "o"
+        ]
+      }
+    },
+    {
+      "at": 2,
+      "open": "a",
+      "says": {
+        "title": "new",
+        "text": "other\n"
+      }
+    },
+    {
+      "at": 3,
+      "note": "a",
+      "says": {
+        "title": "T"
+      }
+    },
+    {
+      "at": 5,
+      "note": "a",
+      "says": {
+        "title": "new",
+        "tags": [
+          "n"
+        ]
+      }
+    }
+  ]
+}

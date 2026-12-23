@@ -1,0 +1,45 @@
+{
+  "note": "Null takes a field of the user's own away.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "set": "a",
+      "fields": {
+        "own": "x",
+        "other": "y"
+      }
+    },
+    {
+      "at": 1,
+      "set": "a",
+      "fields": {
+        "own": null
+      }
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "note": "a",
+      "says": {
+        "own": "x"
+      }
+    },
+    {
+      "at": 1,
+      "note": "a",
+      "says": {
+        "own": null,
+        "other": "y"
+      }
+    }
+  ]
+}

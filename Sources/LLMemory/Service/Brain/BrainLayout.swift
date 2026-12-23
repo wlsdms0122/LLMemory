@@ -80,33 +80,32 @@ struct BrainLayout: Sendable {
         return nil
     }
     
-    func scanNotes() -> [URL] {
-        let fileManager = FileManager.default
-        let notesRoot = cortexRoot
+    /// Every Markdown file of the cortex outside its trash and archive, in the order of paths. It throws when a folder
+    /// cannot be looked into: what is in it is not known to be gone.
+    ///
+    /// Each comes with its path from the brain's home as the folders name it. A URL would give another form of a name
+    /// that is not ASCII.
+    func scanNotes() throws -> [(file: URL, relativePath: String)] {
+        var files: [(file: URL, relativePath: String)] = []
         
-        guard fileManager.fileExists(atPath: notesRoot.path) else { return [] }
+        try collectNotes(in: cortexRoot, relativePath: "cortex", into: &files)
         
-        var notes: [URL] = []
+        return files.sorted { lhs, rhs in lhs.relativePath.utf8.lexicographicallyPrecedes(rhs.relativePath.utf8) }
+    }
+    
+    /// Whether a reading of every file comes to this one: it enters no folder that is a link.
+    func isBelowLink(_ file: URL) -> Bool {
+        guard let relativePath = relative(of: file) else { return false }
         
-        guard let iterator = fileManager.enumerator(
-            at: notesRoot,
-            includingPropertiesForKeys: [.isRegularFileKey],
-            options: []
-        ) else {
-            return []
-        }
+        var folder = cortexRoot
         
-        for case let url as URL in iterator {
-            let resolved = url.standardized
+        return relativePath.split(separator: "/").dropFirst().dropLast().contains { name in
+            folder = folder.appendingPathComponent(String(name))
             
-            if liveNoteRejection(of: resolved) != nil {
-                continue
-            }
+            let type = try? FileManager.default.attributesOfItem(atPath: folder.path)[.type] as? FileAttributeType
             
-            notes.append(resolved)
+            return type == .typeSymbolicLink
         }
-        
-        return notes
     }
     
     // The address is the location. `a.b.c` lives at `cortex/a/b/c.md`, and
@@ -148,7 +147,7 @@ struct BrainLayout: Sendable {
 
         let id = labels.joined(separator: ".")
 
-        guard canonical(self.file(forId: id)) == canonical(file) else { return nil }
+        guard NoteAddress.isID(id), canonical(self.file(forId: id)) == canonical(file) else { return nil }
 
         return id
     }
@@ -157,13 +156,41 @@ struct BrainLayout: Sendable {
     func addressRejection(of file: URL) -> String? {
         guard id(ofFile: file) == nil else { return nil }
 
-        return "no address: a path label may not contain '.' "
-            + "(\(relative(of: file) ?? file.path))"
+        return "no note's place: each part of the path must be a-z, 0-9 and '-', starting with a letter or a digit"
     }
 
     func canonicalPath(_ url: URL) -> String { canonical(url) }
 
     // MARK: - Private
+    private func collectNotes(
+        in folder: URL,
+        relativePath: String,
+        into files: inout [(file: URL, relativePath: String)]
+    ) throws {
+        let fileManager = FileManager.default
+        
+        do {
+            for name in try fileManager.contentsOfDirectory(atPath: folder.path) {
+                let url = folder.appendingPathComponent(name)
+                let type = try fileManager.attributesOfItem(atPath: url.path)[.type] as? FileAttributeType
+                var leadsToFolder: ObjCBool = false
+                
+                if type == .typeDirectory {
+                    guard folder != cortexRoot || ![".trash", ".archive"].contains(name) else { continue }
+                    
+                    try collectNotes(in: url, relativePath: "\(relativePath)/\(name)", into: &files)
+                } else if name.hasSuffix(".md"), type == .typeRegular || type == .typeSymbolicLink,
+                    !(fileManager.fileExists(atPath: url.path, isDirectory: &leadsToFolder) && leadsToFolder.boolValue) {
+                    files.append((url, "\(relativePath)/\(name)"))
+                }
+            }
+        } catch let error as NotesError {
+            throw error
+        } catch {
+            throw NotesError.unreadableFolder(path: relativePath, reason: error.localizedDescription)
+        }
+    }
+    
     private func canonical(_ url: URL) -> String {
         let path = url.standardized.path
         for aliased in ["/tmp", "/var", "/etc"] {

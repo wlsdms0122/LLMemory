@@ -1,0 +1,70 @@
+{
+  "note": "A note its user locked in the file is changed by no operation, though the file was not read yet.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: T\nlocked: true\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "set": "a",
+      "fields": {
+        "title": "x"
+      },
+      "refused": true
+    },
+    {
+      "at": 0,
+      "stale": "a",
+      "refused": true
+    },
+    {
+      "at": 0,
+      "delete": "a",
+      "refused": true
+    },
+    {
+      "at": 0,
+      "rename": "a",
+      "into": "z",
+      "refused": true
+    },
+    {
+      "at": 1,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: T\n---\n\nwords\n"
+    },
+    {
+      "at": 1,
+      "set": "a",
+      "fields": {
+        "title": "x"
+      }
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "notes": [
+        "a"
+      ],
+      "known": true
+    },
+    {
+      "at": 1,
+      "note": "a",
+      "says": {
+        "title": "x"
+      }
+    }
+  ]
+}

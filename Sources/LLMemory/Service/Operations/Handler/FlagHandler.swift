@@ -13,8 +13,8 @@ struct FlagHandler: OperationHandling {
         summary: "attach a maintenance flag to a note (no file edit). re-flagging same kind increments flag_count + bumps last_flagged_at + clears resolved_at.",
         fields: [
             .required("id", role: .noteId, "target note id"),
-            .required("kind", "one of: reconsolidate | stale_ref"),
-            .required("reason", "human-readable rationale for the flag")
+            .required("kind", role: .text, "one of: reconsolidate | stale_ref"),
+            .required("reason", role: .text, "human-readable rationale for the flag")
         ],
         example: ##"{"op":"flag","id":"my-note","kind":"reconsolidate","reason":"two near-duplicate notes detected"}"##
     )

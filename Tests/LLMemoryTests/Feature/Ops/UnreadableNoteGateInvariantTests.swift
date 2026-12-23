@@ -10,7 +10,7 @@ import Foundation
 import SQLite
 @testable import LLMemory
 
-// A note whose file cannot be parsed is not the same as a note that is not there. Treating the two
+// A note whose file cannot be read is not the same as a note that is not there. Treating the two
 // alike lets a guard report "nothing to check" when what it means is "I could not look".
 @Suite("UnreadableNoteGateInvariant Tests", .serialized)
 struct UnreadableNoteGateInvariantTests {
@@ -39,7 +39,8 @@ struct UnreadableNoteGateInvariantTests {
             at: unreadable.deletingLastPathComponent(),
             withIntermediateDirectories: true
         )
-        try "no frontmatter at all\n".write(to: unreadable, atomically: true, encoding: .utf8)
+        try "words\n".write(to: unreadable, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: unreadable.path)
         
         // Then
         #expect(try noteFile.readNoteIfPresent(at: absent) == nil, "absence is an answer, not an error")
@@ -48,12 +49,31 @@ struct UnreadableNoteGateInvariantTests {
         #expect(throws: (any Error).self) { try noteFile.requireNote(at: unreadable) }
     }
     
+    @Test("an operation on a file with a fault is turned down before anything is tried, in a dry run too")
+    func faultIsFoundBeforeWriting() throws {
+        // Given
+        home.createNote(id: "flt")
+        
+        try "---\ntitle: t\ntags: x\n---\n\nwords\n".write(to: try home.indexedPath(of: "flt"), atomically: true, encoding: .utf8)
+        
+        let operation: [String: Any] = ["op": "set_frontmatter", "id": "flt", "fields": ["title": "u"]]
+        
+        // When
+        let applied = home.apply(operation)
+        let tried = try home.readScope { db in home.operationsEngine.dryRun(db, ["ops": [operation]]) }
+        
+        // Then
+        #expect(applied.status == "rejected")
+        #expect(tried.status == "rejected")
+        #expect(tried.error?.contains("cortex/flt.md line 3") == true)
+    }
+    
     @Test("a template edit is refused when a document it governs cannot be read")
     func templateGateRefusesToPassAnUnreadableDocument() throws {
         // Given
         try seedTemplate(id: "tpl-u", documentId: "doc-u")
         
-        _ = try corrupt(id: "doc-u", body: "# A\nonly A now\n")
+        _ = try corrupt(id: "doc-u")
         
         // When
         let result = home.apply([
@@ -91,7 +111,7 @@ struct UnreadableNoteGateInvariantTests {
         home.createNote(id: "il1-ok")
         home.createNote(id: "il1-bad")
         
-        _ = try corrupt(id: "il1-bad", body: "garbage, no frontmatter\n")
+        _ = try corrupt(id: "il1-bad")
         
         // When
         let issues = try home.read { database in try CorpusReconciler().checkFilesPresent(StoreTransaction(database), home.brain).issues }
@@ -108,7 +128,7 @@ struct UnreadableNoteGateInvariantTests {
         home.createNote(id: "fts-ok")
         home.createNote(id: "fts-bad")
         
-        _ = try corrupt(id: "fts-bad", body: "garbage\n")
+        _ = try corrupt(id: "fts-bad")
         
         // When
         let output = try home.write { database -> (orphansPruned: Int, refilled: Int, unreadable: [String]) in
@@ -140,7 +160,7 @@ struct UnreadableNoteGateInvariantTests {
         // When — the trashed file is there but unreadable.
         let trashed = try #require(try trashLookup.findTrashedFile("tr-gone")?.url)
         
-        try "corrupted\n".write(to: trashed, atomically: true, encoding: .utf8)
+        try "---\ntags: x\n---\n".write(to: trashed, atomically: true, encoding: .utf8)
         
         let blind = home.apply(["op": "restore", "id": "tr-gone"])
         
@@ -162,7 +182,7 @@ struct UnreadableNoteGateInvariantTests {
         
         let corrupted = try #require(try trashLookup.findTrashedFile("tr-a")?.url)
         
-        try "corrupted\n".write(to: corrupted, atomically: true, encoding: .utf8)
+        try "---\ntags: x\n---\n".write(to: corrupted, atomically: true, encoding: .utf8)
         
         // When
         let result = home.apply(["op": "restore", "id": "tr-b"])
@@ -177,7 +197,7 @@ struct UnreadableNoteGateInvariantTests {
         // Given
         home.createNote(id: "sg-note")
         
-        let file = try corrupt(id: "sg-note", body: "garbage\n")
+        let file = try corrupt(id: "sg-note")
         
         // When
         let violation = home.operationsEngine.checkSectionInvariants(home.layout, affected: [file], backups: [(file, nil)])
@@ -205,7 +225,7 @@ struct UnreadableNoteGateInvariantTests {
         
         #expect((before ?? 0) > 0)
         
-        let file = try corrupt(id: "st-note", body: "garbage\n")
+        let file = try corrupt(id: "st-note")
         
         // Then — unreadable, then absent: neither may be recorded as a measurement.
         #expect(throws: (any Error).self) { try home.reindexFile(at: file) }
@@ -222,7 +242,7 @@ struct UnreadableNoteGateInvariantTests {
         // Given
         home.createNote(id: "an-note", content: "## A\nx\n")
         
-        _ = try corrupt(id: "an-note", body: "garbage\n")
+        _ = try corrupt(id: "an-note")
         
         // Then
         #expect(throws: (any Error).self) {
@@ -239,7 +259,7 @@ struct UnreadableNoteGateInvariantTests {
         home.createNote(id: "sw-ok", tags: ["flow", "t1", "t2"], content: large)
         home.createNote(id: "sw-bad", tags: ["flow", "t1", "t2"], content: large)
         
-        _ = try corrupt(id: "sw-bad", body: "garbage\n")
+        _ = try corrupt(id: "sw-bad")
         
         // When
         try home.readScope { db in
@@ -274,7 +294,7 @@ struct UnreadableNoteGateInvariantTests {
         
         #expect(second != first, "the two incarnations collapsed onto one file")
         
-        try "corrupted\n".write(to: second, atomically: true, encoding: .utf8)
+        try "---\ntags: x\n---\n".write(to: second, atomically: true, encoding: .utf8)
         
         // When
         let result = home.apply(["op": "restore", "id": "tn-x"])
@@ -286,10 +306,10 @@ struct UnreadableNoteGateInvariantTests {
     
     // MARK: - Private
     @discardableResult
-    private func corrupt(id: String, body: String = "# A\nx\n") throws -> URL {
+    private func corrupt(id: String) throws -> URL {
         let file = try home.indexedPath(of: id)
         
-        try body.write(to: file, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: file.path)
         
         return file
     }

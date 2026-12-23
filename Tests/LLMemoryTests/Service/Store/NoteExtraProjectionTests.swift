@@ -32,7 +32,7 @@ struct NoteExtraProjectionTests {
         home.createNote(id: "nx-a", tags: ["flow"])
 
         #expect(home.apply([
-            "op": "set_frontmatter", "id": "nx-a", "fields": ["affect": "high", "wave": 3]
+            "op": "set_frontmatter", "id": "nx-a", "fields": ["affect": "high", "wave": "3"]
         ]).status == "ok")
 
         // Then

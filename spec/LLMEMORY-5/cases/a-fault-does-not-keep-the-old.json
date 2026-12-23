@@ -1,0 +1,50 @@
+{
+  "note": "A line that became a fault says nothing any more, and not what it said before.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n",
+      "tags": [
+        "old"
+      ],
+      "governs": [
+        "commit"
+      ]
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: new\ntags: old\ngoverns: commit\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [
+        [
+          "cortex/a.md",
+          3
+        ],
+        [
+          "cortex/a.md",
+          4
+        ]
+      ],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "note": "a",
+      "says": {
+        "title": "new",
+        "tags": null,
+        "governs": null
+      }
+    }
+  ]
+}

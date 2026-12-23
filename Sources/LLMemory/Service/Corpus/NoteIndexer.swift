@@ -17,28 +17,17 @@ struct NoteIndexer: Sendable {
     
     // MARK: - Initializer
     // MARK: - Public
-    /// Reads the file and projects it. Tags written as an alias are rewritten in the file first. Returns the id the
-    /// file is addressed by.
+    /// Projects a file that an operation wrote. Returns the id the file is addressed by.
     @discardableResult
     func reindex(_ db: StoreTransaction, _ brain: BrainContext, file: URL) throws -> String {
-        var text = try String(contentsOf: file, encoding: .utf8)
-        var (document, body) = try frontmatter.parse(text)
-        let tags = try canonicalTags(db, document.tags)
-        
-        if tags != document.tags {
-            document.tags = tags
-            text = frontmatter.dump(document) + body
-            
-            try text.write(to: file, atomically: true, encoding: .utf8)
-        }
+        let contents = try noteFile.contents(of: file)
         
         return try index(
             db,
             brain,
             file: file,
-            document: document,
-            body: body,
-            text: text,
+            reading: frontmatter.read(contents),
+            contentHash: noteFile.contentHash(contents),
             now: Int(Date().timeIntervalSince1970)
         )
     }
@@ -49,22 +38,13 @@ struct NoteIndexer: Sendable {
         _ db: StoreTransaction,
         _ brain: BrainContext,
         file: URL,
-        document: FrontmatterDocument,
-        body: String,
-        text: String,
+        reading: NoteReading,
+        contentHash: String,
         now: Int
     ) throws -> String {
         let noteId = try brain.requireNoteId(of: file)
-        let priority = document.priority.isEmpty ? "lazy" : document.priority
-        
-        guard ["eager", "lazy"].contains(priority) else {
-            throw NotesError.invalidPriority(priority)
-        }
-        
-        for action in document.governs where ActionName(action) == nil {
-            throw NotesError.invalidAction(action)
-        }
-        
+        let document = reading.document
+        let body = reading.body
         let attributes = try FileManager.default.attributesOfItem(atPath: file.path)
         let editedAt = Int((attributes[.modificationDate] as? Date)?.timeIntervalSince1970 ?? 0)
         
@@ -73,7 +53,7 @@ struct NoteIndexer: Sendable {
                 id: noteId,
                 title: document.title,
                 summary: document.summary,
-                priority: priority,
+                priority: document.priority,
                 stale: document.stale,
                 template: document.template.flatMap { value in value.isEmpty ? nil : value },
                 locked: document.locked,
@@ -81,11 +61,16 @@ struct NoteIndexer: Sendable {
                 editedAt: editedAt,
                 wordCount: sectionEdit.wordCount(body),
                 sectionCount: sectionEdit.sectionCount(body),
-                contentHash: noteFile.contentHash(text)
+                contentHash: contentHash
             )
         )
             .execute(db)
-        try sourceBaseline.follow(db, noteId: noteId, paths: document.source)
+        
+        // What the sources looked like is in no file, so a slip in the line that names them does not take it away.
+        if !reading.isMalformed("source") {
+            try sourceBaseline.follow(db, noteId: noteId, paths: document.source)
+        }
+        
         try ReplaceNoteTagsOperation(noteId: noteId, tags: document.tags, now: now).execute(db)
         try ReplaceNoteExtraOperation(noteId: noteId, extra: document.extra).execute(db)
         try ReplaceNoteActionsOperation(noteId: noteId, actions: document.governs).execute(db)
@@ -120,11 +105,4 @@ struct NoteIndexer: Sendable {
     }
     
     // MARK: - Private
-    private func canonicalTags(_ db: StoreTransaction, _ tags: [String]) throws -> [String] {
-        var seen = Set<String>()
-        
-        return try tags
-            .map { tag in try CanonicalizeTagOperation(tag: tag).execute(db) }
-            .filter { tag in seen.insert(tag).inserted }
-    }
 }

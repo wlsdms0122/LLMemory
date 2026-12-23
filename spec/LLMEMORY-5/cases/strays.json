@@ -1,0 +1,63 @@
+{
+  "note": "A Markdown file whose path is of no id is no note, and is named.",
+  "notes": [],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/a.b.md",
+      "content": "---\ntitle: T\nsummary: S\ntags: [x, y]\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "write": "cortex/README.md",
+      "content": "---\ntitle: T\nsummary: S\ntags: [x, y]\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "write": "cortex/x_y/a.md",
+      "content": "---\ntitle: T\nsummary: S\ntags: [x, y]\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "write": "cortex/.x/a.md",
+      "content": "---\ntitle: T\nsummary: S\ntags: [x, y]\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "write": "cortex/-a.md",
+      "content": "---\ntitle: T\nsummary: S\ntags: [x, y]\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "write": "cortex/노트.md",
+      "content": "---\ntitle: T\nsummary: S\ntags: [x, y]\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: T\nsummary: S\ntags: [x, y]\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [],
+      "strays": [
+        "cortex/-a.md",
+        "cortex/.x/a.md",
+        "cortex/README.md",
+        "cortex/a.b.md",
+        "cortex/x_y/a.md",
+        "cortex/노트.md"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "notes": [
+        "a"
+      ],
+      "known": true
+    }
+  ]
+}

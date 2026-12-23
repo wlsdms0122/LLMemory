@@ -16,16 +16,16 @@ struct DismissCandidateHandler: OperationHandling {
         + "the candidate channel, never retrieval.",
         fields: [
             .required("id", unless: "target", role: .noteId, "target note id (note-db findings)"),
-            .optional("target", "for a corpus-db lint warn (`query lint` printed db=corpus): the "
+            .optional("target", role: .text, "for a corpus-db lint warn (`query lint` printed db=corpus): the "
                 + "`subject` it reported, e.g. `tag-pair:금리|금융`. Mutually exclusive with `id` — "
                 + "a corpus fact belongs to no note, so it is not addressable by one."),
-            .required("kind", "`split`, or `lint:<code>` for a lint warn you reviewed and are keeping "
+            .required("kind", role: .text, "`split`, or `lint:<code>` for a lint warn you reviewed and are keeping "
                 + "(e.g. lint:dangling-note-ref). Errors are not dismissible."),
-            .optional("finding", "for a lint kind: the finding you reviewed — the message, or any "
+            .optional("finding", role: .text, "for a lint kind: the finding you reviewed — the message, or any "
                 + "substring that picks it out. Required when the target carries more than one "
                 + "finding of that code, so a keep-decision answers one judgment instead of "
                 + "silencing the whole code on that target."),
-            .optional("reason", "why it's being kept (recorded for audit + shown if it re-surfaces)")
+            .optional("reason", role: .text, "why it's being kept (recorded for audit + shown if it re-surfaces)")
         ],
         example: ##"{"op":"dismiss_candidate","id":"my-note","kind":"split","reason":"한 응집 주제 — 크기는 분할 사유 아님"}"##
     )

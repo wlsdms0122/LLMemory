@@ -10,8 +10,8 @@ import Foundation
 enum NotesError: Error, CustomStringConvertible {
     case notUnderBrainRoot(String)
     case notALiveNote(path: String, reason: String)
+    case unreadableFolder(path: String, reason: String)
     case unknownIds([String])
-    case invalidPriority(String)
     case invalidAction(String)
     case trashUnreadable(nid: String, files: [String], matched: Bool)
     
@@ -23,11 +23,11 @@ enum NotesError: Error, CustomStringConvertible {
         case .notALiveNote(let path, let reason):
             return "not a live note: \(path) — \(reason)"
         
+        case let .unreadableFolder(path, reason):
+            return "cannot look into \(path), so nothing was done: \(reason)"
+        
         case .unknownIds(let ids):
             return "unknown id: \(ids.joined(separator: ", "))"
-        
-        case .invalidPriority(let priority):
-            return "invalid priority: \(priority)"
         
         case .invalidAction(let action):
             return "invalid action name: '\(action)' (a letter a-z, then letters, digits and _)"

@@ -10,7 +10,7 @@ LLMemory keeps what one agent knows as notes, and works out from the notes and f
 
 - **The notes are the knowledge.** What a note says is in its file and nowhere else. What LLMemory holds beside the files is either worked out from them, and can be worked out again, or learned from use, and cannot.
 - **Every answer is computed.** The same notes, the same record of use, the same parameters and the same time give the same answer. No language model takes part in an answer or in learning.
-- **Structure follows use.** What LLMemory learns is a function of the record of use. How often its upkeep runs, and in what order commands happen to be called, is not use and changes nothing that is learned.
+- **Structure follows use.** What LLMemory learns is a function of the record of use. How often its upkeep runs, and how often or in what order it is asked something, is not use and changes nothing that is learned. A change of the notes is another matter, and a reading of their files is one.
 - **It offers and does not judge.** What a note should say, whether two notes belong together and what to do with a finding are its user's. LLMemory gives what is needed to decide and the next place to look.
 - **It assumes no caller.** It is told where the notes are and nothing else about who calls it or why.
 
@@ -43,7 +43,7 @@ A draft makes the changes it needs in accepted specs beside it, before it is rev
 
 LLMemory as it stands is every accepted spec that no accepted spec supersedes, the live set. Which specs those are is worked out from the heads and never written down. The specification is kept the way spec-series keeps one, and its tools check and write what this page decides without judgement.
 
-Links come first ([LLMEMORY-1](LLMEMORY-1/SPEC.md)), since what comes to mind is worked out over them. Then what several notes lead to over their links ([LLMEMORY-2](LLMEMORY-2/SPEC.md)), and which notes a text starts from ([LLMEMORY-3](LLMEMORY-3/SPEC.md)). What comes to mind without being asked for, by what is being done, is last ([LLMEMORY-4](LLMEMORY-4/SPEC.md)).
+Links come first ([LLMEMORY-1](LLMEMORY-1/SPEC.md)), since what comes to mind is worked out over them. Then what several notes lead to over their links ([LLMEMORY-2](LLMEMORY-2/SPEC.md)), and which notes a text starts from ([LLMEMORY-3](LLMEMORY-3/SPEC.md)). What comes to mind without being asked for, by what is being done, is next ([LLMEMORY-4](LLMEMORY-4/SPEC.md)). All of them begin from what a note says, and how a file says it is last ([LLMEMORY-5](LLMEMORY-5/SPEC.md)).
 
 ## Conformance
 
@@ -63,7 +63,7 @@ The `LLMEMORY` series is measured. A spec's cases are JSON files in `cases/` bes
 |---|---|
 | `note` | which rule it measures, and how |
 | `parameters` | the parameters it changes from their defaults before anything happens |
-| `notes` | the notes there are, each with `id`, `title`, `summary` and `text`, and with `terms`, its cues, and `governs`, the actions it names, when it has any. Without this field there is a note for each id the case names, and none cites another |
+| `notes` | the notes there are, each with `id`, `title`, `summary` and `text`, and with `tags`, `terms`, its cues, and `governs`, the actions it names, when it has any. Without this field there is a note for each id the case names, and none cites another |
 | `events` | what is done, in order |
 | `expect` | what is asked, and the answer |
 
@@ -79,12 +79,16 @@ An event and an expectation have `at`, the seconds from the start of the case. A
 | `merge` | the note is merged into `into`, whose text then cites nothing |
 | `split` | the note is split into the notes of `into`, and keeps some of its text when `keep` is true. `give` says to which of them its `assoc` link with another note goes |
 | `delete` | the note is deleted, and the caller insists when `insist` is true |
-| `stale`, `eager`, `lazy` | the note is marked stale, or given the priority |
+| `stale`, `eager`, `lazy` | the note is marked stale, for the `reason` when it is given, or given the priority |
 | `govern` | the note's list of the actions it governs is set to `actions` |
 | `parameters` | the parameters are set |
 | `upkeep` | upkeep runs |
+| `write` | the file at this path from the brain's home is made to hold `content`, or the bytes that `base64` gives, by hand |
+| `remove` | the file or folder at this path is taken away by hand |
+| `reading` | the notes are read from their files, all of them when it is true, and otherwise those at the paths it lists. `faults` are the faults it must name, each a path and a line, and `strays` the paths of the strays |
+| `set` | the note's front matter is set to `fields` |
 
-An event with `refused` true is one that must be refused, and changes no note, link or parameter. An event that changes notes is an operation, and may have `session`, the label it carries, and `given`, the notes given with its answer. The operation is `set_frontmatter` for `govern`, `eager` and `lazy`, `migrate_note` for `rename`, `merge_notes` for `merge`, `split_note` for `split`, `delete_note` for `delete`, and `invalidate` for `stale`. An expectation is one of these:
+An event with `refused` true is one that must be refused, and changes no note, link or parameter. An event that changes notes is an operation, and may have `session`, the label it carries, and `given`, the notes given with its answer. The operation is `set_frontmatter` for `govern`, `set`, `eager` and `lazy`, `migrate_note` for `rename`, `merge_notes` for `merge`, `split_note` for `split`, `delete_note` for `delete`, and `invalidate` for `stale`. An expectation is one of these:
 
 | Asked | Answer |
 |---|---|
@@ -94,8 +98,11 @@ An event with `refused` true is one that must be refused, and changes no note, l
 | `related` | `matches` and `answer`: what the text is related to |
 | `take`, with `session` when given | `given`: the notes given when operations of these names are applied under the label. Each operation gives its name alone, so all are refused. What is given here counts as given for the expectations after it |
 | `governs` | `governing`: the notes that govern the action, asked for by its name, or `refused` true when the question must be refused |
+| `known`, always true | `notes`: the ids of all the notes there are |
+| `note` | `says`: what the note is known to say, for each key given, `null` being that it says nothing there. Names of a list may be in any order |
+| `open` | `says`: what the note says when it is opened, its text under `text`, or `refused` true when there is no such note |
 | `linked`, with `limit` and `count` | `matches` and `answer`: a search for the text that asks for `limit` matches and `count` linked notes beside them |
 
 A number is met when it is within 1e-9 of the one expected.
 
-LLMemory refuses as soon as what it was given is seen to be wrong: an operation before anything is written, so that nothing of what it asked for is kept, a question before it is answered, and a file when it is read.
+LLMemory refuses as soon as what it was given is seen to be wrong: an operation before anything is written, so that nothing of what it asked for is kept, and a question before it is answered. What a file holds is not given by anyone who could be told, and is [never refused](LLMEMORY-5/SPEC.md#what-is-not-of-its-form).

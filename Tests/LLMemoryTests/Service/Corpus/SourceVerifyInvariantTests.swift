@@ -34,7 +34,6 @@ struct SourceVerifyInvariantTests {
         
         try """
         ---
-        id: \(id)
         title: t
         priority: lazy
         tags: [flow]
@@ -74,7 +73,6 @@ struct SourceVerifyInvariantTests {
         let notePath = noteDirectory.appendingPathComponent("src-1.md")
         let markdown = """
         ---
-        id: src-1
         title: t
         priority: lazy
         tags: [flow]
@@ -130,7 +128,6 @@ struct SourceVerifyInvariantTests {
         
         try """
         ---
-        id: src-nm
         title: t
         priority: lazy
         tags: [flow]
@@ -169,7 +166,6 @@ struct SourceVerifyInvariantTests {
         
         try """
         ---
-        id: src-url
         title: t
         priority: lazy
         tags: [flow]
@@ -216,7 +212,6 @@ struct SourceVerifyInvariantTests {
         
         try """
         ---
-        id: src-mix
         title: t
         priority: lazy
         tags: [flow]
@@ -361,7 +356,6 @@ struct SourceVerifyInvariantTests {
         
         try """
         ---
-        id: src-plain
         title: t
         priority: lazy
         tags: [flow]

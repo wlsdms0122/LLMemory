@@ -1,0 +1,32 @@
+{
+  "note": "A file that was not read yet is no note to open.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/z.md",
+      "content": "---\ntitle: T\nsummary: S\ntags: [x, y]\n---\n\nwords\n"
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "open": "z",
+      "refused": true
+    },
+    {
+      "at": 0,
+      "notes": [
+        "a"
+      ],
+      "known": true
+    }
+  ]
+}

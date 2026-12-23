@@ -1,0 +1,49 @@
+{
+  "note": "A text matches no note by the words of a line that is a fault.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n"
+    },
+    {
+      "id": "b",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/a.md",
+      "content": "---\nsummary quartz\ntitle: plain\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "write": "cortex/b.md",
+      "content": "---\nsummary: quartz\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [
+        [
+          "cortex/a.md",
+          2
+        ]
+      ],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "text": "quartz",
+      "matches": [
+        "b"
+      ]
+    }
+  ]
+}

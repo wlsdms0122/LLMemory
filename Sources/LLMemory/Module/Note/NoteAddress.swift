@@ -14,12 +14,16 @@ import Foundation
 public enum NoteAddress {
     // MARK: - Property
     // An id is labels joined by dots, and the dots are directory separators.
-    static let idRegex = try! NSRegularExpression(
-        pattern: #"^[a-z0-9][a-z0-9-]*(\.[a-z0-9][a-z0-9-]*)*$"#
+    private static let idRegex = try! NSRegularExpression(
+        pattern: #"^[a-z0-9][a-z0-9-]*(\.[a-z0-9][a-z0-9-]*)*\z"#
     )
 
     // MARK: - Initializer
     // MARK: - Public
+    static func isID(_ text: String) -> Bool {
+        idRegex.firstMatch(in: text, range: NSRange(location: 0, length: (text as NSString).length)) != nil
+    }
+    
     // One definition of what a prefix is, because three quietly different
     // ones is how two fields of the same response come to disagree.
     static func labels(of id: String) -> [String] {

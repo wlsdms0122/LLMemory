@@ -22,7 +22,7 @@ struct ReindexOutputTests {
         let outcomes = [
             Indexer.ReindexOutcome(
                 filePath: "brain/cortex/flow/a.md",
-                result: .reindexed(noteId: "a", relativePath: "cortex/a.md")
+                result: .reindexed(noteId: "a", relativePath: "cortex/a.md", faults: [])
             )
         ]
 
@@ -45,7 +45,7 @@ struct ReindexOutputTests {
         let outcomes = [
             Indexer.ReindexOutcome(
                 filePath: "brain/cortex/flow/a.md",
-                result: .reindexed(noteId: "a", relativePath: "cortex/a.md")
+                result: .reindexed(noteId: "a", relativePath: "cortex/a.md", faults: [])
             ),
             Indexer.ReindexOutcome(
                 filePath: "brain/.trash/flow/b.md",
@@ -65,5 +65,26 @@ struct ReindexOutputTests {
         #expect(output.failures.first?.error == "not a live note")
     }
 
+    @Test("a file read with a fault counts as reindexed, and still flips the return code")
+    func faultFlipsTheReturnCode() {
+        // Given
+        let fault = NoteFileFault(path: "cortex/a.md", fault: FrontmatterFault(line: 3, reason: .noField))
+        let outcomes = [
+            Indexer.ReindexOutcome(
+                filePath: "a.md",
+                result: .reindexed(noteId: "a", relativePath: "cortex/a.md", faults: [fault])
+            )
+        ]
+        
+        // When
+        let output = IndexBuild.ReindexOutput(outcomes: outcomes)
+        
+        // Then
+        #expect(output.returnCode == 1)
+        #expect(output.reindexed == 1)
+        #expect(output.failures.isEmpty)
+        #expect(output.files.first?.faults == ["cortex/a.md: line 3: not a 'key: value' field"])
+    }
+    
     // MARK: - Private
 }

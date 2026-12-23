@@ -7,289 +7,188 @@
 
 import Foundation
 
-// Index reconciliation mechanics — scanning cortex/, parsing notes and
-// reconciling the projection into the database.
+/// Brings the index to what the files of the cortex say.
 public struct Indexer: Sendable {
     public struct BuildResult: Sendable {
         // MARK: - Property
         public let count: Int
         public let changed: Int
         public let orphans: Int
-        public let errors: [String]
-
+        /// Every line that says nothing, by path and then by line, whether or not its file changed.
+        public let faults: [NoteFileFault]
+        /// The Markdown files that are at no note's place.
+        public let strays: [String]
+        
+        /// What there is to mend, a line each.
+        public var errors: [String] {
+            faults.map(\.description) + strays.map { path in "\(path): no note's place, so it is no note" }
+        }
+        
         // MARK: - Initializer
         // MARK: - Public
         // MARK: - Private
     }
-
+    
     public struct ReindexOutcome: Sendable {
         public enum Result: Sendable {
-            case reindexed(noteId: String, relativePath: String)
+            case reindexed(noteId: String, relativePath: String, faults: [NoteFileFault])
             case failure(String)
         }
-
+        
         // MARK: - Property
         public let filePath: String
         public let result: Result
-
+        
         // MARK: - Initializer
         // MARK: - Public
         // MARK: - Private
     }
-
-    struct Scan: Sendable {
-        // MARK: - Property
-        let pending: [PendingNote]
-        let scannedRels: Set<String>
-        let errors: [String]
-
-        // MARK: - Initializer
-        // MARK: - Public
-        // MARK: - Private
-    }
-
-    struct PendingNote: Sendable {
-        // MARK: - Property
-        let file: URL
-        let rel: String
-        let raw: String
-        let contentHash: String
-        let fields: FrontmatterDocument
-        let body: String
-
-        // MARK: - Initializer
-        // MARK: - Public
-        // MARK: - Private
-    }
-
+    
     // MARK: - Property
     private let noteIndexer = NoteIndexer()
     private let frontmatter = Frontmatter()
-
     private let noteFile = NoteFile()
-
+    
     // MARK: - Initializer
     // MARK: - Public
-    // Caller holds the write lock (run's write marker or an explicit writeLock).
-    // Scanning and parsing stay outside the transaction — only the reconcile
-    // holds the lock.
+    /// The caller holds the write lock. The files are read outside the transaction.
     func buildLocked(
         _ connection: StoreConnection,
         _ brain: BrainContext,
         rebuild: Bool = false
     ) throws -> BuildResult {
-        let scanned = scanPending(brain)
-
+        let scan = try scan(brain)
+        
         return try connection.write { db in
-            try reconcile(
-                brain,
-                db,
-                pending: scanned.pending,
-                scannedRels: scanned.scannedRels,
-                rebuild: rebuild,
-                now: Int(Date().timeIntervalSince1970),
-                fileErrors: scanned.errors
-            )
+            try reconcile(brain, db, scan: scan, rebuild: rebuild, now: Int(Date().timeIntervalSince1970))
         }
     }
-
-    // The corpus scan — file I/O and parsing, no connection involved.
-    func scanPending(_ brain: BrainContext) -> Scan {
-        let files = brain.layout.scanNotes()
-        var scannedRels = Set<String>()
-        var pending: [PendingNote] = []
-        var fileErrors: [String] = []
-
-        for file in files {
-            let relativePath: String
-            do {
-                relativePath = try brain.layout.requireRelative(of: file)
-            } catch {
-                fileErrors.append("\(file.path): \(error)")
-                continue
-            }
-
-            if let rejection = brain.layout.addressRejection(of: file) {
-                fileErrors.append("\(relativePath): \(rejection)")
-                continue
-            }
-
-            scannedRels.insert(relativePath)
-
-            do {
-                let text = try String(contentsOf: file, encoding: .utf8)
-                let (fields, body) = try frontmatter.parse(text)
-
-                pending.append(
-                    PendingNote(
-                        file: file,
-                        rel: relativePath,
-                        raw: text,
-                        contentHash: noteFile.contentHash(text),
-                        fields: fields,
-                        body: body
-                    )
-                )
-            } catch {
-                fileErrors.append("\(relativePath): \(error)")
+    
+    /// Reads every file. It throws when one cannot be read, since a note left out would be taken for deleted.
+    func scan(_ brain: BrainContext) throws -> CorpusScan {
+        var notes: [ScannedNote] = []
+        var strays: [String] = []
+        
+        for (file, relativePath) in try brain.layout.scanNotes() {
+            if let id = brain.layout.id(ofFile: file) {
+                notes.append(try scan(file, id: id, relativePath: relativePath))
+            } else {
+                strays.append(relativePath)
             }
         }
-
-        return Scan(pending: pending, scannedRels: scannedRels, errors: fileErrors)
+        
+        return CorpusScan(notes: notes, strays: strays)
     }
-
-    // Applies each file as its own savepoint (one file = one rollback unit)
-    // and reports outcomes as data — printing and exit codes are the CLI
-    // surface's business, decided after the enclosing transaction commits.
+    
+    /// Reads each file by itself. One that cannot be read is told of in its outcome and leaves the others as they are.
     func reindexFiles(
         _ db: StoreTransaction,
         _ brain: BrainContext,
         filePaths: [String]
     ) throws -> [ReindexOutcome] {
-        var outcomes: [ReindexOutcome] = []
-
-        try LinkLearner(brain).learn(db, now: Int(Date().timeIntervalSince1970))
-
-        for filePath in filePaths {
-            var path = URL(fileURLWithPath: (filePath as NSString).expandingTildeInPath)
-
-            if !path.path.hasPrefix("/") {
-                path = brain.layout.brainRoot.appendingPathComponent(filePath)
-            }
-
-            path = path.standardizedFileURL.resolvingSymlinksInPath()
-
-            if !FileManager.default.fileExists(atPath: path.path) {
-                outcomes.append(ReindexOutcome(filePath: filePath, result: .failure("not found")))
-                continue
-            }
-
-            if brain.layout.relative(of: path) == nil {
-                outcomes.append(
-                    ReindexOutcome(
-                        filePath: filePath,
-                        result: .failure("outside brain home \(brain.layout.brainRoot.path)")
-                    )
-                )
-                continue
-            }
-
+        let now = Int(Date().timeIntervalSince1970)
+        
+        try LinkLearner(brain).learn(db, now: now)
+        
+        return try filePaths.map { filePath in
             let attempt = try db.savepoint {
-                let noteId = try noteIndexer.reindex(db, brain, file: path)
-
-                return (noteId: noteId, relativePath: brain.layout.relative(of: path) ?? path.path)
+                let note = try scan(at: filePath, brain)
+                
+                try index(note, db, brain, now: now)
+                
+                return note
             }
-
-            switch attempt {
-            case .failure(let failure):
-                outcomes.append(ReindexOutcome(filePath: filePath, result: .failure("\(failure)")))
-
-            case .success(let reindexed):
-                outcomes.append(
-                    ReindexOutcome(
-                        filePath: filePath,
-                        result: .reindexed(noteId: reindexed.noteId, relativePath: reindexed.relativePath)
-                    )
+            
+            return switch attempt {
+            case let .failure(error):
+                ReindexOutcome(filePath: filePath, result: .failure("\(error)"))
+            
+            case let .success(note):
+                ReindexOutcome(
+                    filePath: filePath,
+                    result: .reindexed(noteId: note.id, relativePath: note.relativePath, faults: note.faults)
                 )
             }
         }
-
-        return outcomes
     }
-
+    
+    /// Makes the notes those of the scan. A file that holds what it held is not projected again unless `rebuild` asks.
     func reconcile(
         _ brain: BrainContext,
         _ db: StoreTransaction,
-        pending: [PendingNote],
-        scannedRels: Set<String>,
+        scan: CorpusScan,
         rebuild: Bool,
-        now: Int,
-        fileErrors: [String] = []
+        now: Int
     ) throws -> BuildResult {
         try LinkLearner(brain).learn(db, now: now)
-
+        
         if rebuild {
             try SnapshotArtifactsForRebuildOperation().execute(db)
             try ClearIndexOperation().execute(db)
         }
-
-        var seen = Set<String>()
-        var errors = fileErrors
-        var changed = 0
-        var existingByPath: [String: IndexedNote] = [:]
-
-        for note in try FetchIndexedNotesOperation().execute(db) {
-            existingByPath[brain.layout.relativeFile(forId: note.id)] = note
-        }
-
-        // `seen` is claimed before the upsert on purpose: a file that fails to
-        // project has still been observed, and orphan detection must not read
-        // the absence of a successful projection as the absence of a file.
-        //
-        // No duplicate check: two files are two locations, and two locations are
-        // two addresses. Nothing can claim an id that another file already has.
-        func reconcileOne(_ note: PendingNote) throws {
-            if let noteId = brain.layout.id(ofFile: note.file) { seen.insert(noteId) }
-
-            if let previous = existingByPath[note.rel],
-                previous.contentHash == note.contentHash && !rebuild {
-                return
-            }
-
-            try noteIndexer.index(
-                db,
-                brain,
-                file: note.file,
-                document: note.fields,
-                body: note.body,
-                text: note.raw,
-                now: now
-            )
-            changed += 1
-        }
-
-        // A note that fails is recorded and the pass carries on, so each one
-        // needs a boundary of its own — an upsert is a dozen statements, and
-        // half of them landing in the enclosing commit is a corrupt row, not a
-        // failed note. The operation claims no atomicity; the caller that
-        // swallows the failure is the one that has to ask for one.
-        for note in pending {
-            if case .failure(let error) = try db.savepoint({ try reconcileOne(note) }) {
-                errors.append("\(note.rel): \(error)")
-            }
-        }
-
-        let orphans: Set<String>
-        if fileErrors.isEmpty {
-            orphans = Set(
-                existingByPath
-                    .filter { entry in !scannedRels.contains(entry.key) }
-                    .map { entry in entry.value.id }
-            ).subtracting(seen)
-        } else {
-            orphans = []
-        }
-
-        for orphan in orphans {
-            try DeleteNoteRowOperation(nid: orphan).execute(db)
-        }
-
+        
+        let indexed = Dictionary(
+            uniqueKeysWithValues: try FetchIndexedNotesOperation().execute(db).map { note in (note.id, note.contentHash) }
+        )
+        let changed = scan.notes.filter { note in indexed[note.id] != note.contentHash }
+        let orphans = Set(indexed.keys).subtracting(scan.notes.map(\.id))
+        
+        for note in changed { try index(note, db, brain, now: now) }
+        for orphan in orphans { try DeleteNoteRowOperation(nid: orphan).execute(db) }
+        
         if rebuild {
             try RestoreArtifactsAfterRebuildOperation().execute(db)
             try BumpCandidateGenerationOperation().execute(db)
         }
-
-        if rebuild && !errors.isEmpty {
-            throw IndexError.rebuildAborted(errors)
-        }
-
+        
         return BuildResult(
             count: try CountNotesOperation().execute(db),
-            changed: changed,
+            changed: changed.count,
             orphans: orphans.count,
-            errors: errors
+            faults: scan.notes.flatMap(\.faults),
+            strays: scan.strays
         )
     }
-
+    
     // MARK: - Private
+    private func scan(at filePath: String, _ brain: BrainContext) throws -> ScannedNote {
+        let url = URL(
+            fileURLWithPath: (filePath as NSString).expandingTildeInPath,
+            relativeTo: brain.layout.brainRoot
+        )
+            .standardizedFileURL
+        // A path that goes to the brain by another way is resolved, but for the file, which is read at its own place.
+        let file = brain.layout.relative(of: url) == nil
+            ? url.deletingLastPathComponent().resolvingSymlinksInPath().appendingPathComponent(url.lastPathComponent)
+            : url
+        
+        return try scan(
+            file,
+            id: try brain.requireNoteId(of: file),
+            relativePath: try brain.layout.requireRelative(of: file)
+        )
+    }
+    
+    private func scan(_ file: URL, id: String, relativePath: String) throws -> ScannedNote {
+        let contents = try noteFile.contents(of: file)
+        
+        return ScannedNote(
+            id: id,
+            file: file,
+            relativePath: relativePath,
+            contentHash: noteFile.contentHash(contents),
+            reading: frontmatter.read(contents)
+        )
+    }
+    
+    private func index(_ note: ScannedNote, _ db: StoreTransaction, _ brain: BrainContext, now: Int) throws {
+        try noteIndexer.index(
+            db,
+            brain,
+            file: note.file,
+            reading: note.reading,
+            contentHash: note.contentHash,
+            now: now
+        )
+    }
 }

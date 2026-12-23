@@ -17,7 +17,7 @@ struct MarkUsedHandler: OperationHandling {
         + "rejected: usage of an unobserved note is not an observation.",
         fields: [
             .required("ids", role: .noteIdList, "note ids the response actually drew on (array)"),
-            .optional("response", "the final response text — enables the content-overlap check; "
+            .optional("response", role: .text, "the final response text — enables the content-overlap check; "
                 + "omit to record a bare caller report")
         ],
         example: ##"{"op":"mark_used","ids":["transfer-flow","apigw-routing"],"response":"...최종 응답 본문..."}"##
