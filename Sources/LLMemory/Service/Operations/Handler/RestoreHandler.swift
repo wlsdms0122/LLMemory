@@ -9,11 +9,12 @@ import Foundation
 
 struct RestoreHandler: OperationHandling {
     // MARK: - Property
+    let writesNotes = true
     let schema = OperationSchema(
         summary: "restore a trashed note (cortex/.trash/) back to its address with a fresh DB row",
         fields: [
             .required("id", role: .noteId, "target note id; must exist in cortex/.trash/"),
-            .optional("reason", "lifecycle event reason recorded on restore")
+            .optional("reason", role: .text, "lifecycle event reason recorded on restore")
         ],
         example: ##"{"op":"restore","id":"deleted-note","reason":"deleted by mistake"}"##
     )

@@ -33,7 +33,5 @@ public enum OperationVocabulary {
         "stale", "invalidated_at", "invalidated_reason",
         "trashed_at", "trashed_reason"
     ]
-    /// The fields of operations that hold a text, by whichever operation has them.
-    static let textFields = ["content", "merged_content", "content_prefix", "title", "summary", "priority", "template", "reason"]
     public static let extraKeyRegex = try! NSRegularExpression(pattern: #"^[A-Za-z_][A-Za-z0-9_]*\z"#)
 }

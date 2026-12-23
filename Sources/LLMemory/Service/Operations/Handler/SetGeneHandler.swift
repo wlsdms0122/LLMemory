@@ -14,9 +14,9 @@ struct SetGeneHandler: OperationHandling {
         + "write-path genes included; the lock only bars the homeostasis loop). Bounds-checked; "
         + "recorded in genome_events with provenance. Pass value=null to reset to wild-type.",
         fields: [
-            .required("gene", "gene id from `genome list`"),
+            .required("gene", role: .text, "gene id from `genome list`"),
             .optional("value", "new numeric value within the gene's bounds; null/absent resets to wild-type"),
-            .optional("reason", "why — recorded as event detail")
+            .optional("reason", role: .text, "why — recorded as event detail")
         ],
         example: ##"{"op":"set_gene","gene":"links.sibling_rank_weight","value":0.2,"reason":"형제 도배 실측 완화"}"##
     )

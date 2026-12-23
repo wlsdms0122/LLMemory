@@ -9,6 +9,7 @@ import Foundation
 
 struct SetFrontmatterHandler: OperationHandling {
     // MARK: - Property
+    let writesNotes = true
     let schema = OperationSchema(
         summary: "merge frontmatter fields (any field the note owns)",
         fields: [
@@ -85,8 +86,7 @@ struct SetFrontmatterHandler: OperationHandling {
             throw OperationError.noteFileMissing(op: "set_frontmatter", id: noteId)
         }
         
-        let raw = try String(contentsOf: path, encoding: .utf8)
-        var (doc, body) = try frontmatter.parse(raw)
+        var (doc, body) = try noteFile.parse(at: path)
         let fields = op["fields"] as! [String: Any]
         
         try composer.mergeFields(&doc, fields)

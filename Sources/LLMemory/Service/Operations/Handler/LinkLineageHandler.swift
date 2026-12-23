@@ -17,10 +17,10 @@ struct LinkLineageHandler: OperationHandling {
             .required("src", role: .noteId, "subject of the relation — read the edge as the sentence "
                 + "`src <kind> dst`, so which note goes here depends on the kind (see below)"),
             .required("dst", role: .noteId, "object of the relation"),
-            .required("kind", "'promoted_to' (src=origin journal, dst=the note extracted from it) "
+            .required("kind", role: .text, "'promoted_to' (src=origin journal, dst=the note extracted from it) "
                 + "| 'supersedes' (src=the replacement, dst=what it replaces) "
                 + "| 'merge_ancestor' (src=surviving note, dst=the note merged away)"),
-            .optional("reason", "why this lineage holds; recorded on src's lifecycle")
+            .optional("reason", role: .text, "why this lineage holds; recorded on src's lifecycle")
         ],
         example: ##"{"op":"link_lineage","src":"bk-5262-rc1-260524","dst":"deploy-approval-policy","kind":"promoted_to","reason":"회차 반복 패턴을 원리로 추출"}"##
     )

@@ -9,12 +9,13 @@ import Foundation
 
 struct RenameSectionHandler: OperationHandling {
     // MARK: - Property
+    let writesNotes = true
     let schema = OperationSchema(
         summary: "rename a section heading in place (level preserved)",
         fields: [
             .required("id", role: .noteId, "target note id"),
             .required("section", ###"section path with heading marker, e.g. "## 옛제목""###),
-            .required("new_title", "new heading text (no marker — level is preserved)")
+            .required("new_title", role: .text, "new heading text (no marker — level is preserved)")
         ],
         example: ###"{"op":"rename_section","id":"my-note","section":"## 옛제목","new_title":"새제목"}"###
     )
@@ -25,6 +26,7 @@ struct RenameSectionHandler: OperationHandling {
     private let sectionEdit = SectionEdit()
     
     private let frontmatter = Frontmatter()
+    private let noteFile = NoteFile()
     private let noteIndexer = NoteIndexer()
     
     // MARK: - Initializer
@@ -46,6 +48,12 @@ struct RenameSectionHandler: OperationHandling {
             return "invalid section path: \(error)"
         }
         
+        let form = FrontmatterValue()
+        
+        guard let title = op["new_title"] as? String, !form.trimmed(title).isEmpty, form.isOneLine(title) else {
+            return "new_title must be one line with something on it"
+        }
+        
         return nil
     }
     
@@ -62,8 +70,7 @@ struct RenameSectionHandler: OperationHandling {
             throw OperationError.noteFileMissing(op: "rename_section", id: noteId)
         }
         
-        let raw = try String(contentsOf: path, encoding: .utf8)
-        let (doc, body) = try frontmatter.parse(raw)
+        let (doc, body) = try noteFile.parse(at: path)
         let sectionPath = try sectionEdit.parsePath(op["section"] as! String)
         let newTitle = op["new_title"] as! String
         let newBody = try sectionEdit.rename(body, path: sectionPath, newTitle: newTitle)

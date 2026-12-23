@@ -13,7 +13,7 @@ struct RebaseSourceHandler: OperationHandling {
         summary: "assert the note was verified against its current source files (no file edit): re-baseline the source fingerprint and clear source_stale",
         fields: [
             .required("id", role: .noteId, "target note id; must have a drift-tracked source"),
-            .required("reason", "how the sources were verified/reconciled (recorded in note_lifecycle_events)")
+            .required("reason", role: .text, "how the sources were verified/reconciled (recorded in note_lifecycle_events)")
         ],
         example: ##"{"op":"rebase_source","id":"my-note","reason":"note updated to reflect the reworked source file"}"##
     )

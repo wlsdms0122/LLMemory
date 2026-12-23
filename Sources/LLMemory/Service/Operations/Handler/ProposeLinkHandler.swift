@@ -14,8 +14,8 @@ struct ProposeLinkHandler: OperationHandling {
         fields: [
             .required("src", role: .noteId, "source note id"),
             .required("dst", role: .noteId, "destination note id (must differ from src)"),
-            .optional("kind", "link kind — only 'assoc' is accepted; default 'assoc'"),
-            .optional("provenance", "producer id; used for batch audit + purge_enrichment recall"),
+            .optional("kind", role: .text, "link kind — only 'assoc' is accepted; default 'assoc'"),
+            .optional("provenance", role: .text, "producer id; used for batch audit + purge_enrichment recall"),
             .optional("confidence", "(0,1] LLM self-reported confidence; uncalibrated, so it only places the proposal between links.proposed_initial_weight and links.neighbor_floor, never at or above the floor. Default 1.0.")
         ],
         example: ##"{"op":"propose_link","src":"note-a","dst":"note-b","kind":"assoc","confidence":0.8,"provenance":"forge:capture:claude-sonnet-4-6"}"##

@@ -9,6 +9,7 @@ import Foundation
 
 struct SplitNoteHandler: OperationHandling {
     // MARK: - Property
+    let writesNotes = true
     let schema = OperationSchema(
         summary: "split a note into ≥2 children by section paths; routes the source's links/aliases/meta across new ids",
         fields: [
@@ -27,6 +28,7 @@ struct SplitNoteHandler: OperationHandling {
     private let sectionEdit = SectionEdit()
     
     private let frontmatter = Frontmatter()
+    private let noteFile = NoteFile()
     private let noteIndexer = NoteIndexer()
     
     
@@ -123,9 +125,7 @@ struct SplitNoteHandler: OperationHandling {
         }
         
         if let srcPath = try context.brain.notePath(db, fromId),
-            let raw = try? String(contentsOf: srcPath, encoding: .utf8) {
-            let (_, srcBody) = try frontmatter.parse(raw)
-            
+            let srcBody = try noteFile.readNoteIfPresent(at: srcPath)?.body {
             do {
                 _ = try sectionEdit.resolveDisjoint(srcBody, paths: allPaths)
             } catch {
@@ -167,9 +167,7 @@ struct SplitNoteHandler: OperationHandling {
             throw OperationError.noteFileMissing(op: "split_note", id: fromId)
         }
         
-        let (srcDoc, srcBody) = try frontmatter.parse(
-            try String(contentsOf: srcPath, encoding: .utf8)
-        )
+        let (srcDoc, srcBody) = try noteFile.parse(at: srcPath)
         let plasticity = LinkPlasticity(context.brain.genes)
         let links = try LinkReader(plasticity: plasticity).links(db, touching: [fromId], at: context.now)
         let routing = parseRouting(op)
@@ -226,7 +224,7 @@ struct SplitNoteHandler: OperationHandling {
             childDoc.governs = sourceSurvives ? [] : srcDoc.governs
             
             let prefix = (child["content_prefix"] as? String).map { prefix in
-                composer.trimmedEnd(prefix) + "\n\n"
+                composer.wholeText(prefix) + "\n"
             } ?? ""
             let content = prefix + text
             

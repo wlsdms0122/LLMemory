@@ -9,21 +9,22 @@ import Foundation
 
 struct CreateNoteHandler: OperationHandling {
     // MARK: - Property
+    let writesNotes = true
     let schema = OperationSchema(
         summary: "create a new note (file + DB row)",
         fields: [
             .required("id", role: .noteId, "the note's address — dot-joined lowercase labels ([a-z0-9-]); `a.b.c` puts the file at cortex/a/b/c.md. unique across active notes"),
-            .required("title", "human-readable note title"),
+            .required("title", role: .text, "human-readable note title"),
             .required("tags", "non-empty string list — how the note is classified"),
-            .required("summary", "one-line summary used by retrieval"),
-            .required("content", unless: "template", "markdown body (frontmatter is generated). optional when 'template' is set — the template frame is scaffolded as empty sections"),
-            .optional("priority", "'eager' | 'lazy' (default 'lazy'); eager has cap"),
+            .required("summary", role: .text, "one-line summary used by retrieval"),
+            .required("content", unless: "template", role: .text, "markdown body (frontmatter is generated). optional when 'template' is set — the template frame is scaffolded as empty sections"),
+            .optional("priority", role: .text, "'eager' | 'lazy' (default 'lazy'); eager has cap"),
             .optional("source", "string or list of source refs. Local absolute paths are drift-tracked (source_stale); URLs/dates/relative refs are kept as provenance only."),
             .optional("entities", "string list of named entities"),
             .optional("governs", "string list of the actions this note is about (op names, or names your callers use); the note is given when one of them is taken"),
-            .optional("template", "id of a template note this note follows (structured document). body must conform to the template frame; empty content is scaffolded"),
+            .optional("template", role: .text, "id of a template note this note follows (structured document). body must conform to the template frame; empty content is scaffolded"),
             .optional("locked", "bool. true → human-only: subsequent operations mutation is refused, file is edited directly"),
-            .optional("rationale", "lifecycle event reason recorded on creation")
+            .optional("rationale", role: .text, "lifecycle event reason recorded on creation")
         ],
         example: ##"{"op":"create_note","id":"persona.my-note","title":"...","tags":["persona"],"summary":"...","content":"# body"}"##
     )

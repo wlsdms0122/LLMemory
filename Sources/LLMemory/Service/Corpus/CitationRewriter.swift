@@ -39,7 +39,7 @@ struct CitationRewriter {
 
         for citer in citers where citer != to {
             let file = brain.layout.file(forId: citer)
-            let (document, body) = try frontmatter.parse(try String(contentsOf: file, encoding: .utf8))
+            let (document, body) = try noteFile.parse(at: file)
             let updated = noteFile.rewritingCitations(in: body, from: from, to: to)
 
             guard updated != body else { continue }

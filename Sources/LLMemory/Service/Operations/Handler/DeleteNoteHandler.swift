@@ -9,11 +9,12 @@ import Foundation
 
 struct DeleteNoteHandler: OperationHandling {
     // MARK: - Property
+    let writesNotes = true
     let schema = OperationSchema(
         summary: "soft-delete a note: file moves to cortex/.trash/, DB row removed; refuses if deliberate inbound links exist (reference/lineage — learned cooccur/assoc do not block)",
         fields: [
             .required("id", role: .noteId, "target note id"),
-            .required("reason", "why deleting; recorded in trashed frontmatter (≤200 chars)"),
+            .required("reason", role: .text, "why deleting; recorded in trashed frontmatter (≤200 chars)"),
             .optional("force", "boolean; if true, bypasses the deliberate-inbound-link check")
         ],
         example: ##"{"op":"delete_note","id":"obsolete","reason":"merged into newer-note"}"##

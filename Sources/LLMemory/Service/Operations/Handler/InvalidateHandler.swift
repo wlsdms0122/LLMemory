@@ -9,11 +9,12 @@ import Foundation
 
 struct InvalidateHandler: OperationHandling {
     // MARK: - Property
+    let writesNotes = true
     let schema = OperationSchema(
         summary: "mark a note stale (frontmatter + DB) and ripple-flag inbound links",
         fields: [
             .required("id", role: .noteId, "target note id"),
-            .required("reason", "why this note is stale; recorded in frontmatter + lifecycle")
+            .required("reason", role: .text, "why this note is stale; recorded in frontmatter + lifecycle")
         ],
         example: ##"{"op":"invalidate","id":"my-note","reason":"superseded by newer source"}"##
     )
@@ -58,7 +59,7 @@ struct InvalidateHandler: OperationHandling {
             throw OperationError.noteFileMissing(op: "invalidate", id: noteId)
         }
         
-        var (doc, body) = try frontmatter.parse(try String(contentsOf: path, encoding: .utf8))
+        var (doc, body) = try noteFile.parse(at: path)
         doc.stale = true
         doc.invalidatedAt = now
         

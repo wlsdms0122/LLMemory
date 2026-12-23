@@ -21,6 +21,8 @@ import Foundation
 // than one that does not answer.
 protocol OperationHandling: Sendable {
     var schema: OperationSchema { get }
+    /// Whether it writes, moves or removes files of notes.
+    var writesNotes: Bool { get }
     
     func validate(
         _ op: [String: Any],
@@ -44,6 +46,8 @@ protocol OperationHandling: Sendable {
 }
 
 extension OperationHandling {
+    var writesNotes: Bool { false }
+    
     func effect(_ op: [String: Any]) -> [String: [String]] { [:] }
     
     func touches(

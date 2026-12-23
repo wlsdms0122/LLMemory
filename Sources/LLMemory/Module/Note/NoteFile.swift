@@ -66,6 +66,15 @@ struct NoteFile: Sendable {
         return reading
     }
     
+    /// What a file says, for one who will write it again. It throws a line that writing would lose.
+    func parse(at url: URL) throws -> (FrontmatterDocument, String) {
+        let reading = try requireNote(at: url)
+        
+        if let fault = reading.faults.first { throw fault }
+        
+        return (reading.document, reading.body)
+    }
+    
     /// What the file says, or nil when there is none. It throws only when the file cannot be looked at.
     func readNoteIfPresent(at url: URL) throws -> NoteReading? {
         guard try isPresent(at: url) else { return nil }

@@ -13,12 +13,6 @@ struct FrontmatterValue: Sendable {
     /// What a line of front matter ends at, and so what no value holds.
     static let lineEnds = CharacterSet(charactersIn: "\n\r")
     
-    /// Foundation's decoder takes a comma after the last text, which is no JSON.
-    private static let textArray = try! NSRegularExpression(
-        pattern: #"^\[[ \t]*(?:(TEXT)[ \t]*(?:,[ \t]*(TEXT)[ \t]*)*)?\]\z"#
-            .replacingOccurrences(of: "TEXT", with: #""(?:[^"\\\x00-\x1F]|\\(?:["\\/bfnrt]|u[0-9A-Fa-f]{4}))*""#)
-    )
-    
     // MARK: - Initializer
     // MARK: - Public
     /// The text less the tabs and spaces at its ends. `CharacterSet.whitespaces` has U+200B in it, which is no space.
@@ -64,10 +58,10 @@ struct FrontmatterValue: Sendable {
     func sources(_ text: String) -> [String]? {
         guard text.unicodeScalars.first == "[" else { return [text] }
         
-        let range = NSRange(location: 0, length: (text as NSString).length)
+        // Foundation takes a comma after the last text, which is no JSON.
+        let last = text.unicodeScalars.dropLast().last { scalar in !isSpace(scalar) }
         
-        guard Self.textArray.firstMatch(in: text, range: range) != nil,
-            let sources = try? JSONDecoder().decode([String].self, from: Data(text.utf8)),
+        guard last != ",", let sources = try? JSONDecoder().decode([String].self, from: Data(text.utf8)),
             sources.allSatisfy({ source in !source.isEmpty })
         else {
             return nil

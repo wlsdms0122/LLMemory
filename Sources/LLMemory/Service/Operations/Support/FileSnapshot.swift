@@ -1,0 +1,73 @@
+//
+//  FileSnapshot.swift
+//  LLMemory
+//
+//  Created by JSilver on 12/23/26.
+//
+
+import Foundation
+
+/// What was at a place before a request wrote there, to be put back as it was.
+struct FileSnapshot {
+    private enum Content {
+        case absent
+        case link(destination: String)
+        case file(contents: Data, attributes: [FileAttributeKey: Any])
+    }
+    
+    // MARK: - Property
+    let file: URL
+    private let content: Content
+    
+    /// What the file held, or nil when there was none.
+    var text: String? {
+        switch content {
+        case .absent: nil
+        case .link: (try? Data(contentsOf: file)).map { data in String(decoding: data, as: UTF8.self) }
+        case let .file(contents, _): String(decoding: contents, as: UTF8.self)
+        }
+    }
+    
+    // MARK: - Initializer
+    init(of file: URL) throws {
+        let fileManager = FileManager.default
+        self.file = file
+        
+        guard try NoteFile().isPresent(at: file) else {
+            content = .absent
+            return
+        }
+        
+        let attributes = try fileManager.attributesOfItem(atPath: file.path)
+        
+        if attributes[.type] as? FileAttributeType == .typeSymbolicLink {
+            content = .link(destination: try fileManager.destinationOfSymbolicLink(atPath: file.path))
+        } else {
+            content = .file(
+                contents: try NoteFile().contents(of: file),
+                attributes: attributes.filter { entry in [.posixPermissions, .modificationDate].contains(entry.key) }
+            )
+        }
+    }
+    
+    // MARK: - Public
+    func restore() throws {
+        let fileManager = FileManager.default
+        
+        if try NoteFile().isPresent(at: file) { try fileManager.removeItem(at: file) }
+        
+        switch content {
+        case .absent:
+            break
+        
+        case let .link(destination):
+            try fileManager.createSymbolicLink(atPath: file.path, withDestinationPath: destination)
+        
+        case let .file(contents, attributes):
+            try contents.write(to: file, options: .atomic)
+            try fileManager.setAttributes(attributes, ofItemAtPath: file.path)
+        }
+    }
+    
+    // MARK: - Private
+}

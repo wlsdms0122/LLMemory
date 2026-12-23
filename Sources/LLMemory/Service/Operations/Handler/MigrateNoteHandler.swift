@@ -9,6 +9,7 @@ import Foundation
 
 struct MigrateNoteHandler: OperationHandling {
     // MARK: - Property
+    let writesNotes = true
     let schema = OperationSchema(
         summary: "re-address a note — the file relocates to match the new id and every citation of the old id is rewritten",
         fields: [
@@ -21,6 +22,7 @@ struct MigrateNoteHandler: OperationHandling {
     private let noteExistence = NoteExistence()
     
     private let frontmatter = Frontmatter()
+    private let noteFile = NoteFile()
     private let noteIndexer = NoteIndexer()
     
     private let citationRewriter = CitationRewriter()
@@ -64,7 +66,7 @@ struct MigrateNoteHandler: OperationHandling {
             throw OperationError.noteFileMissing(op: "migrate_note", id: targetId)
         }
         
-        let (doc, body) = try frontmatter.parse(try String(contentsOf: srcPath, encoding: .utf8))
+        let (doc, body) = try noteFile.parse(at: srcPath)
         
         try FileManager.default.createDirectory(
             at: newPath.deletingLastPathComponent(),
@@ -72,8 +74,10 @@ struct MigrateNoteHandler: OperationHandling {
         )
         
         let now = context.now
+        // What the note writes of its own id would otherwise cite whatever takes that id later.
+        let ownText = noteFile.rewritingCitations(in: body, from: targetId, to: newId)
         
-        try (frontmatter.dump(doc) + body).write(to: newPath, atomically: true, encoding: .utf8)
+        try (frontmatter.dump(doc) + ownText).write(to: newPath, atomically: true, encoding: .utf8)
         
         if newPath != srcPath {
             try FileManager.default.removeItem(at: srcPath)

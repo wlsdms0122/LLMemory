@@ -33,10 +33,17 @@ struct NoteComposer {
             content = template.scaffold(frame)
         }
         
-        return content + "\n"
+        return wholeText(content)
     }
     
-    /// A text less the spaces and line ends after its last line.
+    /// The text of a note that is given whole: without the empty lines at its start, and with one line feed at its end.
+    func wholeText(_ text: String) -> String {
+        let scalars = trimmedEnd(text).unicodeScalars
+        
+        return String(scalars.drop(while: FrontmatterValue.lineEnds.contains)) + "\n"
+    }
+    
+    /// A text less the spaces and line ends at its end.
     func trimmedEnd(_ text: String) -> String {
         let form = FrontmatterValue()
         var scalars = text.unicodeScalars[...]
