@@ -16,6 +16,14 @@ public struct SimilarNote: Sendable {
     public let section: String?
 
     // MARK: - Initializer
+    init(_ row: SearchRow) {
+        id = row.id
+        title = row.title
+        summary = row.summary
+        tags = row.tags
+        section = row.section
+    }
+    
     // MARK: - Public
     // MARK: - Private
 }

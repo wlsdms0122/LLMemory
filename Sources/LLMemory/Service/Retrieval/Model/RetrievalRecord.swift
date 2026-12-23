@@ -10,7 +10,7 @@ import Foundation
 // The retrieval side effects, derived as data on the read path — usage
 // activation, co-occurrence pairs, rebirth ranking and the retrieval event
 // payload — already encoded, which is what lets the whole record cross to
-// the write path. RecordRetrievalOperation applies it there.
+// the write path. RetrievalRecorder applies it there.
 public struct RetrievalRecord: Sendable {
     public struct Pair: Sendable {
         // MARK: - Property

@@ -139,8 +139,8 @@ public struct OperationsEngine: Sendable {
                     "error": .string(message),
                     "rejected_index": index.map { index in .integer(index) },
                     "op_count": .integer(opsRaw.count)
-                ]),
-                sessionId: sessionId
+                ]).json,
+                sessionId: sessionId?.rawValue
             ).execute(db)
             
             return OperationsResult(
@@ -166,8 +166,8 @@ public struct OperationsEngine: Sendable {
                     "tx_status": "rejected",
                     "error": .string(message),
                     "op_count": .integer(opsRaw.count)
-                ]),
-                sessionId: sessionId
+                ]).json,
+                sessionId: sessionId?.rawValue
             ).execute(db)
             
             return OperationsResult(
@@ -248,8 +248,8 @@ public struct OperationsEngine: Sendable {
             
             try? RecordEventOperation(
                 kind: .capture,
-                payload: EventPayload(payload),
-                sessionId: sessionId
+                payload: EventPayload(payload).json,
+                sessionId: sessionId?.rawValue
             ).execute(db)
             
             return OperationsResult(
@@ -276,8 +276,8 @@ public struct OperationsEngine: Sendable {
                 "tx_status": "ok",
                 "op_count": .integer(opsRaw.count),
                 "ops": .array(opsSummary)
-            ]),
-            sessionId: sessionId
+            ]).json,
+            sessionId: sessionId?.rawValue
         ).execute(db)
         
         var degradedPasses: [String] = []
@@ -302,8 +302,8 @@ public struct OperationsEngine: Sendable {
                         "tx_status": "degraded",
                         "pass": "term_validation",
                         "error": .string("\(error)")
-                    ]),
-                    sessionId: sessionId
+                    ]).json,
+                    sessionId: sessionId?.rawValue
                 ).execute(db)
             }
         }

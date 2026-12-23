@@ -169,7 +169,7 @@ struct GenomeTests {
                 )
             }
             
-            _ = try DeriveActivityWindowsOperation(now: home.now, windowGapSec: home.activationTuning.windowGapSec).execute(database)
+            _ = try ActivityWindowDeriver(windowGapSec: home.activationTuning.windowGapSec).derive(StoreTransaction(database))
             
             // When
             let report = try home.consolidateService.homeostasisTick(StoreTransaction(database), now: home.now)
@@ -214,7 +214,7 @@ struct GenomeTests {
                 )
             }
             
-            _ = try DeriveActivityWindowsOperation(now: home.now, windowGapSec: home.activationTuning.windowGapSec).execute(database)
+            _ = try ActivityWindowDeriver(windowGapSec: home.activationTuning.windowGapSec).derive(StoreTransaction(database))
             
             // When
             let report = try home.consolidateService.homeostasisTick(StoreTransaction(database), now: home.now)
@@ -252,7 +252,7 @@ struct GenomeTests {
                 try recordRetrieval(database, timestamp: timestamp + 30, hitIds: ["landed-expand"], command: "get")
             }
             
-            _ = try DeriveActivityWindowsOperation(now: home.now, windowGapSec: home.activationTuning.windowGapSec).execute(database)
+            _ = try ActivityWindowDeriver(windowGapSec: home.activationTuning.windowGapSec).derive(StoreTransaction(database))
             
             // When
             let report = try home.consolidateService.homeostasisTick(StoreTransaction(database), now: home.now)
@@ -272,7 +272,7 @@ struct GenomeTests {
                 try recordRetrieval(database, timestamp: timestamp + 30, hitIds: ["landed-expand"], command: "get")
             }
             
-            _ = try DeriveActivityWindowsOperation(now: home.now, windowGapSec: home.activationTuning.windowGapSec).execute(database)
+            _ = try ActivityWindowDeriver(windowGapSec: home.activationTuning.windowGapSec).derive(StoreTransaction(database))
             
             let report = try home.consolidateService.homeostasisTick(StoreTransaction(database), now: home.now)
             
@@ -303,7 +303,7 @@ struct GenomeTests {
                 )
             }
             
-            _ = try DeriveActivityWindowsOperation(now: home.now, windowGapSec: home.activationTuning.windowGapSec).execute(database)
+            _ = try ActivityWindowDeriver(windowGapSec: home.activationTuning.windowGapSec).derive(StoreTransaction(database))
             
             // When — below the minimum sample.
             let first = try home.consolidateService.homeostasisTick(StoreTransaction(database), now: home.now)
@@ -322,7 +322,7 @@ struct GenomeTests {
                 )
             }
             
-            _ = try DeriveActivityWindowsOperation(now: home.now, windowGapSec: home.activationTuning.windowGapSec).execute(database)
+            _ = try ActivityWindowDeriver(windowGapSec: home.activationTuning.windowGapSec).derive(StoreTransaction(database))
             
             let second = try home.consolidateService.homeostasisTick(StoreTransaction(database), now: home.now)
             
@@ -351,14 +351,14 @@ struct GenomeTests {
         try home.write { database in
             try recordRetrieval(database, timestamp: 3_000_000, hitIds: ["n1"])
             
-            _ = try DeriveActivityWindowsOperation(now: 3_000_100, windowGapSec: home.activationTuning.windowGapSec).execute(database)
+            _ = try ActivityWindowDeriver(windowGapSec: home.activationTuning.windowGapSec).derive(StoreTransaction(database))
         }
         
         // When — the cache is rewound the way a second process would see it.
         home.brain.plantStaleConfigValue("activation.derive_watermark", value: "0")
         
         try home.write { database in
-            let result = try DeriveActivityWindowsOperation(now: 3_000_200, windowGapSec: home.activationTuning.windowGapSec).execute(database)
+            let result = try ActivityWindowDeriver(windowGapSec: home.activationTuning.windowGapSec).derive(StoreTransaction(database))
             
             // Then
             #expect(result.eventsConsumed == 0, "the cursor is read from the row, not from the cache")

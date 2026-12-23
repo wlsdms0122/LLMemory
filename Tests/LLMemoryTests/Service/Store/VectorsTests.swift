@@ -89,7 +89,7 @@ struct VectorsTests {
         _ = try home.database().write { db in try BuildVectorsOperation(dimension: home.config.getInt("vectors.dim", default: 48)).execute(db) }
         
         // When
-        let hits = try home.database().read { db in try ExpandByVectorsOperation(seedIds: ["vec-a0"], limit: 8).execute(db) }
+        let hits = try home.database().read { db in try VectorExpander().expand(StoreTransaction(db), from: ["vec-a0"], limit: 8) }
         
         // Then
         #expect(!hits.isEmpty)
@@ -106,7 +106,7 @@ struct VectorsTests {
         home.createNote(id: "vec-x2")
         
         // When
-        let hits = try home.database().read { db in try ExpandByVectorsOperation(seedIds: ["vec-x1"], limit: 5).execute(db) }
+        let hits = try home.database().read { db in try VectorExpander().expand(StoreTransaction(db), from: ["vec-x1"], limit: 5) }
         
         // Then
         #expect(hits.isEmpty)
@@ -169,7 +169,7 @@ struct VectorsTests {
         _ = try home.database().write { db in try BuildVectorsOperation(dimension: home.config.getInt("vectors.dim", default: 48)).execute(db) }
         
         // When
-        let hits = try home.database().read { db in try ExpandByVectorsOperation(seedIds: ["vg-act-0"], limit: 5).execute(db) }
+        let hits = try home.database().read { db in try VectorExpander().expand(StoreTransaction(db), from: ["vg-act-0"], limit: 5) }
         
         // Then
         #expect(hits.count == 4)
@@ -201,7 +201,7 @@ struct VectorsTests {
         }
         
         // When
-        let got = try home.database().read { db in try ExpandByVectorsOperation(seedIds: ["vt-n0"], limit: 3).execute(db) }.map { hit in hit.id }
+        let got = try home.database().read { db in try VectorExpander().expand(StoreTransaction(db), from: ["vt-n0"], limit: 3) }.map { hit in hit.id }
         
         // Then
         #expect(got == ["vt-n1", "vt-n2", "vt-n3"],

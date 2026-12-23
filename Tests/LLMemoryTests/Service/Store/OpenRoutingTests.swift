@@ -71,7 +71,7 @@ struct OpenRoutingTests {
         let landed = Gate()
         let writer = Task.detached {
             try await self.rival.run(
-                RecordEventOperation(kind: .consolidation, payload: EventPayload([:]), ts: self.home.now)
+                RecordEventOperation(kind: .consolidation, payload: "{}", ts: self.home.now)
             )
 
             landed.open()

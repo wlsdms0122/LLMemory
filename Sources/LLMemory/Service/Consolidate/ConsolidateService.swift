@@ -126,7 +126,7 @@ public struct ConsolidateService: ConsolidateServiceable {
     public func homeostasis() async throws -> HomeostasisReport {
         let now = Int(Date().timeIntervalSince1970)
         let report = try await storage.write { db in
-            _ = try DeriveActivityWindowsOperation(now: now, windowGapSec: ActivationTuning(brain).windowGapSec).execute(db)
+            try ActivityWindowDeriver(windowGapSec: ActivationTuning(brain).windowGapSec).derive(db)
 
             let report = try homeostasisTick(db, now: now)
 
@@ -139,7 +139,7 @@ public struct ConsolidateService: ConsolidateServiceable {
                     "windows_processed": .integer(report.windowsProcessed),
                     "adjusted_gene": report.adjustedGene.map { gene in .string(gene) },
                     "note": .string(report.note)
-                ]),
+                ]).json,
                 ts: now
             ).execute(db)
 
@@ -174,7 +174,7 @@ public struct ConsolidateService: ConsolidateServiceable {
                 "action": "prune",
                 "links_decayed": .integer(decay.decayed),
                 "links_pruned": .integer(decay.pruned)
-            ]),
+            ]).json,
             ts: now
         ).execute(db)
 
@@ -187,7 +187,7 @@ public struct ConsolidateService: ConsolidateServiceable {
         let now = Int(Date().timeIntervalSince1970)
         let retentionSec = brain.config.getInt("events.retention_days", default: 30) * 24 * 60 * 60
 
-        _ = try DeriveActivityWindowsOperation(now: now, windowGapSec: ActivationTuning(brain).windowGapSec).execute(db)
+        try ActivityWindowDeriver(windowGapSec: ActivationTuning(brain).windowGapSec).derive(db)
 
         let eventsCompacted = try CompactOldEventsOperation(now: now, retentionSec: retentionSec).execute(db).compacted
         let tagSummary = try FetchTagReportOperation().execute(db)
@@ -284,7 +284,7 @@ public struct ConsolidateService: ConsolidateServiceable {
             for (key, value) in decoded { tracePayload[key] = value }
         }
 
-        try? RecordEventOperation(kind: .consolidation, payload: EventPayload(tracePayload), ts: now).execute(db)
+        try? RecordEventOperation(kind: .consolidation, payload: EventPayload(tracePayload).json, ts: now).execute(db)
 
         return IntegrateResult(
             summary: summary,
@@ -304,7 +304,10 @@ public struct ConsolidateService: ConsolidateServiceable {
             try FetchConfigValueOperation(key: homeostasisWatermarkKey, default: "0").execute(db)
         ) ?? 0
         let closedBefore = now - brain.genes.int("activation.window_gap_sec")
-        let windows = try FetchClosedActivityWindowsOperation(watermark: watermark, closedBefore: closedBefore).execute(db)
+        let windows = try FetchActivityWindowsOperation(afterId: watermark).execute(db)
+            .prefix { window in window.endedAt < closedBefore }
+        // A window from before reads were recorded has no landings to show, which is no evidence of waste.
+        let sightedSince = try FetchFirstHitTimeOperation(command: RetrievalCommand.get.rawValue).execute(db) ?? .max
 
         let minSample = homeostasisMinSample(brain.config)
         let lowRate = homeostasisLowRate(brain.config)
@@ -316,12 +319,17 @@ public struct ConsolidateService: ConsolidateServiceable {
         for window in windows {
             lastWindow = window.id
 
-            guard window.sighted else { continue }
+            guard window.startedAt >= sightedSince else { continue }
 
-            let evidence = try FetchExpandEvidenceOperation(windowId: window.id).execute(db)
+            let hits = try CountFollowedHitsOperation(
+                windowId: window.id,
+                kind: .expand,
+                followedBy: RetrievalCommand.get.rawValue
+            )
+                .execute(db)
 
-            cohortSeen += evidence.seen
-            cohortLanded += evidence.landed
+            cohortSeen += hits.total
+            cohortLanded += hits.followed
         }
 
         let sampleSeen = (Int(

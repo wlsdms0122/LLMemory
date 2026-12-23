@@ -130,28 +130,21 @@ public struct RetrievalService: RetrievalServiceable {
         sinceTs: Int? = nil,
         raw: Bool = false
     ) throws -> (rows: [SearchRow], extra: [ExpandedNote], record: RetrievalRecord) {
-        let rows = try SearchNotesFTSOperation(
-            match: raw ? .raw(query) : .text(query, keywords: keywords),
+        let rows = try NoteSearcher(keywords: keywords, tuning: tuning).search(
+            db,
+            query: query,
+            raw: raw,
             tags: tags,
-            limit: limit,
-            includeStale: includeStale,
-            excludeTags: excludeTags,
+            excludeTags: excludeTags ?? [],
             sinceTs: sinceTs,
-            sessionId: sessionId,
-            primingWindowMin: tuning.primingWindowMin,
-            primingAlpha: tuning.primingAlpha
-        ).execute(db)
-        var extra: [ExpandedNote] = []
-
-        if expand > 0 {
-            extra = (try? ExpandLinksOperation(
-                noteIds: rows.map { row in row.id },
-                hops: 1,
-                limit: expand,
-                minWeight: tuning.neighborFloor,
-                siblingDiscount: tuning.siblingDiscount
-            ).execute(db)) ?? []
-        }
+            includeStale: includeStale,
+            limit: limit,
+            sessionId: sessionId
+        )
+        let extra = expand > 0
+            ? (try? LinkExpander(minWeight: tuning.neighborFloor, siblingDiscount: tuning.siblingDiscount)
+                .expand(db, from: rows.map(\.id), limit: expand)) ?? []
+            : []
 
         let hitIds = rows.map { row in row.id } + extra.map { note in note.id }
         let trimmedQuery = String(query.prefix(200))
@@ -183,19 +176,8 @@ public struct RetrievalService: RetrievalServiceable {
         sessionId: SessionId?,
         includeBodies: Bool
     ) throws -> (result: RelatedResult, record: RetrievalRecord) {
-        let snapshot = try BuildFramingSnapshotOperation(
-            text: text,
-            linkKind: kind,
-            sessionId: sessionId,
-            keywords: keywords,
-            entities: entities,
-            similarLimit: tuning.similarLimit,
-            expandHops: tuning.expandHops,
-            neighborFloor: tuning.neighborFloor,
-            siblingDiscount: tuning.siblingDiscount,
-            primingWindowMin: tuning.primingWindowMin,
-            primingAlpha: tuning.primingAlpha
-        ).execute(db)
+        let snapshot = try FramingBuilder(keywords: keywords, entities: entities, tuning: tuning)
+            .snapshot(db, text: text, kind: kind, sessionId: sessionId)
 
         var bodies: [String: String] = [:]
 
@@ -250,17 +232,17 @@ public struct RetrievalService: RetrievalServiceable {
         guard let record else { return [] }
 
         return try await storage.write { db in
-            try RecordRetrievalOperation(
-                record,
+            try RetrievalRecorder(
                 strengthenStep: brain.genes.double("links.strengthen_step"),
                 rebirthFactor: brain.genes.double("rebirth.default_factor")
-            ).execute(db)
+            )
+                .record(db, record)
         }
     }
 
     // MARK: - Private
     // Pure derivations of the retrieval side effects — applied later by
-    // RecordRetrievalOperation on the write path.
+    // RetrievalRecorder on the write path.
     private func cooccurrencePairs(_ ids: [String]) -> [RetrievalRecord.Pair] {
         var seen = Set<String>()
         var unique: [String] = []

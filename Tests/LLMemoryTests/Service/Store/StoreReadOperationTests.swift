@@ -44,7 +44,7 @@ struct StoreReadOperationTests {
 
     @Test("an operation that does not declare the refinement writes")
     func anUndeclaredOperationWrites() {
-        #expect(!RecordEventOperation(kind: .consolidation, payload: EventPayload([:]), ts: 0).readOnly)
+        #expect(!RecordEventOperation(kind: .consolidation, payload: "{}", ts: 0).readOnly)
     }
 
     // MARK: - Private

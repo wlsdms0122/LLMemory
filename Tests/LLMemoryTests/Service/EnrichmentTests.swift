@@ -742,13 +742,25 @@ struct EnrichmentTests {
         #expect(abs(weight - 0.454) < 0.001)
         #expect((row?["provenance"] as String?) == "test:capture")
         
-        let assocExpanded = try home.database().read { db in try ExpandLinksOperation(noteIds: ["enr-pl-a"], hops: 1, kind: .assoc, minWeight: home.retrievalTuning.neighborFloor, siblingDiscount: home.retrievalTuning.siblingDiscount).execute(db) }
+        let assocExpanded = try home.database().read { db in
+            try LinkExpander(
+                minWeight: home.retrievalTuning.neighborFloor,
+                siblingDiscount: home.retrievalTuning.siblingDiscount
+            )
+                .expand(StoreTransaction(db), from: ["enr-pl-a"], hops: 1, kind: .assoc)
+        }
         
         #expect(!assocExpanded.contains { hit in hit.id == "enr-pl-b" })
         
         _ = try home.database().write { db in try StrengthenLinksOperation(pairs: [("enr-pl-a", "enr-pl-b")], kind: .assoc, step: 0.3).execute(db) }
         
-        let after = try home.database().read { db in try ExpandLinksOperation(noteIds: ["enr-pl-a"], hops: 1, kind: .assoc, minWeight: home.retrievalTuning.neighborFloor, siblingDiscount: home.retrievalTuning.siblingDiscount).execute(db) }
+        let after = try home.database().read { db in
+            try LinkExpander(
+                minWeight: home.retrievalTuning.neighborFloor,
+                siblingDiscount: home.retrievalTuning.siblingDiscount
+            )
+                .expand(StoreTransaction(db), from: ["enr-pl-a"], hops: 1, kind: .assoc)
+        }
         
         #expect(after.contains { hit in hit.id == "enr-pl-b" })
     }
