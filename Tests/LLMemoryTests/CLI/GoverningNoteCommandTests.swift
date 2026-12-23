@@ -66,6 +66,7 @@ struct GoverningNoteCommandTests {
         // Then
         #expect(found.compactMap { row in row["id"] as? String } == ["rule"])
         #expect(none.isEmpty)
+        #expect(!brain.run(["query", "list", "--governs", "create-note"]).succeeded)
     }
     
     // MARK: - Private

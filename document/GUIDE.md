@@ -185,7 +185,7 @@ llmemory operations apply --input '{"ops":[{"op":"set_frontmatter","id":"<노트
 
 - op 이름은 `operations describe <op>`, `dry-run`, `apply`(거절돼도)가 스스로 묻는다. describe 로 제대로 걸렸는지 본다.
 - 이름은 소문자로 시작하고 소문자, 숫자, `_` 만 쓴다. op 이 아닌 이름(`commit`, `deploy`)도 적을 수 있고, 그 일을
-  하는 쪽이 `query list --governs commit` 으로 묻는다.
+  하는 쪽이 `query list --governs commit` 으로 묻는다. 꼴이 틀린 이름(`create-note`)은 적을 때도 물을 때도 거절한다.
 - 같은 세션이 최근 15분(`activation.window_gap_sec`) 안에 열었거나 받은 노트는 다시 안 준다. 세션은
   `--session-id` 나 `MEMORY_SESSION_ID` 로 알린다. 없으면 매번 준다.
 - 합치면 `governs` 도 합쳐지고, 쪼개면 남은 본문이 있는 원본이 갖거나 새 노트가 모두 갖는다. stale 노트는 안 온다.

@@ -105,12 +105,14 @@ struct ActionReminderTests {
         #expect(deleted.governedBy.isEmpty)
     }
     
-    @Test("a list in a file with a name of another form is refused by note, and what was known stays")
-    func fileWithAnotherForm() throws {
+    @Test("a file whose list is of another form is refused by note", arguments: [
+        "[create-note]", "[flag, Commit]", "[\"flag\"]", "create_note", "", "[flag", "[2]"
+    ])
+    func fileWithAnotherForm(list: String) throws {
         // Given
         let file = try home.indexedPath(of: "rule")
         let text = try String(contentsOf: file, encoding: .utf8)
-        try text.replacingOccurrences(of: "governs: [flag]", with: "governs: [create-note]")
+        try text.replacingOccurrences(of: "governs: [flag]", with: "governs: \(list)")
             .write(to: file, atomically: true, encoding: .utf8)
         
         // When
@@ -119,7 +121,40 @@ struct ActionReminderTests {
         // Then
         #expect(result.errors.count == 1)
         #expect(result.errors.first?.contains("rule") == true)
-        #expect(result.errors.first?.contains("create-note") == true)
+    }
+    
+    @Test("spaces around a name and items with nothing in them are no names")
+    func fileWithSpaces() throws {
+        // Given
+        let file = try home.indexedPath(of: "rule")
+        let text = try String(contentsOf: file, encoding: .utf8)
+        try text.replacingOccurrences(of: "governs: [flag]", with: "governs: [ restore ,, flag, ]")
+            .write(to: file, atomically: true, encoding: .utf8)
+        
+        // When
+        let result = try Indexer().buildLocked(home.connection(), home.brain, rebuild: false)
+        
+        // Then
+        #expect(result.errors.isEmpty)
+        #expect(home.apply(["op": "restore"]).governedBy.map(\.id) == ["rule"])
+        #expect(home.apply(["op": "flag"]).governedBy.map(\.id) == ["rule"])
+    }
+    
+    @Test("an operation that gives anything but a list of texts is refused", arguments: [#""flag""#, "[1]", "null", "{}"])
+    func operationWithAnotherForm(value: String) async {
+        // When
+        let set = await sut.apply(
+            payloadJSON: #"{"ops":[{"op":"set_frontmatter","id":"rule","fields":{"governs":\#(value)}}]}"#,
+            sessionId: nil
+        )
+        let created = await sut.apply(
+            payloadJSON: #"{"ops":[{"op":"create_note","id":"new","title":"t","summary":"s","tags":["flow"],"content":"x","governs":\#(value)}]}"#,
+            sessionId: nil
+        )
+        
+        // Then
+        #expect(set.status == "rejected")
+        #expect(created.status == "rejected")
         #expect(home.apply(["op": "flag"]).governedBy.map(\.id) == ["rule"])
     }
     

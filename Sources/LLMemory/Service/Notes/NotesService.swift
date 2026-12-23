@@ -112,7 +112,7 @@ public struct NotesService: NotesServiceable {
             limit: limit
         )
 
-        return try await storage.run(ListNoteRowsOperation(filter))
+        return try await storage.read { db in try list(db, filter) }
     }
 
     public func history(
@@ -135,6 +135,13 @@ public struct NotesService: NotesServiceable {
     }
 
     // MARK: - Internal
+    /// Refuses an action no note could name, since an empty answer would hide the slip.
+    func list(_ db: StoreTransaction, _ filter: NoteListFilter) throws -> [NoteListRow] {
+        for action in filter.actions where ActionName(action) == nil { throw NotesError.invalidAction(action) }
+        
+        return try ListNoteRowsOperation(filter).execute(db)
+    }
+
     // sessionId is required on purpose — a caller that forgets it loses the
     // event's session attribution silently, so the omission must not compile.
     func get(

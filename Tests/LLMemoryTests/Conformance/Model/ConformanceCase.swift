@@ -38,6 +38,7 @@ struct ConformanceCase: Decodable, Sendable, CustomTestStringConvertible {
         let rename: String?
         let govern: String?
         let actions: [String]?
+        let given: [String]?
         let parameters: [String: Double]?
         
         // MARK: - Initializer
@@ -107,6 +108,7 @@ struct ConformanceCase: Decodable, Sendable, CustomTestStringConvertible {
         let given: [String]?
         let governs: String?
         let governing: [String]?
+        let refused: Bool?
         
         // MARK: - Initializer
         // MARK: - Public
