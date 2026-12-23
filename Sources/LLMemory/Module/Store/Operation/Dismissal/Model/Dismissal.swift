@@ -10,6 +10,8 @@ import Foundation
 /// A keep-decision as the store holds it: how often it was made, and what the note looked like at the time.
 struct Dismissal: Sendable {
     // MARK: - Property
+    /// The note id or the corpus key the decision is about.
+    let subject: String
     let kind: String
     let dismissCount: Int
     let wordCount: Int

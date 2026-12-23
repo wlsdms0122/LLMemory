@@ -10,7 +10,7 @@ import Foundation
 struct DismissalKey: Hashable, Sendable {
     // MARK: - Property
     let target: LintTarget
-    let kind: String
+    let kind: LintDismissalKind
     
     // MARK: - Initializer
     // MARK: - Public

@@ -154,7 +154,7 @@ struct LintScanner: LintScanning {
     }
     
     func suppressDismissed(_ db: StoreTransaction, _ issues: [LintIssue]) throws -> [LintIssue] {
-        let dismissals = try FetchLintDismissalsOperation().execute(db)
+        let dismissals = try dismissals(db)
         
         if dismissals.isEmpty { return issues }
         
@@ -167,8 +167,8 @@ struct LintScanner: LintScanning {
             let fine = LintDismissalKind(code: issue.code, finding: issue.dismissalKey)
             let coarse = LintDismissalKind(code: issue.code)
             
-            guard let dismissal = dismissals[DismissalKey(target: issue.target, kind: fine.rawValue)]
-                ?? dismissals[DismissalKey(target: issue.target, kind: coarse.rawValue)]
+            guard let dismissal = dismissals[DismissalKey(target: issue.target, kind: fine)]
+                ?? dismissals[DismissalKey(target: issue.target, kind: coarse)]
             else {
                 return true
             }
@@ -192,6 +192,20 @@ struct LintScanner: LintScanning {
                     globalGeneration: generation
                 ).surface
             }
+        }
+    }
+    
+    func dismissals(_ db: StoreTransaction) throws -> [DismissalKey: Dismissal] {
+        let kindPattern = LintDismissalKind.prefix + "*"
+        let ofNotes = try FetchNoteDismissalsOperation(kindPattern: kindPattern).execute(db)
+            .map { dismissal in (LintTarget.note(dismissal.subject), dismissal) }
+        let ofCorpus = try FetchCorpusDismissalsOperation(kindPattern: kindPattern).execute(db)
+            .map { dismissal in (LintTarget.corpus(dismissal.subject), dismissal) }
+        
+        return (ofNotes + ofCorpus).reduce(into: [:]) { dismissals, entry in
+            guard let kind = LintDismissalKind(rawValue: entry.1.kind) else { return }
+            
+            dismissals[DismissalKey(target: entry.0, kind: kind)] = entry.1
         }
     }
     

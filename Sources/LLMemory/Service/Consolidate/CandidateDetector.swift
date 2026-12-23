@@ -61,7 +61,8 @@ public struct CandidateDetector: Sendable {
         let minSections = brain.config.getInt("split.min_sections", default: 4)
         let minTagDiversity = brain.config.getInt("split.min_tag_diversity", default: 3)
         let rows = try FetchSplitShapeRowsOperation(minWords: minWords, minSections: minSections).execute(db)
-        let dismissals = try FetchDismissalsByNoteOperation(kind: "split").execute(db)
+        let dismissals = try FetchNoteDismissalsOperation(kindPattern: "split").execute(db)
+            .reduce(into: [String: Dismissal]()) { dismissals, dismissal in dismissals[dismissal.subject] = dismissal }
         let generation = try FetchCandidateGenerationOperation().execute(db)
         var candidates: [SplitCandidate] = []
         

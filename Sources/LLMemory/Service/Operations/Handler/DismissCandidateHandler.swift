@@ -142,16 +142,20 @@ struct DismissCandidateHandler: OperationHandling {
             kind = LintDismissalKind(code: code, finding: matched.dismissalKey).rawValue
         }
         
-        try RecordDismissalOperation(target: target,
-        kind: kind,
-        reason: op["reason"] as? String,
-        now: now).execute(db)
+        let reason = op["reason"] as? String
+        let ids: [String]
         
-        let ids: [String] = {
-            if case .note(let noteId) = target { return [noteId] }
+        switch target {
+        case let .note(noteId):
+            try RecordNoteDismissalOperation(noteId: noteId, kind: kind, reason: reason, now: now).execute(db)
             
-            return []
-        }()
+            ids = [noteId]
+        
+        case let .corpus(key):
+            try RecordCorpusDismissalOperation(targetKey: key, kind: kind, reason: reason, now: now).execute(db)
+            
+            ids = []
+        }
         
         return [
             "status": "ok",
