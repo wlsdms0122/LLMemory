@@ -410,6 +410,14 @@ INSERT OR REPLACE INTO note_retrieval_terms
   FROM old.note_retrieval_terms t JOIN old.id_map m ON m.old_id = t.note_id
   WHERE m.new_id IN (SELECT id FROM notes);
 
+-- The notes were indexed before their terms were here. A note is indexed again only when its file changes.
+UPDATE notes_fts
+  SET enrich = (SELECT group_concat(term, char(10))
+                FROM (SELECT term FROM note_retrieval_terms t
+                      WHERE t.note_id = notes_fts.id AND t.status = 'active'
+                      ORDER BY t.kind, t.term))
+  WHERE section = '' AND id IN (SELECT note_id FROM note_retrieval_terms WHERE status = 'active');
+
 -- entity recall counts (rows for reprojected entities get their history back)
 INSERT OR REPLACE INTO entity_index (entity, note_id, last_seen_at, hit_count)
   SELECT e.entity, m.new_id, e.last_seen_at, e.hit_count
@@ -515,6 +523,11 @@ for t in note_usage note_source note_lifecycle_events note_retrieval_terms \
   flag=""; [ "$o" != "$n" ] && flag="  <- CHECK"
   printf '  %-24s %6s -> %-6s%s\n' "$t" "$o" "$n" "$flag"
 done
+
+terms=$(sqlite3 -bail "$DB" "SELECT COUNT(DISTINCT note_id) FROM note_retrieval_terms WHERE status = 'active'")
+indexed=$(sqlite3 -bail "$DB" "SELECT COUNT(*) FROM notes_fts WHERE enrich <> ''")
+flag=""; [ "$terms" != "$indexed" ] && flag="  <- CHECK"
+printf '  %-24s %6s -> %-6s%s\n' "notes found by terms" "$terms" "$indexed" "$flag"
 
 # 7. Learn the links from the carried-over record and build the vectors on them.
 #    Last, because this pass also compacts what step 6 has just counted.
