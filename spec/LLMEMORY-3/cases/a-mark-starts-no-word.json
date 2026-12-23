@@ -1,0 +1,33 @@
+{
+  "note": "A mark that follows no letter starts no word, so what is after it is a word of its own length.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\n가능\n"
+    },
+    {
+      "id": "b",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\ngraph\n"
+    },
+    {
+      "id": "other",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it\n"
+    }
+  ],
+  "events": [],
+  "expect": [
+    {
+      "at": 0,
+      "text": "♻️가 graph",
+      "matches": [
+        "b"
+      ]
+    }
+  ]
+}

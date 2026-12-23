@@ -1,5 +1,5 @@
 {
-  "note": "Merging adds what is left of two strengths, and drops the link between the notes merged.",
+  "note": "Merging adds what is left of two strengths.",
   "events": [
     {
       "at": 0,
@@ -36,14 +36,6 @@
         "c"
       ],
       "weight": 0.9827080104242263
-    },
-    {
-      "at": 432000,
-      "pair": [
-        "a",
-        "b"
-      ],
-      "weight": 0
     }
   ]
 }

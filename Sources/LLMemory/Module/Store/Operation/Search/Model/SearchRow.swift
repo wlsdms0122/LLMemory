@@ -24,8 +24,10 @@ public struct SearchRow: Sendable {
         """
 
     // One row per note, best-ranked first, with the id breaking ties so the
-    // cut does not fall where SQLite happened to reach first.
-    static let aggregationSQL = " GROUP BY n.id ORDER BY best_rank, n.id LIMIT ?"
+    // cut does not fall where SQLite happened to reach first. Equal scores
+    // come out a last bit apart when their terms are added in another order,
+    // so they are compared rounded.
+    static let aggregationSQL = " GROUP BY n.id ORDER BY ROUND(best_rank, 9), n.id LIMIT ?"
 
     public let id: String
     public let title: String

@@ -1,0 +1,44 @@
+{
+  "note": "The longest silence in a window is the parameter's, on both sides of it.",
+  "parameters": {
+    "activation.window_gap_sec": 60
+  },
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a"
+      ]
+    },
+    {
+      "at": 60,
+      "read": [
+        "b"
+      ]
+    },
+    {
+      "at": 121,
+      "read": [
+        "c"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 182,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0.9501920448258432
+    },
+    {
+      "at": 182,
+      "pair": [
+        "b",
+        "c"
+      ],
+      "weight": 0
+    }
+  ]
+}

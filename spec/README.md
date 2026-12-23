@@ -57,6 +57,42 @@ The cases are the rules written as data. A case has a name, a note saying which 
 
 What a spec says follows from its rules, such as that something never happens or does not matter, is proven from them in `proof/PROOF.md` beside its `SPEC.md`. A proof names what it assumes and ends with what is not proven. A case shows one input and a proof covers them all, so a claim about every input has a proof, and a case where an implementation could break it.
 
-The `LLMEMORY` series is measured. A spec's cases are JSON files in `cases/` beside its `SPEC.md`, one case a file, named by the file. A case gives the parameters it changes from their defaults, a sequence of events, and what is expected at a time: what a pair weighs, which notes a walk finds and with what activation, or which notes a text matches. A case about what a text matches gives the notes whole, and there are no others. An event is what was done to the notes, dated in seconds from the start of the case. A number is met when it is within 1e-9 of the one expected.
+The `LLMEMORY` series is measured. A spec's cases are JSON files in `cases/` beside its `SPEC.md`, one case a file, named by the file. A case has these fields:
+
+| Field | What it is |
+|---|---|
+| `note` | which rule it measures, and how |
+| `parameters` | the parameters it changes from their defaults before anything happens |
+| `notes` | the notes there are, each with `id`, `title`, `summary`, `text`, and `terms`, its cues, when it has any. Without this field there is a note for each id the case names, and none cites another |
+| `events` | what is done, in order |
+| `expect` | what is asked, and the answer |
+
+An event and an expectation have `at`, the seconds from the start of the case. An event has one of these:
+
+| Event | What is done |
+|---|---|
+| `read`, `show` | the notes are opened by id, or shown in the answer to a search, under the label `session` when it is given. With `recorded` false the caller asks for it not to be recorded |
+| `propose` | a proposal for the pair, with `confidence` and `provenance` when given |
+| `withdraw` | the proposals of this provenance are withdrawn |
+| `assert` | a link of `kind` is made from the first note to the second. A `reference` is made by the first note's text, and a `sibling` is put there as a split would have left it |
+| `rename` | the note is renamed to `into` |
+| `merge` | the note is merged into `into`, whose text then cites nothing |
+| `split` | the note is split into the notes of `into`, and keeps some of its text when `keep` is true. `give` says to which of them its `assoc` link with another note goes |
+| `delete` | the note is deleted, and the caller insists when `insist` is true |
+| `stale`, `eager`, `lazy` | the note is marked stale, or given the priority |
+| `parameters` | the parameters are set |
+| `upkeep` | upkeep runs |
+
+An event with `refused` true is one that must be refused, and changes nothing. An expectation is one of these:
+
+| Asked | Answer |
+|---|---|
+| `pair` | `weight`: what the two notes are to each other |
+| `from`, `hops`, and `limit` and `kind` when given | `answer`: the notes a walk from those notes finds, each with its `activation`. `limit` is 10 when not given |
+| `text`, and `limit` when given | `matches`: the notes the text matches. `limit` is 10 when not given |
+| `related` | `matches` and `answer`: what the text is related to |
+| `linked`, with `limit` and `count` | `matches` and `answer`: a search for the text that asks for `limit` matches and `count` linked notes beside them |
+
+A number is met when it is within 1e-9 of the one expected.
 
 LLMemory refuses at one stage: an operation is refused before anything is written, and nothing of it is kept.

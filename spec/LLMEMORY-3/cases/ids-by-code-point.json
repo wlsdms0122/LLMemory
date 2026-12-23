@@ -1,0 +1,78 @@
+{
+  "note": "Ids are ordered by code point: `-` before `.`, `.` before a digit, a digit before a letter.",
+  "notes": [
+    {
+      "id": "ab",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\ngraph\n"
+    },
+    {
+      "id": "a1",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\ngraph\n"
+    },
+    {
+      "id": "a.b",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\ngraph\n"
+    },
+    {
+      "id": "a-b",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\ngraph\n"
+    },
+    {
+      "id": "other-0",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing\n"
+    },
+    {
+      "id": "other-1",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing\n"
+    },
+    {
+      "id": "other-2",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing\n"
+    },
+    {
+      "id": "other-3",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing\n"
+    },
+    {
+      "id": "other-4",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing\n"
+    },
+    {
+      "id": "other-5",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing\n"
+    }
+  ],
+  "events": [],
+  "expect": [
+    {
+      "at": 0,
+      "text": "graph",
+      "matches": [
+        "a-b",
+        "a.b",
+        "a1",
+        "ab"
+      ]
+    }
+  ]
+}

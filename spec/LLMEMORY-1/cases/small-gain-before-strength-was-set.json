@@ -1,0 +1,43 @@
+{
+  "note": "A gain under the forget floor, dated before a merge set the strength it is added to, is added for what is left of it. The floor is put to the sum.",
+  "parameters": {
+    "links.read_gain": 0.5,
+    "links.forget_floor": 0.1
+  },
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "c"
+      ]
+    },
+    {
+      "at": 86400,
+      "read": [
+        "b",
+        "c",
+        "d",
+        "e",
+        "f",
+        "g",
+        "h"
+      ]
+    },
+    {
+      "at": 86500,
+      "merge": "a",
+      "into": "b"
+    }
+  ],
+  "expect": [
+    {
+      "at": 87301,
+      "pair": [
+        "b",
+        "c"
+      ],
+      "weight": 0.41470645309057297
+    }
+  ]
+}

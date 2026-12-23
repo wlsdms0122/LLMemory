@@ -1,0 +1,33 @@
+{
+  "note": "A note read twice in a window is counted once.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a"
+      ]
+    },
+    {
+      "at": 10,
+      "read": [
+        "a"
+      ]
+    },
+    {
+      "at": 20,
+      "read": [
+        "b"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 921,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0.9500585397067751
+    }
+  ]
+}

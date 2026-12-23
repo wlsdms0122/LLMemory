@@ -1,0 +1,39 @@
+{
+  "note": "Each note a split leaves has the siblings the split note had.",
+  "events": [
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "s"
+      ],
+      "kind": "sibling"
+    },
+    {
+      "at": 1,
+      "split": "a",
+      "into": [
+        "x",
+        "y"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 1,
+      "pair": [
+        "x",
+        "s"
+      ],
+      "weight": 1
+    },
+    {
+      "at": 1,
+      "pair": [
+        "y",
+        "s"
+      ],
+      "weight": 1
+    }
+  ]
+}

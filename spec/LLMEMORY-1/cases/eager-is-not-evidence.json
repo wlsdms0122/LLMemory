@@ -3,10 +3,14 @@
   "events": [
     {
       "at": 0,
+      "eager": "c"
+    },
+    {
+      "at": 0,
       "read": [
         "a",
         "b",
-        "eager"
+        "c"
       ]
     }
   ],
@@ -23,7 +27,7 @@
       "at": 901,
       "pair": [
         "a",
-        "eager"
+        "c"
       ],
       "weight": 0
     }

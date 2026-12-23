@@ -35,6 +35,11 @@ struct LinkWalkConformanceTests {
         // When & Then
         try replay.run(sut) { expectation, database, now in
             let answer = try #require(expectation.answer)
+            
+            guard expectation.from != nil else {
+                return try checkQuery(expectation, answer, database)
+            }
+            
             let found = try LinkExpander(
                 plasticity: home.plasticity,
                 siblingDiscount: home.retrievalTuning.siblingDiscount
@@ -48,16 +53,45 @@ struct LinkWalkConformanceTests {
                     at: now
                 )
             
-            #expect(found.map(\.id) == answer.map(\.note))
-            
-            for (note, expected) in zip(found, answer) {
-                #expect(
-                    abs(note.activation - expected.activation) < 1e-9,
-                    "\(note.id): \(note.activation), not \(expected.activation)"
-                )
-            }
+            check(found, answer)
         }
     }
     
     // MARK: - Private
+    /// Asks the question a user asks, which finds its own starting notes and distance.
+    private func checkQuery(
+        _ expectation: ConformanceCase.Expectation,
+        _ answer: [ConformanceCase.Expectation.Found],
+        _ database: StoreTransaction
+    ) throws {
+        if let text = expectation.related {
+            let snapshot = try home.retrievalService
+                .related(database, text: text, kind: nil, sessionId: nil, includeBodies: false)
+                .result.snapshot
+            
+            #expect(snapshot.similar.map(\.id) == expectation.matches)
+            return check(snapshot.linked, answer)
+        }
+        
+        let found = try home.retrievalService.search(
+            database,
+            query: try #require(expectation.linked),
+            limit: try #require(expectation.limit),
+            expand: try #require(expectation.count)
+        )
+        
+        #expect(found.rows.map(\.id) == expectation.matches)
+        check(found.extra, answer)
+    }
+    
+    private func check(_ found: [ExpandedNote], _ answer: [ConformanceCase.Expectation.Found]) {
+        #expect(found.map(\.id) == answer.map(\.note))
+        
+        for (note, expected) in zip(found, answer) {
+            #expect(
+                abs(note.activation - expected.activation) < 1e-9,
+                "\(note.id): \(note.activation), not \(expected.activation)"
+            )
+        }
+    }
 }

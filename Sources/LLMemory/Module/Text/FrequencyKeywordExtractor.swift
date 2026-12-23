@@ -19,7 +19,7 @@ public struct FrequencyKeywordExtractor: KeywordExtracting {
         "just", "into", "what", "when", "where", "which", "than", "then"
     ]
 
-    private static let wordRegex = try! NSRegularExpression(pattern: #"[A-Za-z0-9_가-힣]{2,}"#)
+    private static let wordRegex = try! NSRegularExpression(pattern: #"[\p{L}\p{N}][\p{L}\p{N}\p{M}]+"#)
 
     // MARK: - Initializer
     public init() { }

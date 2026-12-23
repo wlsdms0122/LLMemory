@@ -1,0 +1,44 @@
+{
+  "note": "A change of a parameter that no strength is worked out by, while a window is open and after the link it adds to was forgotten. Read as setting every strength at the change, the pair weighs 0. Read as setting none, it weighs 0.172. The text can be read either way.",
+  "parameters": {
+    "links.read_gain": 0.5,
+    "links.forget_floor": 0.1
+  },
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 1358739,
+      "read": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f",
+        "g"
+      ]
+    },
+    {
+      "at": 1359039,
+      "parameters": {
+        "links.sibling_rank_weight": 0.4
+      }
+    }
+  ],
+  "expect": [
+    {
+      "at": 1359640,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0.0
+    }
+  ]
+}

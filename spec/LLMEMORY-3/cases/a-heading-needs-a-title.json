@@ -1,0 +1,34 @@
+{
+  "note": "`#` with no title after it starts no section.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nwalk\n## \nwalk one\n"
+    },
+    {
+      "id": "b",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nedge\n"
+    },
+    {
+      "id": "c",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\ngraph\n"
+    }
+  ],
+  "events": [],
+  "expect": [
+    {
+      "at": 0,
+      "text": "walk graph",
+      "matches": [
+        "a",
+        "c"
+      ]
+    }
+  ]
+}

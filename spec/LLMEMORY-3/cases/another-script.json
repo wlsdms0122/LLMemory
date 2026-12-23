@@ -1,11 +1,11 @@
 {
-  "note": "Words in a row are not met across the title and the summary.",
+  "note": "A word need not be Latin or Hangul.",
   "notes": [
     {
       "id": "a",
-      "title": "link",
-      "summary": "walk",
-      "text": "## A\nx\n"
+      "title": "t",
+      "summary": "s",
+      "text": "## A\n検索する\n"
     },
     {
       "id": "other",
@@ -18,8 +18,10 @@
   "expect": [
     {
       "at": 0,
-      "text": "link_walk",
-      "matches": []
+      "text": "検索",
+      "matches": [
+        "a"
+      ]
     }
   ]
 }

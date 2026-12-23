@@ -1,0 +1,28 @@
+{
+  "note": "A window that is open when the gap is shortened closes by the new gap, dated at its last event.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 500,
+      "parameters": {
+        "activation.window_gap_sec": 60
+      }
+    }
+  ],
+  "expect": [
+    {
+      "at": 500,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0.9501272928836899
+    }
+  ]
+}

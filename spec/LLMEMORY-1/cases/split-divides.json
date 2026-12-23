@@ -1,5 +1,5 @@
 {
-  "note": "A split divides a strength among the notes that hold the text after it, and joins them as siblings.",
+  "note": "A split divides a strength among the notes that hold the text after it.",
   "events": [
     {
       "at": 0,
@@ -33,14 +33,6 @@
         "c"
       ],
       "weight": 0.7429759185652285
-    },
-    {
-      "at": 86400,
-      "pair": [
-        "x",
-        "y"
-      ],
-      "weight": 1
     }
   ]
 }

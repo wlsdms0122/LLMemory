@@ -1,0 +1,48 @@
+{
+  "note": "Only a followed pair joins a note to an earlier one when equals are parted.",
+  "events": [
+    {
+      "at": 0,
+      "propose": [
+        "a",
+        "z"
+      ]
+    },
+    {
+      "at": 0,
+      "assert": [
+        "b",
+        "z"
+      ],
+      "kind": "reference"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "b",
+        "d"
+      ],
+      "kind": "reference"
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "from": [
+        "a",
+        "b"
+      ],
+      "hops": 1,
+      "answer": [
+        {
+          "note": "d",
+          "activation": 1.0
+        },
+        {
+          "note": "z",
+          "activation": 1.0
+        }
+      ]
+    }
+  ]
+}

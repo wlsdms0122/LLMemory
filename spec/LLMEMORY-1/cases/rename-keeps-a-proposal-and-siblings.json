@@ -1,0 +1,43 @@
+{
+  "note": "A proposal and a sibling link go with a renamed note.",
+  "events": [
+    {
+      "at": 0,
+      "propose": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "s"
+      ],
+      "kind": "sibling"
+    },
+    {
+      "at": 0,
+      "rename": "a",
+      "into": "x"
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "pair": [
+        "x",
+        "b"
+      ],
+      "weight": 0.485
+    },
+    {
+      "at": 0,
+      "pair": [
+        "x",
+        "s"
+      ],
+      "weight": 1.0
+    }
+  ]
+}

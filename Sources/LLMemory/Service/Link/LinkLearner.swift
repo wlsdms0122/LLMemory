@@ -35,16 +35,9 @@ struct LinkLearner: Sendable {
     
     // MARK: - Public
     func learn(_ db: StoreTransaction, now: Int) throws {
-        let learnedUntil = Int(try FetchConfigValueOperation(key: Self.watermarkKey, default: "0").execute(db)) ?? 0
-        
         try ActivityWindowDeriver(windowGapSec: windowGapSec).derive(db)
         
-        let windows = try FetchWindowHitsOperation(
-            command: RetrievalCommand.get.rawValue,
-            endedFrom: learnedUntil,
-            endedBefore: now - windowGapSec
-        )
-            .execute(db)
+        let windows = try closedWindows(db, now: now)
         guard let last = windows.last else { return }
         
         let learnable = Set(try FetchNoteIdsOperation(priority: "lazy").execute(db))
@@ -58,6 +51,12 @@ struct LinkLearner: Sendable {
         try SetConfigValueOperation(key: Self.watermarkKey, value: String(last.endedAt + 1)).execute(db)
     }
     
+    /// Whether a window that has closed by `now` may still have evidence to give.
+    func isBehind(_ db: StoreTransaction, now: Int) throws -> Bool {
+        try ActivityWindowDeriver(windowGapSec: windowGapSec).hasEvents(db, before: now - windowGapSec)
+            || !closedWindows(db, now: now).isEmpty
+    }
+    
     /// Removes what is stored of the links that were already forgotten when the oldest open window could have ended. A
     /// window still open may date its evidence that far back, where a link forgotten since then was still there.
     func removeForgotten(_ db: StoreTransaction, now: Int) throws -> Int {
@@ -65,6 +64,18 @@ struct LinkLearner: Sendable {
     }
     
     // MARK: - Private
+    /// The windows notes were opened in that have closed and have not given their evidence.
+    private func closedWindows(_ db: StoreTransaction, now: Int) throws -> [WindowHits] {
+        let learnedUntil = Int(try FetchConfigValueOperation(key: Self.watermarkKey, default: "0").execute(db)) ?? 0
+        
+        return try FetchWindowHitsOperation(
+            command: RetrievalCommand.get.rawValue,
+            endedFrom: learnedUntil,
+            endedBefore: now - windowGapSec
+        )
+            .execute(db)
+    }
+    
     private func learn(_ db: StoreTransaction, readTogether groups: [[String]], at endedAt: Int) throws {
         var gains: [Pair: Double] = [:]
         

@@ -1,0 +1,171 @@
+{
+  "note": "A parameter just outside its range is refused, and just inside it is not.",
+  "events": [
+    {
+      "at": 0,
+      "parameters": {
+        "links.half_life_days": 0.999
+      },
+      "refused": true
+    },
+    {
+      "at": 0,
+      "parameters": {
+        "links.half_life_days": 90.001
+      },
+      "refused": true
+    },
+    {
+      "at": 0,
+      "parameters": {
+        "links.half_life_days": 1
+      }
+    },
+    {
+      "at": 0,
+      "parameters": {
+        "links.half_life_days": 90
+      }
+    },
+    {
+      "at": 0,
+      "parameters": {
+        "links.read_gain": 0.499
+      },
+      "refused": true
+    },
+    {
+      "at": 0,
+      "parameters": {
+        "links.read_gain": 6.001
+      },
+      "refused": true
+    },
+    {
+      "at": 0,
+      "parameters": {
+        "links.read_gain": 0.5
+      }
+    },
+    {
+      "at": 0,
+      "parameters": {
+        "links.read_gain": 6
+      }
+    },
+    {
+      "at": 0,
+      "parameters": {
+        "links.neighbor_floor": 0.099
+      },
+      "refused": true
+    },
+    {
+      "at": 0,
+      "parameters": {
+        "links.neighbor_floor": 0.951
+      },
+      "refused": true
+    },
+    {
+      "at": 0,
+      "parameters": {
+        "links.neighbor_floor": 0.1
+      }
+    },
+    {
+      "at": 0,
+      "parameters": {
+        "links.neighbor_floor": 0.95
+      }
+    },
+    {
+      "at": 0,
+      "parameters": {
+        "links.proposed_initial_weight": 0.099
+      },
+      "refused": true
+    },
+    {
+      "at": 0,
+      "parameters": {
+        "links.proposed_initial_weight": 0.601
+      },
+      "refused": true
+    },
+    {
+      "at": 0,
+      "parameters": {
+        "links.proposed_initial_weight": 0.1
+      }
+    },
+    {
+      "at": 0,
+      "parameters": {
+        "links.proposed_initial_weight": 0.6
+      }
+    },
+    {
+      "at": 0,
+      "parameters": {
+        "links.forget_floor": 0.009000000000000001
+      },
+      "refused": true
+    },
+    {
+      "at": 0,
+      "parameters": {
+        "links.forget_floor": 0.101
+      },
+      "refused": true
+    },
+    {
+      "at": 0,
+      "parameters": {
+        "links.forget_floor": 0.01
+      }
+    },
+    {
+      "at": 0,
+      "parameters": {
+        "links.forget_floor": 0.1
+      }
+    },
+    {
+      "at": 0,
+      "parameters": {
+        "activation.window_gap_sec": 59
+      },
+      "refused": true
+    },
+    {
+      "at": 0,
+      "parameters": {
+        "activation.window_gap_sec": 7201
+      },
+      "refused": true
+    },
+    {
+      "at": 0,
+      "parameters": {
+        "activation.window_gap_sec": 60
+      }
+    },
+    {
+      "at": 0,
+      "parameters": {
+        "activation.window_gap_sec": 7200
+      }
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0
+    }
+  ]
+}

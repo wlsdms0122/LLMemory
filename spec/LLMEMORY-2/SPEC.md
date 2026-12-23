@@ -1,6 +1,6 @@
 # LLMEMORY-2: Following links from several notes
 
-Status: draft
+Status: accepted
 
 ## Summary
 
@@ -21,13 +21,23 @@ Suppose a note two links away counts for the last link on the way. A note reache
 | Name | Symbol | Default | Range | Meaning |
 |---|---|---|---|---|
 | `links.sibling_rank_weight` | d | 0.3 | 0 to 1 | what a `sibling` link counts for in an order |
-| `related.expand_hops` | H | 1 | 0 to 2 | the greatest distance at which a related note is found |
+| `related.expand_hops` | H | 1 | 0 to 2, whole | the greatest distance at which a related note is found |
+| `related.similar_limit` | M | 5 | 2 to 12, whole | how many of the notes a text matches a query for what it is related to starts from |
+
+Setting a parameter outside its range is refused.
 
 ### Where a walk starts
 
-A walk follows links from a list of notes, the starting notes, each named once. For a query that finds notes by a text, they are the notes the text [matched](../LLMEMORY-3/SPEC.md#the-order-of-the-match), in the order of the match. A query for what a text is related to walks as far as distance H. A search asked for linked notes beside its matches walks as far as distance 1.
+A walk follows links from a list of notes, the starting notes, each named once.
 
-A walk may be held to one kind of link. Every weight in it is then worked out from the links of that kind alone.
+| Query | Starting notes | Distance |
+|---|---|---|
+| what a text is related to | the M notes the text [matches](../LLMEMORY-3/SPEC.md#the-order-of-the-match) that it is answered with, in the order they are given | H |
+| a search asked for linked notes beside its matches | the notes the search answers with, in its order | 1 |
+
+The notes given are the first of the match, unless the session's reading has put others before them. What a text is related to is answered with the starting notes and, beside them, the first 10 notes of the walk. A search is asked for a number of its own, which is a whole number not less than 0, and is refused otherwise.
+
+What a text is related to may be asked with the walk held to one kind of link. It is then worked out as if the links of that kind were the only ones.
 
 ### What a pair counts for
 
@@ -35,7 +45,7 @@ A walk goes between two notes when the pair is [followed](../LLMEMORY-1/SPEC.md#
 
 - 1, when an asserted link other than `sibling` joins them
 - d, when a `sibling` link joins them
-- the weight their learned links give them, `1 - e^(-(S_cooccur + S_assoc))`
+- the weight their learned links give them, which is the [weight of the pair](../LLMEMORY-1/SPEC.md#the-weight-of-a-pair) were no asserted link there
 
 **Note.** Splitting one note into n joins each part to the n - 1 others. The parts are related as surely as anything asserted, so they are always followed, but at a full 1 one large family would fill an answer by its size alone.
 
@@ -57,16 +67,16 @@ where c(m, n) is what the pair counts for. The terms are added from the greatest
 
 ### The order of an answer
 
-The notes found are ordered by these, each deciding only between notes the ones before it leave equal:
+The notes found are those at distance 1 to the distance of the walk. They are ordered by these, each deciding only between notes the ones before it leave equal:
 
 1. the smaller distance
 2. the greater activation
-3. the note that is joined to the earliest note at the distance before it, in the order of the starting notes for distance 1 and in this order for the others
+3. the note that a followed pair joins to the earliest note at the distance before it, in the order of the starting notes for distance 1 and in this order for the others
 4. the id that comes first by code point
 
 An answer of at most n notes is the first n in this order. Each is given with its activation.
 
-**Note.** The order leaves one answer. Looking farther only adds to its end, and asking for more notes does too. Neither changes what was already there ([proof](proof/PROOF.md#2-looking-farther-or-asking-for-more-only-adds-to-the-end)).
+**Note.** The order leaves one answer. From the same starting notes, looking farther only adds to its end, and asking for more linked notes does too. Neither changes what was already there ([proof](proof/PROOF.md#2-looking-farther-or-asking-for-more-only-adds-to-the-end)).
 
 ## Interactions
 
@@ -93,4 +103,6 @@ An answer of at most n notes is the first n in this order. Each is given with it
 
 **Note.** With H at 0 a query for what a text is related to finds no linked note. What the parameters are, and what may change them, is not decided here.
 
-**Note.** Which notes a text matches is [LLMEMORY-3](../LLMEMORY-3/SPEC.md)'s, so a case here gives the starting notes and no case holds where they come from.
+**Note.** What a note's neighbors are is answered by the words and entities the notes share as well as by links, and is not decided here.
+
+**Note.** How many notes to start from is a choice and was not compared. A search that asks for more matches starts from more notes, so its linked notes may change with that number.

@@ -10,6 +10,8 @@
 struct ActivityWindowDeriver: Sendable {
     // MARK: - Property
     private static let watermarkKey = "activation.derive_watermark"
+    /// Windows that ended before this time are not continued.
+    private static let sealedKey = "activation.sealed_until"
     
     let windowGapSec: Int
     
@@ -17,8 +19,7 @@ struct ActivityWindowDeriver: Sendable {
     // MARK: - Public
     @discardableResult
     func derive(_ db: StoreTransaction) throws -> ActivityDerivation {
-        let watermark = Int(try FetchConfigValueOperation(key: Self.watermarkKey, default: "0").execute(db)) ?? 0
-        let rows = try FetchEventsOperation(kind: .retrieval, afterId: watermark).execute(db)
+        let rows = try underived(db)
         
         guard let last = rows.last else { return ActivityDerivation() }
         
@@ -43,10 +44,33 @@ struct ActivityWindowDeriver: Sendable {
         return derivation
     }
     
+    /// Whether an event from before `time` is in no window yet.
+    func hasEvents(_ db: StoreTransaction, before time: Int) throws -> Bool {
+        try underived(db).contains { event in event.ts < time }
+    }
+    
+    /// Keeps the windows that have closed by `now` from being continued under a longer gap than they closed under.
+    func seal(_ db: StoreTransaction, now: Int) throws {
+        let sealedUntil = max(try sealedUntil(db), now - windowGapSec)
+        
+        try SetConfigValueOperation(key: Self.sealedKey, value: String(sealedUntil)).execute(db)
+    }
+    
     // MARK: - Private
+    private func sealedUntil(_ db: StoreTransaction) throws -> Int {
+        Int(try FetchConfigValueOperation(key: Self.sealedKey, default: "0").execute(db)) ?? 0
+    }
+    
+    private func underived(_ db: StoreTransaction) throws -> [EventRow] {
+        let watermark = Int(try FetchConfigValueOperation(key: Self.watermarkKey, default: "0").execute(db)) ?? 0
+        
+        return try FetchEventsOperation(kind: .retrieval, afterId: watermark).execute(db)
+    }
+    
     private func openWindow(_ db: StoreTransaction, at ts: Int, label: String?) throws -> Int {
         if let window = try FetchLatestActivityWindowOperation(label: label).execute(db),
-            ts - window.endedAt <= windowGapSec {
+            ts - window.endedAt <= windowGapSec,
+            try window.endedAt >= sealedUntil(db) {
             return window.id
         }
         

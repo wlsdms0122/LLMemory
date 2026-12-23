@@ -34,8 +34,9 @@ struct TextMatchConformanceTests {
         
         // When & Then
         try replay.run(sut) { expectation, database, _ in
+            let text = try #require(expectation.text)
             let found = try NoteSearcher(keywords: FrequencyKeywordExtractor(), tuning: home.retrievalTuning)
-                .search(database, query: try #require(expectation.text), limit: expectation.limit ?? 10)
+                .search(database, query: text, limit: expectation.limit ?? 10)
             
             #expect(found.map(\.id) == expectation.matches)
         }

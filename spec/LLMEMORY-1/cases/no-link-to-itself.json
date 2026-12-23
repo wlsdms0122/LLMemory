@@ -1,0 +1,32 @@
+{
+  "note": "A link from a note to itself is refused.",
+  "events": [
+    {
+      "at": 0,
+      "propose": [
+        "a",
+        "a"
+      ],
+      "refused": true
+    },
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "a"
+      ],
+      "kind": "supersedes",
+      "refused": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "pair": [
+        "a",
+        "a"
+      ],
+      "weight": 0
+    }
+  ]
+}

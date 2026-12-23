@@ -1,0 +1,35 @@
+{
+  "note": "Siblings whose learned weight is under the floor and over what siblings count for count for the learned weight.",
+  "events": [
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "b"
+      ],
+      "kind": "sibling"
+    },
+    {
+      "at": 0,
+      "propose": [
+        "a",
+        "b"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "from": [
+        "a"
+      ],
+      "hops": 1,
+      "answer": [
+        {
+          "note": "b",
+          "activation": 0.485
+        }
+      ]
+    }
+  ]
+}

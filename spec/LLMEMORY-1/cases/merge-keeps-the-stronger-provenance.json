@@ -1,0 +1,41 @@
+{
+  "note": "Of two proposals merged the stronger stands with its own provenance, so withdrawing the other leaves it.",
+  "events": [
+    {
+      "at": 0,
+      "propose": [
+        "a",
+        "c"
+      ],
+      "provenance": "p"
+    },
+    {
+      "at": 0,
+      "propose": [
+        "b",
+        "c"
+      ],
+      "provenance": "q",
+      "confidence": 0.5
+    },
+    {
+      "at": 1,
+      "merge": "a",
+      "into": "b"
+    },
+    {
+      "at": 1,
+      "withdraw": "q"
+    }
+  ],
+  "expect": [
+    {
+      "at": 1,
+      "pair": [
+        "b",
+        "c"
+      ],
+      "weight": 0.4849996083306427
+    }
+  ]
+}

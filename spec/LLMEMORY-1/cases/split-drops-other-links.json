@@ -1,0 +1,39 @@
+{
+  "note": "An asserted link other than sibling goes when the split note goes.",
+  "events": [
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "c"
+      ],
+      "kind": "supersedes"
+    },
+    {
+      "at": 1,
+      "split": "a",
+      "into": [
+        "x",
+        "y"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 1,
+      "pair": [
+        "x",
+        "c"
+      ],
+      "weight": 0.0
+    },
+    {
+      "at": 1,
+      "pair": [
+        "y",
+        "c"
+      ],
+      "weight": 0.0
+    }
+  ]
+}

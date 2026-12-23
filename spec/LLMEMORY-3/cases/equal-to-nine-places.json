@@ -1,0 +1,339 @@
+{
+  "note": "Two notes whose scores differ only after the ninth decimal place are equal, and the id decides. By the scores as they are, or to ten places, b comes first.",
+  "notes": [
+    {
+      "id": "b",
+      "title": "t",
+      "summary": "s",
+      "text": "graph x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x "
+    },
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "graph x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x "
+    },
+    {
+      "id": "c00",
+      "title": "t",
+      "summary": "s",
+      "text": "graph"
+    },
+    {
+      "id": "c01",
+      "title": "t",
+      "summary": "s",
+      "text": "graph"
+    },
+    {
+      "id": "c02",
+      "title": "t",
+      "summary": "s",
+      "text": "graph"
+    },
+    {
+      "id": "c03",
+      "title": "t",
+      "summary": "s",
+      "text": "graph"
+    },
+    {
+      "id": "c04",
+      "title": "t",
+      "summary": "s",
+      "text": "graph"
+    },
+    {
+      "id": "c05",
+      "title": "t",
+      "summary": "s",
+      "text": "graph"
+    },
+    {
+      "id": "c06",
+      "title": "t",
+      "summary": "s",
+      "text": "graph"
+    },
+    {
+      "id": "c07",
+      "title": "t",
+      "summary": "s",
+      "text": "graph"
+    },
+    {
+      "id": "c08",
+      "title": "t",
+      "summary": "s",
+      "text": "graph"
+    },
+    {
+      "id": "c09",
+      "title": "t",
+      "summary": "s",
+      "text": "graph"
+    },
+    {
+      "id": "c10",
+      "title": "t",
+      "summary": "s",
+      "text": "graph"
+    },
+    {
+      "id": "c11",
+      "title": "t",
+      "summary": "s",
+      "text": "graph"
+    },
+    {
+      "id": "c12",
+      "title": "t",
+      "summary": "s",
+      "text": "graph"
+    },
+    {
+      "id": "c13",
+      "title": "t",
+      "summary": "s",
+      "text": "graph"
+    },
+    {
+      "id": "c14",
+      "title": "t",
+      "summary": "s",
+      "text": "graph"
+    },
+    {
+      "id": "c15",
+      "title": "t",
+      "summary": "s",
+      "text": "graph"
+    },
+    {
+      "id": "c16",
+      "title": "t",
+      "summary": "s",
+      "text": "graph"
+    },
+    {
+      "id": "c17",
+      "title": "t",
+      "summary": "s",
+      "text": "graph"
+    },
+    {
+      "id": "c18",
+      "title": "t",
+      "summary": "s",
+      "text": "graph"
+    },
+    {
+      "id": "c19",
+      "title": "t",
+      "summary": "s",
+      "text": "graph"
+    },
+    {
+      "id": "c20",
+      "title": "t",
+      "summary": "s",
+      "text": "graph"
+    },
+    {
+      "id": "c21",
+      "title": "t",
+      "summary": "s",
+      "text": "graph"
+    },
+    {
+      "id": "c22",
+      "title": "t",
+      "summary": "s",
+      "text": "graph"
+    },
+    {
+      "id": "c23",
+      "title": "t",
+      "summary": "s",
+      "text": "graph"
+    },
+    {
+      "id": "c24",
+      "title": "t",
+      "summary": "s",
+      "text": "graph"
+    },
+    {
+      "id": "c25",
+      "title": "t",
+      "summary": "s",
+      "text": "graph"
+    },
+    {
+      "id": "c26",
+      "title": "t",
+      "summary": "s",
+      "text": "graph"
+    },
+    {
+      "id": "c27",
+      "title": "t",
+      "summary": "s",
+      "text": "graph"
+    },
+    {
+      "id": "c28",
+      "title": "t",
+      "summary": "s",
+      "text": "graph"
+    },
+    {
+      "id": "c29",
+      "title": "t",
+      "summary": "s",
+      "text": "graph"
+    },
+    {
+      "id": "c30",
+      "title": "t",
+      "summary": "s",
+      "text": "graph"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "stale": "c00"
+    },
+    {
+      "at": 0,
+      "stale": "c01"
+    },
+    {
+      "at": 0,
+      "stale": "c02"
+    },
+    {
+      "at": 0,
+      "stale": "c03"
+    },
+    {
+      "at": 0,
+      "stale": "c04"
+    },
+    {
+      "at": 0,
+      "stale": "c05"
+    },
+    {
+      "at": 0,
+      "stale": "c06"
+    },
+    {
+      "at": 0,
+      "stale": "c07"
+    },
+    {
+      "at": 0,
+      "stale": "c08"
+    },
+    {
+      "at": 0,
+      "stale": "c09"
+    },
+    {
+      "at": 0,
+      "stale": "c10"
+    },
+    {
+      "at": 0,
+      "stale": "c11"
+    },
+    {
+      "at": 0,
+      "stale": "c12"
+    },
+    {
+      "at": 0,
+      "stale": "c13"
+    },
+    {
+      "at": 0,
+      "stale": "c14"
+    },
+    {
+      "at": 0,
+      "stale": "c15"
+    },
+    {
+      "at": 0,
+      "stale": "c16"
+    },
+    {
+      "at": 0,
+      "stale": "c17"
+    },
+    {
+      "at": 0,
+      "stale": "c18"
+    },
+    {
+      "at": 0,
+      "stale": "c19"
+    },
+    {
+      "at": 0,
+      "stale": "c20"
+    },
+    {
+      "at": 0,
+      "stale": "c21"
+    },
+    {
+      "at": 0,
+      "stale": "c22"
+    },
+    {
+      "at": 0,
+      "stale": "c23"
+    },
+    {
+      "at": 0,
+      "stale": "c24"
+    },
+    {
+      "at": 0,
+      "stale": "c25"
+    },
+    {
+      "at": 0,
+      "stale": "c26"
+    },
+    {
+      "at": 0,
+      "stale": "c27"
+    },
+    {
+      "at": 0,
+      "stale": "c28"
+    },
+    {
+      "at": 0,
+      "stale": "c29"
+    },
+    {
+      "at": 0,
+      "stale": "c30"
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "text": "graph",
+      "matches": [
+        "a",
+        "b"
+      ]
+    }
+  ]
+}

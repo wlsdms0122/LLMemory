@@ -1,0 +1,49 @@
+{
+  "note": "A retrieval that is not recorded is no event: it opens nothing and holds no window open.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a"
+      ]
+    },
+    {
+      "at": 10,
+      "read": [
+        "c"
+      ],
+      "recorded": false
+    },
+    {
+      "at": 800,
+      "show": [
+        "c"
+      ],
+      "recorded": false
+    },
+    {
+      "at": 1600,
+      "read": [
+        "b"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 2501,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0
+    },
+    {
+      "at": 2501,
+      "pair": [
+        "a",
+        "c"
+      ],
+      "weight": 0
+    }
+  ]
+}

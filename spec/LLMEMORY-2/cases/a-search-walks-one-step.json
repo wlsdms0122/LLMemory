@@ -1,0 +1,97 @@
+{
+  "note": "Linked notes beside a search are one step away whatever the parameter says.",
+  "parameters": {
+    "related.expand_hops": 2
+  },
+  "notes": [
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\ngraph [[c]]\n"
+    },
+    {
+      "id": "b",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\ngraph graph graph [[d]]\n"
+    },
+    {
+      "id": "c",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nx [[e]]\n"
+    },
+    {
+      "id": "d",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nx\n"
+    },
+    {
+      "id": "e",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nx\n"
+    },
+    {
+      "id": "other-0",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it\n"
+    },
+    {
+      "id": "other-1",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it\n"
+    },
+    {
+      "id": "other-2",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it\n"
+    },
+    {
+      "id": "other-3",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it\n"
+    },
+    {
+      "id": "other-4",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it\n"
+    },
+    {
+      "id": "other-5",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it\n"
+    }
+  ],
+  "events": [],
+  "expect": [
+    {
+      "at": 0,
+      "linked": "graph",
+      "limit": 5,
+      "count": 5,
+      "matches": [
+        "b",
+        "a"
+      ],
+      "answer": [
+        {
+          "note": "d",
+          "activation": 1.0
+        },
+        {
+          "note": "c",
+          "activation": 1.0
+        }
+      ]
+    }
+  ]
+}

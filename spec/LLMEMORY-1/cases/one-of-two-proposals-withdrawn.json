@@ -1,0 +1,35 @@
+{
+  "note": "A link proposed again keeps its provenance, so withdrawing that one removes it.",
+  "events": [
+    {
+      "at": 0,
+      "propose": [
+        "a",
+        "b"
+      ],
+      "provenance": "p"
+    },
+    {
+      "at": 0,
+      "propose": [
+        "a",
+        "b"
+      ],
+      "provenance": "q"
+    },
+    {
+      "at": 0,
+      "withdraw": "p"
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "note": "An entry's words are without diacritics.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\ncafé\n"
+    },
+    {
+      "id": "other",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it\n"
+    }
+  ],
+  "events": [],
+  "expect": [
+    {
+      "at": 0,
+      "text": "cafe",
+      "matches": [
+        "a"
+      ]
+    }
+  ]
+}

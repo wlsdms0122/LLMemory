@@ -1,0 +1,33 @@
+{
+  "note": "Two learned links each under the forget floor weigh nothing together.",
+  "events": [
+    {
+      "at": 0,
+      "propose": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 2237760,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0
+    }
+  ]
+}
