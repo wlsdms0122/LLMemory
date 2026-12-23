@@ -72,7 +72,7 @@ extension BrainHome {
         }
     }
 
-    var container: Container { Container(storage: store, brain: brain) }
+    var container: Container { Container(storage: store, brain: brain, recordsUse: true) }
 
     // Concrete services, for the tests that drive a scope-taking core
     // directly. The container hands out contracts, and those contracts carry

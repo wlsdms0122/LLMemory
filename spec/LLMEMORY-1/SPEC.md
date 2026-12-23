@@ -77,7 +77,7 @@ in the strength of its `cooccur` link, dated at the window's last event. The str
 
 Each closed window gives its evidence once, and windows give it in the order of their last events. Gains to one pair with the same date are one gain, their sum. Being shown in an answer without being read is not evidence.
 
-The windows that have closed are taken up whenever a retrieval is recorded and whenever upkeep runs.
+The windows that have closed are taken up whenever a retrieval is recorded and whenever upkeep runs. A retrieval that its caller asks not to be recorded is an event of no window, and nothing else of it is kept.
 
 **Note.** Each note gains g in all from a window, however many notes were read in it, so one long pass over many notes does not outweigh many short ones. With the defaults, a pair that is the whole of a window can be followed for about fifteen days after it, and a pair among six or more has to be read together again before it can be.
 

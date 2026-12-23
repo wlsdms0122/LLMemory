@@ -159,6 +159,7 @@ struct QueryRelated: AsyncParsableCommand {
     )
     
     @OptionGroup var global: GlobalHomeOptions
+    @OptionGroup var recording: RecordingOptions
     @OptionGroup var format: OutputFormat
     
     @Option(name: .long, help: "Input JSON. Reads stdin if omitted.")
@@ -170,7 +171,7 @@ struct QueryRelated: AsyncParsableCommand {
     // MARK: - Initializer
     // MARK: - Public
     func run() async throws {
-        let brain = try await Brain.open(home: global.home)
+        let brain = try await Brain.open(home: global.home, recordsUse: recording.recordsUse)
         
         let payload = try CommandInput().readJSON(input) ?? [:]
         var text = payload["text"] as? String ?? ""

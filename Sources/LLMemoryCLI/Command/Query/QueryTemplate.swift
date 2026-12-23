@@ -44,6 +44,7 @@ struct QueryTemplate: AsyncParsableCommand {
     )
     
     @OptionGroup var global: GlobalHomeOptions
+    @OptionGroup var recording: RecordingOptions
     @OptionGroup var format: OutputFormat
     
     @Argument(help: "Template note id.")
@@ -52,7 +53,7 @@ struct QueryTemplate: AsyncParsableCommand {
     // MARK: - Initializer
     // MARK: - Public
     func run() async throws {
-        let brain = try await Brain.open(home: global.home)
+        let brain = try await Brain.open(home: global.home, recordsUse: recording.recordsUse)
         
         let (note, frame) = try await brain.query.template(id: id, sessionId: global.session)
         let output = Output(id: note.id, path: note.path, frame: frame)

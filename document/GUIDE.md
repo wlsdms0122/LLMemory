@@ -128,6 +128,16 @@ BM25 가 섹션 길이로 정규화돼 긴 멀티토픽 노트가 길이 패널�
 wrapper 의 자식 단위로 내려가 자르고, 헤딩이 아예 없는 본문은 자를 경계가 없으므로 통짜로 나온다
 — 그건 노트 모양의 문제라 lint(`note-oversized`)가 잡는다.
 
+**기록 없이 둘러보기** (사람이 직접 찾아볼 때 — 뇌의 쓰임에 끼지 않는다):
+```
+llmemory query search "transfer" --no-record --home <state-root>
+```
+`search` / `related` / `neighbors` / `get` / `template` 이 받는다. 답은 같고 아무것도 쓰지 않는다 —
+이벤트, 열람 횟수, 다음 검색의 priming, 링크 학습 어디에도 남지 않는다. 자주 쓰면 셸 함수가 편하다:
+```
+mem() { llmemory query "$@" --no-record --home <state-root>; }
+```
+
 **조건으로 노트 나열** (eager/stale 등 — plain 은 id/title/summary 테이블,
 스크립트에서 id 추출은 `--json` 파싱으로):
 ```

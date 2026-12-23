@@ -33,7 +33,7 @@ struct Container: Sendable {
     let operations: any OperationsServiceable
 
     // MARK: - Initializer
-    init(storage: any StoreAccessible, brain: BrainContext) {
+    init(storage: any StoreAccessible, brain: BrainContext, recordsUse: Bool) {
         // The retrieval strategies are chosen once, here, and handed to
         // everything that reads text for cues. Swapping either one is this
         // line and nothing else — which is the whole reason they are named by
@@ -44,7 +44,8 @@ struct Container: Sendable {
             storage: storage,
             brain: brain,
             keywords: keywords,
-            entities: entities
+            entities: entities,
+            recordsUse: recordsUse
         )
         let genome = GenomeService(storage: storage, brain: brain, keywords: keywords, entities: entities)
         let scanner = LintScanner(rules: LintRuleRegistry(), brain: brain)

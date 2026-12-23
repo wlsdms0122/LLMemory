@@ -73,6 +73,7 @@ struct QuerySearch: AsyncParsableCommand {
     )
     
     @OptionGroup var global: GlobalHomeOptions
+    @OptionGroup var recording: RecordingOptions
     @OptionGroup var format: OutputFormat
     
     @Argument(help: "FTS5 query string.")
@@ -102,7 +103,7 @@ struct QuerySearch: AsyncParsableCommand {
     // MARK: - Initializer
     // MARK: - Public
     func run() async throws {
-        let brain = try await Brain.open(home: global.home)
+        let brain = try await Brain.open(home: global.home, recordsUse: recording.recordsUse)
         
         let (rows, extra) = try await brain.query.search(
             query: query,

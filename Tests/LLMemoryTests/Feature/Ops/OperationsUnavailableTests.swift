@@ -29,7 +29,7 @@ struct OperationsUnavailableTests {
             SQLiteStorage(databaseURL: brain.layout.db),
             layout: brain.layout
         )
-        let operations = Container(storage: store, brain: brain).operations
+        let operations = Container(storage: store, brain: brain, recordsUse: true).operations
 
         // When
         let applied = await operations.apply(

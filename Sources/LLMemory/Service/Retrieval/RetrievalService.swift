@@ -17,6 +17,7 @@ public struct RetrievalService: RetrievalServiceable {
     let brain: BrainContext
     let keywords: any KeywordExtracting
     let entities: any EntityHinting
+    let recordsUse: Bool
     
 
     private let detector: CandidateDetector
@@ -30,13 +31,15 @@ public struct RetrievalService: RetrievalServiceable {
         storage: any StoreAccessible,
         brain: BrainContext,
         keywords: any KeywordExtracting,
-        entities: any EntityHinting
+        entities: any EntityHinting,
+        recordsUse: Bool = true
     ) {
         self.storage = storage
         self.brain = brain
         self.detector = CandidateDetector(brain: brain)
         self.keywords = keywords
         self.entities = entities
+        self.recordsUse = recordsUse
     }
 
     // MARK: - Public
@@ -227,7 +230,7 @@ public struct RetrievalService: RetrievalServiceable {
     func applyRecord(
         _ record: RetrievalRecord?
     ) async throws -> [String] {
-        guard let record else { return [] }
+        guard recordsUse, let record else { return [] }
 
         return try await storage.write { db in
             try RetrievalRecorder(
