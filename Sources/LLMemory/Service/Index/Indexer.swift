@@ -69,9 +69,7 @@ public struct Indexer: Sendable {
         var notes: [ScannedNote] = []
         var strays: [String] = []
         
-        for file in try brain.layout.scanNotes() {
-            let relativePath = try brain.layout.requireRelative(of: file)
-            
+        for (file, relativePath) in try brain.layout.scanNotes() {
             if let id = brain.layout.id(ofFile: file) {
                 notes.append(try scan(file, id: id, relativePath: relativePath))
             } else {
@@ -159,10 +157,10 @@ public struct Indexer: Sendable {
             relativeTo: brain.layout.brainRoot
         )
             .standardizedFileURL
-        // The folders are resolved and the file is not, so that a file that is a link is read at its own place.
-        let file = url.deletingLastPathComponent()
-            .resolvingSymlinksInPath()
-            .appendingPathComponent(url.lastPathComponent)
+        // A path that goes to the brain by another way is resolved, but for the file, which is read at its own place.
+        let file = brain.layout.relative(of: url) == nil
+            ? url.deletingLastPathComponent().resolvingSymlinksInPath().appendingPathComponent(url.lastPathComponent)
+            : url
         
         return try scan(
             file,

@@ -13,6 +13,12 @@ struct FrontmatterValue: Sendable {
     /// What a line of front matter ends at, and so what no value holds.
     static let lineEnds = CharacterSet(charactersIn: "\n\r")
     
+    /// Foundation's decoder takes a comma after the last text, which is no JSON.
+    private static let textArray = try! NSRegularExpression(
+        pattern: #"^\[[ \t]*(?:(TEXT)[ \t]*(?:,[ \t]*(TEXT)[ \t]*)*)?\]\z"#
+            .replacingOccurrences(of: "TEXT", with: #""(?:[^"\\\x00-\x1F]|\\(?:["\\/bfnrt]|u[0-9A-Fa-f]{4}))*""#)
+    )
+    
     // MARK: - Initializer
     // MARK: - Public
     /// The text less the tabs and spaces at its ends. `CharacterSet.whitespaces` has U+200B in it, which is no space.
@@ -22,6 +28,10 @@ struct FrontmatterValue: Sendable {
         guard let last = scalars.lastIndex(where: { scalar in !isSpace(scalar) }) else { return "" }
         
         return String(scalars[...last])
+    }
+    
+    func isSpace(_ scalar: Unicode.Scalar) -> Bool {
+        scalar == "\t" || scalar.properties.generalCategory == .spaceSeparator
     }
     
     /// The names of a bracketed list, each once, or nil when the text is no such list.
@@ -54,7 +64,10 @@ struct FrontmatterValue: Sendable {
     func sources(_ text: String) -> [String]? {
         guard text.unicodeScalars.first == "[" else { return [text] }
         
-        guard let sources = try? JSONDecoder().decode([String].self, from: Data(text.utf8)),
+        let range = NSRange(location: 0, length: (text as NSString).length)
+        
+        guard Self.textArray.firstMatch(in: text, range: range) != nil,
+            let sources = try? JSONDecoder().decode([String].self, from: Data(text.utf8)),
             sources.allSatisfy({ source in !source.isEmpty })
         else {
             return nil
@@ -85,10 +98,6 @@ struct FrontmatterValue: Sendable {
     }
     
     // MARK: - Private
-    private func isSpace(_ scalar: Unicode.Scalar) -> Bool {
-        scalar == "\t" || scalar.properties.generalCategory == .spaceSeparator
-    }
-    
     private func distinct(_ names: [String]) -> [String] {
         // By what is written, since two strings of one canonical form are equal to Swift.
         var seen = Set<[UInt8]>()

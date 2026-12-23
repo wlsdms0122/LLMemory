@@ -21,6 +21,7 @@ struct RevalidateHandler: OperationHandling {
     private let noteExistence = NoteExistence()
     
     private let frontmatter = Frontmatter()
+    private let noteFile = NoteFile()
     private let noteIndexer = NoteIndexer()
     
     // MARK: - Initializer
@@ -36,11 +37,9 @@ struct RevalidateHandler: OperationHandling {
             return rejection
         }
         
-        guard let stale = try FetchNoteStaleStateOperation(nid: noteId).execute(db) else {
-            return "unknown id: \(noteId)"
-        }
+        let reading = try noteFile.readNoteIfPresent(at: context.brain.layout.file(forId: noteId))
         
-        if !stale { return "note is not stale: \(noteId)" }
+        if reading?.document.stale == false { return "note is not stale: \(noteId)" }
         
         return nil
     }

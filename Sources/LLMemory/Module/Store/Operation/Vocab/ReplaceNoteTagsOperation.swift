@@ -7,7 +7,7 @@
 
 import SQLite
 
-/// Replaces a note's tags, each stored under the tag its alias stands for.
+/// Replaces a note's tags, each stored as it is written.
 struct ReplaceNoteTagsOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = (String, [String], Int)
@@ -27,12 +27,10 @@ struct ReplaceNoteTagsOperation: StoreOperation {
         try db.execute(sql: "DELETE FROM tags WHERE note_id = ?", arguments: [noteId])
         
         for tag in tags {
-            let canonical = try CanonicalizeTagOperation(tag: tag).execute(db)
-            
-            try EnsureTagOperation(tag: canonical, now: now).execute(db)
+            try EnsureTagOperation(tag: tag, now: now).execute(db)
             try db.execute(
                 sql: "INSERT OR IGNORE INTO tags (note_id, tag) VALUES (?, ?)",
-                arguments: [noteId, canonical]
+                arguments: [noteId, tag]
             )
         }
     }

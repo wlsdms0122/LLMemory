@@ -83,14 +83,6 @@ struct CreateNoteHandler: OperationHandling {
             return "id collision: \(noteId) (use patch_section to update)"
         }
         
-        let path = context.brain.layout.file(forId: noteId)
-        
-        if FileManager.default.fileExists(atPath: path.path) {
-            let relativePath = context.brain.layout.relative(of: path) ?? path.path
-            
-            return "path already exists: \(relativePath) (use patch_section)"
-        }
-        
         return nil
     }
     
@@ -126,6 +118,8 @@ struct CreateNoteHandler: OperationHandling {
         }
         
         doc.entities = (op["entities"] as? [Any])?.compactMap { entity in entity as? String }
+        
+        doc.tags = try composer.canonicalTags(db, doc.tags)
         
         try composer.mergeFields(&doc, noteFields(of: op))
         try (frontmatter.dump(doc) + body).write(to: path, atomically: true, encoding: .utf8)

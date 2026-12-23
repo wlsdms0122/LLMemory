@@ -16,39 +16,23 @@ extension String {
         return String(view)
     }
     
-    func unicodeLines() -> [String] {
-        var lines: [String] = []
-        var current = ""
-        var index = startIndex
+    /// The lines of a text, parted at each line feed, and at each carriage return with the line feed after it. The end
+    /// of the last line starts no other.
+    func textLines() -> [String] {
+        var lines = [""]
+        var previous: Unicode.Scalar?
         
-        while index < endIndex {
-            let scalar = self[index]
-            
+        for scalar in unicodeScalars {
             switch scalar {
-            case "\n",
-                "\r",
-                "\r\n",
-                "\u{0B}",
-                "\u{0C}",
-                "\u{1C}",
-                "\u{1D}",
-                "\u{1E}",
-                "\u{85}",
-                "\u{2028}",
-                "\u{2029}":
-                lines.append(current)
-                current = ""
-            
-            default:
-                current.append(scalar)
+            case "\n" where previous == "\r": break
+            case "\n", "\r": lines.append("")
+            default: lines[lines.count - 1].unicodeScalars.append(scalar)
             }
             
-            index = self.index(after: index)
+            previous = scalar
         }
         
-        if !current.isEmpty {
-            lines.append(current)
-        }
+        if lines.last?.isEmpty == true { lines.removeLast() }
         
         return lines
     }

@@ -30,7 +30,7 @@ struct TrashedNoteLookup {
     func trashName(_ url: URL) -> (nid: String, counter: Int) {
         let stem = url.deletingPathExtension().lastPathComponent
         
-        if let last = stem.split(separator: ".").last, let counter = Int(last) {
+        if let last = stem.split(separator: ".").last, last.count < stem.count, let counter = Int(last) {
             return (String(stem.dropLast(last.count + 1)), counter)
         }
         

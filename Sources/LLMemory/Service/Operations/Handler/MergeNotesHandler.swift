@@ -101,8 +101,10 @@ struct MergeNotesHandler: OperationHandling {
         )
         intoDoc.title = (op["title"] as? String)
             ?? (intoDoc.title.isEmpty ? intoId : intoDoc.title)
-        intoDoc.tags = (op["tags"] as? [Any])?.compactMap { tag in tag as? String }
-            ?? intoDoc.tags
+        intoDoc.tags = try composer.canonicalTags(
+            db,
+            (op["tags"] as? [Any])?.compactMap { tag in tag as? String } ?? []
+        )
         intoDoc.summary = (op["summary"] as? String) ?? intoDoc.summary
         
         if let priority = op["priority"] as? String { intoDoc.priority = priority }
@@ -111,11 +113,7 @@ struct MergeNotesHandler: OperationHandling {
             intoDoc.source = try sourceInput.finalizeSource(op["source"])
         }
         
-        let rawMerged = op["merged_content"] as? String ?? ""
-        let merged = String(
-            rawMerged.reversed().drop(while: { character in character.isWhitespace }).reversed()
-        )
-        let body = merged + "\n"
+        let body = composer.trimmedEnd(op["merged_content"] as? String ?? "") + "\n"
         var fromPaths: [URL] = []
         
         for fromId in fromIds {

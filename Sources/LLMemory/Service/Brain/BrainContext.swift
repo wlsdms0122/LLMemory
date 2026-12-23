@@ -98,6 +98,13 @@ public struct BrainContext: Sendable {
             )
         }
 
+        guard !layout.isBelowLink(file) else {
+            throw NotesError.notALiveNote(
+                path: layout.relative(of: file) ?? file.path,
+                reason: "below a folder that is a symbolic link, which a reading does not enter"
+            )
+        }
+        
         return noteId
     }
 

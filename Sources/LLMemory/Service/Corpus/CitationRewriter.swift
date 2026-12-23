@@ -16,6 +16,8 @@ import Foundation
 // who cites whom — it asks for; the rest is the corpus.
 struct CitationRewriter {
     // MARK: - Property
+    private let frontmatter = Frontmatter()
+    private let noteFile = NoteFile()
     private let noteIndexer = NoteIndexer()
     
     // MARK: - Initializer
@@ -37,16 +39,12 @@ struct CitationRewriter {
 
         for citer in citers where citer != to {
             let file = brain.layout.file(forId: citer)
-            let text = try String(contentsOf: file, encoding: .utf8)
+            let (document, body) = try frontmatter.parse(try String(contentsOf: file, encoding: .utf8))
+            let updated = noteFile.rewritingCitations(in: body, from: from, to: to)
 
-            // Both citation forms, because the resolver treats them as one.
-            let updated = text
-                .replacingOccurrences(of: "`\(from)`", with: "`\(to)`")
-                .replacingOccurrences(of: "[[\(from)]]", with: "[[\(to)]]")
+            guard updated != body else { continue }
 
-            guard updated != text else { continue }
-
-            try updated.write(to: file, atomically: true, encoding: .utf8)
+            try (frontmatter.dump(document) + updated).write(to: file, atomically: true, encoding: .utf8)
             try noteIndexer.reindex(db, brain, file: file)
             rewritten.append(citer)
         }

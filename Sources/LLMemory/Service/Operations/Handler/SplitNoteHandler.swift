@@ -68,8 +68,11 @@ struct SplitNoteHandler: OperationHandling {
             
             guard NoteAddress.isID(childId) else { return "into[\(index)] invalid id: \(childId)" }
             
-            if childId != fromId,
-                try noteExistence.isTaken(childId, context: context, db: db) {
+            if childId == fromId {
+                return "into[\(index)] is the note that is split: \(childId) (to leave part of it there, set remainder.keep)"
+            }
+            
+            if try noteExistence.isTaken(childId, context: context, db: db) {
                 return "into[\(index)] id collision: \(childId)"
             }
             
@@ -216,15 +219,14 @@ struct SplitNoteHandler: OperationHandling {
             )
             
             var childDoc = try childDocument(child)
+            childDoc.tags = try composer.canonicalTags(db, childDoc.tags)
             childDoc.source = child["source"] != nil
                 ? try sourceInput.finalizeSource(child["source"])
                 : srcDoc.source
             childDoc.governs = sourceSurvives ? [] : srcDoc.governs
             
             let prefix = (child["content_prefix"] as? String).map { prefix in
-                String(
-                    prefix.reversed().drop(while: { character in character.isWhitespace }).reversed()
-                ) + "\n\n"
+                composer.trimmedEnd(prefix) + "\n\n"
             } ?? ""
             let content = prefix + text
             

@@ -28,9 +28,9 @@ struct IndexVerifier: Sendable {
             // mismatch rather than as two ghosts.
             var files: [String: URL] = [:]
             
-            for file in try brain.layout.scanNotes() {
+            for (file, relativePath) in try brain.layout.scanNotes() {
                 guard let id = brain.layout.id(ofFile: file) else {
-                    messages.append("L1\tunaddressable\t\(brain.layout.relative(of: file) ?? file.path)")
+                    messages.append("L1\tunaddressable\t\(relativePath)")
                     continue
                 }
                 

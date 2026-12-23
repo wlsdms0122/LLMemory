@@ -44,6 +44,20 @@ struct NoteFile: Sendable {
         )
     }
     
+    /// The text with each citation of one note made a citation of another.
+    func rewritingCitations(in body: String, from: String, to: String) -> String {
+        guard citations(in: body).contains(from) else { return body }
+        
+        let linked = body.replacingOccurrences(of: "[[\(from)]]", with: "[[\(to)]]", options: .literal)
+        
+        guard citations(in: "`\(from)`").contains(from) else { return linked }
+        
+        // An id too short to be cited in backticks is cited in brackets.
+        let citation = citations(in: "`\(to)`").contains(to) ? "`\(to)`" : "[[\(to)]]"
+        
+        return linked.replacingOccurrences(of: "`\(from)`", with: citation, options: .literal)
+    }
+    
     func requireNote(at url: URL) throws -> NoteReading {
         guard let reading = try readNoteIfPresent(at: url) else {
             throw NoteUnreadable(path: url.path, reason: "file does not exist")
@@ -54,9 +68,22 @@ struct NoteFile: Sendable {
     
     /// What the file says, or nil when there is none. It throws only when the file cannot be looked at.
     func readNoteIfPresent(at url: URL) throws -> NoteReading? {
-        guard FileManager.default.fileExists(atPath: url.path) else { return nil }
+        guard try isPresent(at: url) else { return nil }
         
         return frontmatter.read(try contents(of: url))
+    }
+    
+    /// Whether something is at the place. `fileExists` says no as well where it may not look.
+    func isPresent(at url: URL) throws -> Bool {
+        do {
+            _ = try FileManager.default.attributesOfItem(atPath: url.path)
+            
+            return true
+        } catch let error as CocoaError where error.code == .fileReadNoSuchFile || error.code == .fileNoSuchFile {
+            return false
+        } catch {
+            throw NoteUnreadable(path: url.path, reason: error.localizedDescription)
+        }
     }
     
     func contents(of url: URL) throws -> Data {

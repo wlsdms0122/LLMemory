@@ -221,7 +221,7 @@ struct SectionEdit: Sendable {
     }
     
     func splitSections(_ body: String) -> [Section] {
-        let lines = body.unicodeLines()
+        let lines = body.textLines()
         let fence = fenceMask(lines)
         var headings: [(Int, Int, String)] = []
         
@@ -303,7 +303,7 @@ struct SectionEdit: Sendable {
         subtree: Bool = false
     ) throws -> String {
         let section = try findSection(body, path: path)
-        var lines = body.unicodeLines()
+        var lines = body.textLines()
         let headingLine = lines[section.lineStart]
         var newBlock = [headingLine]
         let trimmedContent = newContent.trimmingTrailingNewlines()
@@ -323,7 +323,7 @@ struct SectionEdit: Sendable {
         subtree: Bool = false
     ) throws -> String {
         let section = try findSection(body, path: path)
-        var lines = body.unicodeLines()
+        var lines = body.textLines()
         let insertAt = subtree ? section.lineEnd : directBodyEnd(body, of: section)
         let block = contentLines(content)
         lines.insert(contentsOf: block, at: insertAt)
@@ -333,7 +333,7 @@ struct SectionEdit: Sendable {
     
     func prepend(_ body: String, path: SectionPath, content: String) throws -> String {
         let section = try findSection(body, path: path)
-        var lines = body.unicodeLines()
+        var lines = body.textLines()
         let insertAt = section.lineStart + 1
         let block = contentLines(content)
         lines.insert(contentsOf: block, at: insertAt)
@@ -363,7 +363,7 @@ struct SectionEdit: Sendable {
             }
         }
         
-        var lines = body.unicodeLines()
+        var lines = body.textLines()
         lines.removeSubrange(section.lineStart..<section.lineEnd)
         
         return lines.isEmpty ? "" : lines.joined(separator: "\n") + "\n"
@@ -416,30 +416,30 @@ struct SectionEdit: Sendable {
     }
     
     func replacePreamble(_ body: String, newContent: String) -> String {
-        let lines = body.unicodeLines()
+        let lines = body.textLines()
         let trimmedContent = newContent.trimmingTrailingNewlines()
-        let block = trimmedContent.isEmpty ? [] : trimmedContent.unicodeLines()
+        let block = trimmedContent.isEmpty ? [] : trimmedContent.textLines()
         let spliced = splice(lines, start: 0, end: preambleEnd(body, lines), with: block)
         
         return spliced.isEmpty ? "" : spliced.joined(separator: "\n") + "\n"
     }
     
     func appendPreamble(_ body: String, content: String) -> String {
-        var lines = body.unicodeLines()
+        var lines = body.textLines()
         lines.insert(contentsOf: contentLines(content), at: preambleEnd(body, lines))
         
         return lines.joined(separator: "\n") + "\n"
     }
     
     func prependPreamble(_ body: String, content: String) -> String {
-        var lines = body.unicodeLines()
+        var lines = body.textLines()
         lines.insert(contentsOf: contentLines(content), at: 0)
         
         return lines.joined(separator: "\n") + "\n"
     }
     
     func removePreamble(_ body: String) -> String {
-        let lines = body.unicodeLines()
+        let lines = body.textLines()
         let remaining = Array(lines[preambleEnd(body, lines)...])
         
         return remaining.isEmpty ? "" : remaining.joined(separator: "\n") + "\n"
@@ -450,7 +450,7 @@ struct SectionEdit: Sendable {
         newSectionText: String,
         anchor: InsertAnchor
     ) throws -> String {
-        var lines = body.unicodeLines()
+        var lines = body.textLines()
         let insertAt: Int
         
         switch anchor {
@@ -480,7 +480,7 @@ struct SectionEdit: Sendable {
             throw SectionError.parse("new_title empty")
         }
         
-        var lines = body.unicodeLines()
+        var lines = body.textLines()
         lines[section.lineStart] = "\(String(repeating: "#", count: section.level)) \(trimmed)"
         
         return lines.joined(separator: "\n") + "\n"
@@ -512,7 +512,7 @@ struct SectionEdit: Sendable {
     ) throws -> (extracted: String, remaining: String) {
         let sections = try resolveDisjoint(body, paths: paths)
         let byStart = sections.sorted { lhs, rhs in lhs.lineStart < rhs.lineStart }
-        var lines = body.unicodeLines()
+        var lines = body.textLines()
         let chunks = byStart.map { section in
             Array(lines[section.lineStart..<section.lineEnd])
         }
@@ -533,7 +533,7 @@ struct SectionEdit: Sendable {
     }
     
     func sectionRows(_ body: String) -> (preamble: String, rows: [SectionRow]) {
-        let lines = body.unicodeLines()
+        let lines = body.textLines()
         let sections = splitSections(body)
         let preambleEnd = sections.first?.lineStart ?? lines.count
         let preamble = lines[..<preambleEnd].joined(separator: "\n")
@@ -560,7 +560,7 @@ struct SectionEdit: Sendable {
     func subtreeText(_ body: String, path: SectionPath) throws -> String {
         let section = try findSection(body, path: path)
         
-        return body.unicodeLines()[section.lineStart..<section.lineEnd].joined(separator: "\n")
+        return body.textLines()[section.lineStart..<section.lineEnd].joined(separator: "\n")
     }
     
     func findPathCollisions(_ body: String) -> [PathCollision] {
@@ -749,6 +749,6 @@ struct SectionEdit: Sendable {
     private func contentLines(_ text: String) -> [String] {
         let trimmed = text.trimmingTrailingNewlines()
         
-        return trimmed.isEmpty ? [""] : trimmed.unicodeLines()
+        return trimmed.isEmpty ? [""] : trimmed.textLines()
     }
 }

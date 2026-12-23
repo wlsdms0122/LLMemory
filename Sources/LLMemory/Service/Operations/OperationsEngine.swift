@@ -468,6 +468,13 @@ public struct OperationsEngine: Sendable {
         sessionId: SessionId? = nil,
         now: Int = Int(Date().timeIntervalSince1970)
     ) throws -> (String, Int?)? {
+        // Making the folder again would have the next reading take every note it had for deleted.
+        do {
+            _ = try FileManager.default.contentsOfDirectory(atPath: brain.layout.cortexRoot.path)
+        } catch {
+            return ("\(NotesError.unreadableFolder(path: "cortex", reason: error.localizedDescription))", nil)
+        }
+        
         var context = HandlerContext(sessionId: sessionId, now: now, brain: brain)
         
         for (index, op) in ops.enumerated() {
@@ -477,17 +484,20 @@ public struct OperationsEngine: Sendable {
                 return ("op[\(index)] unknown: \(op["op"] ?? "nil")", index)
             }
             
-            if let message = try lockedGate(
+            if let message = lockedGate(
                 op: op,
                 name: name,
                 handler: handler,
-                context: context,
-                db: db
+                context: context
             ) {
                 return ("op[\(index)] \(name): \(message)", index)
             }
             
-            if let message = try faultGate(op: op, handler: handler, context: context, db: db) {
+            if let message = textGate(op) ?? (op["into"] as? [[String: Any]])?.lazy.compactMap(textGate).first {
+                return ("op[\(index)] \(name): \(message)", index)
+            }
+            
+            if let message = try fileGate(op: op, handler: handler, context: context, db: db) {
                 return ("op[\(index)] \(name): \(message)", index)
             }
             
@@ -523,13 +533,13 @@ public struct OperationsEngine: Sendable {
         return nil
     }
     
+    /// Refuses a note that this request made locked. Its file is not there to say so yet.
     private func lockedGate(
         op: [String: Any],
         name: String,
         handler: any OperationHandling,
-        context: HandlerContext,
-        db: StoreTransaction
-    ) throws -> String? {
+        context: HandlerContext
+    ) -> String? {
         if name != "create_note", !context.lockedInFlightIds.isEmpty {
             for noteId in handler.schema.mentionedNoteIds(in: op)
             where context.lockedInFlightIds.contains(noteId) {
@@ -537,28 +547,40 @@ public struct OperationsEngine: Sendable {
             }
         }
         
-        let urls = try handler.touches(op, context, db)
-        
-        for url in urls {
-            guard let noteId = brain.layout.id(ofFile: url) else { continue }
-            
-            if try NoteLockedOperation(nid: noteId).execute(db) {
-                return "note is locked (human-only) — edit the file directly, not via ops: \(noteId)"
-            }
-        }
-        
         return nil
     }
     
-    /// Writing a file again would lose the lines of it that say nothing, so one that has any is left to its writer.
-    private func faultGate(
+    /// A text given as anything else is a slip of the caller, and taking it for no text would empty the note.
+    private func textGate(_ op: [String: Any]) -> String? {
+        OperationVocabulary.textFields
+            .first { field in op[field].map { value in !(value is String || value is NSNull) } ?? false }
+            .map { field in "\(FieldTypeError(field: field, expected: "string", got: op[field]!))" }
+    }
+    
+    /// Refuses a file that says it is its user's alone, and one with a line that says nothing: writing it again would
+    /// lose that line. Asked of the files as they are, since a user marks them by hand.
+    private func fileGate(
         op: [String: Any],
         handler: any OperationHandling,
         context: HandlerContext,
         db: StoreTransaction
     ) throws -> String? {
-        for url in try handler.touches(op, context, db) {
-            guard let fault = try noteFile.readNoteIfPresent(at: url)?.faults.first else { continue }
+        let files = try handler.touches(op, context, db)
+            .sorted { lhs, rhs in lhs.path.utf8.lexicographicallyPrecedes(rhs.path.utf8) }
+        
+        for url in files {
+            let reading: NoteReading?
+            do {
+                reading = try noteFile.readNoteIfPresent(at: url)
+            } catch {
+                return "\(error)"
+            }
+            
+            if reading?.document.locked == true, let noteId = brain.layout.id(ofFile: url) {
+                return "note is locked (human-only) — edit the file directly, not via ops: \(noteId)"
+            }
+            
+            guard let fault = reading?.faults.first else { continue }
             
             return "\(brain.layout.relative(of: url) ?? url.path) \(fault). "
                 + "The operation would write the file without that line, so mend it in the file first"

@@ -289,7 +289,7 @@ public struct NotesService: NotesServiceable {
     // The word-budget cut — always lands on a section boundary; a truncation
     // is stated, never silent.
     private func budgetCut(of body: String, budget: Int) -> BudgetCut {
-        let lines = body.unicodeLines()
+        let lines = body.textLines()
         let all = sectionEdit.splitSections(body)
         let totalWords = sectionEdit.wordCount(body)
 

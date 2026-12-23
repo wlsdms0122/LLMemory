@@ -573,7 +573,7 @@ public struct CandidateDetector: Sendable {
         }
         let body = try noteFile.requireNote(at: path).body
         let sections = sectionEdit.splitSections(body)
-        let lines = body.unicodeLines()
+        let lines = body.textLines()
         var sketches: [SectionSketch] = []
         
         for section in sections where section.level == 2 {

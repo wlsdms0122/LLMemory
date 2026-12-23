@@ -203,9 +203,9 @@ public struct Seeding: Sendable {
     private func claimant(of seed: Seed.Note) -> Claimant {
         let canonical = layout.file(forId: seed.id)
 
-        guard FileManager.default.fileExists(atPath: canonical.path) else { return .absent }
-
         do {
+            guard try noteFile.isPresent(at: canonical) else { return .absent }
+            
             if try noteFile.contents(of: canonical) == Data(seed.markdown.utf8) { return .identical }
             
             return try noteFile.requireNote(at: canonical).document.seed ? .ours : .foreign

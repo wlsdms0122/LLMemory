@@ -21,6 +21,7 @@ struct InvalidateHandler: OperationHandling {
     private let noteExistence = NoteExistence()
     
     private let frontmatter = Frontmatter()
+    private let noteFile = NoteFile()
     private let noteIndexer = NoteIndexer()
     
     // MARK: - Initializer
@@ -36,9 +37,9 @@ struct InvalidateHandler: OperationHandling {
             return rejection
         }
         
-        let priority = try FetchNotePriorityOperation(nid: noteId).execute(db)
+        let reading = try noteFile.readNoteIfPresent(at: context.brain.layout.file(forId: noteId))
         
-        if priority == "eager" { return "cannot invalidate eager note: \(noteId)" }
+        if reading?.document.priority == "eager" { return "cannot invalidate eager note: \(noteId)" }
         
         return nil
     }

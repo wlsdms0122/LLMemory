@@ -24,7 +24,7 @@ enum NotesError: Error, CustomStringConvertible {
             return "not a live note: \(path) — \(reason)"
         
         case let .unreadableFolder(path, reason):
-            return "cannot look into \(path), so the notes were not read and nothing changed: \(reason)"
+            return "cannot look into \(path), so nothing was done: \(reason)"
         
         case .unknownIds(let ids):
             return "unknown id: \(ids.joined(separator: ", "))"

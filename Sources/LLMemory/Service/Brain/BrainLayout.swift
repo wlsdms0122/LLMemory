@@ -82,12 +82,30 @@ struct BrainLayout: Sendable {
     
     /// Every Markdown file of the cortex outside its trash and archive, in the order of paths. It throws when a folder
     /// cannot be looked into: what is in it is not known to be gone.
-    func scanNotes() throws -> [URL] {
-        var files: [URL] = []
+    ///
+    /// Each comes with its path from the brain's home as the folders name it. A URL would give another form of a name
+    /// that is not ASCII.
+    func scanNotes() throws -> [(file: URL, relativePath: String)] {
+        var files: [(file: URL, relativePath: String)] = []
         
-        try collectNotes(in: cortexRoot, into: &files)
+        try collectNotes(in: cortexRoot, relativePath: "cortex", into: &files)
         
-        return files.sorted { lhs, rhs in lhs.path.utf8.lexicographicallyPrecedes(rhs.path.utf8) }
+        return files.sorted { lhs, rhs in lhs.relativePath.utf8.lexicographicallyPrecedes(rhs.relativePath.utf8) }
+    }
+    
+    /// Whether a reading of every file comes to this one: it enters no folder that is a link.
+    func isBelowLink(_ file: URL) -> Bool {
+        guard let relativePath = relative(of: file) else { return false }
+        
+        var folder = cortexRoot
+        
+        return relativePath.split(separator: "/").dropFirst().dropLast().contains { name in
+            folder = folder.appendingPathComponent(String(name))
+            
+            let type = try? FileManager.default.attributesOfItem(atPath: folder.path)[.type] as? FileAttributeType
+            
+            return type == .typeSymbolicLink
+        }
     }
     
     // The address is the location. `a.b.c` lives at `cortex/a/b/c.md`, and
@@ -144,7 +162,11 @@ struct BrainLayout: Sendable {
     func canonicalPath(_ url: URL) -> String { canonical(url) }
 
     // MARK: - Private
-    private func collectNotes(in folder: URL, into files: inout [URL]) throws {
+    private func collectNotes(
+        in folder: URL,
+        relativePath: String,
+        into files: inout [(file: URL, relativePath: String)]
+    ) throws {
         let fileManager = FileManager.default
         
         do {
@@ -156,16 +178,16 @@ struct BrainLayout: Sendable {
                 if type == .typeDirectory {
                     guard folder != cortexRoot || ![".trash", ".archive"].contains(name) else { continue }
                     
-                    try collectNotes(in: url, into: &files)
+                    try collectNotes(in: url, relativePath: "\(relativePath)/\(name)", into: &files)
                 } else if name.hasSuffix(".md"), type == .typeRegular || type == .typeSymbolicLink,
                     !(fileManager.fileExists(atPath: url.path, isDirectory: &leadsToFolder) && leadsToFolder.boolValue) {
-                    files.append(url)
+                    files.append((url, "\(relativePath)/\(name)"))
                 }
             }
         } catch let error as NotesError {
             throw error
         } catch {
-            throw NotesError.unreadableFolder(path: relative(of: folder) ?? folder.path, reason: error.localizedDescription)
+            throw NotesError.unreadableFolder(path: relativePath, reason: error.localizedDescription)
         }
     }
     

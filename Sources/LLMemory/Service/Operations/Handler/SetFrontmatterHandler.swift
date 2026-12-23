@@ -13,7 +13,7 @@ struct SetFrontmatterHandler: OperationHandling {
         summary: "merge frontmatter fields (any field the note owns)",
         fields: [
             .required("id", role: .noteId, "target note id"),
-            .required("fields", "non-empty dict. Known: title|summary|tags|priority|source|promoted_from|entities|governs. governs lists the actions the note is about (op names, or names your callers use): the note is given when one of them is taken. Any other key is a custom field (scalar value, projected to note_extra); null removes it. Rejected: id/template/locked/stale/invalidated_*/trashed_* — each has its own op")
+            .required("fields", "non-empty dict. Known: title|summary|tags|priority|source|promoted_from|entities|governs. governs lists the actions the note is about (op names, or names your callers use): the note is given when one of them is taken. Any other key is a custom field (a one-line string, projected to note_extra); null removes it. Rejected: id/template/locked/stale/invalidated_*/trashed_* — each has its own op")
         ],
         example: ##"{"op":"set_frontmatter","id":"my-note","fields":{"summary":"updated summary","affect":"high"}}"##
     )
@@ -90,6 +90,9 @@ struct SetFrontmatterHandler: OperationHandling {
         let fields = op["fields"] as! [String: Any]
         
         try composer.mergeFields(&doc, fields)
+        
+        if fields["tags"] != nil { doc.tags = try composer.canonicalTags(db, doc.tags) }
+        
         try (frontmatter.dump(doc) + body).write(to: path, atomically: true, encoding: .utf8)
         try noteIndexer.reindex(db, context.brain, file: path)
         

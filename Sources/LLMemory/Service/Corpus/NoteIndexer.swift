@@ -17,26 +17,16 @@ struct NoteIndexer: Sendable {
     
     // MARK: - Initializer
     // MARK: - Public
-    /// Projects a file that an operation wrote. Tags written as an alias are rewritten in the file first. Returns the id
-    /// the file is addressed by.
+    /// Projects a file that an operation wrote. Returns the id the file is addressed by.
     @discardableResult
     func reindex(_ db: StoreTransaction, _ brain: BrainContext, file: URL) throws -> String {
-        var contents = try noteFile.contents(of: file)
-        var (document, body) = try frontmatter.parse(String(decoding: contents, as: UTF8.self))
-        let tags = try canonicalTags(db, document.tags)
-        
-        if tags != document.tags {
-            document.tags = tags
-            contents = Data((try frontmatter.dump(document) + body).utf8)
-            
-            try contents.write(to: file, options: .atomic)
-        }
+        let contents = try noteFile.contents(of: file)
         
         return try index(
             db,
             brain,
             file: file,
-            reading: NoteReading(document: document, body: body, faults: []),
+            reading: frontmatter.read(contents),
             contentHash: noteFile.contentHash(contents),
             now: Int(Date().timeIntervalSince1970)
         )
@@ -115,11 +105,4 @@ struct NoteIndexer: Sendable {
     }
     
     // MARK: - Private
-    private func canonicalTags(_ db: StoreTransaction, _ tags: [String]) throws -> [String] {
-        var seen = Set<String>()
-        
-        return try tags
-            .map { tag in try CanonicalizeTagOperation(tag: tag).execute(db) }
-            .filter { tag in seen.insert(tag).inserted }
-    }
 }
