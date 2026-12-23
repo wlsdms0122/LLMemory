@@ -1,0 +1,27 @@
+{
+  "note": "A word that only starts with a word of the table is looked for.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nandroid\n"
+    },
+    {
+      "id": "other",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it\n"
+    }
+  ],
+  "events": [],
+  "expect": [
+    {
+      "at": 0,
+      "text": "android",
+      "matches": [
+        "a"
+      ]
+    }
+  ]
+}

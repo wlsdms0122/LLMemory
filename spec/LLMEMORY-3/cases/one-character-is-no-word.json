@@ -1,0 +1,33 @@
+{
+  "note": "A run of one character is not a word of the text.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nx 노\n"
+    },
+    {
+      "id": "b",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\ngraph\n"
+    },
+    {
+      "id": "other",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it\n"
+    }
+  ],
+  "events": [],
+  "expect": [
+    {
+      "at": 0,
+      "text": "x 노 graph",
+      "matches": [
+        "b"
+      ]
+    }
+  ]
+}

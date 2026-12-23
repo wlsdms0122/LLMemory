@@ -1,0 +1,33 @@
+{
+  "note": "Nothing is cut from a word that ends in digits, whatever is before them.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\n가중치12\n"
+    },
+    {
+      "id": "b",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\n가중치\n"
+    },
+    {
+      "id": "other",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it\n"
+    }
+  ],
+  "events": [],
+  "expect": [
+    {
+      "at": 0,
+      "text": "가중치12",
+      "matches": [
+        "a"
+      ]
+    }
+  ]
+}

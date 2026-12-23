@@ -1,0 +1,25 @@
+{
+  "note": "Words in a row are not met across the title and the summary.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "link",
+      "summary": "walk",
+      "text": "## A\nx\n"
+    },
+    {
+      "id": "other",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it\n"
+    }
+  ],
+  "events": [],
+  "expect": [
+    {
+      "at": 0,
+      "text": "link_walk",
+      "matches": []
+    }
+  ]
+}

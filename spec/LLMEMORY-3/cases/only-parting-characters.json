@@ -1,0 +1,19 @@
+{
+  "note": "A stem that holds no word of an entry occurs nowhere.",
+  "notes": [
+    {
+      "id": "other",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it\n"
+    }
+  ],
+  "events": [],
+  "expect": [
+    {
+      "at": 0,
+      "text": "__",
+      "matches": []
+    }
+  ]
+}

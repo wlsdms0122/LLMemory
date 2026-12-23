@@ -1,0 +1,39 @@
+{
+  "note": "The entries of a stale note are counted in how rare a stem is.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nred graph node\n"
+    },
+    {
+      "id": "b",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nedge graph\n"
+    },
+    {
+      "id": "c",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nedge walk\n## B\nwalk\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "stale": "a"
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "text": "walk graph",
+      "matches": [
+        "c",
+        "b"
+      ]
+    }
+  ]
+}

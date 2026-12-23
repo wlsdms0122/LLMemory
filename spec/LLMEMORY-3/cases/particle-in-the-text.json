@@ -1,0 +1,27 @@
+{
+  "note": "A particle on a word of the text does not hide the word.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\n가중치\n"
+    },
+    {
+      "id": "other",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it\n"
+    }
+  ],
+  "events": [],
+  "expect": [
+    {
+      "at": 0,
+      "text": "가중치를",
+      "matches": [
+        "a"
+      ]
+    }
+  ]
+}
