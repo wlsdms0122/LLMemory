@@ -1,0 +1,104 @@
+{
+  "note": "G is what the parameter is when the question is asked.",
+  "notes": [
+    {
+      "id": "m-link",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\ndefault walk\n"
+    },
+    {
+      "id": "a-font",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\ndefault size\n"
+    },
+    {
+      "id": "k-links",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nwalk\n"
+    },
+    {
+      "id": "z0",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it 0\n"
+    },
+    {
+      "id": "z1",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it 1\n"
+    },
+    {
+      "id": "z2",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it 2\n"
+    },
+    {
+      "id": "z3",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it 3\n"
+    },
+    {
+      "id": "z4",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it 4\n"
+    },
+    {
+      "id": "z5",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it 5\n"
+    },
+    {
+      "id": "z6",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it 6\n"
+    },
+    {
+      "id": "z7",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it 7\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "ask": "walk",
+      "session": "s"
+    },
+    {
+      "at": 901,
+      "parameters": {
+        "activation.window_gap_sec": 1800
+      }
+    }
+  ],
+  "expect": [
+    {
+      "at": 900,
+      "text": "default",
+      "session": "s",
+      "matches": [
+        "m-link",
+        "a-font"
+      ]
+    },
+    {
+      "at": 902,
+      "text": "default",
+      "session": "s",
+      "matches": [
+        "m-link",
+        "a-font"
+      ]
+    }
+  ]
+}

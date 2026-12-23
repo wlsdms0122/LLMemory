@@ -1,0 +1,68 @@
+{
+  "note": "Scores that are equal but for the last bits of their sums are equal.",
+  "parameters": {
+    "priming.weight": 0.1
+  },
+  "notes": [
+    {
+      "id": "b",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\ngraph node node edge\n"
+    },
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\ngraph graph node edge\n"
+    },
+    {
+      "id": "z0",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it 0\n"
+    },
+    {
+      "id": "z1",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it 1\n"
+    },
+    {
+      "id": "z2",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it 2\n"
+    },
+    {
+      "id": "z3",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it 3\n"
+    },
+    {
+      "id": "z4",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it 4\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "ask": "graph node",
+      "session": "s"
+    }
+  ],
+  "expect": [
+    {
+      "at": 1,
+      "text": "node edge graph",
+      "session": "s",
+      "matches": [
+        "a",
+        "b"
+      ]
+    }
+  ]
+}

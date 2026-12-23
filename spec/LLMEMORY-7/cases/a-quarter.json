@@ -1,0 +1,48 @@
+{
+  "note": "The question before counts a quarter. Counting it a little more would part these otherwise.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nedge one edge edge blue node one\n"
+    },
+    {
+      "id": "b",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnode one\n"
+    },
+    {
+      "id": "c",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nedge\n"
+    },
+    {
+      "id": "d",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nred node red\n## B\nedge\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "ask": "edge",
+      "session": "s"
+    }
+  ],
+  "expect": [
+    {
+      "at": 1,
+      "text": "node",
+      "session": "s",
+      "matches": [
+        "b",
+        "a",
+        "d"
+      ]
+    }
+  ]
+}
