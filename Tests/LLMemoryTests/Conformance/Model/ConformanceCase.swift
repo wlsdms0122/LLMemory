@@ -16,6 +16,10 @@ struct ConformanceCase: Decodable, Sendable, CustomTestStringConvertible {
         let at: Int
         let session: String?
         let read: [String]?
+        let sections: [String]?
+        let budget: Int?
+        let contents: Bool?
+        let frame: Bool?
         let show: [String]?
         let ask: String?
         let relate: String?
@@ -153,8 +157,28 @@ struct ConformanceCase: Decodable, Sendable, CustomTestStringConvertible {
             // MARK: - Private
         }
         
+        struct Cost: Decodable, Sendable {
+            enum CodingKeys: String, CodingKey {
+                case note, share
+                case wordsPerDay = "words_per_day"
+                case wordsPerOpening = "words_per_opening"
+            }
+            
+            // MARK: - Property
+            let note: String
+            let wordsPerDay: Double
+            let wordsPerOpening: Double
+            let share: Double
+            
+            // MARK: - Initializer
+            // MARK: - Public
+            // MARK: - Private
+        }
+        
         // MARK: - Property
         let at: Int
+        let costs: [Cost]?
+        let oversized: [String]?
         let pair: [String]?
         let weight: Double?
         let from: [String]?

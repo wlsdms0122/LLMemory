@@ -25,11 +25,16 @@ struct FragmentationLintTests {
     }
     
     // MARK: - Test
-    @Test("an oversized note is reported, and the message hands over the command to read it in parts")
+    @Test("a long note that is opened whole is reported, and the message hands over the command to read it in parts")
     func oversizedFiresOnLargeNoteAndCarriesNextHop() throws {
         // Given
         #expect(create("frag-big", content: Self.longBody()).status == "ok")
         #expect(create("frag-small", content: "## A\ntiny body\n").status == "ok")
+        #expect(create("frag-unread", content: Self.longBody()).status == "ok")
+        #expect(create("frag-by-parts", content: Self.longBody() + "## Part\nshort\n").status == "ok")
+        try open("frag-big")
+        try open("frag-small")
+        try open("frag-by-parts", sections: ["## Part"])
         
         // When
         let issues = try lint(code: "note-oversized")
@@ -314,6 +319,7 @@ struct FragmentationLintTests {
     func dismissedWarnIsSuppressedUntilShapeDiverges() throws {
         // Given
         #expect(create("frag-keep", content: Self.longBody()).status == "ok")
+        try open("frag-keep")
         #expect(try subjects(of: "note-oversized") == ["frag-keep"])
         
         // When
@@ -403,6 +409,18 @@ struct FragmentationLintTests {
     }
     
     // MARK: - Private
+    private func open(_ id: String, sections: [String] = []) throws {
+        try home.write { database in
+            let db = StoreTransaction(database)
+            let record = try sections.isEmpty
+                ? home.notesService.get(db, ids: [id], sessionId: nil).record
+                : home.notesService.getSections(db, id: id, sections: sections, sessionId: nil).record
+            
+            _ = try RetrievalRecorder(learner: LinkLearner(home.brain), ledger: ReadingLedger(home.brain))
+                .record(db, #require(record))
+        }
+    }
+    
     private static func longBody() -> String {
         "## A\n" + Array(repeating: "word", count: 2500).joined(separator: " ") + "\n"
     }

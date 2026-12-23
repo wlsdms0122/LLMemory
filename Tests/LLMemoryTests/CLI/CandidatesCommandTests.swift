@@ -22,7 +22,7 @@ struct CandidatesCommandTests {
     // Every kind joins a different set of tables. Running them one by one keeps a broken join from
     // hiding behind a kind that happens to be queried first.
     @Test("every candidate kind resolves its joins", arguments: [
-        "split", "reconsolidate", "enrich_review", "clusters", "missing_edge", "near_duplicate", "all"
+        "split", "costly", "reconsolidate", "enrich_review", "clusters", "missing_edge", "near_duplicate", "all"
     ])
     func candidateKindRunsClean(kind: String) {
         // When
@@ -45,6 +45,31 @@ struct CandidatesCommandTests {
         
         #expect(result.succeeded, "\(result.standardError)")
         #expect(ids.contains("tech.log-masking"))
+    }
+    
+    @Test("costly names what was opened, by what it gave, until it is left as it is")
+    func costlySurfacesWhatWasOpened() throws {
+        // Given
+        #expect(brain.run(["query", "get", "tech.log-masking"]).succeeded)
+        #expect(brain.run(["query", "get", "tech.log-masking", "--toc"]).succeeded)
+        #expect(brain.run(["query", "get", "tech.log-masking", "--no-record"]).succeeded)
+        
+        // When
+        let found = brain.run(["consolidate", "candidates", "--kind", "costly", "--verbose", "--json"])
+        let dismissed = brain.applyOps(
+            #"{"ops":[{"op":"dismiss_candidate","id":"tech.log-masking","kind":"costly"}],"rationale":"test"}"#
+        )
+        let left = brain.run(["consolidate", "candidates", "--kind", "costly", "--json"])
+        
+        // Then
+        let row = try #require(found.jsonArray()?.first)
+        
+        #expect(found.jsonArray()?.count == 1)
+        #expect(row["id"] as? String == "tech.log-masking")
+        #expect(row["share"] as? Double == 1)
+        #expect(try abs(#require(row["words_per_opening"] as? Double) - Double(#require(row["word_count"] as? Int))) < 1e-6)
+        #expect(dismissed.succeeded, "\(dismissed.standardError)")
+        #expect(left.jsonArray()?.isEmpty == true)
     }
     
     @Test("--kind is required — a missing kind is refused, not silently defaulted")

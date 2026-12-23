@@ -146,9 +146,13 @@ struct DismissalsTests {
     func dismissibleKindsValidated() throws {
         // Given
         #expect(createSplitCandidate("big-7", sections: 20, wordsPerSection: 150).status == "ok")
+        try home.write { database in
+            try ReadingLedger(home.brain).add(StoreTransaction(database), "big-7", words: 3_000, at: home.now)
+        }
         
         // Then
         #expect(dismiss("big-7", kind: "split").status == "ok")
+        #expect(dismiss("big-7", kind: "costly").status == "ok")
         #expect(dismiss("big-7", kind: "lint:note-oversized").status == "ok")
         #expect(dismiss("big-7", kind: "lint:summary-long").status != "ok")
         #expect(dismiss("big-7", kind: "clusters").status != "ok")

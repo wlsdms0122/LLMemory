@@ -102,7 +102,7 @@ struct PrecedingQueryTests {
             for (offset, text) in ["walk", "default", "size"].enumerated() {
                 let asked = try home.retrievalService.search(db, query: text, sessionId: session, at: start + offset)
                 
-                _ = try RetrievalRecorder(learner: LinkLearner(home.brain)).record(db, asked.record, at: start + offset)
+                _ = try RetrievalRecorder(learner: LinkLearner(home.brain), ledger: ReadingLedger(home.brain)).record(db, asked.record, at: start + offset)
             }
         }
         

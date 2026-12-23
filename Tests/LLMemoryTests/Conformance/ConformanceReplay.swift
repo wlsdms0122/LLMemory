@@ -76,9 +76,7 @@ struct ConformanceReplay {
         if let path = event.remove { try FileManager.default.removeItem(at: home.url.appendingPathComponent(path)) }
         if let reading = event.reading { try read(reading, event, db, at: now) }
         if let ids = event.read, event.recorded != false {
-            let (found, _, _) = try home.notesService.get(db, ids: ids, sessionId: SessionId(event.session))
-            
-            if !found.isEmpty { try record(.get, found.map(\.id), event, db, at: now) }
+            if let opened = try open(ids, event, db) { try record(opened, db, at: now) }
         }
         if let ids = event.show, event.recorded != false { try record(.search, ids, event, db, at: now) }
         if event.recorded != false {
@@ -166,6 +164,23 @@ struct ConformanceReplay {
         for (gene, value) in event.parameters ?? [:] {
             try apply(["op": "set_gene", "gene": gene, "value": value], event, db, at: now)
         }
+    }
+    
+    private func open(_ ids: [String], _ event: ConformanceCase.Event, _ db: StoreTransaction) throws -> RetrievalRecord? {
+        let notes = home.notesService
+        let sessionId = SessionId(event.session)
+        
+        if let sections = event.sections {
+            return try notes.getSections(db, id: ids[0], sections: sections, sessionId: sessionId).record
+        }
+        if let budget = event.budget {
+            return try notes.getBudget(db, id: ids[0], budget: budget, sessionId: sessionId).record
+        }
+        if event.contents == true { return try notes.toc(db, id: ids[0], sessionId: sessionId).record }
+        
+        if event.frame == true { return try notes.template(db, id: ids[0], sessionId: sessionId).record }
+        
+        return try notes.get(db, ids: ids, sessionId: sessionId).record
     }
     
     /// Writes a file as its user would, past everything that writes one for them.
@@ -279,7 +294,7 @@ struct ConformanceReplay {
     }
     
     private func record(_ record: RetrievalRecord, _ db: StoreTransaction, at now: Int) throws {
-        let degraded = try RetrievalRecorder(learner: LinkLearner(home.brain)).record(db, record, at: now)
+        let degraded = try RetrievalRecorder(learner: LinkLearner(home.brain), ledger: ReadingLedger(home.brain)).record(db, record, at: now)
         
         #expect(degraded.isEmpty)
     }
