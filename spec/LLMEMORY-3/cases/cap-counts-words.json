@@ -1,23 +1,17 @@
 {
-  "note": "The parts of a word that `_` parts are met one after another, the last by its beginning.",
+  "note": "Two cues with one stem take two of the 15 places.",
   "notes": [
     {
       "id": "a",
       "title": "t",
       "summary": "s",
-      "text": "## A\nlink walking\n"
+      "text": "## A\nwmm\n"
     },
     {
       "id": "b",
       "title": "t",
       "summary": "s",
-      "text": "## A\nwalk link\n"
-    },
-    {
-      "id": "c",
-      "title": "t",
-      "summary": "s",
-      "text": "## A\nlinked walk\n"
+      "text": "## A\nwnn\n"
     },
     {
       "id": "other",
@@ -30,7 +24,7 @@
   "expect": [
     {
       "at": 0,
-      "text": "link_walk",
+      "text": "가중치가 가중치를 waa wbb wcc wdd wee wff wgg whh wii wjj wkk wll wmm wnn",
       "matches": [
         "a"
       ]

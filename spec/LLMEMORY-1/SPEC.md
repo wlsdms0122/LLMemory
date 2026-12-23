@@ -18,6 +18,18 @@ The second is what time does. Suppose a link is weakened by a fixed factor each 
 
 ## Rules
 
+### What a note has
+
+These are given to every rule here. What makes them so is a user's, or another spec's.
+
+| Of a note | What it is |
+|---|---|
+| id | its name, which no other note has: one or more parts joined by `.`, each a letter `a` to `z` or a digit and then any number of those and `-` |
+| text | what its file says after its front matter, in Markdown |
+| priority | `eager`, for a note read whatever the work is, or `lazy`. It is `lazy` when its front matter gives none |
+| stale | whether its user has marked it as no longer holding. Nothing here marks it, and a note that another supersedes is not stale for that |
+| citations | the notes whose ids its text writes as `[[id]]`, or as `` `id` `` when the id is of three characters or more before its first `.` and starts with a letter. The note itself is not one |
+
 ### Parameters
 
 | Name | Symbol | Default | Range | Meaning |
@@ -27,6 +39,9 @@ The second is what time does. Suppose a link is weakened by a fixed factor each 
 | `links.neighbor_floor` | θ | 0.5 | 0.1 to 0.95 | the least weight at which a link is followed |
 | `links.proposed_initial_weight` | p | 0.35 | 0.1 to 0.6 | the weight a proposal of no confidence would begin at |
 | `links.forget_floor` | ε | 0.05 | 0.01 to 0.1 | the weight under which a learned link is forgotten |
+| `activation.window_gap_sec` | G | 900 | 60 to 7200, whole | the longest silence inside an activity window, in seconds |
+
+Setting a parameter outside its range is refused.
 
 A day is 86,400 seconds. `ln` is the natural logarithm. For a weight w below 1, `s(w) = -ln(1 - w)` is the strength that weighs w.
 
@@ -42,11 +57,17 @@ A day is 86,400 seconds. `ln` is the natural logarithm. For a weight w below 1, 
 | `cooccur` | the two have been read together | learned | undirected |
 | `assoc` | a caller proposed that the two belong together | learned | undirected |
 
-There is at most one link of a kind between two notes, and for a directed kind at most one each way. A link never joins a note to itself.
+There is at most one link of a kind between two notes, and for a directed kind at most one each way. A link never joins a note to itself, and an operation that asks for one is refused.
 
 ### Asserted links
 
-An asserted link weighs 1. Time and use do not change it. It stands until what asserts it is withdrawn: a `reference` when the citing text no longer cites the note, and any asserted link when either note is deleted.
+An asserted link weighs 1. Time and use do not change it. A `reference` stands exactly while the text of the first note cites the second. The others stand once made, until an operation in [Notes that change](#notes-that-change) drops them.
+
+| Kind | Made by |
+|---|---|
+| `reference` | the text that cites |
+| `sibling` | splitting a note |
+| `promoted_to`, `supersedes`, `merge_ancestor` | a caller who says so of two notes. A merge makes none by itself |
 
 ### Learned links
 
@@ -57,48 +78,63 @@ S(t) = S₀ · 2^(-(t - t₀) / h)      while that is at least s(ε)
 S(t) = 0                           from the moment it is less
 ```
 
-Its weight is `w(t) = 1 - e^(-S(t))`. A link whose strength is 0 is no link: nothing shows it, and removing what is stored of it changes no answer.
+Its weight is `w(t) = 1 - e^(-S(t))`. A link whose strength is 0 is no link, and nothing shows it. What is stored of it may be removed once its strength was already 0 at G before now, and removing it then changes no answer.
 
-**Note.** The weight is at least 0 and always less than 1, so nothing learned weighs as much as something asserted, except by rounding once a pair has been the whole of thirteen windows within a few hours. More evidence always weighs more, so how often a pair is read together can be told from its weight.
+**Note.** The weight is at least 0 and always less than 1, so nothing learned weighs as much as something asserted, except by rounding: at the default gain, once a pair has been the whole of thirteen windows within a few hours. More strength always weighs more.
 
 When a parameter is changed, every strength is worked out at the time of the change by what the parameters were, and from then on by what they are.
 
-**Note.** The strength at a time is the same whether it was worked out once or many times on the way, and what is left of one piece of evidence does not depend on what other evidence there is. An exponential is the only continuous decay that does both ([proof](proof/PROOF.md#2-only-an-exponential-will-do)).
+**Note.** The strength at a time is the same whether it was worked out once or many times on the way, and, the forget floor aside, what is left of one piece of evidence does not depend on what other evidence there is. An exponential is the only continuous decay that does both ([proof](proof/PROOF.md#2-only-an-exponential-will-do)).
 
 ### Evidence from reading
 
-An activity window is a stretch of reads and searches with no gap longer than `activation.window_gap_sec`. Events that carry the same session label are divided into windows among themselves, and so are the events that carry none. It is closed once that gap has passed since its last event, and a closed window is not opened again.
+An activity window is a stretch of events with no silence longer than G between one and the next. The events are the retrievals:
 
-Let R be the distinct notes opened by id in a closed window, whether read whole, in part or by their contents, that are still notes when the window closes and whose priority is not `eager` then. A note that was renamed is the same note. Let n be how many there are. When n is at least 2, each pair of notes in R gains
+| Retrieval | Opens notes |
+|---|---|
+| a search, what a text is related to, what a note's neighbors are | none. The notes of the answer are shown |
+| reading notes by id | the notes given, whether whole, in part or by their contents |
+
+Events that carry the same session label are divided into windows among themselves, and so are the events that carry none. A retrieval that its caller asks not to be recorded is not an event, and nothing is kept of it. A window is closed once more than G has passed since its last event, and a closed window is not opened again. When G is changed, a window that is closed stays so, and one that is open goes on under the new G.
+
+Let R be the distinct notes opened in a closed window that are still notes when the window closes and whose priority is not `eager` then. A note that was renamed is the same note. Let n be how many there are. When n is at least 2, each pair of notes in R gains
 
 ```
 g / (n - 1)
 ```
 
-in the strength of its `cooccur` link, dated at the window's last event. The strength at that time is worked out first and the gain is added to it. If the sum is less than s(ε), the strength is 0. A gain dated before the strength was last set counts for what is left of it at that later time.
+in the strength of its `cooccur` link, dated at the window's last event. The strength at that time is worked out first and the gain is added to it. If the sum is less than s(ε), the strength is 0. A gain dated before the strength was last set, at t₀, is halved for the time between, 2^(-(t₀ - t) / h), and added to the strength at t₀. The floor is put to the sum and not to the gain. g, h and ε are what they are when the window closes.
 
 Each closed window gives its evidence once, and windows give it in the order of their last events. Gains to one pair with the same date are one gain, their sum. Being shown in an answer without being read is not evidence.
 
-The windows that have closed are taken up whenever a retrieval is recorded, whenever upkeep runs, and before anything about the notes is changed: before an operation, a change of a parameter, and a reading of the notes from their files. A retrieval that its caller asks not to be recorded is an event of no window, and nothing else of it is kept.
+An answer given at a time counts the evidence of every window closed by then, whoever asks and whether or not the asking is recorded. The same holds of whatever changes the notes, which are an operation, a change of a parameter and a reading of the notes from their files: a window that closed before it gives its evidence before it.
 
-**Note.** Each note gains g in all from a window, however many notes were read in it, so one long pass over many notes does not outweigh many short ones. With the defaults, a pair that is the whole of a window can be followed for about fifteen days after it, and a pair among six or more has to be read together again before it can be.
+**Note.** Each note is given g in all by a window, however many notes were read in it, so one long pass over many notes does not outweigh many short ones. With the defaults, a pair that is the whole of a window can be followed for about fifteen days after it, and a pair among six or more has to be read together again before it can be.
 
 **Note.** `eager` notes are read whatever the work is, so reading them says nothing about what they were read with.
 
-**Note.** Evidence is dated when it happened, and every change takes up what closed before it, so the weights do not depend on when upkeep runs or whether it does ([proof](proof/PROOF.md#7-when-windows-are-taken-up-does-not-matter)). A window still open may date its gain before now, so what is stored of a forgotten link can be removed only once it had nothing left a gap ago.
+**Note.** Evidence is dated when it happened, and every change takes up what closed before it, so the weights do not depend on when upkeep runs or whether it does ([proof](proof/PROOF.md#7-when-windows-are-taken-up-does-not-matter)). When windows are taken up is left to the work, as long as no answer and no change comes before it. A window still open may date its gain as far back as G, when a link forgotten since then was still there, and that is why its removal waits.
 
 ### Proposals
 
-A caller may propose an `assoc` link between two notes, with a confidence c greater than 0 and at most 1, taken as 1 when it is not given. The proposal's strength is
+A caller may propose an `assoc` link between two notes. A proposal is
+
+| Part | Form |
+|---|---|
+| the pair | two different notes |
+| confidence | a number c greater than 0 and at most 1, and 1 when it is not given |
+| provenance | a name for where the proposal came from, or none |
+
+and one that is not of this form is refused. The proposal's strength is
 
 ```
 s(p + (θ - p) · c · 0.9)      when p is less than θ
 s(0.9 · θ)                    otherwise
 ```
 
-dated when it is made. Proposing the same pair again sets the strength to the greater of what is left and what the new proposal gives, dated at the new proposal. Withdrawing a proposal removes the `assoc` link and nothing else.
+dated when it is made. Proposing the same pair again sets the strength to the greater of what is left and what the new proposal gives, dated at the new proposal, and the link keeps the provenance it had. A proposal that has been forgotten is gone, and proposing the pair then makes a new one. Proposals are withdrawn by provenance: every `assoc` link that has it is removed, and nothing that reading gave.
 
-**Note.** A proposal alone always weighs less than θ, so it is never followed on its caller's word, however often it is repeated or merged ([proof](proof/PROOF.md#5-a-proposal-alone-is-never-followed)). Reading the pair together adds to it, so a good proposal needs less evidence to be followed than none.
+**Note.** While θ and p stand, a proposal alone always weighs less than θ, so it is never followed on its caller's word, however often it is repeated or merged ([proof](proof/PROOF.md#5-a-proposal-alone-is-never-followed)). Reading the pair together adds to it, so a good proposal needs less evidence to be followed than none.
 
 ### The weight of a pair
 
@@ -112,10 +148,16 @@ A pair is followed when its weight is at least θ.
 
 ### Notes that change
 
-- **Renamed or moved:** a note's links go with it.
-- **Merged:** each learned strength of the note merged away is worked out at the time of the merge. A `cooccur` strength is added to the one between the surviving note and the same other note. Of two `assoc` strengths the greater stands. Asserted links go over as they are, except `reference`, which follows the citing text. A link that would join the surviving note to itself is dropped.
-- **Split:** the notes that hold the text afterwards are the notes made and the one split, if it keeps some. Each two of them are joined by `sibling`, and each has the `sibling` links the split note had. A learned strength of the split note is worked out at the time of the split and divided equally among them. The caller may instead say which of the notes made an `assoc` link goes to, and then it goes there whole. The other asserted links stay with the split note, and go when it goes.
-- **Deleted:** its links go with it.
+| Operation | The notes | `cooccur` | `assoc` | `reference` | `sibling` | other asserted links |
+|---|---|---|---|---|---|---|
+| rename or move a to x | a is x from then on, and every text that cites a is rewritten to cite x | go with it | go with it | stand | go with it | go with it |
+| merge a into b | b stands with the text given for it, and a is no note | what is left is added to what is left between b and the other note | the greater of what is left stands, with its own provenance, and b's when they are equal | as the texts cite. A text that cited a still writes a, and cites no note | go over | go over |
+| split a into n notes | the notes made, and a if it keeps some of its text | what is left is divided equally among the notes that hold the text now | below | as the texts cite | each of those notes has the ones a had, and each two of them are joined by one | stay with a, and go when it goes |
+| delete a | a is no note | go | go | go | go | go |
+
+A link that would join a note to itself is dropped.
+
+In a split the caller may say of an `assoc` link which of the notes made it goes to. It goes to each of them whole, or to none if none is named. One of which nothing is said is divided like a `cooccur` link when a keeps some of its text. When a does not, the split is refused, and the refusal names the links.
 
 A new note has the links its text asserts and no learned link.
 
@@ -136,6 +178,6 @@ This is the first spec, so there is nothing yet for it to meet.
 
 **Note.** That these rules choose well is measured and not proven. They were compared on one agent's record of use, ten weeks of it, by predicting the next note read in a window from the links learned before the window, among ten candidates. Links learned from being shown together did no better than asserted links alone. The rules here did better, also on the reads left after the forty most read notes were taken out, where they found about a quarter more. On those reads the gain went away when strengths did not decay. Half-lives from three days to fourteen, and gains from 2 to 4, did about as well as each other, so the defaults are a choice within a range and not an optimum. The record came from a brain whose answers were made by other rules, which favours those rules.
 
-**Note.** Forgetting has a cost that repeats. A pair that is only ever read among sixty notes or more gains less than what is forgotten each time, and is never linked, though without the forget floor reading it so twice a day would come to weigh 0.65 ([proof](proof/PROOF.md#8-what-the-forget-floor-costs)).
+**Note.** Forgetting has a cost that repeats. A pair that is only ever read among sixty notes or more, in one window at a time, gains less than the forget floor each time and is never linked, though without that floor reading it among sixty twice a day would come to weigh 0.65 ([proof](proof/PROOF.md#8-what-the-forget-floor-costs)).
 
 **Note.** A new note has no learned link until it has been read beside another. Until then only its words, its tags and its citations lead to it.

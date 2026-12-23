@@ -1,0 +1,27 @@
+{
+  "note": "Withdrawing by a provenance leaves the proposals of another.",
+  "events": [
+    {
+      "at": 0,
+      "propose": [
+        "a",
+        "b"
+      ],
+      "provenance": "p"
+    },
+    {
+      "at": 0,
+      "withdraw": "q"
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0.485
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "note": "A proposal goes whole to each note the caller names.",
+  "events": [
+    {
+      "at": 0,
+      "propose": [
+        "a",
+        "c"
+      ]
+    },
+    {
+      "at": 86400,
+      "split": "a",
+      "into": [
+        "x",
+        "y"
+      ],
+      "give": {
+        "c": [
+          "y"
+        ]
+      }
+    }
+  ],
+  "expect": [
+    {
+      "at": 86400,
+      "pair": [
+        "y",
+        "c"
+      ],
+      "weight": 0.45175208657486343
+    },
+    {
+      "at": 86400,
+      "pair": [
+        "x",
+        "c"
+      ],
+      "weight": 0
+    }
+  ]
+}

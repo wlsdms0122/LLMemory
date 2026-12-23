@@ -1,0 +1,93 @@
+{
+  "note": "A parameter just outside its range is refused, and just inside it is not.",
+  "events": [
+    {
+      "at": 0,
+      "parameters": {
+        "links.sibling_rank_weight": -0.001
+      },
+      "refused": true
+    },
+    {
+      "at": 0,
+      "parameters": {
+        "links.sibling_rank_weight": 1.001
+      },
+      "refused": true
+    },
+    {
+      "at": 0,
+      "parameters": {
+        "links.sibling_rank_weight": 0
+      }
+    },
+    {
+      "at": 0,
+      "parameters": {
+        "links.sibling_rank_weight": 1
+      }
+    },
+    {
+      "at": 0,
+      "parameters": {
+        "related.expand_hops": -1
+      },
+      "refused": true
+    },
+    {
+      "at": 0,
+      "parameters": {
+        "related.expand_hops": 3
+      },
+      "refused": true
+    },
+    {
+      "at": 0,
+      "parameters": {
+        "related.expand_hops": 0
+      }
+    },
+    {
+      "at": 0,
+      "parameters": {
+        "related.expand_hops": 2
+      }
+    },
+    {
+      "at": 0,
+      "parameters": {
+        "related.similar_limit": 1
+      },
+      "refused": true
+    },
+    {
+      "at": 0,
+      "parameters": {
+        "related.similar_limit": 13
+      },
+      "refused": true
+    },
+    {
+      "at": 0,
+      "parameters": {
+        "related.similar_limit": 2
+      }
+    },
+    {
+      "at": 0,
+      "parameters": {
+        "related.similar_limit": 12
+      }
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "from": [
+        "a"
+      ],
+      "hops": 1,
+      "answer": []
+    }
+  ]
+}

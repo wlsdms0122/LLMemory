@@ -1,0 +1,27 @@
+{
+  "note": "A learned link goes with a renamed note.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 1000,
+      "rename": "a",
+      "into": "x"
+    }
+  ],
+  "expect": [
+    {
+      "at": 1000,
+      "pair": [
+        "x",
+        "b"
+      ],
+      "weight": 0.9500415560148471
+    }
+  ]
+}

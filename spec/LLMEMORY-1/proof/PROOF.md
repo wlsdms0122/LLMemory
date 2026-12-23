@@ -43,19 +43,19 @@ A new proposal weighs p + 0.9 · c · (θ - p) ≤ 0.1p + 0.9θ < θ when p < θ
 
 Adding strengths in a merge would break this. Two proposals of weight 0.485 would together weigh 0.735.
 
-## 6. Merging and splitting keep the evidence
+## 6. Merging and splitting keep the evidence, the forget floor aside
 
-The shares of a split sum to the strength divided. The strengths a merge adds are the evidence of both, and D_a(S + T) = D_a(S) + D_a(T), so without the forget floor it does not matter whether the notes were merged before time passed or after. ∎
+The shares of a split sum to the strength divided, though a share under κ is forgotten. The `cooccur` strengths a merge adds are the evidence of both, and D_a(S + T) = D_a(S) + D_a(T), so without the forget floor it does not matter whether the notes were merged before time passed or after. ∎
 
 ## 7. When windows are taken up does not matter
 
-Take one record: retrievals and changes, a change being an operation, a change of a parameter, or notes read again from their files. Let time never go back and let the window gap stand. Then the strengths left at any time are the same whatever times upkeep runs at, and whether it runs at all.
+Take one record: retrievals and changes, a change being an operation, a change of a parameter, or notes read again from their files. Let time never go back. Then the answers given at any time are the same whatever times upkeep runs at, and whether it runs at all.
 
-At a time T let u be T less the gap. A window is closed at T exactly when it ended before u.
+At a time T let u be T less the gap at T. A window is closed at T when it ended before u, or when it was closed before the gap last changed. An answer at T takes up, or counts, what is closed at T, so it is enough that the stores are alike once that has been done.
 
-*Every window is learned once, at a fixed place among the changes.* A closed window gets no further event, since an event at T or later comes after a silence longer than the gap. So each taking-up takes the windows that closed since the last one, and windows close in the order of their ends, those with one end together. Whatever the times of taking up, the windows are taken in one order, only cut in different places. Every change takes up what has closed before it is made. So a window is learned after the changes made before it closed and before those made after, and which notes are there and which are `eager` is what it was between those changes.
+*Every window is learned once, at a fixed place among the changes.* A closed window gets no further event: an event at T or later comes after a silence longer than the gap, and a longer gap set later does not open it. So each taking-up takes the windows that closed since the last one, and windows close in the order of their ends, those with one end together, also when a shorter gap closes several at once. Whatever the times of taking up, the windows are taken in one order, only cut in different places. Every change takes up what has closed before it is made. So a window is learned after the changes made before it closed and before those made after, and which notes are there, which are `eager` and what the parameters are is what it was between those changes, which is what it is when the window closes.
 
-*Removing what is forgotten does not matter.* Call two stores alike at T when what is left of each pair is the same in both at every time from u on. A link with nothing left at u has nothing left later, by 1, so removing it leaves a store alike. A gain taken up at T or later is dated at u or later. Adding it to alike stores leaves them alike: where both hold the pair the sums are equal, and where one has had it removed, the other's strength was set before u, has nothing left at the gain's date, and adds nothing. A merge, a split, a proposal and a change of a parameter work strengths out at T, which is not before u, so they leave alike stores alike.
+*Removing what is forgotten does not matter.* Call two stores alike at T when what is left of each pair is the same in both at every time from u on. A link with nothing left at u has nothing left later, by 1, so removing it leaves a store alike. A gain taken up at T or later is dated at u or later. When the gap changes, the windows already closed are taken up first and the rest ended at the old u or later, so it is the old u that the stores are alike from until those have been taken up. Adding it to alike stores leaves them alike: where both hold the pair the sums are equal, and where one has had it removed, the other's strength was set before u, has nothing left at the gain's date, and adds nothing. A merge, a split, a proposal and a change of a parameter work strengths out at T, which is not before u, so they leave alike stores alike.
 
 So by induction over the record, a store kept by any upkeep and one kept by none are alike at every time. ∎
 
@@ -63,14 +63,14 @@ A link may not be removed for having nothing left at T alone. A window still ope
 
 ## 8. What the forget floor costs
 
-Forgetting a strength loses less than κ, a weight less than ε. There is no such bound on what is lost over many windows. A gain under κ to a pair that has nothing is lost whole, which is so when n > 1 + g / κ: with the defaults, in windows of 60 notes or more. A pair read together in such a window twice a day for good would come to weigh 0.65 if nothing were forgotten, and with the floor weighs nothing.
+Forgetting a strength loses less than κ, a weight less than ε. There is no such bound on what is lost over many windows. A gain under κ to a pair that has nothing is lost whole, which is so when n > 1 + g / κ: with the defaults, in windows of 60 notes or more. A pair read together twice a day for good in windows of 60 would come to weigh 0.65 if nothing were forgotten, and with the floor weighs nothing. Two such windows with one end are one gain, twice as great, and do link it.
 
 ## 9. In double precision
 
 A strength is worked out from the one stored and never stored again for being looked at, so 7 holds to the last bit: the same operations are done on the same numbers in the same order.
 
-3 does not: 1 - e^(-S) rounds to 1 once S is over 37.5. A pair that is the whole of thirteen windows within a few hours reaches that, and then weighs what an asserted link does until time has lowered it.
+3 does not: 1 - e^(-S) rounds to 1 once S is over 37.5. At the default gain a pair that is the whole of thirteen windows within a few hours reaches that, and then weighs what an asserted link does until time has lowered it.
 
 ## What is not proven
 
-That the notes a learned link leads to are the ones needed is measured, and the spec's Notes say how. The gap is assumed to stand in 7: after it is changed, a window that has given its evidence could be extended.
+That the notes a learned link leads to are the ones needed is measured, and the spec's Notes say how. 7 assumes that nothing is dated later than it happens or before what is already recorded.

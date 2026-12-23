@@ -1,0 +1,31 @@
+{
+  "note": "A split that leaves nothing of the note is refused while nobody has said where its proposal goes.",
+  "events": [
+    {
+      "at": 0,
+      "propose": [
+        "a",
+        "c"
+      ]
+    },
+    {
+      "at": 1,
+      "split": "a",
+      "into": [
+        "x",
+        "y"
+      ],
+      "refused": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 1,
+      "pair": [
+        "a",
+        "c"
+      ],
+      "weight": 0.4849996083306427
+    }
+  ]
+}

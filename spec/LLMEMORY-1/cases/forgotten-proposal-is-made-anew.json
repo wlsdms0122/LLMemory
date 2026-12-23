@@ -1,0 +1,35 @@
+{
+  "note": "A proposal made after the pair's last one was forgotten has its own provenance.",
+  "events": [
+    {
+      "at": 0,
+      "propose": [
+        "a",
+        "b"
+      ],
+      "provenance": "p"
+    },
+    {
+      "at": 17280000,
+      "propose": [
+        "a",
+        "b"
+      ],
+      "provenance": "q"
+    },
+    {
+      "at": 17280000,
+      "withdraw": "p"
+    }
+  ],
+  "expect": [
+    {
+      "at": 17280000,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0.485
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "note": "A search under one label does not hold open a window of another.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a"
+      ],
+      "session": "x"
+    },
+    {
+      "at": 800,
+      "show": [
+        "c"
+      ],
+      "session": "y"
+    },
+    {
+      "at": 1600,
+      "read": [
+        "b"
+      ],
+      "session": "x"
+    }
+  ],
+  "expect": [
+    {
+      "at": 2501,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0
+    }
+  ]
+}

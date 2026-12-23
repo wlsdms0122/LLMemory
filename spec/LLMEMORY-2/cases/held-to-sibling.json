@@ -1,0 +1,37 @@
+{
+  "note": "In a walk held to one kind a pair counts by the links of that kind alone.",
+  "events": [
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "b"
+      ],
+      "kind": "sibling"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "b"
+      ],
+      "kind": "promoted_to"
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "from": [
+        "a"
+      ],
+      "hops": 1,
+      "kind": "sibling",
+      "answer": [
+        {
+          "note": "b",
+          "activation": 0.3
+        }
+      ]
+    }
+  ]
+}

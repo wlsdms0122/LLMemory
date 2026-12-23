@@ -1,0 +1,27 @@
+{
+  "note": "The link between two notes merged does not join the surviving note to itself.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 1000,
+      "merge": "a",
+      "into": "b"
+    }
+  ],
+  "expect": [
+    {
+      "at": 1000,
+      "pair": [
+        "b",
+        "b"
+      ],
+      "weight": 0
+    }
+  ]
+}

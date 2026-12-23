@@ -1,0 +1,43 @@
+{
+  "note": "Gains with different dates are two gains, each compared with the forget floor.",
+  "parameters": {
+    "links.read_gain": 0.5,
+    "links.forget_floor": 0.1
+  },
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f"
+      ],
+      "session": "x"
+    },
+    {
+      "at": 1,
+      "read": [
+        "a",
+        "b",
+        "g",
+        "h",
+        "i",
+        "j"
+      ],
+      "session": "y"
+    }
+  ],
+  "expect": [
+    {
+      "at": 902,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0
+    }
+  ]
+}

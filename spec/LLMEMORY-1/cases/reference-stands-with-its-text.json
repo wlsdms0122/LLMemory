@@ -1,0 +1,36 @@
+{
+  "note": "A reference goes when the text that cites is replaced by one that does not.",
+  "events": [
+    {
+      "at": 0,
+      "assert": [
+        "b",
+        "c"
+      ],
+      "kind": "reference"
+    },
+    {
+      "at": 1,
+      "merge": "a",
+      "into": "b"
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "pair": [
+        "b",
+        "c"
+      ],
+      "weight": 1
+    },
+    {
+      "at": 1,
+      "pair": [
+        "b",
+        "c"
+      ],
+      "weight": 0
+    }
+  ]
+}

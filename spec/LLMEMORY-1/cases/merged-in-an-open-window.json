@@ -1,0 +1,36 @@
+{
+  "note": "A note that is no longer a note when the window closes is not counted.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
+      "at": 100,
+      "merge": "a",
+      "into": "d"
+    }
+  ],
+  "expect": [
+    {
+      "at": 901,
+      "pair": [
+        "b",
+        "c"
+      ],
+      "weight": 0.9500585397067751
+    },
+    {
+      "at": 901,
+      "pair": [
+        "b",
+        "d"
+      ],
+      "weight": 0
+    }
+  ]
+}

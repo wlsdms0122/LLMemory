@@ -1,0 +1,23 @@
+{
+  "note": "The notes a split leaves are siblings.",
+  "events": [
+    {
+      "at": 0,
+      "split": "a",
+      "into": [
+        "x",
+        "y"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "pair": [
+        "x",
+        "y"
+      ],
+      "weight": 1
+    }
+  ]
+}

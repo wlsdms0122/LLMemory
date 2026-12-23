@@ -1,0 +1,39 @@
+{
+  "note": "A proposal of which nothing is said is divided when the note keeps some of its text.",
+  "events": [
+    {
+      "at": 0,
+      "propose": [
+        "a",
+        "c"
+      ]
+    },
+    {
+      "at": 86400,
+      "split": "a",
+      "into": [
+        "x",
+        "y"
+      ],
+      "keep": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 86400,
+      "pair": [
+        "a",
+        "c"
+      ],
+      "weight": 0.18154966809067552
+    },
+    {
+      "at": 86400,
+      "pair": [
+        "x",
+        "c"
+      ],
+      "weight": 0.18154966809067552
+    }
+  ]
+}

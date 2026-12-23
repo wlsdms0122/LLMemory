@@ -1,0 +1,56 @@
+{
+  "note": "The least idf is the formula's. A thousandth in its place would part these otherwise.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\ngraph walk graph edge graph one edge two red\n"
+    },
+    {
+      "id": "b",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nblue edge red\n## B\ntwo\n"
+    },
+    {
+      "id": "c",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nred blue edge\n"
+    },
+    {
+      "id": "z0",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\ngraph red \n"
+    },
+    {
+      "id": "z1",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\ngraph red \n"
+    },
+    {
+      "id": "z2",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\ngraph red graph red \n"
+    }
+  ],
+  "events": [],
+  "expect": [
+    {
+      "at": 0,
+      "text": "graph edge",
+      "matches": [
+        "b",
+        "c",
+        "a",
+        "z2",
+        "z0",
+        "z1"
+      ]
+    }
+  ]
+}

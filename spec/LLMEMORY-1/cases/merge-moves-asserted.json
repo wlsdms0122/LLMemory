@@ -1,0 +1,28 @@
+{
+  "note": "An asserted link other than a reference goes over in a merge.",
+  "events": [
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "c"
+      ],
+      "kind": "supersedes"
+    },
+    {
+      "at": 1,
+      "merge": "a",
+      "into": "b"
+    }
+  ],
+  "expect": [
+    {
+      "at": 1,
+      "pair": [
+        "b",
+        "c"
+      ],
+      "weight": 1
+    }
+  ]
+}

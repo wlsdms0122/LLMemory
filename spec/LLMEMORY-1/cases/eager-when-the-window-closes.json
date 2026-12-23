@@ -1,0 +1,48 @@
+{
+  "note": "The priority that counts is the one a note has when the window closes.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ]
+    },
+    {
+      "at": 100,
+      "eager": "c"
+    },
+    {
+      "at": 1000,
+      "eager": "d"
+    }
+  ],
+  "expect": [
+    {
+      "at": 1000,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0.776486143639476
+    },
+    {
+      "at": 1000,
+      "pair": [
+        "a",
+        "d"
+      ],
+      "weight": 0.776486143639476
+    },
+    {
+      "at": 1000,
+      "pair": [
+        "a",
+        "c"
+      ],
+      "weight": 0
+    }
+  ]
+}

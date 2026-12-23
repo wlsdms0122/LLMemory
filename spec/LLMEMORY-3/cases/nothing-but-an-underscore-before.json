@@ -1,0 +1,27 @@
+{
+  "note": "What is parted from a word by `_` is no part of its stem.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\n__노트\n"
+    },
+    {
+      "id": "other",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it\n"
+    }
+  ],
+  "events": [],
+  "expect": [
+    {
+      "at": 0,
+      "text": "__노트",
+      "matches": [
+        "a"
+      ]
+    }
+  ]
+}

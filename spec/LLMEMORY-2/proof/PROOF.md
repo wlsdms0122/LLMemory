@@ -8,7 +8,7 @@ Distances are fixed by the starting notes, the followed pairs and which notes ar
 
 ## 2. Looking farther or asking for more only adds to the end
 
-Distance is the first rule, so the notes at distance 1 to k come before all others, and their order is fixed by distances up to k alone. An answer that looks as far as k + 1 therefore begins with the whole answer that looks as far as k. An answer of n notes is the first n of one order, so it begins every longer one. ∎
+Let the starting notes stand. Distance is the first rule, so the notes at distance 1 to k come before all others, and their order is fixed by distances up to k alone. An answer that looks as far as k + 1 therefore begins with the whole answer that looks as far as k. An answer of n notes is the first n of one order, so it begins every longer one. ∎
 
 ## 3. Activation is a sum over the shortest ways
 
@@ -28,7 +28,7 @@ Neither distance nor activation reads the order of the starting notes. Only the 
 
 ## 6. In double precision
 
-Terms are added from the greatest to the least, so notes with the same terms are given the same sequence of additions and the same sum. For j terms that are not negative the sum is off by at most about (j - 1) · 2^(-53) of itself, so two notes are in the right order whenever their activations differ by more than that. At distance 1 over asserted links other than `sibling` every sum is a whole number and exact. ∎
+Terms are added from the greatest to the least, so notes with the same terms are given the same sequence of additions and the same sum. For j terms that are not negative the sum is off by at most about (j - 1) · 2^(-53) of itself, so two notes are in the right order whenever their activations differ by more than the errors of both together. That is of the addition alone: each term is itself rounded, and at distance 2 is made from a rounded activation. At distance 1 over asserted links other than `sibling` every sum is a whole number and exact. ∎
 
 ## 7. The strongest link alone decides nothing among citations
 

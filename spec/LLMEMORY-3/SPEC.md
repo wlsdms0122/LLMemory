@@ -16,7 +16,9 @@ Suppose a word is met only by the very same word. Korean writes a particle or an
 
 ### The words of a text
 
-A word of a text is a longest run of at least two characters that are each a letter `A` to `Z` or `a` to `z`, a digit `0` to `9`, `_`, or a Hangul syllable, U+AC00 to U+D7A3. It is taken in lower case. The words in this table are left out:
+A query is given as a text, or as an expression of the index's own language when its caller says so. This spec is about texts.
+
+A word of a text is a letter or a number and then the longest run, of at least one character, of letters, marks and numbers after it. Those are the general categories L, M and N of Unicode. It is taken in lower case. Then the words in this table are left out:
 
 | | |
 |---|---|
@@ -27,7 +29,7 @@ The cues of a text are the first 15 of its different words, ordered by how often
 
 ### The stem of a cue
 
-Let t be how many Hangul syllables a cue ends with. The stem of the cue is what is left when its last min(2, t) characters are cut, or its first two characters when fewer than two would be left.
+Let t be how many Hangul syllables, U+AC00 to U+D7A3, a cue ends with. The stem of the cue is what is left when its last min(2, t) characters are cut, or its first two characters when fewer than two would be left.
 
 | Cue | Stem |
 |---|---|
@@ -36,18 +38,25 @@ Let t be how many Hangul syllables a cue ends with. The stem of the cue is what 
 | `노트` | `노트` |
 | `llmemory는` | `llmemory` |
 | `links` | `links` |
+| `über` | `über` |
 
 A text looks for the stems of its cues, each once, in the order of the cues.
 
-**Note.** A stem is not a root, and need not be a word. It is what is sure to stand at the start of every form of the word, as long as the ending is of one or two syllables and the rest is of two characters or more ([proof](proof/PROOF.md#1-an-ending-of-one-or-two-syllables-never-hides-a-word)).
+**Note.** A stem is not a root, and need not be a word. Where the forms of a word are one beginning with an ending of one or two syllables after it, and the beginning is of two characters or more, the stem stands at the start of every form ([proof](proof/PROOF.md#1-an-ending-of-one-or-two-syllables-never-hides-a-word)).
 
 ### What is searched
 
-Each note is searched as several entries: one that holds its title, its summary, its whole text and the retrieval terms it is found by, and one for each of its sections that holds the text from the section's heading to the next heading, of whatever level. An entry's words are what the `unicode61` tokenizer of SQLite's FTS5 makes of it with `remove_diacritics 2`.
+These are given, beside [what a note has](../LLMEMORY-1/SPEC.md#what-a-note-has):
 
-**Note.** Those are the longest runs of letters and numbers, in one case and without diacritics. The tokenizer's tables are of an old Unicode, and it takes a character they do not know, such as a recent emoji, for a letter.
+| Of a note | What it is |
+|---|---|
+| title, summary | what its front matter says of it, one line each |
+| retrieval terms | words and questions it is to be found by that are not in its text, each accepted for it before |
+| headings | the lines of its text that are one to six `#`, white space and then a title, outside fenced code |
 
-A stem is split into words the same way. A stem of one word occurs in an entry at every word that starts with it. A stem of several, which only `_` can part, occurs where the entry has those words one after another in its title, its summary, its text or its terms, the last of them starting with the stem's last. A stem of no word occurs nowhere.
+Each note is searched as several entries: one that holds its title, its summary, its whole text and its retrieval terms, and one for each heading that holds the text from that line to the next heading, of whatever level. An entry's words are what the `unicode61` tokenizer of SQLite's FTS5 makes of it with `remove_diacritics 2`. A stem is made into words the same way. A stem of one word occurs in an entry at every word that starts with it. A stem of several occurs where the entry has those words one after another in its title, its summary, its text or its terms, the last of them starting with the stem's last. A stem of none occurs nowhere. The terms are one after another in the entry, by their kind and then by code point.
+
+**Note.** The tokenizer's words are the longest runs of letters and numbers, in one case and without diacritics, by the tables of Unicode 6.1. It takes a character those tables do not know, such as a recent emoji, for a letter. It parts a word at some marks, which is the only way a stem is made into several.
 
 A note matches a text when it is not stale and a stem occurs in one of its entries.
 
@@ -62,9 +71,11 @@ idf(p)   = ln((N - n + 0.5) / (n + 0.5)), or 0.000001 where that is not greater 
 
 where f is how often p occurs in e, |e| is how many words e has, avg is the mean of |e| over every entry, N is how many entries there are, and n is in how many of them p occurs. Entries of stale notes are counted in N, n and avg.
 
-A note scores what its best entry scores. The notes that match are ordered by the greater score, and between equals by the id that comes first by code point. An answer of at most k notes is the first k.
+A note scores what its best entry scores, rounded to nine decimal places. The notes that match are ordered by the greater score, and between equals by the id that comes first by code point. An answer of at most k notes is the first k.
 
-**Note.** A stem is met by at least as many entries as the word it was cut from, so its idf is not greater while there are under a million entries ([proof](proof/PROOF.md#4-cutting-never-makes-a-cue-count-for-more)). A stem that many words start with says little and is counted for little.
+A query may be put in another order by what its session has been reading, which is not decided here.
+
+**Note.** A stem is met by at least as many entries as the word it was cut from, so its idf is not greater while there are under a million entries ([proof](proof/PROOF.md#4-a-stems-idf-is-not-greater-than-its-cues)). A stem that many words start with says little and is counted for little.
 
 ## Interactions
 
@@ -84,6 +95,10 @@ A note scores what its best entry scores. The notes that match are ordered by th
 
 **Note.** On the same agent's record of ten weeks, 598 texts were asked again and the notes read after them looked for among the first five. Whole words found 26% and stems 27%, which is no more than the comparison can tell. That agent asks in nouns and not in sentences, and what it read was partly chosen by having been shown by whole words.
 
+**Note.** `_` parts words, so a name written with it is looked for by its parts, wherever they stand. On the record this lost nothing.
+
 **Note.** An ending of three syllables or more leaves part of itself on the stem: `저장소에서는` is cut to `저장소에` and does not meet `저장소를`. And words that are not forms of one another can share a beginning: `데이터` looks for `데이`, which `데이트` starts with. The measure counts what both cost.
 
-**Note.** The order here is before anything a session has been reading reorders it, and which entry of a note is shown as the one that matched is not decided here. A text given as an FTS5 expression of its own is not cut into cues.
+**Note.** In double precision the same terms added in another order can give sums that differ in the last bits, and which do depends on the machine. Rounding makes them equal, but for a pair whose score lies within those bits of where the rounding turns, about one equal pair in a hundred thousand. An implementation that works the score out exactly has none.
+
+**Note.** Which entry of a note is shown as the one that matched is not decided here.
