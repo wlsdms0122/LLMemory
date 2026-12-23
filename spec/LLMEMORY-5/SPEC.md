@@ -1,6 +1,6 @@
 # LLMEMORY-5: Notes and their files
 
-Status: draft
+Status: accepted
 
 ## Summary
 
