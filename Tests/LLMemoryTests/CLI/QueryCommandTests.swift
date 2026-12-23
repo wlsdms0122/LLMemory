@@ -340,6 +340,16 @@ struct QueryCommandTests {
         #expect(rows.allSatisfy { row in (row["summary"] as? String)?.isEmpty == false })
     }
     
+    @Test("neighbors refuses to give fewer than none")
+    func neighborsRefuseANegativeCount() {
+        // When
+        let result = brain.run(["query", "neighbors", "--id", "tech.di-container", "--k=-1", "--json"])
+        
+        // Then
+        #expect(!result.succeeded)
+        #expect(result.standardError.contains("--k must not be negative"))
+    }
+    
     @Test("related takes a free-text cue and surfaces the matching notes")
     func relatedFromText() {
         // When

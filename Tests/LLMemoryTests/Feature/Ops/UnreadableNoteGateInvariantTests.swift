@@ -21,7 +21,7 @@ struct UnreadableNoteGateInvariantTests {
 
     private let noteFile = NoteFile()
 
-    private var detector: CandidateDetector { CandidateDetector(brain: home.brain) }
+    private var detector: CandidateDetector { home.candidateDetector }
 
     // MARK: - Initializer
     init() async throws {
@@ -246,7 +246,7 @@ struct UnreadableNoteGateInvariantTests {
         
         // Then
         #expect(throws: (any Error).self) {
-            try home.readScope { db in try detector.neighbors(db, noteId: "an-note", k: 3) }
+            try home.readScope { db in try home.neighborFinder.neighbors(db, of: "an-note", limit: 3) }
         }
     }
     

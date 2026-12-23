@@ -14,7 +14,7 @@ struct CandidateDiscoveryTests {
     // MARK: - Property
     private let home: MemoryHome
     
-    private var detector: CandidateDetector { CandidateDetector(brain: home.brain) }
+    private var detector: CandidateDetector { home.candidateDetector }
 
     // MARK: - Initializer
     init() async throws {
@@ -98,7 +98,7 @@ struct CandidateDiscoveryTests {
     @Test("neighbors refuses an anchor that does not exist rather than returning nothing")
     func neighborsRefusesAnUnknownAnchor() throws {
         #expect(throws: (any Error).self) {
-            try home.readScope { db in try detector.neighbors(db, noteId: "nonexistent-xyz", k: 5) }
+            try home.readScope { db in try home.neighborFinder.neighbors(db, of: "nonexistent-xyz", limit: 5) }
         }
     }
     

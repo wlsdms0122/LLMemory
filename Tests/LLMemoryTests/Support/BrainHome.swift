@@ -83,7 +83,8 @@ extension BrainHome {
 
     var lintScanner: LintScanner { LintScanner(rules: LintRuleRegistry(), brain: brain) }
 
-    var candidateDetector: CandidateDetector { CandidateDetector(brain: brain) }
+    var candidateDetector: CandidateDetector { CandidateDetector(brain: brain, keywords: FrequencyKeywordExtractor()) }
+    var neighborFinder: NeighborFinder { NeighborFinder(keywords: FrequencyKeywordExtractor(), tuning: retrievalTuning, layout: brain.layout) }
 
     // The tuning an operation would otherwise have read off the brain — the
     // production values, so a test that does not care about a threshold gets

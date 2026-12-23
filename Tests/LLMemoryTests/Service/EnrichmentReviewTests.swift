@@ -15,7 +15,7 @@ struct EnrichmentReviewTests {
     // MARK: - Property
     private let home: MemoryHome
     
-    private var detector: CandidateDetector { CandidateDetector(brain: home.brain) }
+    private var detector: CandidateDetector { home.candidateDetector }
     private var reviewer: DisagreementReviewer {
         DisagreementReviewer(floor: EnrichmentTuning(home.config).disagreeFloor)
     }

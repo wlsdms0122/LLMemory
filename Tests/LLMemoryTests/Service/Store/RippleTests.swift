@@ -17,7 +17,7 @@ struct RippleTests {
     // MARK: - Property
     private let home: MemoryHome
     
-    private var detector: CandidateDetector { CandidateDetector(brain: home.brain) }
+    private var detector: CandidateDetector { home.candidateDetector }
 
     // MARK: - Initializer
     init() async throws {
