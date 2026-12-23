@@ -21,6 +21,10 @@ tool/set-up.sh
 **setup 없이는 컴파일되지 않는다.** `document/` 를 수정했으면 다시 실행한다 —
 markdown 과 임베드 사본의 drift 는 byte-equality 테스트가 fail-loud 로 잡는다.
 
+## 스펙
+
+무엇을 지켜야 하는지는 [`spec/`](spec/README.md) 에 `LLMEMORY-N` 으로 쌓는다.
+
 ## 구조
 
 ```
