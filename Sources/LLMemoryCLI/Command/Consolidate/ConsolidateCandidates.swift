@@ -44,6 +44,26 @@ struct ConsolidateCandidates: AsyncParsableCommand {
         // MARK: - Private
     }
     
+    struct CostlyItem: Encodable {
+        enum CodingKeys: String, CodingKey {
+            case id, title, share, reason
+            case wordCount = "word_count"
+            case sectionCount = "section_count"
+            case wordsPerDay = "words_per_day"
+            case wordsPerOpening = "words_per_opening"
+        }
+        
+        // MARK: - Property
+        let id, title: String
+        let wordsPerDay, wordsPerOpening, share: Double
+        let reason: String
+        let wordCount, sectionCount: Int?
+        
+        // MARK: - Initializer
+        // MARK: - Public
+        // MARK: - Private
+    }
+    
     struct FlaggedItem: Encodable {
         enum CodingKeys: String, CodingKey {
             case id, reason, title, summary
@@ -139,6 +159,7 @@ struct ConsolidateCandidates: AsyncParsableCommand {
     
     enum KindOutput: Encodable {
         case split([SplitItem])
+        case costly([CostlyItem])
         case reconsolidate([FlaggedItem])
         case ripple([FlaggedItem])
         case clusters([ClusterItem])
@@ -148,6 +169,9 @@ struct ConsolidateCandidates: AsyncParsableCommand {
         var count: Int {
             switch self {
             case .split(let items):
+                return items.count
+            
+            case .costly(let items):
                 return items.count
             
             case .reconsolidate(let items):
@@ -172,6 +196,9 @@ struct ConsolidateCandidates: AsyncParsableCommand {
             
             switch self {
             case .split(let items):
+                try container.encode(items)
+            
+            case .costly(let items):
                 try container.encode(items)
             
             case .reconsolidate(let items):
@@ -203,8 +230,12 @@ struct ConsolidateCandidates: AsyncParsableCommand {
             
             KINDS
                 retrieval     clusters, missing_edge, near_duplicate
-                structural    split, reconsolidate, ripple, enrich_review
+                structural    split, costly, reconsolidate, ripple, enrich_review
                 aggregates    all, retrieval, structural
+            
+            `costly` lists the notes that gave back the most words when they were
+            opened, by what they give back a day. Shortening or dividing one saves
+            what its openings no longer give.
             
             EXAMPLES
                 llmemory consolidate candidates --kind split --home brain
@@ -319,6 +350,22 @@ struct ConsolidateCandidates: AsyncParsableCommand {
                 headers: ["id", "reason", "title"]
             )
         
+        case .costly(let items):
+            let isFull = items.contains { item in item.wordCount != nil }
+            
+            return .table(
+                items.map { item in
+                    [
+                        item.id,
+                        String(format: "%.0f", item.wordsPerDay),
+                        String(format: "%.0f", item.wordsPerOpening),
+                        item.reason,
+                        item.title
+                    ] + (isFull ? [String(item.wordCount ?? 0), String(item.sectionCount ?? 0)] : [])
+                },
+                headers: ["id", "words/day", "words/opening", "reason", "title"] + (isFull ? ["words", "sections"] : [])
+            )
+        
         case .reconsolidate(let items), .ripple(let items):
             if items.contains(where: { item in item.createdAt != nil }) {
                 return .table(
@@ -429,6 +476,22 @@ struct ConsolidateCandidates: AsyncParsableCommand {
                                 )
                             }
                             : nil
+                    )
+                }
+            )
+        
+        case .costly(let items):
+            return .costly(
+                items.map { candidate in
+                    CostlyItem(
+                        id: candidate.id,
+                        title: candidate.title,
+                        wordsPerDay: candidate.wordsPerDay,
+                        wordsPerOpening: candidate.wordsPerOpening,
+                        share: candidate.share,
+                        reason: candidate.reason,
+                        wordCount: full ? candidate.wordCount : nil,
+                        sectionCount: full ? candidate.sectionCount : nil
                     )
                 }
             )
