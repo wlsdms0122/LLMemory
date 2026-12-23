@@ -1,6 +1,6 @@
 # LLMEMORY-2: Following links from several notes
 
-Status: draft
+Status: accepted
 
 ## Summary
 

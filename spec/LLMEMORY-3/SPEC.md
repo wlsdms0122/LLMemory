@@ -1,6 +1,6 @@
 # LLMEMORY-3: Which notes a text matches
 
-Status: draft
+Status: accepted
 
 ## Summary
 

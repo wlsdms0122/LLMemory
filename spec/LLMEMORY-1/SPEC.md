@@ -1,6 +1,6 @@
 # LLMEMORY-1: Links and their weights
 
-Status: draft
+Status: accepted
 
 ## Summary
 
