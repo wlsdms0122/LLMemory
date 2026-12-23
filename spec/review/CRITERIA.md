@@ -25,6 +25,7 @@ A no that shows the work is not this specification's rejects the spec, whatever 
 - **B6. Another could follow it.** Someone doing the work without the reference implementation, in another language or another team, could do it from the text alone.
 - **B7. A form is given whole and stated as what it is.** Every name, spelling, field and layout the spec adds or touches is a grammar or a table, not prose alone. No rule is phrased against the input that raised it where the form it belongs to can be stated instead.
 - **B8. Each sentence is as certain as what it rests on.** A reader can tell what is required from why, and from the evidence for why. Nothing learned by observation is stated more surely than the observation supports. A number where a requirement stands is one the work can be held to on any machine.
+- **B9. What it says follows is proven.** Every sentence that says what the rules bring about for every input has a proof from the rules, which names its assumptions, and what cannot be proven is said to be measured or assumed. A reviewer who doubts a step looks for the input that breaks it.
 
 ## C. The cases are enough
 

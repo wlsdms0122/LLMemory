@@ -53,7 +53,7 @@ A(n) = Σ A(m) · c(m, n)      over the notes m at distance k that a followed pa
 
 where c(m, n) is what the pair counts for. The terms are added from the greatest to the least, in double precision, so equal terms give equal sums.
 
-**Note.** This is spreading activation. A note that every starting note leads to by a citation has as much activation as there are starting notes, and each further note that leads to a note only ever raises it.
+**Note.** This is spreading activation. A note that every starting note leads to by a citation has as much activation as there are starting notes, and a further note at the same distance that leads to it never lowers it ([proof](proof/PROOF.md#4-more-that-leads-to-a-note-never-lowers-it)).
 
 ### The order of an answer
 
@@ -66,7 +66,7 @@ The notes found are ordered by these, each deciding only between notes the ones 
 
 An answer of at most n notes is the first n in this order. Each is given with its activation.
 
-**Note.** Looking farther only adds to the end of an answer, and asking for more notes does too. Neither changes what was already there.
+**Note.** The order leaves one answer. Looking farther only adds to its end, and asking for more notes does too. Neither changes what was already there ([proof](proof/PROOF.md#2-looking-farther-or-asking-for-more-only-adds-to-the-end)).
 
 ## Interactions
 
@@ -74,11 +74,11 @@ An answer of at most n notes is the first n in this order. Each is given with it
 
 ## Alternatives considered
 
-- **The strongest link alone.** It makes every asserted link equal, so the answer is decided by what parts equal notes. See Motivation.
+- **The strongest link alone.** It makes every asserted link equal, so where enough notes are cited the answer is decided wholly by what parts equal notes ([proof](proof/PROOF.md#7-the-strongest-link-alone-decides-nothing-among-citations)).
 - **The chance that at least one link holds,** `1 - Π(1 - c)`. It is the sum of strengths brought under 1, and is how the kinds of link between one pair are joined. An asserted link is certain, so over several notes one citation would already give 1 and four would give no more.
 - **Counting an earlier starting note for more.** Each way of falling with the place needs a number of its own. On the record none did better than the order of the match used only between equals by more than the comparison could tell.
 - **Dividing by how many links a note has.** This is the fan effect: a note that is linked to everything says little about any one thing. Dividing by the starting note's links or by the found note's lost much of what adding gained, except on rarely read notes, where dividing by the found note's did about as well.
-- **Adding what is reached at every distance into one order.** A note two links away can be led to by dozens of notes on the way, so far notes would push out near ones by their number.
+- **Adding what is reached at every distance into one order.** A note two links away can be led to by dozens of notes on the way, so far notes would push out near ones by their number, without bound ([proof](proof/PROOF.md#9-why-distance-comes-first)).
 
 ## Notes
 
