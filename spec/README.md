@@ -43,7 +43,7 @@ A draft makes the changes it needs in accepted specs beside it, before it is rev
 
 LLMemory as it stands is every accepted spec that no accepted spec supersedes, the live set. Which specs those are is worked out from the heads and never written down. The specification is kept the way spec-series keeps one, and its tools check and write what this page decides without judgement.
 
-Links come first ([LLMEMORY-1](LLMEMORY-1/SPEC.md)), since what comes to mind is worked out over them.
+Links come first ([LLMEMORY-1](LLMEMORY-1/SPEC.md)), since what comes to mind is worked out over them. Then what several notes lead to over their links ([LLMEMORY-2](LLMEMORY-2/SPEC.md)).
 
 ## Conformance
 
@@ -55,6 +55,6 @@ A spec may be measured. Where its rules can be checked, its cases hold them, and
 
 The cases are the rules written as data. A case has a name, a note saying which rule it measures and how, an input, and what is expected of it: an answer, or a refusal at a stage. One case breaks one rule, and its note says which. A runner reads each case, gives its input to the implementation, and compares what comes back with what is expected. An implementation that pins a version of this specification conforms to it when it passes the cases of every live spec at that version.
 
-The `LLMEMORY` series is measured. A spec's cases are JSON files in `cases/` beside its `SPEC.md`, one case a file, named by the file. A case gives the parameters it changes from their defaults, a sequence of events, and the values expected at a time. An event is what was done to the notes, dated in seconds from the start of the case. A number is met when it is within 1e-9 of the one expected.
+The `LLMEMORY` series is measured. A spec's cases are JSON files in `cases/` beside its `SPEC.md`, one case a file, named by the file. A case gives the parameters it changes from their defaults, a sequence of events, and what is expected at a time: what a pair weighs, or which notes a walk finds and with what activation. An event is what was done to the notes, dated in seconds from the start of the case. A number is met when it is within 1e-9 of the one expected.
 
 LLMemory refuses at one stage: an operation is refused before anything is written, and nothing of it is kept.
