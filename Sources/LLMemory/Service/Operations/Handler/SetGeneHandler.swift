@@ -54,6 +54,7 @@ struct SetGeneHandler: OperationHandling {
         
         // The brain still reads the committed values here, which are the ones being replaced.
         try LinkWriter(plasticity: LinkPlasticity(context.brain.genes)).settle(db, at: now)
+        try ActivityWindowDeriver(windowGapSec: ActivationTuning(context.brain).windowGapSec).seal(db, now: now)
         
         if let raw = op["value"], !(raw is NSNull), let value = number.value(of: raw) {
             let result = try writer.set(

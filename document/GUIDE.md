@@ -135,8 +135,9 @@ wrapper 의 자식 단위로 내려가 자르고, 헤딩이 아예 없는 본문
 ```
 llmemory query search "transfer" --no-record --home <state-root>
 ```
-`search` / `related` / `neighbors` / `get` / `template` 이 받는다. 답은 같고 아무것도 쓰지 않는다 —
-이벤트, 열람 횟수, 다음 검색의 priming, 링크 학습 어디에도 남지 않는다. 자주 쓰면 셸 함수가 편하다:
+`search` / `related` / `neighbors` / `get` / `template` 이 받는다. 답은 같고 이 조회는 어디에도 남지 않는다 —
+이벤트, 열람 횟수, 다음 검색의 priming, 링크 학습에 안 들어간다. 그 전에 끝난 읽기를 배우는 일은 이때 일어날 수
+있는데, 언제 배우든 결과가 같다. 자주 쓰면 셸 함수가 편하다:
 ```
 mem() { llmemory query "$@" --no-record --home <state-root>; }
 ```

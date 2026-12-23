@@ -34,6 +34,7 @@ struct Container: Sendable {
 
     // MARK: - Initializer
     init(storage: any StoreAccessible, brain: BrainContext, recordsUse: Bool) {
+        let storage = LearnedStore(storage: storage, brain: brain)
         // The retrieval strategies are chosen once, here, and handed to
         // everything that reads text for cues. Swapping either one is this
         // line and nothing else — which is the whole reason they are named by
