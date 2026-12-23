@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import enum SQLite.SchemaDifference
 
 /// Whether the index says what the cortex says. It reports every disagreement as a line and repairs none.
 struct IndexVerifier: Sendable {
@@ -20,7 +21,7 @@ struct IndexVerifier: Sendable {
         _ brain: BrainContext,
         level: IntegrityLevel = .l1
     ) throws -> (ok: Bool, msgs: [String]) {
-        var messages = try CheckSchemaShapeOperation(migrations: Session.migrations).execute(db)
+        var messages = try FetchSchemaDifferencesOperation().execute(db).map(line)
         
         if level.rawValue >= IntegrityLevel.l1.rawValue {
             // Keyed by the id the file's own location spells, so a file whose frontmatter disagrees surfaces as a
@@ -62,6 +63,31 @@ struct IndexVerifier: Sendable {
     }
     
     // MARK: - Private
+    private func line(_ difference: SchemaDifference) -> String {
+        switch difference {
+        case let .definitionMismatch(table):
+            return "L0\tddl-mismatch\t\(table)\t(CHECK/FK/FTS/type definition differs from code schema)"
+            
+        case let .tableMissing(table):
+            return "L0\ttable-missing\t\(table)"
+            
+        case let .tableUnexpected(table):
+            return "L0\ttable-unexpected\t\(table)"
+            
+        case let .columnMissing(table, column):
+            return "L0\tcolumn-missing\t\(table).\(column)"
+            
+        case let .columnUnexpected(table, column):
+            return "L0\tcolumn-unexpected\t\(table).\(column)"
+            
+        case let .indexMissing(table, index):
+            return "L0\tindex-missing\t\(table).\(index)"
+            
+        case let .indexUnexpected(table, index):
+            return "L0\tindex-unexpected\t\(table).\(index)"
+        }
+    }
+    
     private func verifyPopulation(files: [String: URL], notes: [String: IndexedNote]) -> [String] {
         let missing = Set(files.keys).subtracting(notes.keys).sorted()
         let orphans = Set(notes.keys).subtracting(files.keys).sorted()

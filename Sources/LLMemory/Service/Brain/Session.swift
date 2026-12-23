@@ -12,12 +12,6 @@ import Foundation
 // (`Brain`); everything below receives what it needs explicitly.
 public final class Session {
     // MARK: - Property
-    // The migration catalogue is assembled here — the state binding is the
-    // single place that knows which migrations make up the current brain schema.
-    static let migrations: [any StoreMigration] = [
-        Migration1()
-    ]
-
     public let home: URL
     public let store: BrainStore
     let context: BrainContext
@@ -39,8 +33,8 @@ public final class Session {
     public static func open(home: String) async throws -> Session {
         let context = BrainContext(home: home)
         let store = try await BrainStore.open(
-            SQLiteStorage(databaseURL: context.layout.db, migrations: migrations),
-            dataDirectory: context.layout.dataDirectory,
+            SQLiteStorage(databaseURL: context.layout.db),
+            layout: context.layout,
             // The store does not know what a brain is — it reports that the
             // answer to "what is committed" moved, and the caches follow.
             didCommit: { store in await context.reloadCommitted(store) }

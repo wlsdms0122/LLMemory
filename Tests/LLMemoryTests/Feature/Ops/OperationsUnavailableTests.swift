@@ -24,15 +24,12 @@ struct OperationsUnavailableTests {
     func connectFailureNormalizesToUnavailable() async throws {
         // Given
         let home = "/nonexistent-\(UUID().uuidString)"
-        let storage = SQLiteStorage(
-            databaseURL: URL(fileURLWithPath: "\(home)/data/memory.db"),
-            migrations: []
-        )
+        let brain = BrainContext(home: home)
         let store = try await BrainStore.open(
-            storage,
-            dataDirectory: URL(fileURLWithPath: "\(home)/data")
+            SQLiteStorage(databaseURL: brain.layout.db),
+            layout: brain.layout
         )
-        let operations = Container(storage: store, brain: BrainContext(home: home)).operations
+        let operations = Container(storage: store, brain: brain).operations
 
         // When
         let applied = await operations.apply(

@@ -30,6 +30,7 @@ public final class BrainStore: StoreAccessible {
     let driver: SQLiteStorage
     private let db: DB<SQLiteStorage.Transaction>
     private let lock: FileLock
+    private let brainRoot: String
 
     // What the owner of this store does once committed state has changed. The
     // store does not know what a brain is — it knows when the answer to "what
@@ -42,24 +43,27 @@ public final class BrainStore: StoreAccessible {
         driver: SQLiteStorage,
         db: DB<SQLiteStorage.Transaction>,
         lock: FileLock,
+        brainRoot: String,
         didCommit: @escaping @Sendable (any StoreAccessible) async -> Void
     ) {
         self.driver = driver
         self.db = db
         self.lock = lock
+        self.brainRoot = brainRoot
         self.didCommit = didCommit
     }
 
     // MARK: - Public
-    public static func open(
+    static func open(
         _ driver: SQLiteStorage,
-        dataDirectory: URL,
+        layout: BrainLayout,
         didCommit: @escaping @Sendable (any StoreAccessible) async -> Void = { _ in }
     ) async throws -> BrainStore {
         BrainStore(
             driver: driver,
             db: try await DB.connect(driver),
-            lock: FileLock(url: dataDirectory.appendingPathComponent(Self.lockFile)),
+            lock: FileLock(url: layout.dataDirectory.appendingPathComponent(Self.lockFile)),
+            brainRoot: layout.brainRoot.path,
             didCommit: didCommit
         )
     }
@@ -73,24 +77,32 @@ public final class BrainStore: StoreAccessible {
     // planting notes and building the index each open their own, and they have
     // to land on the far side of the migration and the near side of the fence.
     public func bootstrap<T>(_ body: (StoreConnection) throws -> T) async throws -> T {
-        try await lock.exclusive {
-            try driver.migrateSchema()
+        do {
+            return try await lock.exclusive {
+                try driver.migrateSchema()
 
-            let result = try body(StoreConnection(try driver.connect()))
+                let result = try body(StoreConnection(try driver.connect()))
 
-            await didCommit(self)
+                await didCommit(self)
 
-            return result
+                return result
+            }
+        } catch let error as DBError {
+            throw BrainStoreError(error, brainRoot: brainRoot)
         }
     }
 
     @discardableResult
     public func run<T: StoreOperation>(_ operation: T) async throws -> T.Result {
-        guard !operation.readOnly else {
-            return try await db.run(operation)
-        }
+        do {
+            guard !operation.readOnly else {
+                return try await db.run(operation)
+            }
 
-        return try await exclusive { try await self.db.run(operation) }
+            return try await exclusive { try await self.db.run(operation) }
+        } catch let error as DBError {
+            throw BrainStoreError(error, brainRoot: brainRoot)
+        }
     }
 
     // The announcement is made in here, after the body and before the fence

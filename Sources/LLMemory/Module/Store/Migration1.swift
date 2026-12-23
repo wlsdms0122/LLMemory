@@ -5,17 +5,14 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Foundation
 import SQLite
 
-// v1 baseline — the full schema as of packaging llmemory as an official package.
-// The DDL keeps IF NOT EXISTS so migrating a pre-migrator brain (tables already
-// present, no migration record) is a safe no-op that only records the migration.
-public struct Migration1: StoreMigration {
+/// The baseline schema. The DDL keeps IF NOT EXISTS so a database that already has the tables but no record of the
+/// migration only gains the record.
+public struct Migration1: Migration {
     // MARK: - Property
-    public var id: Int { 1 }
-    public var description: String? { "v1 baseline schema" }
-
+    public let version = 1
+    
     static let schema: String = #"""
 -- ─────────────────────────────────────────────────────────
 -- 어휘 (tag_vocab / tag_aliases)
@@ -394,13 +391,14 @@ CREATE TABLE IF NOT EXISTS corpus_dismissals (
 );
 CREATE INDEX IF NOT EXISTS idx_corpus_dismissals_kind ON corpus_dismissals(kind);
 """#
-
-
+    
     // MARK: - Initializer
     public init() { }
-
-    // MARK: - Lifecycle
-    public func migrate(_ db: Database) throws {
-        try db.execute(sql: Self.schema)
+    
+    // MARK: - Public
+    public func migrate(_ database: Database) throws {
+        try database.execute(sql: Self.schema)
     }
+    
+    // MARK: - Private
 }

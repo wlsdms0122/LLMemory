@@ -27,11 +27,8 @@ struct OpenRoutingTests {
         // its own descriptor. That is what makes the fence contend rather than
         // nest.
         rival = try await BrainStore.open(
-            SQLiteStorage(
-                databaseURL: home.layout.db,
-                migrations: Session.migrations
-            ),
-            dataDirectory: home.layout.dataDirectory
+            SQLiteStorage(databaseURL: home.layout.db),
+            layout: home.layout
         )
     }
 

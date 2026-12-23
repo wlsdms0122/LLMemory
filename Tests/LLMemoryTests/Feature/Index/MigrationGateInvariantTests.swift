@@ -36,11 +36,11 @@ struct MigrationGateInvariantTests {
         }
 
         // Then — the drift stays visible to the verify layer.
-        let messages = try home.read { database in
-            try SchemaShape(migrations: Session.migrations).check(database)
+        let differences = try home.read { database in
+            try FetchSchemaDifferencesOperation().execute(database)
         }
 
-        #expect(messages.contains { message in message.contains("column-missing") })
+        #expect(differences.contains(.columnMissing(table: "note_source", column: "decl_hash")))
     }
 
     // The stampless design re-ran the baseline DDL on every init and silently resurrected
@@ -62,11 +62,11 @@ struct MigrationGateInvariantTests {
         }
 
         // Then
-        let messages = try home.read { database in
-            try SchemaShape(migrations: Session.migrations).check(database)
+        let differences = try home.read { database in
+            try FetchSchemaDifferencesOperation().execute(database)
         }
 
-        #expect(messages.contains { message in message.contains("table-missing") })
+        #expect(differences.contains(.tableMissing("genome_events")))
     }
 
     @Test("connect refuses a brain whose migrations are behind this binary")
@@ -120,12 +120,10 @@ struct MigrationGateInvariantTests {
             try database.execute(sql: "CREATE INDEX idx_nrt_provenance ON note_retrieval_terms(provenance)")
 
             // When
-            let messages = try SchemaShape(migrations: Session.migrations).check(database)
+            let differences = try FetchSchemaDifferencesOperation().execute(database)
 
             // Then
-            #expect(messages.contains { message in
-                message.contains("ddl-mismatch") && message.contains("note_retrieval_terms")
-            }, "a missing CHECK passed as a shape match — got \(messages)")
+            #expect(differences == [.definitionMismatch(table: "note_retrieval_terms")])
         }
     }
 

@@ -69,7 +69,7 @@ public struct BrainContext: Sendable {
     func reloadCommitted(_ store: any StoreAccessible) async {
         do {
             try await store.read { db in try loadCommitted(db) }
-        } catch DBError.notInitialized, DBError.pendingMigrations, DBError.superseded {
+        } catch BrainStoreError.notInitialized, BrainStoreError.outdated, BrainStoreError.superseded {
             return
         } catch {
             FileHandle.standardError.write(

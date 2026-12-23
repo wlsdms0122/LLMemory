@@ -30,8 +30,7 @@ struct RelatedFailLoudTests {
         let uninitialized = FileManager.default.temporaryDirectory
             .appendingPathComponent("llmemory-related-ghost-\(UUID().uuidString)")
         let ghost = SQLiteStorage(
-            databaseURL: uninitialized.appendingPathComponent("data/memory.db"),
-            migrations: Session.migrations
+            databaseURL: uninitialized.appendingPathComponent("data/memory.db")
         )
         
         // Then
