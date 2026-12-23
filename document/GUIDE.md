@@ -122,6 +122,9 @@ llmemory query get <id> --budget 800 --home <state-root>   # 단어 예산까지
 FTS 인덱스도 섹션 단위 — 검색 결과에 매치 섹션 path 가 실리고(head 매치면 비어있음),
 BM25 가 섹션 길이로 정규화돼 긴 멀티토픽 노트가 길이 패널티를 받지 않는다.
 
+낱말은 앞부분으로 맞춘다. 한글로 끝나는 낱말은 끝 두 글자까지 떼고(두 글자는 남긴다) 그 앞부분으로
+시작하는 낱말을 모두 찾으므로, `가중치를` 로 찾아도 `가중치가` 라고 쓴 노트가 나온다.
+
 `--budget` 은 섹션 경계에서만 자른다(문장 중간 절단 없음). 잘리면 **잘렸다는 사실이 명시적으로
 드러난다** — 생략된 섹션 전부가 단어수와 함께 나열되고, 이어 읽을 `--section` 명령이 그대로
 붙는다(JSON 은 `truncated`/`omitted_sections`). 단일 wrapper 헤딩 아래 전부가 들어있는 노트는
@@ -353,7 +356,7 @@ lexical(BM25)·그래프 위에 *의미층* 을 더한다. 두 갈래 — ① LL
 
 **write 계약** (`operations describe <op>`):
 - `add_retrieval_terms` — alias/cue 텍스트. round-trip + IDF 검증 후 `notes_fts` 의
-  `enrich` 컬럼에 색인 (동의어·한글 조사 사각지대를 메움).
+  `enrich` 컬럼에 색인 (본문에 없는 말로 묻는 경우를 메움).
 - `propose_link` — LLM 의미 연상 edge (`assoc`). 혼자서는 따라갈 weight 가 안 되고, 두 노트가
   같이 읽혀야 따라간다. 안 읽히면 잊힌다 — 쓰임이 곧 validator.
 - `purge_enrichment` — provenance 단위 회수.

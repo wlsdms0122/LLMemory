@@ -1,0 +1,33 @@
+{
+  "note": "Between words that occur equally often, those that come first in the text are kept, whatever their spelling.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nzebra\n"
+    },
+    {
+      "id": "b",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nwoo\n"
+    },
+    {
+      "id": "other",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it\n"
+    }
+  ],
+  "events": [],
+  "expect": [
+    {
+      "at": 0,
+      "text": "zebra waa wbb wcc wdd wee wff wgg whh wii wjj wkk wll wmm wnn woo",
+      "matches": [
+        "a"
+      ]
+    }
+  ]
+}

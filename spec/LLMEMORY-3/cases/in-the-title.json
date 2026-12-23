@@ -1,0 +1,27 @@
+{
+  "note": "The title is searched.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "graph",
+      "summary": "s",
+      "text": "## A\nx\n"
+    },
+    {
+      "id": "other",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it\n"
+    }
+  ],
+  "events": [],
+  "expect": [
+    {
+      "at": 0,
+      "text": "graph",
+      "matches": [
+        "a"
+      ]
+    }
+  ]
+}

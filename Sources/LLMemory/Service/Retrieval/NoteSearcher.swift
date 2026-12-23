@@ -13,7 +13,14 @@ struct NoteSearcher: Sendable {
     let keywords: any KeywordExtracting
     let tuning: RetrievalTuning
     
+    private let stemmer = WordStemmer()
+    
     // MARK: - Initializer
+    init(keywords: any KeywordExtracting, tuning: RetrievalTuning) {
+        self.keywords = keywords
+        self.tuning = tuning
+    }
+    
     // MARK: - Public
     /// Finds notes by free text, or by the caller's own FTS5 expression when it is `raw`.
     func search(
@@ -27,7 +34,7 @@ struct NoteSearcher: Sendable {
         limit: Int = 5,
         sessionId: SessionId? = nil
     ) throws -> [SearchRow] {
-        let match = raw ? FTSMatch.raw(query) : .phrases(cues(in: query))
+        let match = raw ? FTSMatch.raw(query) : .prefixes(stemmer.stems(of: cues(in: query)))
         let prior = prior(db, sessionId: sessionId)
         let pool = try SearchNotesFTSOperation(
             match: match,

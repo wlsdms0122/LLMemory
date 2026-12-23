@@ -36,6 +36,20 @@ struct ConformanceCase: Decodable, Sendable, CustomTestStringConvertible {
         // MARK: - Private
     }
     
+    /// A note as a case about matching writes it whole.
+    struct Note: Decodable, Sendable {
+        // MARK: - Property
+        let id: String
+        let title: String
+        let summary: String
+        let text: String
+        let terms: [String]?
+        
+        // MARK: - Initializer
+        // MARK: - Public
+        // MARK: - Private
+    }
+    
     /// One note, or several.
     struct Into: Decodable, Sendable {
         // MARK: - Property
@@ -52,7 +66,7 @@ struct ConformanceCase: Decodable, Sendable, CustomTestStringConvertible {
         // MARK: - Private
     }
     
-    /// A pair and what it weighs, or a walk and what it finds.
+    /// A pair and what it weighs, a walk and what it finds, or a text and what it matches.
     struct Expectation: Decodable, Sendable {
         struct Found: Decodable, Sendable {
             // MARK: - Property
@@ -73,6 +87,8 @@ struct ConformanceCase: Decodable, Sendable, CustomTestStringConvertible {
         let limit: Int?
         let kind: String?
         let answer: [Found]?
+        let text: String?
+        let matches: [String]?
         
         // MARK: - Initializer
         // MARK: - Public
@@ -82,6 +98,7 @@ struct ConformanceCase: Decodable, Sendable, CustomTestStringConvertible {
     // MARK: - Property
     let note: String
     let parameters: [String: Double]?
+    let notes: [Note]?
     let events: [Event]
     let expect: [Expectation]
     

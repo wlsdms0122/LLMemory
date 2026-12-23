@@ -12,8 +12,8 @@ enum FTSMatch {
     // MARK: - Property
     /// The caller's own FTS5 expression. It is the only case that can be malformed.
     case raw(String)
-    /// Phrases to match any of. They are quoted here, so none of them can change what is asked.
-    case phrases([String])
+    /// Beginnings of words, any of which may match. They are quoted here, so none of them can change what is asked.
+    case prefixes([String])
     
     var expression: String? {
         switch self {
@@ -22,10 +22,10 @@ enum FTSMatch {
             
             return trimmed.isEmpty ? nil : trimmed
             
-        case let .phrases(phrases):
-            let parts = phrases
-                .filter { phrase in !phrase.isEmpty }
-                .map { phrase in "\"\(phrase.replacingOccurrences(of: "\"", with: ""))\"" }
+        case let .prefixes(prefixes):
+            let parts = prefixes
+                .filter { prefix in !prefix.isEmpty }
+                .map { prefix in "\"\(prefix.replacingOccurrences(of: "\"", with: ""))\"*" }
             
             return parts.isEmpty ? nil : parts.joined(separator: " OR ")
         }
@@ -33,7 +33,7 @@ enum FTSMatch {
     
     // MARK: - Initializer
     // MARK: - Public
-    /// The error for an expression SQLite refused. Phrases cannot come out malformed, so a failure there is about
+    /// The error for an expression SQLite refused. Prefixes cannot come out malformed, so a failure there is about
     /// something else.
     func rejection(_ expression: String) -> Error? {
         guard case .raw = self else { return nil }

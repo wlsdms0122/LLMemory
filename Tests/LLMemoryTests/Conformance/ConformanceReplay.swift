@@ -35,6 +35,13 @@ struct ConformanceReplay {
                 fields: id == "eager" ? ["priority": "eager"] : [:]
             )
         }
+        for note in sut.notes ?? [] {
+            #expect(home.createNote(id: note.id, title: note.title, summary: note.summary, content: note.text).status == "ok")
+            
+            guard let terms = note.terms else { continue }
+            
+            #expect(home.apply(["op": "add_retrieval_terms", "id": note.id, "kind": "cue", "terms": terms]).status == "ok")
+        }
         try home.write { database in try database.execute(sql: "DELETE FROM events") }
         
         var events = sut.events[...]

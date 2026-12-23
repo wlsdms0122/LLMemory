@@ -58,6 +58,10 @@ struct QuerySearch: AsyncParsableCommand {
             old behavior) only matched notes containing those tokens contiguously,
             so multi-word queries almost always returned nothing.
             
+            A term matches every word that starts with it. One that ends in Hangul
+            is first cut by up to two syllables, two characters being kept, so a
+            particle on either side does not hide a word.
+            
             Pass --raw to send the string verbatim as an FTS5 expression
             (AND/OR/NOT/"phrase"/prefix*). Note `-` is the NOT operator, so quote
             hyphenated terms (e.g. '"foo-bar"').

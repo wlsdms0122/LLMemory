@@ -25,7 +25,7 @@ Suppose a note two links away counts for the last link on the way. A note reache
 
 ### Where a walk starts
 
-A walk follows links from a list of notes, the starting notes, each named once. For a query that finds notes by a text, they are the notes the text matched, in the order of the match. A query for what a text is related to walks as far as distance H. A search asked for linked notes beside its matches walks as far as distance 1.
+A walk follows links from a list of notes, the starting notes, each named once. For a query that finds notes by a text, they are the notes the text [matched](../LLMEMORY-3/SPEC.md#the-order-of-the-match), in the order of the match. A query for what a text is related to walks as far as distance H. A search asked for linked notes beside its matches walks as far as distance 1.
 
 A walk may be held to one kind of link. Every weight in it is then worked out from the links of that kind alone.
 
@@ -71,6 +71,7 @@ An answer of at most n notes is the first n in this order. Each is given with it
 ## Interactions
 
 - [LLMEMORY-1](../LLMEMORY-1/SPEC.md) gives the kinds of link, the weight of a pair and the floor at which it is followed. The weight of a pair does not change here: siblings weigh 1, and count for less only in an order.
+- [LLMEMORY-3](../LLMEMORY-3/SPEC.md) gives the notes a text matches and their order, where a walk for a text starts.
 
 ## Alternatives considered
 
@@ -92,4 +93,4 @@ An answer of at most n notes is the first n in this order. Each is given with it
 
 **Note.** With H at 0 a query for what a text is related to finds no linked note. What the parameters are, and what may change them, is not decided here.
 
-**Note.** Which notes a text matches, and in what order, is not decided here, so a case gives the starting notes and no case holds where they come from.
+**Note.** Which notes a text matches is [LLMEMORY-3](../LLMEMORY-3/SPEC.md)'s, so a case here gives the starting notes and no case holds where they come from.

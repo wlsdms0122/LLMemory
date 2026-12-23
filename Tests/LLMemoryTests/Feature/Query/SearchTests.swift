@@ -22,9 +22,9 @@ struct SearchTests {
     }
     
     // MARK: - Test
-    @Test("phrases become an OR, so any one of them can match")
-    func matchExprJoinsPhrasesWithOR() {
-        #expect(FTSMatch.phrases(["alpha", "beta"]).expression == "\"alpha\" OR \"beta\"")
+    @Test("prefixes become an OR, so any one of them can match")
+    func matchExprJoinsPrefixesWithOR() {
+        #expect(FTSMatch.prefixes(["alpha", "beta"]).expression == "\"alpha\"* OR \"beta\"*")
     }
     
     @Test("a raw query is handed to FTS5 verbatim, operators and all")
@@ -34,7 +34,7 @@ struct SearchTests {
     
     @Test("a query with nothing in it is nil rather than an expression that matches everything")
     func matchExprEmptyIsNil() {
-        #expect(FTSMatch.phrases([""]).expression == nil)
+        #expect(FTSMatch.prefixes([""]).expression == nil)
         #expect(FTSMatch.raw("").expression == nil)
     }
     

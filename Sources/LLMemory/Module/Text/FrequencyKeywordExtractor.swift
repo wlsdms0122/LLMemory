@@ -27,6 +27,7 @@ public struct FrequencyKeywordExtractor: KeywordExtracting {
     // MARK: - Public
     public func keywords(in text: String, limit: Int) -> [String] {
         var frequency: [String: Int] = [:]
+        var words: [String] = []
         let nsText = text as NSString
 
         Self.wordRegex.enumerateMatches(
@@ -39,16 +40,19 @@ public struct FrequencyKeywordExtractor: KeywordExtracting {
 
             if Self.stopwords.contains(word) { return }
 
+            if frequency[word] == nil { words.append(word) }
+            
             frequency[word, default: 0] += 1
         }
 
-        let ranked = frequency.sorted { lhs, rhs in
-            if lhs.value != rhs.value { return lhs.value > rhs.value }
-
-            return lhs.key < rhs.key
+        // `sorted` does not promise to be stable, so the place in the text is compared too.
+        let ranked = words.enumerated().sorted { lhs, rhs in
+            let (left, right) = (frequency[lhs.element, default: 0], frequency[rhs.element, default: 0])
+            
+            return left != right ? left > right : lhs.offset < rhs.offset
         }
-
-        return ranked.prefix(limit).map { entry in entry.key }
+        
+        return ranked.prefix(limit).map(\.element)
     }
 
 
