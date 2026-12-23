@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // Splitting a note has to decide where its non-recoverable artifacts go. Anything the caller has not

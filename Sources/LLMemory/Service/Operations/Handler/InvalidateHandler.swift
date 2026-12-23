@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 struct InvalidateHandler: OperationHandling {
     // MARK: - Property

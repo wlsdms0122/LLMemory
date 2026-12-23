@@ -6,11 +6,11 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // Probes and small writes the operation handlers compose — each one row
 // vocabulary the mutation engine validates and applies through.
-struct FetchNotePriorityOperation: GRDBReadOperation {
+struct FetchNotePriorityOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = String
     let nid: String

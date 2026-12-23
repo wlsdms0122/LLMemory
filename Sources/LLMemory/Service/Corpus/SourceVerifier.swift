@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // Drift checking for the files a note was written from.
 //

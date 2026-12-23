@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // `run` is the one path an operation reaches the database through, so what it
@@ -27,7 +27,7 @@ struct OpenRoutingTests {
         // its own descriptor. That is what makes the fence contend rather than
         // nest.
         rival = try await BrainStore.open(
-            GRDBStorage(
+            SQLiteStorage(
                 databaseURL: home.layout.db,
                 migrations: Session.migrations
             ),

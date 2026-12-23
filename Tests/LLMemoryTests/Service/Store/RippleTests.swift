@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // When a note changes, the notes that cite it need to hear about it. Only a written citation counts —

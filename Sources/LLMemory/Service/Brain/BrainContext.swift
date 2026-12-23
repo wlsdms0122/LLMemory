@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // One brain, as everything about it that is not its database: where its files
 // live, what its configuration says, what its genes are set to. They share a
@@ -67,7 +67,7 @@ public struct BrainContext: Sendable {
     // yet, and bootstrap re-runs this once it has. Every other failure means a
     // database that was readable a moment ago no longer is, and the process is
     // about to serve values it can no longer justify — so it says so.
-    func reloadCommitted(_ store: any GRDBStorable) async {
+    func reloadCommitted(_ store: any StoreAccessible) async {
         do {
             try await store.read { db in try loadCommitted(db) }
         } catch DBError.notInitialized, DBError.pendingMigrations, DBError.superseded {

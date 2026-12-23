@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct RebaseNoteSourceOperation: GRDBOperation {
+struct RebaseNoteSourceOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = (String, [String], Int, String?, String?)
     let noteId: String

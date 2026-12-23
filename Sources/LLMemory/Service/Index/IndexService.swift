@@ -14,7 +14,7 @@ import Foundation
 // method that already exists.
 public struct IndexService: IndexServiceable {
     // MARK: - Property
-    let storage: any GRDBStorable
+    let storage: any StoreAccessible
     let brain: BrainContext
     let keywords: any KeywordExtracting
 
@@ -25,7 +25,7 @@ public struct IndexService: IndexServiceable {
     private var enrichment: EnrichmentTuning { EnrichmentTuning(brain.config) }
 
     // MARK: - Initializer
-    init(storage: any GRDBStorable, brain: BrainContext, keywords: any KeywordExtracting) {
+    init(storage: any StoreAccessible, brain: BrainContext, keywords: any KeywordExtracting) {
         self.storage = storage
         self.brain = brain
         self.keywords = keywords

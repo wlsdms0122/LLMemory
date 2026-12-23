@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct FetchInboundBlockersOperation: GRDBReadOperation {
+struct FetchInboundBlockersOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = (String, Int)
     let noteId: String
@@ -26,10 +26,10 @@ struct FetchInboundBlockersOperation: GRDBReadOperation {
         let symmetric = LinkKind.rawValues { kind in kind.blocksDelete && kind.isUndirected }
         let directedPlaceholders = directed.map { _ in "?" }.joined(separator: ",")
         let symmetricPlaceholders = symmetric.map { _ in "?" }.joined(separator: ",")
-        var arguments: [DatabaseValueConvertible?] = [noteId]
-        arguments.append(contentsOf: directed as [DatabaseValueConvertible?])
-        arguments.append(contentsOf: [noteId, noteId, noteId] as [DatabaseValueConvertible?])
-        arguments.append(contentsOf: symmetric as [DatabaseValueConvertible?])
+        var arguments: [ValueConvertible?] = [noteId]
+        arguments.append(contentsOf: directed as [ValueConvertible?])
+        arguments.append(contentsOf: [noteId, noteId, noteId] as [ValueConvertible?])
+        arguments.append(contentsOf: symmetric as [ValueConvertible?])
         arguments.append(limit)
 
         return try String.fetchAll(db, sql: """
@@ -39,7 +39,7 @@ struct FetchInboundBlockersOperation: GRDBReadOperation {
               SELECT CASE WHEN src = ? THEN dst ELSE src END AS other FROM note_links
               WHERE (src = ? OR dst = ?) AND kind IN (\(symmetricPlaceholders))
             ) ORDER BY other LIMIT ?
-            """, arguments: StatementArguments(arguments))
+            """, arguments: Arguments(arguments))
     }
 
     // MARK: - Private

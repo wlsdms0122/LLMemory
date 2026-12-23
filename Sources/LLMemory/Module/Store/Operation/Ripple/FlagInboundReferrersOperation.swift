@@ -6,11 +6,11 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // ripple_flags operations — flag propagation to referrers, flag upsert
 // with lifecycle provenance, and resolution.
-struct FlagInboundReferrersOperation: GRDBOperation {
+struct FlagInboundReferrersOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = (String, String, Int)
     let targetId: String

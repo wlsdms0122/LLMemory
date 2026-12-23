@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct RecordDismissalOperation: GRDBOperation {
+struct RecordDismissalOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = (LintTarget, String, String?, Int)
     let target: LintTarget

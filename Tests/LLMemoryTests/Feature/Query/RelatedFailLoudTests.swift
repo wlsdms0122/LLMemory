@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // An empty result and a brain that could not be read look identical to the caller unless the second
@@ -29,7 +29,7 @@ struct RelatedFailLoudTests {
         // gate that used to live inside `related` now fires before it is even reachable.
         let uninitialized = FileManager.default.temporaryDirectory
             .appendingPathComponent("llmemory-related-ghost-\(UUID().uuidString)")
-        let ghost = GRDBStorage(
+        let ghost = SQLiteStorage(
             databaseURL: uninitialized.appendingPathComponent("data/memory.db"),
             migrations: Session.migrations
         )
@@ -46,7 +46,7 @@ struct RelatedFailLoudTests {
         home.createNote(id: "gate-note")
 
         try home.database().write { database in
-            try database.execute(sql: "DELETE FROM grdb_migrations")
+            try database.execute(sql: "PRAGMA user_version = 0")
         }
 
         home.storage.disconnect()
@@ -65,12 +65,11 @@ struct RelatedFailLoudTests {
         }
 
         // Restore the ledger so the fixture can tear the home down through a working connection.
-        let raw = try DatabaseQueue(path: home.layout.db.path)
+        let raw = try Connection(path: home.layout.db.path)
 
         try raw.write { database in
             try database.execute(
-                sql: "INSERT INTO grdb_migrations (identifier) VALUES (?)",
-                arguments: ["1"]
+                sql: "PRAGMA user_version = 1"
             )
         }
     }

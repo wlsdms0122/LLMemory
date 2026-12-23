@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // A finding is addressed by its identity, and dismissing one must not silence another. Two findings

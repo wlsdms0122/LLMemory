@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import GRDB
 
 // What one pass of SourceVerifier saw. The counts are of notes, not of
 // files: a note whose declaration itself changed was rebased rather than

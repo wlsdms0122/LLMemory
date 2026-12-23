@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // Test-only config writer — production mutates config through an operation
@@ -20,7 +20,7 @@ extension Config {
         let text = "\(value)"
 
         try await session.store.driver.connect().write { db in
-            try MetaRecord(key: prefix + key, value: text).upsert(db)
+            try SetConfigValueOperation(key: key, value: text).execute(db)
         }
 
         await session.rewarm()

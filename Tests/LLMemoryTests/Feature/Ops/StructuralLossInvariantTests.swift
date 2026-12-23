@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // Structural ops rewrite what a note is. Every one of them can lose something markdown cannot restate

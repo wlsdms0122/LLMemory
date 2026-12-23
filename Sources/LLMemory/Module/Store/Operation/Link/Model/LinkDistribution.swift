@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import GRDB
 
 // The link-graph vocabulary — edge kinds, their direction/lifecycle
 // classes, and the note_links operations.

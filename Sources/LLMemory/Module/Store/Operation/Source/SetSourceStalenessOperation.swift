@@ -6,12 +6,12 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // Records what the last drift check saw. Clearing the tracking entirely is
 // the same statement's other half: a note with nothing checkable to compare
 // against is not a note with fresh sources, it is a note without any.
-struct SetSourceStalenessOperation: GRDBOperation {
+struct SetSourceStalenessOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = (String, Bool?)
     let noteId: String

@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // The restructuring detector — what counts as a candidate (split shapes,
 // stale flags, clusters, missing edges, near-duplicates) is decided here,

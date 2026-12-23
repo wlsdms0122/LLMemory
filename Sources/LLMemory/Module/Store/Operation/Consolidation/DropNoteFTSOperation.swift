@@ -6,11 +6,11 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // Removes a note's search rows. The counterpart of ReindexNoteFTSOperation,
 // for a note the catalog no longer has.
-struct DropNoteFTSOperation: GRDBOperation {
+struct DropNoteFTSOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = String
     let noteId: String

@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // Builds what a new or edited note is made of: the body a create_note lands
 // (scaffolded from its template frame when it declares one), and the custom

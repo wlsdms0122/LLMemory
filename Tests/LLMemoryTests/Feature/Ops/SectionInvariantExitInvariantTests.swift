@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // The section-path invariant guards what a note becomes. A note that already carries a duplicate

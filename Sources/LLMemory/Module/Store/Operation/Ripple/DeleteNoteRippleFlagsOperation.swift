@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct DeleteNoteRippleFlagsOperation: GRDBOperation {
+struct DeleteNoteRippleFlagsOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = String
     let noteId: String

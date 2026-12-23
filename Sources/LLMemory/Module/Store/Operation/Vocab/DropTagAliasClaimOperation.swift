@@ -6,12 +6,12 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // A spelling that becomes a canonical tag cannot stay an alias — reprojection
 // canonicalises frontmatter tags through tag_aliases, so a stale claim would
 // silently rewrite the new tag back to its old canonical.
-struct DropTagAliasClaimOperation: GRDBOperation {
+struct DropTagAliasClaimOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = String
     let alias: String

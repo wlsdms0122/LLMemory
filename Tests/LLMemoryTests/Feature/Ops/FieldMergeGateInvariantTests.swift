@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // set_frontmatter reports what it wrote. A value it cannot map has to be refused — reporting it as

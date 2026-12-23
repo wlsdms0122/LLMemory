@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct SearchNotesFTSOperation: GRDBReadOperation {
+struct SearchNotesFTSOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = (FTSMatch, [String], Int, Bool, [String]?, Int?, SessionId?, Int, Double)
     let match: FTSMatch
@@ -53,7 +53,7 @@ struct SearchNotesFTSOperation: GRDBReadOperation {
              LEFT JOIN note_usage u ON u.note_id = n.id
              WHERE notes_fts MATCH ?
             """
-        var arguments: [DatabaseValueConvertible?] = [expression]
+        var arguments: [ValueConvertible?] = [expression]
 
         for (clause, tagArguments) in [
             try TagFilter.clause(db, tags: tags),
@@ -86,7 +86,7 @@ struct SearchNotesFTSOperation: GRDBReadOperation {
         let rows: [Row]
 
         do {
-            rows = try Row.fetchAll(db, sql: sql, arguments: StatementArguments(arguments))
+            rows = try Row.fetchAll(db, sql: sql, arguments: Arguments(arguments))
         } catch {
             throw match.rejection(expression) ?? error
         }

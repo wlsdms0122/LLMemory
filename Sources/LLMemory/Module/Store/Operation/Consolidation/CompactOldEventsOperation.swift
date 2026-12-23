@@ -6,11 +6,11 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // Consolidation hygiene operations — retention compaction, prune passes,
 // integrity probes, and the tag report.
-struct CompactOldEventsOperation: GRDBOperation {
+struct CompactOldEventsOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = (Int, Int)
     let now: Int

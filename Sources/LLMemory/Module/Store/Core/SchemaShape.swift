@@ -6,17 +6,17 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // L0 schema verification — compares a live database against the shape the
 // migration catalogue produces on a pristine in-memory database. Consumed by
 // `migrate` (init/update gate) and `index verify`.
 public struct SchemaShape {
     // MARK: - Property
-    private let migrations: [any GRDBMigration]
+    private let migrations: [any StoreMigration]
 
     // MARK: - Initializer
-    public init(migrations: [any GRDBMigration]) {
+    public init(migrations: [any StoreMigration]) {
         self.migrations = migrations
     }
 
@@ -120,17 +120,8 @@ public struct SchemaShape {
 
     // MARK: - Private
     private func withPristineDatabase<T>(_ body: (Database) throws -> T) throws -> T {
-        var migrator = DatabaseMigrator()
-
-        migrations.sorted { lhs, rhs in lhs.id < rhs.id }
-            .forEach { migration in
-                migrator.registerMigration("\(migration.id)") { db in
-                    try migration.migrate(db)
-                }
-            }
-
-        let memory = try DatabaseQueue()
-        try migrator.migrate(memory)
+        let memory = try Connection()
+        try memory.migrate { db in try SchemaMigrator(migrations).migrate(db) }
 
         return try memory.read(body)
     }

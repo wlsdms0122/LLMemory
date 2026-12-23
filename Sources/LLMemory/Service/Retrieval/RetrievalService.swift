@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // Retrieval-domain service — the associative surfaces (search, related,
 // neighbors, entity) and the side-effect record they derive. Reads run in a
@@ -14,7 +14,7 @@ import GRDB
 // retrieval must not fail because its trace could not be written.
 public struct RetrievalService: RetrievalServiceable {
     // MARK: - Property
-    let storage: any GRDBStorable
+    let storage: any StoreAccessible
     let brain: BrainContext
     let keywords: any KeywordExtracting
     let entities: any EntityHinting
@@ -27,7 +27,7 @@ public struct RetrievalService: RetrievalServiceable {
 
     // MARK: - Initializer
     init(
-        storage: any GRDBStorable,
+        storage: any StoreAccessible,
         brain: BrainContext,
         keywords: any KeywordExtracting,
         entities: any EntityHinting

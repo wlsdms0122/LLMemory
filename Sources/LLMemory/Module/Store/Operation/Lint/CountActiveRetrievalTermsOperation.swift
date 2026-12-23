@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct CountActiveRetrievalTermsOperation: GRDBReadOperation {
+struct CountActiveRetrievalTermsOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = String
     let noteId: String

@@ -6,12 +6,12 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // Who cites this address. note_ref_markers records a citation whether or not
 // it resolved, so re-addressing knows the set of notes to touch rather than
 // searching the corpus for it.
-struct FetchInboundCitersOperation: GRDBReadOperation {
+struct FetchInboundCitersOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = (String, String)
     let marker: String

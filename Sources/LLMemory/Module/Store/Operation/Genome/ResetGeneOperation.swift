@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct ResetGeneOperation: GRDBOperation {
+struct ResetGeneOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = (String, Double?, Double, String, Int)
     let geneId: String
@@ -34,17 +34,17 @@ struct ResetGeneOperation: GRDBOperation {
 
     // MARK: - Public
     func execute(_ db: Database) throws {
-        _ = try GenomeRecord.deleteOne(db, key: geneId)
+        try db.execute(sql: "DELETE FROM genome WHERE gene_id = ?", arguments: [geneId])
 
-        var event = GenomeEventRecord(
+        try RecordGenomeEventOperation(event: GenomeEventRecord(
             geneId: geneId,
             oldValue: oldValue,
             newValue: wildType,
             cause: cause,
             detail: "reset to wild-type",
             ts: ts
-        )
-        try event.insert(db)
+        ))
+            .execute(db)
     }
 
     // MARK: - Private

@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import GRDB
 
 struct NeighborRow {
     // MARK: - Property

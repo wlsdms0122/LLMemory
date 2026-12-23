@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct FetchExpandEvidenceOperation: GRDBReadOperation {
+struct FetchExpandEvidenceOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = Int
     let windowId: Int

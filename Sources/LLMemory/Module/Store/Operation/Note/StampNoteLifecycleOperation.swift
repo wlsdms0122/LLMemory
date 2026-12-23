@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct StampNoteLifecycleOperation: GRDBOperation {
+struct StampNoteLifecycleOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = (String, URL, Int, Bool)
     let nid: String

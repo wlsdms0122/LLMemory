@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // The one window where init/update touch the corpus: after the migration,
 // before the index is rebuilt. It hands the tiers above the two things
@@ -18,12 +18,12 @@ import GRDB
 // move, and only this side knows the second half exists.
 public struct BootstrapScope {
     // MARK: - Property
-    private let queue: any DatabaseWriter
+    private let queue: Connection
     private let context: BrainContext
 
 
     // MARK: - Initializer
-    init(queue: any DatabaseWriter, context: BrainContext) {
+    init(queue: Connection, context: BrainContext) {
         self.queue = queue
         self.context = context
     }

@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import GRDB
 
 // entity_index operations — the per-note entity registry and its
 // freshness-gated lookup.

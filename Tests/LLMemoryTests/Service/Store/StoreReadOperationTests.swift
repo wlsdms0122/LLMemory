@@ -1,5 +1,5 @@
 //
-//  GRDBReadOperationTests.swift
+//  StoreReadOperationTests.swift
 //  LLMemoryTests
 //
 //  Created by JSilver on 10/12/26.
@@ -18,8 +18,8 @@ import Storage
 //
 // Each spelling is checked because the store reaches the value through a
 // generic parameter, which is where a type-level reading would have been lost.
-@Suite("GRDBReadOperation Tests")
-struct GRDBReadOperationTests {
+@Suite("StoreReadOperation Tests")
+struct StoreReadOperationTests {
     // MARK: - Property
     // MARK: - Initializer
     // MARK: - Test
@@ -30,7 +30,7 @@ struct GRDBReadOperationTests {
 
     @Test("a read operation keeps answering readOnly through a generic parameter")
     func readOnlySurvivesAGenericParameter() {
-        func run<T: GRDBOperation>(_ operation: T) -> Bool { operation.readOnly }
+        func run<T: StoreOperation>(_ operation: T) -> Bool { operation.readOnly }
 
         #expect(run(CountEagerNotesOperation()))
     }

@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct FetchProvenanceStatsOperation: GRDBReadOperation {
+struct FetchProvenanceStatsOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = Double
     let disagreeFloor: Double

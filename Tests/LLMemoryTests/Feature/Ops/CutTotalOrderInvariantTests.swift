@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 import Testing
 @testable import LLMemory
 

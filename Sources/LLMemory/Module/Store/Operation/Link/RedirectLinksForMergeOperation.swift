@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct RedirectLinksForMergeOperation: GRDBOperation {
+struct RedirectLinksForMergeOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = (String, String)
     let fromId: String

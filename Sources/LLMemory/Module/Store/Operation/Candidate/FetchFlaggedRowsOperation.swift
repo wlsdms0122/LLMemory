@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct FetchFlaggedRowsOperation: GRDBReadOperation {
+struct FetchFlaggedRowsOperation: StoreReadOperation {
     struct FlaggedNote {
         // MARK: - Property
         let noteId: String

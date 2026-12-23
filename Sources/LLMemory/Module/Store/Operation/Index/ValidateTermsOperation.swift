@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct ValidateTermsOperation: GRDBOperation {
+struct ValidateTermsOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = (Bool, any KeywordExtracting, Int, Double)
     let rejectStale: Bool

@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct FetchLintDismissalsOperation: GRDBReadOperation {
+struct FetchLintDismissalsOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = Never
 

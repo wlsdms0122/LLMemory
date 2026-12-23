@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct FetchClusterMemberRowsOperation: GRDBReadOperation {
+struct FetchClusterMemberRowsOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = [String]
     let ids: [String]
@@ -25,7 +25,7 @@ struct FetchClusterMemberRowsOperation: GRDBReadOperation {
         return try Row.fetchAll(
             db,
             sql: "SELECT id, title, summary FROM notes WHERE id IN (\(placeholders)) ORDER BY id",
-            arguments: StatementArguments(ids)
+            arguments: Arguments(ids)
         ).map { row in
             MetaRow(
                 id: row["id"],

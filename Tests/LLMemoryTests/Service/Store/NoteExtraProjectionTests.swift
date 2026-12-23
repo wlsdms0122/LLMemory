@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // A note may carry frontmatter fields llmemory has no opinion about. The file owns them;

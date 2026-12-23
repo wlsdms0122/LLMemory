@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import GRDB
 
 public struct TocEntry: Sendable {
     // MARK: - Property

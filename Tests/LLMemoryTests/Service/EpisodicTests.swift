@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // A note's lifecycle is recorded as events rather than inferred from its current row, so what happened

@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // Tags are the only classification a note has, so one tag means one way in.
 // A note that is otherwise connected but carries a single label is reachable

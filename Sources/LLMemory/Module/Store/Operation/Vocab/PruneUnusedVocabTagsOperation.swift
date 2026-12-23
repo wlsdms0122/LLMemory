@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct PruneUnusedVocabTagsOperation: GRDBOperation {
+struct PruneUnusedVocabTagsOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = Set<String>
     let protected: Set<String>

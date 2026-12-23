@@ -6,11 +6,11 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // Cluster substrate — surfaced, forget-exempt link and entity co-mention
 // edges.
-struct FetchClusterEdgesOperation: GRDBReadOperation {
+struct FetchClusterEdgesOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = Never
 

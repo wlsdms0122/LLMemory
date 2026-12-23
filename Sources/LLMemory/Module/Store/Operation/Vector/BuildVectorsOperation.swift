@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct BuildVectorsOperation: GRDBOperation {
+struct BuildVectorsOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = Int
     // The ceiling on the factorisation rank — the pass takes the lower of

@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // One FTS hit — a struct rather than a tuple so surfaces can encode it
 // without mirroring.

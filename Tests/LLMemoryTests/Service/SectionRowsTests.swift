@@ -7,7 +7,7 @@
 
 import Foundation
 import Testing
-import GRDB
+import SQLite
 @testable import LLMemory
 @Suite("SectionRows Tests")
 struct SectionRowsTests {

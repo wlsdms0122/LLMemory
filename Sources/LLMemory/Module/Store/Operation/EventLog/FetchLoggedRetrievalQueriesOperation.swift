@@ -6,11 +6,11 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // Replays the retention-window retrieval log — the offline-reranking input
 // for genome shadow runs.
-struct FetchLoggedRetrievalQueriesOperation: GRDBReadOperation {
+struct FetchLoggedRetrievalQueriesOperation: StoreReadOperation {
     struct LoggedQuery {
         // Which retrieval to re-run, carrying the inputs that belong to it
         // alone. Text and the session are common ground; tags and a limit

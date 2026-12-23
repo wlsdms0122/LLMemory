@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct SearchBM25NeighborRowsOperation: GRDBReadOperation {
+struct SearchBM25NeighborRowsOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = (String, String, Int)
     let matchExpr: String

@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import GRDB
 
 enum IndexError: Error, CustomStringConvertible {
     case rebuildAborted([String])

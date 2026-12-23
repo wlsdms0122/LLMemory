@@ -6,12 +6,12 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // One note's retrieval-facing header — the anchor row for neighbor scoring.
 // Where its body lives is the caller's to work out: the id it asked with is
 // the address, so answering it here would be the store deriving a location.
-struct FetchNoteAnchorOperation: GRDBReadOperation {
+struct FetchNoteAnchorOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = String
     let nid: String

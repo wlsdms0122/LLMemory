@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct BumpCandidateGenerationOperation: GRDBOperation {
+struct BumpCandidateGenerationOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = Never
 

@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import GRDB
 
 // note_retrieval_terms validation operations — the round-trip and IDF
 // gates that keep weak-model enrichment from polluting the index.

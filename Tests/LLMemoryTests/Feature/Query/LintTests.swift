@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // Lint is an observation layer, not an enforcement one. An error names a broken invariant; a warning

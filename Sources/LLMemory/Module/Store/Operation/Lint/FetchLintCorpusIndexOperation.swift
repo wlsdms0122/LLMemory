@@ -6,11 +6,11 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // Lint-domain operations — row access for the note inspector. What counts
 // as a defect is LintService's rule catalog; these only fetch.
-struct FetchLintCorpusIndexOperation: GRDBReadOperation {
+struct FetchLintCorpusIndexOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = (Int, Int)
     let oversizedWords: Int

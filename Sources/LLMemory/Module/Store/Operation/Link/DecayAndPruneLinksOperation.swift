@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct DecayAndPruneLinksOperation: GRDBOperation {
+struct DecayAndPruneLinksOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = (Double, Double)
     let factor: Double
@@ -24,18 +24,18 @@ struct DecayAndPruneLinksOperation: GRDBOperation {
     func execute(_ db: Database) throws -> (decayed: Int, pruned: Int) {
         let learned = LinkKind.rawValues { kind in kind.isLearned }
         let kindPlaceholders = Array(repeating: "?", count: learned.count).joined(separator: ",")
-        let kinds = learned as [DatabaseValueConvertible?]
+        let kinds = learned as [ValueConvertible?]
 
         try db.execute(
             sql: "UPDATE note_links SET weight = weight * ? WHERE kind IN (\(kindPlaceholders))",
-            arguments: StatementArguments([factor as DatabaseValueConvertible?] + kinds)
+            arguments: Arguments([factor as ValueConvertible?] + kinds)
         )
 
         let decayed = db.changesCount
 
         try db.execute(
             sql: "DELETE FROM note_links WHERE weight < ? AND kind IN (\(kindPlaceholders))",
-            arguments: StatementArguments([floor as DatabaseValueConvertible?] + kinds)
+            arguments: Arguments([floor as ValueConvertible?] + kinds)
         )
 
         let pruned = db.changesCount

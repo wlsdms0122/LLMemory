@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import GRDB
 
 // Semantic-layer review operations — vector/assoc disagreement flags and
 // the enrichment status observation.

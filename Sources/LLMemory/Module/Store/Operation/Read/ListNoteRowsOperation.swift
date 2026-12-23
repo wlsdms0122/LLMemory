@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct ListNoteRowsOperation: GRDBReadOperation {
+struct ListNoteRowsOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = NoteListFilter
     let filter: NoteListFilter
@@ -22,7 +22,7 @@ struct ListNoteRowsOperation: GRDBReadOperation {
     // MARK: - Public
     func execute(_ db: Database) throws -> [NoteListRow] {
         var clauses: [String] = []
-        var arguments: [DatabaseValueConvertible?] = []
+        var arguments: [ValueConvertible?] = []
 
         if let priority = filter.priority {
             clauses.append("n.priority = ?")
@@ -65,7 +65,7 @@ struct ListNoteRowsOperation: GRDBReadOperation {
 
         if let limit = filter.limit { sql += " LIMIT \(limit)" }
 
-        return try Row.fetchAll(db, sql: sql, arguments: StatementArguments(arguments))
+        return try Row.fetchAll(db, sql: sql, arguments: Arguments(arguments))
             .map { row in
                 NoteListRow(
                     id: row["id"],

@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct RefreshReferenceLinksOperation: GRDBOperation {
+struct RefreshReferenceLinksOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = (String, String, Int)
     let nid: String

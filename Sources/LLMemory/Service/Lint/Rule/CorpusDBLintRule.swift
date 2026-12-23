@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 protocol CorpusDBLintRule: LintRuleMeta {
     func check(_ db: Database, _ tuning: LintTuning) throws -> [LintFinding]

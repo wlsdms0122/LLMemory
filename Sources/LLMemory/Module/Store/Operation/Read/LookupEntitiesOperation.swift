@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct LookupEntitiesOperation: GRDBReadOperation {
+struct LookupEntitiesOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = (String?, Int)
     let name: String?
@@ -23,7 +23,7 @@ struct LookupEntitiesOperation: GRDBReadOperation {
     // MARK: - Public
     func execute(_ db: Database) throws -> [EntityHit] {
         let sql: String
-        let arguments: [DatabaseValueConvertible?]
+        let arguments: [ValueConvertible?]
 
         if let name {
             sql = """
@@ -41,7 +41,7 @@ struct LookupEntitiesOperation: GRDBReadOperation {
             arguments = [limit]
         }
 
-        return try Row.fetchAll(db, sql: sql, arguments: StatementArguments(arguments))
+        return try Row.fetchAll(db, sql: sql, arguments: Arguments(arguments))
             .map { row in
                 EntityHit(
                     entity: row["entity"],

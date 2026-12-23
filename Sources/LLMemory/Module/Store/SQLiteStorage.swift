@@ -1,25 +1,25 @@
 //
-//  GRDBStorage.swift
+//  SQLiteStorage.swift
 //  LLMemory
 //
 //  Created by JSilver on 8/8/26.
 //
 
 import Foundation
-import GRDB
+import SQLite
 import Storage
 
 // How this one database is put together and opened. No lock, no cache and no
 // announcement: a driver connects, migrates and opens transactions, and
 // whatever else a particular corpus needs around that belongs to the store
 // that holds it.
-public final class GRDBStorage: DBDriver, DBStorable, @unchecked Sendable {
+public final class SQLiteStorage: DBDriver, DBStorable, @unchecked Sendable {
     // MARK: - Property
     private let databaseURL: URL
-    private let migrations: [any GRDBMigration]
+    private let migrations: [any StoreMigration]
 
     private let stateLock = NSLock()
-    private var cached: DatabaseQueue?
+    private var cached: Connection?
 
     private var brainRootPath: String {
         databaseURL.deletingLastPathComponent()
@@ -28,13 +28,13 @@ public final class GRDBStorage: DBDriver, DBStorable, @unchecked Sendable {
     }
 
     // MARK: - Initializer
-    public init(databaseURL: URL, migrations: [any GRDBMigration]) {
+    public init(databaseURL: URL, migrations: [any StoreMigration]) {
         self.databaseURL = databaseURL
         self.migrations = migrations
     }
 
     // MARK: - Lifecycle
-    public func connect() throws -> any DatabaseWriter {
+    public func connect() throws -> Connection {
         stateLock.lock()
 
         defer { stateLock.unlock() }
@@ -47,18 +47,15 @@ public final class GRDBStorage: DBDriver, DBStorable, @unchecked Sendable {
             throw DBError.notInitialized(brainRootPath)
         }
 
-        let connection = try DatabaseQueue(
-            path: databaseURL.path,
-            configuration: Self.makeConfiguration()
-        )
-        let migrator = makeMigrator()
+        let connection = try Connection(path: databaseURL.path)
+        let migrator = SchemaMigrator(migrations)
 
         try connection.read { db in
-            if try migrator.hasBeenSuperseded(db) {
+            if try migrator.isSuperseded(db) {
                 throw DBError.superseded(brainRoot: brainRootPath)
             }
 
-            if try !migrator.hasCompletedMigrations(db) {
+            if try migrator.isPending(db) {
                 throw DBError.pendingMigrations(brainRoot: brainRootPath)
             }
         }
@@ -68,21 +65,17 @@ public final class GRDBStorage: DBDriver, DBStorable, @unchecked Sendable {
         return connection
     }
 
-    public func migrate(connection: any DatabaseWriter) throws {
-        try makeMigrator().migrate(connection)
-
-        // IF NOT EXISTS DDL never alters an existing table, so a diverged legacy
-        // shape survives the migration silently — surface it loudly here. The same
-        // check runs continuously as verify L0 (`index verify`).
-        let mismatches = try connection.read { db in
-            try SchemaShape(migrations: migrations).check(db)
-        }
-
-        if !mismatches.isEmpty {
-            throw DBError.schemaShapeMismatch(
-                brainRoot: brainRootPath,
-                mismatches: mismatches
-            )
+    // The shape is checked before the commit: DDL that says IF NOT EXISTS never alters a table that is already
+    // there, so a diverged brain would otherwise be recorded as migrated and pass every later gate.
+    public func migrate(connection: Connection) throws {
+        try connection.migrate { db in
+            try SchemaMigrator(migrations).migrate(db)
+            
+            let mismatches = try SchemaShape(migrations: migrations).check(db)
+            
+            guard mismatches.isEmpty else {
+                throw DBError.schemaShapeMismatch(brainRoot: brainRootPath, mismatches: mismatches)
+            }
         }
     }
 
@@ -135,7 +128,7 @@ public final class GRDBStorage: DBDriver, DBStorable, @unchecked Sendable {
 
         stateLock.lock()
 
-        let connection: DatabaseQueue
+        let connection: Connection
         let wasCached: Bool
 
         do {
@@ -143,10 +136,7 @@ public final class GRDBStorage: DBDriver, DBStorable, @unchecked Sendable {
                 connection = opened
                 wasCached = true
             } else {
-                connection = try DatabaseQueue(
-                    path: databaseURL.path,
-                    configuration: Self.makeConfiguration()
-                )
+                connection = try Connection(path: databaseURL.path)
                 wasCached = false
             }
 
@@ -177,35 +167,9 @@ public final class GRDBStorage: DBDriver, DBStorable, @unchecked Sendable {
         let connection = try connect()
 
         return readOnly
-            ? try await connection.read { db in try body(db) }
-            : try await connection.write { db in try body(db) }
+            ? try await connection.read(body)
+            : try await connection.write(body)
     }
-
 
     // MARK: - Private
-
-    private static func makeConfiguration() -> Configuration {
-        var configuration = Configuration()
-        configuration.busyMode = .timeout(10)
-        configuration.foreignKeysEnabled = true
-        configuration.prepareDatabase { db in
-            try db.execute(sql: "PRAGMA journal_mode = WAL")
-            try db.execute(sql: "PRAGMA synchronous = NORMAL")
-        }
-
-        return configuration
-    }
-
-    private func makeMigrator() -> DatabaseMigrator {
-        var migrator = DatabaseMigrator()
-
-        migrations.sorted { lhs, rhs in lhs.id < rhs.id }
-            .forEach { migration in
-                migrator.registerMigration("\(migration.id)") { db in
-                    try migration.migrate(db)
-                }
-            }
-
-        return migrator
-    }
 }

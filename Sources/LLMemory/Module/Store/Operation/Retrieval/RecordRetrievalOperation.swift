@@ -6,13 +6,13 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // Applies the derived record. Best-effort by contract: usage activation is
 // the one mandatory state transition (fail-loud); strengthening and rebirth
 // are advisory learning signals and the event is a trace — those stay
 // best-effort, surfaced through the returned degraded notes.
-struct RecordRetrievalOperation: GRDBOperation {
+struct RecordRetrievalOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = (RetrievalRecord, Double, Double)
     let record: RetrievalRecord

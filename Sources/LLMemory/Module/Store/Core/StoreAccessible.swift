@@ -1,12 +1,12 @@
 //
-//  GRDBStorable.swift
+//  StoreAccessible.swift
 //  LLMemory
 //
 //  Created by JSilver on 8/15/26.
 //
 
 import Foundation
-import GRDB
+import SQLite
 import Storage
 
 // A brain's store, as the services above it use one.
@@ -19,14 +19,14 @@ import Storage
 //
 // A write inside `run` takes the wide fence too. Nothing above has to know
 // that, which is the point of both living behind one contract.
-public protocol GRDBStorable: Sendable {
+public protocol StoreAccessible: Sendable {
     @discardableResult
-    func run<T: GRDBOperation>(_ operation: T) async throws -> T.Result
+    func run<T: StoreOperation>(_ operation: T) async throws -> T.Result
 
     func exclusive<T>(_ body: @Sendable () async throws -> T) async throws -> T
 }
 
-public extension GRDBStorable {
+public extension StoreAccessible {
     // A unit of work whose body is domain work rather than a query bundle: the
     // service orchestrates inside, calling operations on the transaction it was
     // handed. Throwing rolls the whole body back.
@@ -51,7 +51,7 @@ public extension GRDBStorable {
 // most work earns it. A body that only orchestrates other operations for one
 // caller does not — there is nothing to reuse, and a type per call site would
 // be a name that exists to be spelled once.
-public struct Perform<Result: Sendable>: GRDBOperation {
+public struct Perform<Result: Sendable>: StoreOperation {
     // MARK: - Property
     public typealias Parameter = @Sendable (Database) throws -> Result
 

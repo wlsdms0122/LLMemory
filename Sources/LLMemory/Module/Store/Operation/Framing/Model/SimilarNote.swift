@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import GRDB
 
 public struct SimilarNote: Sendable {
     // MARK: - Property

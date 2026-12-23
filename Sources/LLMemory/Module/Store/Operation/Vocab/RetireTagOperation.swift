@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct RetireTagOperation: GRDBOperation {
+struct RetireTagOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = (String, String)
     let tag: String

@@ -6,11 +6,11 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // Every catalogued id, in address order. What each id addresses is not asked
 // here — the caller owns that grammar.
-struct FetchAllNoteIdsOperation: GRDBReadOperation {
+struct FetchAllNoteIdsOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = Never
 

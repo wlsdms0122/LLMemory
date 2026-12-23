@@ -6,11 +6,11 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // The catalog row's text fields — what a search projection is built from
 // alongside the note's body.
-struct FetchNoteHeaderOperation: GRDBReadOperation {
+struct FetchNoteHeaderOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = String
     let noteId: String

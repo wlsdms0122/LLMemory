@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 protocol NoteDBLintRule: LintRuleMeta {
     func check(_ db: Database, _ brain: BrainContext, note: NoteLintInput) throws -> [LintFinding]

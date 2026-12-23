@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct DeriveActivityWindowsOperation: GRDBOperation {
+struct DeriveActivityWindowsOperation: StoreOperation {
     struct DeriveResult {
         // MARK: - Property
         var eventsConsumed = 0

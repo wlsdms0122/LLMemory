@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct FetchSimilarNotesOperation: GRDBReadOperation {
+struct FetchSimilarNotesOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = ([String], Int, Bool, SessionId?, Int, Double)
     let keywords: [String]
@@ -46,7 +46,7 @@ struct FetchSimilarNotesOperation: GRDBReadOperation {
                 FROM notes_fts f JOIN notes n ON n.id = f.id
                 WHERE notes_fts MATCH ?
                 """
-        var arguments: [DatabaseValueConvertible?] = [expression]
+        var arguments: [ValueConvertible?] = [expression]
 
         if !includeStale {
             sql += " AND \(Policy.fresh())"
@@ -63,7 +63,7 @@ struct FetchSimilarNotesOperation: GRDBReadOperation {
         sql += SearchRow.aggregationSQL
         arguments.append(TagPriorRerank.poolSize(limit: limit, needsRerank: !prior.isEmpty))
 
-        let rows = try Row.fetchAll(db, sql: sql, arguments: StatementArguments(arguments))
+        let rows = try Row.fetchAll(db, sql: sql, arguments: Arguments(arguments))
         let pool: [SimilarNote] = rows.map { row in
             let tagsCSV = row["tags"] as String? ?? ""
             let tags = tagsCSV.isEmpty ? [] : tagsCSV.split(separator: ",").map(String.init)

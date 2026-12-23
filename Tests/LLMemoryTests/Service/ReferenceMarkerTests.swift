@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // A reference edge is derived from an explicit marker in the body. Prose that happens to contain a

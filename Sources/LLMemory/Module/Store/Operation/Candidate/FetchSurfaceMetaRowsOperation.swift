@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct FetchSurfaceMetaRowsOperation: GRDBReadOperation {
+struct FetchSurfaceMetaRowsOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = Never
 

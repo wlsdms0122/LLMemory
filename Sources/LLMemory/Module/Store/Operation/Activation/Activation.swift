@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import GRDB
 
 enum Activation {
     enum UsedError: Error, CustomStringConvertible {

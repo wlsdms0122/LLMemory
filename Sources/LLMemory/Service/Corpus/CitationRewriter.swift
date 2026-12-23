@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // Re-addressing is renaming, and a rename that leaves the corpus pointing at
 // the old name is a rename that manufactures dangling references. There is no

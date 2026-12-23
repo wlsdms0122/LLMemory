@@ -11,7 +11,7 @@ import Foundation
 // assoc edges, vectors, provenance noise).
 public struct EnrichmentService: EnrichmentServiceable {
     // MARK: - Property
-    let storage: any GRDBStorable
+    let storage: any StoreAccessible
     let brain: BrainContext
 
     // The enrichment keys and defaults have one owner; this resolves them
@@ -19,7 +19,7 @@ public struct EnrichmentService: EnrichmentServiceable {
     private var enrichment: EnrichmentTuning { EnrichmentTuning(brain.config) }
 
     // MARK: - Initializer
-    init(storage: any GRDBStorable, brain: BrainContext) {
+    init(storage: any StoreAccessible, brain: BrainContext) {
         self.storage = storage
         self.brain = brain
     }

@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct FetchFragmentationRowsOperation: GRDBReadOperation {
+struct FetchFragmentationRowsOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = Never
 

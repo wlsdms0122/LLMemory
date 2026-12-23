@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // Judgement over a scope somebody else opened. It owns no storage: given a
 // read scope it runs the catalog, drops what a person has reviewed and kept,

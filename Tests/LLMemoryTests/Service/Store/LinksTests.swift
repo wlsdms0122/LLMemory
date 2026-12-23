@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // Edges come in two families. A learned edge is a statistic that strengthens and decays; a fact edge

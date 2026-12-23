@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // Everything a note's removal owes the catalog: whoever cited it is flagged
 // before the row that anchors them goes, and every table keyed to the id goes
@@ -18,7 +18,7 @@ import GRDB
 // keep — and hiding it behind the word Operation is worse than leaving it in
 // the open. Callers trash the file, where they can also see what compensates
 // them if the commit does not land.
-struct RemoveNoteRowsOperation: GRDBOperation {
+struct RemoveNoteRowsOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = (String, String, Int)
     let nid: String

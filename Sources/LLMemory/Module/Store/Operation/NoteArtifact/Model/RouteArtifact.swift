@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import GRDB
 
 public struct RouteArtifact: Encodable, Equatable, Sendable {
     enum CodingKeys: String, CodingKey {

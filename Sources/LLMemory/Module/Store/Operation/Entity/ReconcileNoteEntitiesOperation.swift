@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct ReconcileNoteEntitiesOperation: GRDBOperation {
+struct ReconcileNoteEntitiesOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = ([String], String, Int)
     let entities: [String]
@@ -38,7 +38,7 @@ struct ReconcileNoteEntitiesOperation: GRDBOperation {
 
         try db.execute(
             sql: "DELETE FROM entity_index WHERE note_id = ? AND entity NOT IN (\(placeholders))",
-            arguments: StatementArguments([noteId] + want)
+            arguments: Arguments([noteId] + want)
         )
 
         for entity in want {

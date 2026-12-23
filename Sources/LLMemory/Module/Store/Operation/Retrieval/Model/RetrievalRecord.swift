@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import GRDB
 
 // The retrieval side effects, derived as data on the read path — usage
 // activation, co-occurrence pairs, rebirth ranking and the retrieval event

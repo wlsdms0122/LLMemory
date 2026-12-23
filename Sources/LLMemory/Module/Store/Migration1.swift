@@ -6,12 +6,12 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // v1 baseline — the full schema as of packaging llmemory as an official package.
 // The DDL keeps IF NOT EXISTS so migrating a pre-migrator brain (tables already
 // present, no migration record) is a safe no-op that only records the migration.
-public struct Migration1: GRDBMigration {
+public struct Migration1: StoreMigration {
     // MARK: - Property
     public var id: Int { 1 }
     public var description: String? { "v1 baseline schema" }

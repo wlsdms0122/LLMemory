@@ -16,14 +16,14 @@ import Foundation
 // module, where the callers that need them already are.
 public struct GenomeService: GenomeServiceable {
     // MARK: - Property
-    let storage: any GRDBStorable
+    let storage: any StoreAccessible
     let brain: BrainContext
     let keywords: any KeywordExtracting
     let entities: any EntityHinting
 
     // MARK: - Initializer
     init(
-        storage: any GRDBStorable,
+        storage: any StoreAccessible,
         brain: BrainContext,
         keywords: any KeywordExtracting,
         entities: any EntityHinting

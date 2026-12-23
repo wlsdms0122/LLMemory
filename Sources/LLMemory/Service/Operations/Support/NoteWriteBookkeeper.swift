@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // The bookkeeping that follows a write — the lifecycle event that says what
 // happened, and the links a new note starts life with. Separated from the

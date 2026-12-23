@@ -6,12 +6,12 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // What the brain records as holding a copy some release planted. `update` needs
 // it to see the ids a release has *stopped* shipping — walking the shipped list
 // alone can only ever find what is still shipped.
-struct FetchSeededNoteIdsOperation: GRDBReadOperation {
+struct FetchSeededNoteIdsOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = Never
     // MARK: - Initializer

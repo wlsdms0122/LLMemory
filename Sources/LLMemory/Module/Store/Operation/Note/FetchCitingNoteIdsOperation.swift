@@ -6,10 +6,10 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // Who cites this id — whether or not the citation currently resolves.
-struct FetchCitingNoteIdsOperation: GRDBReadOperation {
+struct FetchCitingNoteIdsOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = String
     let marker: String

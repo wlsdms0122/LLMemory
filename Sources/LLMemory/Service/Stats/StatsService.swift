@@ -11,10 +11,10 @@ import Foundation
 // traces.
 public struct StatsService: StatsServiceable {
     // MARK: - Property
-    let storage: any GRDBStorable
+    let storage: any StoreAccessible
 
     // MARK: - Initializer
-    init(storage: any GRDBStorable) {
+    init(storage: any StoreAccessible) {
         self.storage = storage
     }
 

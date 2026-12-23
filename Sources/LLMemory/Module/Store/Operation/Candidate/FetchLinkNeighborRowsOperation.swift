@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct FetchLinkNeighborRowsOperation: GRDBReadOperation {
+struct FetchLinkNeighborRowsOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = (String, Double)
     let nid: String

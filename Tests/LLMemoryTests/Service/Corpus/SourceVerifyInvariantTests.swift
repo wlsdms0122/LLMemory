@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 @Suite("SourceVerifyInvariant Tests", .serialized)
@@ -48,7 +48,7 @@ struct SourceVerifyInvariantTests {
         return path
     }
     
-    private static func sourceRow(_ queue: any DatabaseWriter, _ id: String) throws -> (hash: String, stale: Int)? {
+    private static func sourceRow(_ queue: Connection, _ id: String) throws -> (hash: String, stale: Int)? {
         try queue.read { db in
             guard let row = try Row.fetchOne(db,
                 sql: "SELECT source_hash, source_stale FROM note_source WHERE note_id = ?",

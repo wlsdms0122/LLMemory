@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import GRDB
 
 // Read-surface DTOs and the catalog/list/entity/history operations.
 // Models are flat top-level types; a domain prefix disambiguates where the

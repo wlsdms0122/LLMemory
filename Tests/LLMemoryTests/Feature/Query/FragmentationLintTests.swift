@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // Splitting knowledge only helps if the pieces stay reachable. These rules watch for the two ways it

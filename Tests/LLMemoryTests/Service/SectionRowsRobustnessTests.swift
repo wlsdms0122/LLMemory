@@ -7,7 +7,7 @@
 
 import Foundation
 import Testing
-import GRDB
+import SQLite
 @testable import LLMemory
 @Suite("SectionRowsRobustness Tests", .serialized)
 struct SectionRowsRobustnessTests {

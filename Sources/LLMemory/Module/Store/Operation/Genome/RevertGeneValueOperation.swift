@@ -6,12 +6,12 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // Drops this brain's value for a gene so it answers as wild-type again,
 // recording what it was. The counterpart of ApplyGeneValueOperation and
 // scoped the same way — the revert belongs to the caller's unit of work.
-struct RevertGeneValueOperation: GRDBOperation {
+struct RevertGeneValueOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = (String, String, Int, Double?)
     let geneId: String

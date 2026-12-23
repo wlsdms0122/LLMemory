@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct ReindexNoteFileOperation: GRDBOperation {
+struct ReindexNoteFileOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = (String, URL)
     // The address the file was resolved to — the caller has already refused

@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // Whether an id names a note, counting the ones this batch is about to create.
 // A batch is one transaction, so an op may refer to a note an earlier op in the

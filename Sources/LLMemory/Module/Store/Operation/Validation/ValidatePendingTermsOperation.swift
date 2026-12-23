@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct ValidatePendingTermsOperation: GRDBOperation {
+struct ValidatePendingTermsOperation: StoreOperation {
     private enum RejectReason: String {
         case roundtripFail = "roundtrip_fail"
         case idfCommon = "idf_common"
@@ -49,7 +49,7 @@ struct ValidatePendingTermsOperation: GRDBOperation {
         var sql = """
             SELECT note_id, kind, term FROM note_retrieval_terms WHERE status = 'pending'
             """
-        var arguments: [DatabaseValueConvertible] = []
+        var arguments: [ValueConvertible] = []
 
         if let noteIds, !noteIds.isEmpty {
             let placeholders = Array(repeating: "?", count: noteIds.count).joined(separator: ",")
@@ -57,7 +57,7 @@ struct ValidatePendingTermsOperation: GRDBOperation {
             arguments.append(contentsOf: noteIds)
         }
 
-        let rows = try Row.fetchAll(db, sql: sql, arguments: StatementArguments(arguments))
+        let rows = try Row.fetchAll(db, sql: sql, arguments: Arguments(arguments))
 
         guard !rows.isEmpty else { return TermValidationPass() }
 

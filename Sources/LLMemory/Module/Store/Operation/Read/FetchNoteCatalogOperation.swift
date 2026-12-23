@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct FetchNoteCatalogOperation: GRDBReadOperation {
+struct FetchNoteCatalogOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = [String]
     let ids: [String]
@@ -29,7 +29,7 @@ struct FetchNoteCatalogOperation: GRDBReadOperation {
                    COALESCE(u.created_at, 0) AS created_at, n.edited_at
             FROM notes n LEFT JOIN note_usage u ON u.note_id = n.id
             WHERE n.id IN (\(placeholders))
-            """, arguments: StatementArguments(ids))
+            """, arguments: Arguments(ids))
         var catalog: [String: CatalogNote] = [:]
 
         for row in rows {

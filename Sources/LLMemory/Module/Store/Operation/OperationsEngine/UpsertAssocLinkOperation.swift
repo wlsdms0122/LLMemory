@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct UpsertAssocLinkOperation: GRDBOperation {
+struct UpsertAssocLinkOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = (String, String, Double, Int, String?)
     let src: String

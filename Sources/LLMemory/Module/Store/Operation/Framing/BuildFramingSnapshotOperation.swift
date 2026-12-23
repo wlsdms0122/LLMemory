@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // The associative snapshot for a piece of text — similar notes, their tag
 // neighbourhood, link and vector expansions, entity hits — assembled from
@@ -22,7 +22,7 @@ import GRDB
 // under one swapped gene value — is the caller that makes this matter: it now
 // says which numbers it replayed with instead of handing down a brain that
 // answers differently than the one the baseline used.
-struct BuildFramingSnapshotOperation: GRDBReadOperation {
+struct BuildFramingSnapshotOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = (String, LinkKind?, SessionId?, any KeywordExtracting, any EntityHinting, Int, Int, Double, Double, Int, Double)
     let text: String

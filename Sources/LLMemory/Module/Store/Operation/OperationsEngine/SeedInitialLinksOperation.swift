@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct SeedInitialLinksOperation: GRDBOperation {
+struct SeedInitialLinksOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = (String, [String])
     let nid: String
@@ -25,7 +25,7 @@ struct SeedInitialLinksOperation: GRDBOperation {
         if tags.isEmpty { return }
 
         let placeholders = Array(repeating: "?", count: tags.count).joined(separator: ",")
-        var arguments: [DatabaseValueConvertible] = []
+        var arguments: [ValueConvertible] = []
         arguments.append(contentsOf: tags)
         arguments.append(nid)
 
@@ -37,7 +37,7 @@ struct SeedInitialLinksOperation: GRDBOperation {
             GROUP BY n.id
             ORDER BY shared DESC, n.id ASC
             LIMIT 5
-            """, arguments: StatementArguments(arguments))
+            """, arguments: Arguments(arguments))
 
         if rows.isEmpty { return }
 

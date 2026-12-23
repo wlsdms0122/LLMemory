@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import GRDB
 
 struct MetaRow {
     // MARK: - Property

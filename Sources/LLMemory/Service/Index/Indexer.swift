@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // Index reconciliation mechanics — scanning cortex/, parsing notes and
 // reconciling the projection into the database.
@@ -88,7 +88,7 @@ public struct Indexer: Sendable {
     // Scanning and parsing stay outside the transaction — only the reconcile
     // holds the lock.
     func buildLocked(
-        _ queue: any DatabaseWriter,
+        _ queue: Connection,
         _ brain: BrainContext,
         rebuild: Bool = false
     ) throws -> BuildResult {
@@ -153,7 +153,7 @@ public struct Indexer: Sendable {
     }
 
     func check(
-        _ queue: any DatabaseReader,
+        _ queue: Connection,
         _ brain: BrainContext,
         level: IntegrityLevel = .l1
     ) throws -> (ok: Bool, msgs: [String]) {
@@ -194,7 +194,7 @@ public struct Indexer: Sendable {
                 continue
             }
 
-            let attempt = try db.attempt {
+            let attempt = try db.savepoint {
                 let noteId = try ReindexNoteFileOperation(
                     noteId: try brain.requireNoteId(of: path),
                     path: path
@@ -282,7 +282,7 @@ public struct Indexer: Sendable {
         // failed note. The operation claims no atomicity; the caller that
         // swallows the failure is the one that has to ask for one.
         for note in pending {
-            if case .failure(let error) = try db.attempt({ try reconcileOne(note) }) {
+            if case .failure(let error) = try db.savepoint({ try reconcileOne(note) }) {
                 errors.append("\(note.rel): \(error)")
             }
         }
@@ -323,7 +323,7 @@ public struct Indexer: Sendable {
 
     // MARK: - Private
     func check(
-        _ queue: any DatabaseReader,
+        _ queue: Connection,
         _ brain: BrainContext,
         rawLevel level: Int
     ) throws -> (ok: Bool, msgs: [String]) {

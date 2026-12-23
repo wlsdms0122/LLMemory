@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct FetchTemplateDependentNoteIdsOperation: GRDBReadOperation {
+struct FetchTemplateDependentNoteIdsOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = [String]
     let templateIds: [String]
@@ -27,7 +27,7 @@ struct FetchTemplateDependentNoteIdsOperation: GRDBReadOperation {
         return try String.fetchAll(
             db,
             sql: "SELECT id FROM notes WHERE template IN (\(placeholders))",
-            arguments: StatementArguments(templateIds)
+            arguments: Arguments(templateIds)
         )
     }
 

@@ -6,12 +6,12 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // notes-row operations — the core catalog row, its FTS projection,
 // reference links, and lifecycle provenance. File-level note reading stays
 // in NoteFile.
-struct UpsertNoteOperation: GRDBOperation {
+struct UpsertNoteOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = (String, URL, FrontmatterDocument, String, String?, Int)
     // The address the file was resolved to. It arrives resolved: a file's

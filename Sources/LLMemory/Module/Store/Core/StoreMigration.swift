@@ -1,20 +1,20 @@
 //
-//  GRDBMigration.swift
+//  StoreMigration.swift
 //  LLMemory
 //
 //  Created by JSilver on 8/8/26.
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-public protocol GRDBMigration: Sendable {
+public protocol StoreMigration: Sendable {
     var id: Int { get }
     var description: String? { get }
 
     func migrate(_ db: Database) throws
 }
 
-public extension GRDBMigration {
+public extension StoreMigration {
     var description: String? { nil }
 }

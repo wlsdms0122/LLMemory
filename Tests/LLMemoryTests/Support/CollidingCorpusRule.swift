@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // A deliberately broken corpus rule: two findings that claim the same identity. Used to check that

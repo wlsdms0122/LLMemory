@@ -6,14 +6,14 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // Note-domain service — body reads (whole, sections, budget, toc, frame),
 // enumeration, history, and structure. Body reads
 // derive a retrieval record; RetrievalService applies it.
 public struct NotesService: NotesServiceable {
     // MARK: - Property
-    let storage: any GRDBStorable
+    let storage: any StoreAccessible
     let brain: BrainContext
     let retrieval: any RetrievalServiceable
 
@@ -24,7 +24,7 @@ public struct NotesService: NotesServiceable {
     private let template = Template()
 
     // MARK: - Initializer
-    init(storage: any GRDBStorable, brain: BrainContext, retrieval: any RetrievalServiceable) {
+    init(storage: any StoreAccessible, brain: BrainContext, retrieval: any RetrievalServiceable) {
         self.storage = storage
         self.brain = brain
         self.retrieval = retrieval

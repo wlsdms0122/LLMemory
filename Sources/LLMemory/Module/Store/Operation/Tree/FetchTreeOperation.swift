@@ -6,13 +6,13 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // The hierarchy is not stored — it is read off the ids, one level at a time.
 // Grouping happens here rather than in SQL because the shape (split on dots,
 // take the next label) is the id syntax itself, and the id syntax is Swift's
 // to know; a corpus this size makes the choice free.
-struct FetchTreeOperation: GRDBReadOperation {
+struct FetchTreeOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = String?
     let prefix: String?

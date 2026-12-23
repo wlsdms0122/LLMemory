@@ -6,13 +6,13 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // Derives the recent-retrieval tag prior for a session — the frequency
 // distribution of tags among recently surfaced notes. Contextual reinstatement
 // runs over every tag a note carries, not one privileged category: a note lives
 // in as many contexts as it has tags, and the session decides which one is warm.
-struct ComputeTagPriorOperation: GRDBReadOperation {
+struct ComputeTagPriorOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = (SessionId, Int, Int)
     let sessionId: SessionId
@@ -64,7 +64,7 @@ struct ComputeTagPriorOperation: GRDBReadOperation {
         let tagRows = try Row.fetchAll(
             db,
             sql: "SELECT note_id, tag FROM tags WHERE note_id IN (\(placeholders))",
-            arguments: StatementArguments(unique)
+            arguments: Arguments(unique)
         )
         var tagsById: [String: [String]] = [:]
 

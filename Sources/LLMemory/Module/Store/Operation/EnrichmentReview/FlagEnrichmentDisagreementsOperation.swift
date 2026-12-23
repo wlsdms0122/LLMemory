@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct FlagEnrichmentDisagreementsOperation: GRDBOperation {
+struct FlagEnrichmentDisagreementsOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = (Int, Double)
     let now: Int

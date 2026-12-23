@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct FetchDeliberateNeighborsOperation: GRDBReadOperation {
+struct FetchDeliberateNeighborsOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = String
     let noteId: String
@@ -23,13 +23,13 @@ struct FetchDeliberateNeighborsOperation: GRDBReadOperation {
         let deliberate = LinkKind.rawValues { kind in kind.blocksDelete }
         let kindPlaceholders = Array(repeating: "?", count: deliberate.count)
             .joined(separator: ",")
-        let arguments: [DatabaseValueConvertible?] = [noteId, noteId, noteId]
-            + (deliberate as [DatabaseValueConvertible?])
+        let arguments: [ValueConvertible?] = [noteId, noteId, noteId]
+            + (deliberate as [ValueConvertible?])
 
         return try String.fetchAll(db, sql: """
             SELECT CASE WHEN src = ? THEN dst ELSE src END AS other FROM note_links
             WHERE (src = ? OR dst = ?) AND kind IN (\(kindPlaceholders))
-            """, arguments: StatementArguments(arguments))
+            """, arguments: Arguments(arguments))
     }
 
     // MARK: - Private

@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // One op. A handler declares the fields it accepts, refuses a payload it
 // cannot honour, and performs the change inside a scope the engine opened.

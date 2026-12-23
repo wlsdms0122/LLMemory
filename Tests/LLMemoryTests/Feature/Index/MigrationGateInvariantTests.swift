@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 @Suite("MigrationGateInvariant Tests", .serialized)
@@ -73,7 +73,7 @@ struct MigrationGateInvariantTests {
     func connectRefusesPendingMigrations() throws {
         // Given — a brain whose migration ledger predates every registered migration.
         try home.write { database in
-            try database.execute(sql: "DELETE FROM grdb_migrations")
+            try database.execute(sql: "PRAGMA user_version = 0")
         }
 
         dropConnection()
@@ -87,8 +87,7 @@ struct MigrationGateInvariantTests {
         // Given — a migration record this binary has never heard of.
         try home.write { database in
             try database.execute(
-                sql: "INSERT INTO grdb_migrations (identifier) VALUES (?)",
-                arguments: ["999"]
+                sql: "PRAGMA user_version = 999"
             )
         }
 

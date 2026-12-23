@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct RestoreArtifactsAfterRebuildOperation: GRDBOperation {
+struct RestoreArtifactsAfterRebuildOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = Never
 

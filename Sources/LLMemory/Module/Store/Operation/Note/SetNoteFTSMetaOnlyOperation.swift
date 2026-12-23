@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct SetNoteFTSMetaOnlyOperation: GRDBOperation {
+struct SetNoteFTSMetaOnlyOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = (String, String, String?)
     let nid: String

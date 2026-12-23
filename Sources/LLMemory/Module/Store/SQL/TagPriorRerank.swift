@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // Reordering a result pool by what the session has been reading lately. The
 // three steps belong together because each is meaningless without the others:

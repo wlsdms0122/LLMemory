@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct SyncNoteEnrichOperation: GRDBOperation {
+struct SyncNoteEnrichOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = String
     let noteId: String

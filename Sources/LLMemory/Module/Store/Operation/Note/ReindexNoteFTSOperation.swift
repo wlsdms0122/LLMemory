@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct ReindexNoteFTSOperation: GRDBOperation {
+struct ReindexNoteFTSOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = (String, String, String?, String)
     let noteId: String

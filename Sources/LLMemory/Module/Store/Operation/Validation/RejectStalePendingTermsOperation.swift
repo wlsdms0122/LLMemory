@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct RejectStalePendingTermsOperation: GRDBOperation {
+struct RejectStalePendingTermsOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = Int
     let maxAgeSec: Int

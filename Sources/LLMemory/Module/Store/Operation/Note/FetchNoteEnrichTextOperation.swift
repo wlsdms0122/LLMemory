@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct FetchNoteEnrichTextOperation: GRDBReadOperation {
+struct FetchNoteEnrichTextOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = String
     let noteId: String

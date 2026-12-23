@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 public struct NoteArtifactPolicy: Sendable {
     enum Disposition {
@@ -103,11 +103,11 @@ public struct NoteArtifactPolicy: Sendable {
         
         try db.execute(
             sql: "UPDATE OR IGNORE note_links SET src = ? WHERE src = ? AND \(notReconstructable)",
-            arguments: StatementArguments([to, from] + kinds)
+            arguments: Arguments([to, from] + kinds)
         )
         try db.execute(
             sql: "UPDATE OR IGNORE note_links SET dst = ? WHERE dst = ? AND \(notReconstructable)",
-            arguments: StatementArguments([to, from] + kinds)
+            arguments: Arguments([to, from] + kinds)
         )
     }
 

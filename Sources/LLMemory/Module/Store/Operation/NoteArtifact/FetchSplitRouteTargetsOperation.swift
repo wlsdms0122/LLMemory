@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct FetchSplitRouteTargetsOperation: GRDBReadOperation {
+struct FetchSplitRouteTargetsOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = String
     let noteId: String
@@ -29,7 +29,7 @@ struct FetchSplitRouteTargetsOperation: GRDBReadOperation {
                 SELECT kind, CASE WHEN src = ? THEN dst ELSE src END AS neighbor
                 FROM note_links
                 WHERE (src = ? OR dst = ?) AND kind IN (\(placeholders))
-                """, arguments: StatementArguments([noteId, noteId, noteId] + kinds))
+                """, arguments: Arguments([noteId, noteId, noteId] + kinds))
             
             for row in rows {
                 artifacts.append(

@@ -6,11 +6,11 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // Genome-domain operations — the DB vocabulary for the epigenome
 // (per-brain gene values) and its provenance ledger.
-struct FetchGenomeValuesOperation: GRDBReadOperation {
+struct FetchGenomeValuesOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = Never
 
@@ -19,8 +19,8 @@ struct FetchGenomeValuesOperation: GRDBReadOperation {
 
     // MARK: - Public
     func execute(_ db: Database) throws -> [String: Double] {
-        try GenomeRecord.fetchAll(db)
-            .reduce(into: [:]) { values, record in values[record.geneId] = record.value }
+        try Row.fetchAll(db, sql: "SELECT gene_id, value FROM genome")
+            .reduce(into: [:]) { values, row in values[row["gene_id"]] = row["value"] as Double }
     }
 
     // MARK: - Private

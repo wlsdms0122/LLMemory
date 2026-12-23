@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // The well-behaved counterpart to CollidingCorpusRule — two findings with distinct identities, so the

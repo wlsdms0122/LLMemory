@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct UpsertPendingTermOperation: GRDBOperation {
+struct UpsertPendingTermOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = (String, String, String, String?, Int)
     let noteId: String

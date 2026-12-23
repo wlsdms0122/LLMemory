@@ -6,12 +6,12 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // Everything at or under one address. The prefix itself counts — `a.b` is a
 // note as well as the parent of `a.b.c`, and asking about a branch means asking
 // about all of it.
-struct PrefixStatsOperation: GRDBReadOperation {
+struct PrefixStatsOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = String
     let prefix: String

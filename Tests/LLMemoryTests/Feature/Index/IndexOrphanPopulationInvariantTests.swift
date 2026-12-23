@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // An orphan is a note whose file is gone. A file that merely failed to parse is still there, and

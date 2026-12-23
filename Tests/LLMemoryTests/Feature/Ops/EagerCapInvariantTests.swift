@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // Eager notes load on every boot, so their number is capped. The cap has to hold whichever door a

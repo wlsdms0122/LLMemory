@@ -6,13 +6,13 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // Read-only union check for mark_used validation — a note counts as
 // surfaced when it appears in a derived hit *or* in a retrieval event not
 // yet succeeded into hits, so validation never needs to write. Set-valued:
 // the batch is judged with one hits query and one event scan.
-struct NotesSurfacedRecentlyOperation: GRDBReadOperation {
+struct NotesSurfacedRecentlyOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = ([String], Int, SessionId?)
     // Keeps each IN (...) under SQLite's bind-variable ceiling — batch size
@@ -48,13 +48,13 @@ struct NotesSurfacedRecentlyOperation: GRDBReadOperation {
                     SELECT DISTINCT h.note_id FROM retrieval_hits h
                     JOIN activity_windows w ON w.id = h.window_id
                     WHERE h.note_id IN (\(placeholders)) AND h.surfaced_at >= ? AND w.label = ?
-                    """, arguments: StatementArguments(
-                        chunk + [cutoff, label.rawValue] as [DatabaseValueConvertible])))
+                    """, arguments: Arguments(
+                        chunk + [cutoff, label.rawValue] as [ValueConvertible])))
             } else {
                 surfaced.formUnion(try String.fetchAll(db, sql: """
                     SELECT DISTINCT note_id FROM retrieval_hits
                     WHERE note_id IN (\(placeholders)) AND surfaced_at >= ?
-                    """, arguments: StatementArguments(chunk + [cutoff] as [DatabaseValueConvertible])))
+                    """, arguments: Arguments(chunk + [cutoff] as [ValueConvertible])))
             }
         }
 

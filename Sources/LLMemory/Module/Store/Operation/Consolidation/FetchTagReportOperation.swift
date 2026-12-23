@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct FetchTagReportOperation: GRDBReadOperation {
+struct FetchTagReportOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = (Int, Int)
     let lowFreq: Int

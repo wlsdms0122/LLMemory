@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // Fixture adapter over the production entry — the payload is serialized to the
@@ -16,7 +16,7 @@ import GRDB
 // store's exclusive scope is what the CLI suite covers.
 extension OperationsEngine {
     static func apply(
-        _ storage: GRDBStorage,
+        _ storage: SQLiteStorage,
         _ brain: BrainContext,
         _ payload: [String: Any],
         sessionId: SessionId? = nil
@@ -60,7 +60,7 @@ extension OperationsEngine {
     }
 
     static func dryRun(
-        _ storage: GRDBStorage,
+        _ storage: SQLiteStorage,
         _ brain: BrainContext,
         _ payload: [String: Any]
     ) -> OperationsDryRunResult {

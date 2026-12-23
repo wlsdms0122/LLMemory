@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // A state root a test can write notes into. Ops always land in whichever home is currently bound, so
@@ -26,12 +26,12 @@ extension BrainHome {
     // probes that want a connection rather than a transaction.
     var store: BrainStore { session.store }
 
-    var storage: GRDBStorage { session.store.driver }
+    var storage: SQLiteStorage { session.store.driver }
 
     // What the services take alongside the store — this home's brain.
     var brain: BrainContext { session.context }
 
-    func database() throws -> any DatabaseWriter {
+    func database() throws -> Connection {
         try storage.connect()
     }
 

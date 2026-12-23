@@ -7,7 +7,7 @@
 
 import Foundation
 import Testing
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // A hit says which section matched, so the caller can read that part instead of the whole note. The

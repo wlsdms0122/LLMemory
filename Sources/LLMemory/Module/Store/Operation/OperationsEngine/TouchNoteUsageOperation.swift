@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct TouchNoteUsageOperation: GRDBOperation {
+struct TouchNoteUsageOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = (String, Int)
     let noteId: String

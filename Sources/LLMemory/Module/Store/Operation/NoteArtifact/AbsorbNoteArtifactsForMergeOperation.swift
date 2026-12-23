@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct AbsorbNoteArtifactsForMergeOperation: GRDBOperation {
+struct AbsorbNoteArtifactsForMergeOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = (String, String)
     let from: String

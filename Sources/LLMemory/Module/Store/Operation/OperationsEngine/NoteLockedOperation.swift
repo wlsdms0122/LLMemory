@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct NoteLockedOperation: GRDBReadOperation {
+struct NoteLockedOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = String
     let nid: String

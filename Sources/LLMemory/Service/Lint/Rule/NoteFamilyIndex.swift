@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // Reads fragment families out of the corpus. Family membership is decided by
 // the connected components of the `sibling` edges first — those are a fact the

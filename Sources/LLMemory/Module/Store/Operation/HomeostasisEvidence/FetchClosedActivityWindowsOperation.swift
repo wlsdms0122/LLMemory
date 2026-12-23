@@ -6,11 +6,11 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // Evidence probes for the homeostatic tick — closed activity windows past
 // the watermark and the expand-landing outcomes inside one window.
-struct FetchClosedActivityWindowsOperation: GRDBReadOperation {
+struct FetchClosedActivityWindowsOperation: StoreReadOperation {
     struct Window {
         // MARK: - Property
         let id: Int

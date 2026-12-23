@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // What "this note carries this tag" means in SQL, decided once. Aliases exist
 // so a caller may spell a tag either way while only the canonical spelling is

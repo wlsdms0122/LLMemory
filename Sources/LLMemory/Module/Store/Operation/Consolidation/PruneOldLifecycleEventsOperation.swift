@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct PruneOldLifecycleEventsOperation: GRDBOperation {
+struct PruneOldLifecycleEventsOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = (Int, Int)
     let now: Int

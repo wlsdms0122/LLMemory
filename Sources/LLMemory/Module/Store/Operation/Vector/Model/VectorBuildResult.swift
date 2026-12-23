@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import GRDB
 
 // note_vectors operations — building the PPMI+SVD projection from the
 // link graph and expanding by cosine neighborhood. The numerics live in

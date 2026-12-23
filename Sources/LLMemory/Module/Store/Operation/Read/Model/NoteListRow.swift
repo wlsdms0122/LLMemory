@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import GRDB
 
 public struct NoteListRow: Encodable, Sendable {
     enum CodingKeys: String, CodingKey {

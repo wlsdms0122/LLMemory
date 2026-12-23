@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct ReparentNoteArtifactsOperation: GRDBOperation {
+struct ReparentNoteArtifactsOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = (String, String)
     let from: String

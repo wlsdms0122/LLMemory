@@ -6,11 +6,11 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // Row access for the restructuring detector. What counts as a candidate is
 // CandidateDetector's to decide; this only fetches, returning neutral rows.
-struct FetchSplitShapeRowsOperation: GRDBReadOperation {
+struct FetchSplitShapeRowsOperation: StoreReadOperation {
     struct SplitShape {
         // MARK: - Property
         let id: String

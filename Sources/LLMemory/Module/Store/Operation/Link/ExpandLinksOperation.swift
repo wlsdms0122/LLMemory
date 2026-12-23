@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct ExpandLinksOperation: GRDBReadOperation {
+struct ExpandLinksOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = ([String], Int, Int, LinkKind?, Double, Double)
     let noteIds: [String]
@@ -58,10 +58,10 @@ struct ExpandLinksOperation: GRDBReadOperation {
                   AND l.weight >= ?
                   AND \(Policy.surface())
                 """
-            var arguments: [DatabaseValueConvertible?] = []
-            arguments.append(contentsOf: frontierIds as [DatabaseValueConvertible?])
-            arguments.append(contentsOf: frontierIds as [DatabaseValueConvertible?])
-            arguments.append(contentsOf: frontierIds as [DatabaseValueConvertible?])
+            var arguments: [ValueConvertible?] = []
+            arguments.append(contentsOf: frontierIds as [ValueConvertible?])
+            arguments.append(contentsOf: frontierIds as [ValueConvertible?])
+            arguments.append(contentsOf: frontierIds as [ValueConvertible?])
             arguments.append(minWeight)
 
             if let kind {
@@ -69,7 +69,7 @@ struct ExpandLinksOperation: GRDBReadOperation {
                 arguments.append(kind.rawValue)
             }
 
-            let rows = try Row.fetchAll(db, sql: sql, arguments: StatementArguments(arguments))
+            let rows = try Row.fetchAll(db, sql: sql, arguments: Arguments(arguments))
             var newFrontier = Set<String>()
 
             for row in rows {

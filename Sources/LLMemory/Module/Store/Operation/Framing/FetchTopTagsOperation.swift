@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct FetchTopTagsOperation: GRDBReadOperation {
+struct FetchTopTagsOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = Int
     let limit: Int

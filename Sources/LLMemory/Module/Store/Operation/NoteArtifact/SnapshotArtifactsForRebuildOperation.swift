@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct SnapshotArtifactsForRebuildOperation: GRDBOperation {
+struct SnapshotArtifactsForRebuildOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = Never
 
@@ -30,7 +30,7 @@ struct SnapshotArtifactsForRebuildOperation: GRDBOperation {
             try db.execute(sql: "DROP TABLE IF EXISTS \(artifactPolicy.stage("note_links_authored"))")
             try db.execute(
                 sql: "CREATE TEMP TABLE \(artifactPolicy.stage("note_links_authored")) AS SELECT * FROM note_links WHERE \(notReconstructable)",
-                arguments: StatementArguments(kinds)
+                arguments: Arguments(kinds)
             )
         }
         

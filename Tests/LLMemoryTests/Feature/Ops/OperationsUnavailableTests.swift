@@ -24,7 +24,7 @@ struct OperationsUnavailableTests {
     func connectFailureNormalizesToUnavailable() async throws {
         // Given
         let home = "/nonexistent-\(UUID().uuidString)"
-        let storage = GRDBStorage(
+        let storage = SQLiteStorage(
             databaseURL: URL(fileURLWithPath: "\(home)/data/memory.db"),
             migrations: []
         )

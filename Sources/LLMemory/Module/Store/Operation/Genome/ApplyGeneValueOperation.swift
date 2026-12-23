@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // The one write path for a gene value: the catalog decides whether the
 // value is admissible, and the row and its provenance event are written.
@@ -16,7 +16,7 @@ import GRDB
 // ops batch that is rejected later must not leave a gene changed. A service
 // method taking a scope would say the same thing while pretending the work
 // belongs a tier up.
-struct ApplyGeneValueOperation: GRDBOperation {
+struct ApplyGeneValueOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = (String, Double, String, String?, Bool, Int, Double?)
     let geneId: String

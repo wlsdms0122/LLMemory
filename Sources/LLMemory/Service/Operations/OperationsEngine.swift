@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 public struct OperationsEngine: Sendable {
     // MARK: - Property
@@ -182,24 +182,18 @@ public struct OperationsEngine: Sendable {
         }
         
         var results: [OperationOutcome] = []
-        var failure: (Int?, String)? = nil
-        var splitConflict: (Int, SplitConflict)? = nil
         let eagerBefore = (try? CountEagerNotesOperation().execute(db)) ?? 0
+        let applied: Result<Void, any Error>
         
         do {
-            try db.inSavepoint {
+            applied = try db.savepoint {
                 for (index, op) in opsRaw.enumerated() {
                     do {
                         results.append(try dispatchApply(op, context: applyContext, db: db))
                     } catch let conflict as SplitConflict {
-                        splitConflict = (index, conflict)
-                        
-                        return .rollback
+                        throw ApplyRollback.conflict(index: index, conflict)
                     } catch {
-                        let opName = op["op"] as? String ?? "?"
-                        failure = (index, "\(opName): \(error)")
-                        
-                        return .rollback
+                        throw ApplyRollback.failed(index: index, message: "\(op["op"] as? String ?? "?"): \(error)")
                     }
                 }
                 
@@ -208,32 +202,22 @@ public struct OperationsEngine: Sendable {
                     affected: affected,
                     backups: backups
                 ) {
-                    failure = (nil, sectionError)
-                    
-                    return .rollback
+                    throw ApplyRollback.failed(index: nil, message: sectionError)
                 }
                 
                 if let templateError = checkTemplateFrames(affected: affected, db: db) {
-                    failure = (nil, templateError)
-                    
-                    return .rollback
+                    throw ApplyRollback.failed(index: nil, message: templateError)
                 }
                 
                 if let capError = checkEagerCap(db: db, before: eagerBefore) {
-                    failure = (nil, capError)
-                    
-                    return .rollback
+                    throw ApplyRollback.failed(index: nil, message: capError)
                 }
-                
-                return .commit
             }
         } catch {
-            if failure == nil {
-                failure = (nil, "savepoint failed: \(error)")
-            }
+            applied = .failure(error)
         }
         
-        if let (index, conflict) = splitConflict {
+        if case let .failure(ApplyRollback.conflict(index, conflict)) = applied {
             let recovery = restoreFiles(backups)
             
             return OperationsResult(
@@ -247,7 +231,12 @@ public struct OperationsEngine: Sendable {
             )
         }
         
-        if let (index, message) = failure {
+        if case let .failure(error) = applied {
+            let (index, message) = if case let ApplyRollback.failed(index, message) = error {
+                (index, message)
+            } else {
+                (nil as Int?, "savepoint failed: \(error)")
+            }
             let recovery = restoreFiles(backups)
             var payload: [String: JSONValue?] = [
                 "tx_status": "failed",
@@ -300,7 +289,7 @@ public struct OperationsEngine: Sendable {
             // rolls back whole. The pass name rides the result; the error
             // detail rides the trace event.
             if case .failure(let error)? =
-                try? db.attempt({ try ValidatePendingTermsOperation(
+                try? db.savepoint({ try ValidatePendingTermsOperation(
                     noteIds: touched,
                     keywords: keywords,
                     roundtripTopK: enrichment.roundtripTopK,

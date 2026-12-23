@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct FetchEntityOverlapRowsOperation: GRDBReadOperation {
+struct FetchEntityOverlapRowsOperation: StoreReadOperation {
     struct EntityOverlap {
         // MARK: - Property
         let id: String

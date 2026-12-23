@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // Consolidation-domain service — the periodic hygiene passes.
 public struct ConsolidateService: ConsolidateServiceable {
@@ -33,7 +33,7 @@ public struct ConsolidateService: ConsolidateServiceable {
     public let candidateStructuralKinds = CandidateDetector.structuralKinds
     public var candidateValidKinds: [String] { CandidateDetector.validKinds }
 
-    let storage: any GRDBStorable
+    let storage: any StoreAccessible
     let brain: BrainContext
     let keywords: any KeywordExtracting
 
@@ -46,7 +46,7 @@ public struct ConsolidateService: ConsolidateServiceable {
     private let corpus = CorpusReconciler()
 
     // MARK: - Initializer
-    init(storage: any GRDBStorable, brain: BrainContext, keywords: any KeywordExtracting) {
+    init(storage: any StoreAccessible, brain: BrainContext, keywords: any KeywordExtracting) {
         self.storage = storage
         self.brain = brain
         self.detector = CandidateDetector(brain: brain)
@@ -217,7 +217,7 @@ public struct ConsolidateService: ConsolidateServiceable {
         var staleRejected = 0
         var reviewPass = EnrichmentReviewPass()
 
-        switch try db.attempt({ try ValidatePendingTermsOperation(
+        switch try db.savepoint({ try ValidatePendingTermsOperation(
             noteIds: nil,
             keywords: keywords,
             roundtripTopK: enrichment.roundtripTopK,
@@ -227,12 +227,12 @@ public struct ConsolidateService: ConsolidateServiceable {
         case .failure(let error): degrade("term_validation", error)
         }
 
-        switch try db.attempt({ try RejectStalePendingTermsOperation().execute(db) }) {
+        switch try db.savepoint({ try RejectStalePendingTermsOperation().execute(db) }) {
         case .success(let rejected): staleRejected = rejected
         case .failure(let error): degrade("stale_rejection", error)
         }
 
-        switch try db.attempt({ try FlagEnrichmentDisagreementsOperation(
+        switch try db.savepoint({ try FlagEnrichmentDisagreementsOperation(
             now: now,
             disagreeFloor: enrichment.disagreeFloor
         ).execute(db) }) {
@@ -246,7 +246,7 @@ public struct ConsolidateService: ConsolidateServiceable {
         let decay: (decayed: Int, pruned: Int) = (0, 0)
         var vectorBuild: VectorBuildResult?
 
-        switch try db.attempt({ try BuildVectorsOperation(dimension: brain.config.getInt("vectors.dim", default: 48)).execute(db) }) {
+        switch try db.savepoint({ try BuildVectorsOperation(dimension: brain.config.getInt("vectors.dim", default: 48)).execute(db) }) {
         case .success(let build): vectorBuild = build
         case .failure(let error): degrade("vector_build", error)
         }

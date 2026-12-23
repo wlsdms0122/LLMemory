@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // The genome holds this brain's plasticity parameters. Values resolve through a fixed precedence,

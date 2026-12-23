@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct EnrichmentStatusOperation: GRDBReadOperation {
+struct EnrichmentStatusOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = (Double, Double, Double)
     let neighborFloor: Double

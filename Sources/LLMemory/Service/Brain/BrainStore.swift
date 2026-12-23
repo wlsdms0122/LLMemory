@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 import Storage
 
 // The store the rest of the package holds: a database, the fence around the
@@ -22,13 +22,13 @@ import Storage
 // The database knows nothing of the fence and the fence nothing of the
 // database. Putting them together is this type's whole job, and it is the
 // reason no caller has to remember to take the second one.
-public final class BrainStore: GRDBStorable {
+public final class BrainStore: StoreAccessible {
     // MARK: - Property
     // Beside the catalogue rather than being it: a lock on the database file
     // would be a lock SQLite also wants.
     private static let lockFile = ".write.lock"
 
-    let driver: GRDBStorage
+    let driver: SQLiteStorage
     private let db: DB<Database>
     private let lock: FileLock
 
@@ -36,14 +36,14 @@ public final class BrainStore: GRDBStorable {
     // store does not know what a brain is — it knows when the answer to "what
     // is committed" moved, and says so; whoever caches those answers decides
     // what that costs them.
-    private let didCommit: @Sendable (any GRDBStorable) async -> Void
+    private let didCommit: @Sendable (any StoreAccessible) async -> Void
 
     // MARK: - Initializer
     private init(
-        driver: GRDBStorage,
+        driver: SQLiteStorage,
         db: DB<Database>,
         lock: FileLock,
-        didCommit: @escaping @Sendable (any GRDBStorable) async -> Void
+        didCommit: @escaping @Sendable (any StoreAccessible) async -> Void
     ) {
         self.driver = driver
         self.db = db
@@ -53,9 +53,9 @@ public final class BrainStore: GRDBStorable {
 
     // MARK: - Public
     public static func open(
-        _ driver: GRDBStorage,
+        _ driver: SQLiteStorage,
         dataDirectory: URL,
-        didCommit: @escaping @Sendable (any GRDBStorable) async -> Void = { _ in }
+        didCommit: @escaping @Sendable (any StoreAccessible) async -> Void = { _ in }
     ) async throws -> BrainStore {
         BrainStore(
             driver: driver,
@@ -73,7 +73,7 @@ public final class BrainStore: GRDBStorable {
     // The body is handed a connection because what it does spans transactions:
     // planting notes and building the index each open their own, and they have
     // to land on the far side of the migration and the near side of the fence.
-    public func bootstrap<T>(_ body: (any DatabaseWriter) throws -> T) async throws -> T {
+    public func bootstrap<T>(_ body: (Connection) throws -> T) async throws -> T {
         try await lock.exclusive {
             try driver.migrateSchema()
 
@@ -86,7 +86,7 @@ public final class BrainStore: GRDBStorable {
     }
 
     @discardableResult
-    public func run<T: GRDBOperation>(_ operation: T) async throws -> T.Result {
+    public func run<T: StoreOperation>(_ operation: T) async throws -> T.Result {
         guard !operation.readOnly else {
             return try await db.run(operation)
         }

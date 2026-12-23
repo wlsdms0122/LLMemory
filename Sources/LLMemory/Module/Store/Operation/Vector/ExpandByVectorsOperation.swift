@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct ExpandByVectorsOperation: GRDBReadOperation {
+struct ExpandByVectorsOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = ([String], Int, Set<String>)
     let seedIds: [String]
@@ -75,7 +75,7 @@ struct ExpandByVectorsOperation: GRDBReadOperation {
         let rows = try Row.fetchAll(db, sql: """
             SELECT id, title, summary FROM notes
             WHERE id IN (\(placeholders)) AND \(Policy.surface(""))
-            """, arguments: StatementArguments(ids))
+            """, arguments: Arguments(ids))
         var metaById: [String: Row] = [:]
 
         for row in rows { metaById[row["id"] as String] = row }

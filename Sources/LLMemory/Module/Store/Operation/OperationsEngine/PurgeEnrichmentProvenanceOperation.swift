@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct PurgeEnrichmentProvenanceOperation: GRDBOperation {
+struct PurgeEnrichmentProvenanceOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = (String, Int)
     let provenance: String

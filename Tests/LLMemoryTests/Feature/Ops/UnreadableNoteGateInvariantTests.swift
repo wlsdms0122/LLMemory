@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // A note whose file cannot be parsed is not the same as a note that is not there. Treating the two

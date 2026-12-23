@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // Reviewing a candidate and deciding to leave it alone has to be recordable, or the same finding is

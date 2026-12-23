@@ -15,12 +15,12 @@ import Foundation
 // because nothing was executed and the payload was never interpreted.
 public struct OperationsService: OperationsServiceable {
     // MARK: - Property
-    let storage: any GRDBStorable
+    let storage: any StoreAccessible
     let engine: OperationsEngine
     
     
     // MARK: - Initializer
-    init(storage: any GRDBStorable, engine: OperationsEngine) {
+    init(storage: any StoreAccessible, engine: OperationsEngine) {
         self.storage = storage
         self.engine = engine
     }

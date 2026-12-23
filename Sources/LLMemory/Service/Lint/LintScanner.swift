@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // The inspector core — runs the rule catalog over a scope, suppresses the
 // findings a person has reviewed and kept, and sorts what is left so the same

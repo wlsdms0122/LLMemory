@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct MarkNotesUsedOperation: GRDBOperation {
+struct MarkNotesUsedOperation: StoreOperation {
     struct UsedOutcome {
         // MARK: - Property
         let noteId: String
