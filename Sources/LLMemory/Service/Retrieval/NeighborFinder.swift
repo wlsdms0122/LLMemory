@@ -34,6 +34,7 @@ struct NeighborFinder: Sendable {
         limit: Int,
         at now: Int = Int(Date().timeIntervalSince1970)
     ) throws -> [NeighborScore] {
+        guard limit >= 0 else { throw NeighborError.negativeLimit(limit) }
         guard let title = try FetchNoteAnchorOperation(nid: noteId).execute(db) else {
             throw NotesError.unknownIds([noteId])
         }
