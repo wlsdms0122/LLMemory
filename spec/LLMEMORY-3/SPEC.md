@@ -121,3 +121,5 @@ A note that is [away](../LLMEMORY-1/SPEC.md#notes-that-are-away) is no note: it 
 **Note.** In double precision the same terms added in another order can give sums that differ in the last bits, and which do depends on the machine. Rounding makes them equal, but for a pair whose score lies within those bits of where the rounding turns, about one equal pair in a hundred thousand. An implementation that works the score out exactly has none. The cost is to texts whose every stem is in half the entries or more. They are scored by the least idf, which leaves about three digits before the ninth place, so near scores among them come out equal and the id decides.
 
 **Note.** Which entry of a note is shown as the one that matched is not decided here.
+
+**Note.** That a stem in many entries counts for little has a likeness in human memory, where a cue tied to much brings back little ([background](background/BACKGROUND.md)).

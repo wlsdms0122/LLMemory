@@ -1,6 +1,6 @@
-# What follows from LLMEMORY-1
+# Proof
 
-What [LLMEMORY-1](../SPEC.md) says of its rules, proven from them. Arithmetic is exact except in 9. Parameters stand unless a change is named.
+What [the spec](../SPEC.md) says of its rules, proven from them. Arithmetic is exact except in 9. Parameters stand unless a change is named.
 
 For a time a ≥ 0, write D_a(S) = S · 2^(-a / h) for what time leaves of a strength, κ = s(ε) for the least strength that is not forgotten, K(S) = S when S ≥ κ and 0 otherwise, and R_a(S) = K(D_a(S)) for what is left. κ > 0, since ε > 0.
 

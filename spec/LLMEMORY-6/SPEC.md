@@ -76,3 +76,5 @@ rounded to the nearest number of nine decimal places, a half going up. Neighbors
 **Note.** A case writes whole numbers alone, so that a number of neighbors which is not whole is refused is held by a test of its own.
 
 **Note.** Which notes are proposed for merging is worked out over these neighbors, and is not decided here.
+
+**Note.** Joining what two notes say with what has been learned of them has a likeness in models of human recall ([background](background/BACKGROUND.md)). They multiply where this adds.

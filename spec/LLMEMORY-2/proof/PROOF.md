@@ -1,6 +1,6 @@
-# What follows from LLMEMORY-2
+# Proof
 
-What [LLMEMORY-2](../SPEC.md) says of its rules, proven from them. Arithmetic is exact except in 6. c(m, n) is what a followed pair counts for, which is from 0 to 1.
+What [the spec](../SPEC.md) says of its rules, proven from them. Arithmetic is exact except in 6. c(m, n) is what a followed pair counts for, which is from 0 to 1.
 
 ## 1. There is one answer
 

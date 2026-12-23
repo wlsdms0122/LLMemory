@@ -1,6 +1,6 @@
-# What follows from LLMEMORY-7
+# Proof
 
-What [LLMEMORY-7](../SPEC.md) says of its rules, proven from them. Arithmetic is exact except in 8. The notes, the parameters, the query q and what was asked are given. Q(n) is the greatest Q(e) over the entries e of n in which a stem of q occurs, which is what n scores for q alone, and S(n) is the greatest S(e) over the same entries.
+What [the spec](../SPEC.md) says of its rules, proven from them. Arithmetic is exact except in 8. The notes, the parameters, the query q and what was asked are given. Q(n) is the greatest Q(e) over the entries e of n in which a stem of q occurs, which is what n scores for q alone, and S(n) is the greatest S(e) over the same entries.
 
 A score is a sum of terms idf(p) · f · 2.2 / (f + …). The [idf is above 0](../../LLMEMORY-3/SPEC.md#the-order-of-the-match) and f is not negative, so Q(e) ≥ 0 and B(e) ≥ 0, and Q(e) > 0 exactly where a stem of q occurs.
 

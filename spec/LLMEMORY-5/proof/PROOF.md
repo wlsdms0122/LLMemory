@@ -1,6 +1,6 @@
-# What follows from LLMEMORY-5
+# Proof
 
-What [LLMEMORY-5](../SPEC.md) says of its rules, proven from them. A file is a finite string of bytes, and a brain's files are a map F from paths to files.
+What [the spec](../SPEC.md) says of its rules, proven from them. A file is a finite string of bytes, and a brain's files are a map F from paths to files.
 
 ## 1. Every file at a place says what one note is
 
