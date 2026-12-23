@@ -38,7 +38,7 @@ struct FetchInboundBlockersOperation: StoreReadOperation {
               UNION
               SELECT CASE WHEN src = ? THEN dst ELSE src END AS other FROM note_links
               WHERE (src = ? OR dst = ?) AND kind IN (\(symmetricPlaceholders))
-            ) ORDER BY other LIMIT ?
+            ) WHERE \(Policy.present("other")) ORDER BY other LIMIT ?
             """, arguments: Arguments(arguments))
     }
 

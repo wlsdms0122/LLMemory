@@ -20,8 +20,6 @@ import Foundation
 enum OperationError: Error, CustomStringConvertible {
     // A note the op is about has no file, though the catalog says it exists.
     case noteFileMissing(op: String, id: String)
-    // A note the op names is not in the catalog at all.
-    case unknownNote(String)
     // A restore target is not in cortex/.trash/.
     case notInTrash(String)
     // A lint finding a keep-decision was about is no longer being reported.
@@ -39,9 +37,6 @@ enum OperationError: Error, CustomStringConvertible {
         switch self {
         case .noteFileMissing(let op, let id):
             return "\(op): note file missing: \(id)"
-
-        case .unknownNote(let id):
-            return "unknown id: \(id)"
 
         case .notInTrash(let id):
             return "not in trash: \(id)"

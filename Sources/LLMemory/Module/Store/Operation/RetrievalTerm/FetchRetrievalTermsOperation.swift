@@ -21,7 +21,7 @@ struct FetchRetrievalTermsOperation: StoreReadOperation {
     
     // MARK: - Public
     func execute(_ db: Database) throws -> [RetrievalTerm] {
-        var sql = "SELECT note_id, kind, term, provenance FROM note_retrieval_terms WHERE status = ?"
+        var sql = "SELECT note_id, kind, term, provenance FROM note_retrieval_terms WHERE status = ? AND \(Policy.present("note_id"))"
         var arguments: [ValueConvertible?] = [status.rawValue]
         
         if let noteIds {

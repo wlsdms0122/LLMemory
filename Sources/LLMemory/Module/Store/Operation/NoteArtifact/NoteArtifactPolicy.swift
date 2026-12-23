@@ -27,7 +27,7 @@ public struct NoteArtifactPolicy: Sendable {
         "note_extra": .reconstructable,
         "note_actions": .reconstructable,
         "note_ref_markers": .reconstructable,
-        "entity_index": .reconstructable,
+        "entity_index": .preserved,
         "note_links": .preserved,
         "note_retrieval_terms": .preserved,
         "ripple_flags": .preserved,
@@ -43,8 +43,6 @@ public struct NoteArtifactPolicy: Sendable {
     
     // MARK: - Initializer
     // MARK: - Public
-    func stage(_ table: String) -> String { "_rb_saved_\(table)" }
-    
     func notReconstructableClause(
         _ column: String
     ) -> (clause: String, args: [String]) {

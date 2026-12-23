@@ -7,7 +7,7 @@
 
 import Foundation
 
-/// Every change to a link's strength.
+/// Every change to a link's strength. A change reaches the links to notes that are away as it does any other.
 struct LinkWriter: Sendable {
     // MARK: - Property
     let plasticity: LinkPlasticity
@@ -84,7 +84,7 @@ struct LinkWriter: Sendable {
     
     /// Gives a note's links to the note it was merged into. Links its text makes are left to whoever indexes the text.
     func redirect(_ db: StoreTransaction, from noteId: String, into targetId: String, at now: Int) throws {
-        for weighed in try reader.links(db, touching: [noteId], at: now)
+        for weighed in try reader.links(db, touching: [noteId], includingAway: true, at: now)
         where !NoteArtifactPolicy.reconstructableLinkKinds.contains(weighed.link.kind) {
             let link = weighed.link
             
@@ -131,7 +131,7 @@ struct LinkWriter: Sendable {
                 .execute(db)
         }
         
-        let current = try FetchLinksOperation(kind: kind, noteIds: [source]).execute(db)
+        let current = try FetchLinksOperation(kind: kind, noteIds: [source], includesAway: true).execute(db)
             .first { row in row.src == source && row.dst == destination }
         
         if kind == .assoc, let current, let time = current.strengthenedAt,
@@ -159,7 +159,7 @@ struct LinkWriter: Sendable {
     func settle(_ db: StoreTransaction, at now: Int) throws {
         _ = try removeForgotten(db, at: now)
         
-        for link in try FetchLinksOperation().execute(db) {
+        for link in try FetchLinksOperation(includesAway: true).execute(db) {
             guard let strength = link.strength, let time = link.strengthenedAt, time < now else { continue }
             
             try UpsertLinkOperation(
@@ -179,7 +179,7 @@ struct LinkWriter: Sendable {
     
     /// Removes what is stored of the links forgotten at `now`. No evidence dated before it may still come.
     func removeForgotten(_ db: StoreTransaction, at now: Int) throws -> Int {
-        let forgotten = try FetchLinksOperation().execute(db).filter { link in
+        let forgotten = try FetchLinksOperation(includesAway: true).execute(db).filter { link in
             guard let strength = link.strength, let strengthenedAt = link.strengthenedAt else { return false }
             
             return plasticity.remaining(of: strength, after: now - strengthenedAt) == 0

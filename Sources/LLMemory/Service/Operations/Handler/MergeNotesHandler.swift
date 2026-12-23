@@ -58,7 +58,7 @@ struct MergeNotesHandler: OperationHandling {
         }
         
         for fromId in fromStrings {
-            if let rejection = try noteExistence.rejectionForUnknown(fromId, context: context, db: db) {
+            if let rejection = try noteExistence.rejectionForEnding(fromId, context: context, db: db) {
                 return "from_ids: \(rejection)"
             }
         }
@@ -145,7 +145,7 @@ struct MergeNotesHandler: OperationHandling {
             try LinkWriter(plasticity: LinkPlasticity(context.brain.genes))
                 .redirect(db, from: fromId, into: intoId, at: now)
             try AbsorbNoteArtifactsForMergeOperation(from: fromId, into: intoId).execute(db)
-            try DeleteNoteRowOperation(nid: fromId).execute(db)
+            try DeleteNoteIdentityOperation(nid: fromId).execute(db)
         }
         
         try SyncNoteEnrichOperation(noteId: intoId).execute(db)

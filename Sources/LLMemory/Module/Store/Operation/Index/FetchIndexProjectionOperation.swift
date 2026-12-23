@@ -37,7 +37,8 @@ struct FetchIndexProjectionOperation: StoreReadOperation {
             actionsByNote: actionsByNote,
             ftsIds: Set(try String.fetchAll(db, sql: "SELECT DISTINCT id FROM notes_fts")),
             ftsHeadIds: Set(try String.fetchAll(db, sql: "SELECT id FROM notes_fts WHERE section = ''")),
-            links: links
+            links: links,
+            identities: Set(try String.fetchAll(db, sql: "SELECT id FROM note_identities"))
         )
     }
     

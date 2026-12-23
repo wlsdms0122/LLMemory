@@ -11,7 +11,7 @@ struct DeleteNoteHandler: OperationHandling {
     // MARK: - Property
     let writesNotes = true
     let schema = OperationSchema(
-        summary: "soft-delete a note: file moves to cortex/.trash/, DB row removed; refuses if deliberate inbound links exist (reference/lineage — learned cooccur/assoc do not block)",
+        summary: "soft-delete a note: file moves to cortex/.trash/, DB row removed; refuses if deliberate inbound links exist (reference/lineage — learned cooccur/assoc do not block). A note whose file is away can be named too, which ends what is kept of it",
         fields: [
             .required("id", role: .noteId, "target note id"),
             .required("reason", role: .text, "why deleting; recorded in trashed frontmatter (≤200 chars)"),
@@ -32,7 +32,7 @@ struct DeleteNoteHandler: OperationHandling {
     ) throws -> String? {
         let noteId = op["id"] as? String ?? ""
         
-        if let rejection = try noteExistence.rejectionForUnknown(noteId, context: context, db: db) {
+        if let rejection = try noteExistence.rejectionForEnding(noteId, context: context, db: db) {
             return rejection
         }
         
@@ -55,9 +55,7 @@ struct DeleteNoteHandler: OperationHandling {
         let noteId = op["id"] as! String
         let now = context.now
         
-        guard let src = try context.brain.notePath(db, noteId) else {
-            throw OperationError.unknownNote(noteId)
-        }
+        let src = context.brain.layout.file(forId: noteId)
         
         try RemoveNoteRowsOperation(
             nid: noteId,

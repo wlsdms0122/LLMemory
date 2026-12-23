@@ -28,14 +28,14 @@ struct LookupEntitiesOperation: StoreReadOperation {
         if let name {
             sql = """
                 SELECT ei.entity, ei.note_id, n.title, n.summary, ei.last_seen_at, ei.hit_count
-                FROM entity_index ei LEFT JOIN notes n ON n.id = ei.note_id
+                FROM entity_index ei JOIN notes n ON n.id = ei.note_id
                 WHERE ei.entity = ? ORDER BY ei.last_seen_at DESC, ei.note_id ASC LIMIT ?
                 """
             arguments = [name, limit]
         } else {
             sql = """
                 SELECT ei.entity, ei.note_id, n.title, n.summary, ei.last_seen_at, ei.hit_count
-                FROM entity_index ei LEFT JOIN notes n ON n.id = ei.note_id
+                FROM entity_index ei JOIN notes n ON n.id = ei.note_id
                 ORDER BY ei.last_seen_at DESC, ei.entity ASC, ei.note_id ASC LIMIT ?
                 """
             arguments = [limit]

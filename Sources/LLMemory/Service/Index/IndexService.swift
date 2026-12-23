@@ -38,8 +38,8 @@ public struct IndexService: IndexServiceable {
     ) async throws -> Indexer.BuildResult {
         // The scan runs inside the exclusion boundary — orphan judgement
         // compares scanned paths against DB rows, so a scan taken before the
-        // lock could mark a concurrently committed note as an orphan and
-        // delete it. Atomicity beats lock duration here.
+        // lock could take a concurrently committed note for one whose file is
+        // away. Atomicity beats lock duration here.
         try await storage.write { db in
             try indexer.reconcile(
                 brain,

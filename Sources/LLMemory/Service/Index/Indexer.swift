@@ -13,7 +13,8 @@ public struct Indexer: Sendable {
         // MARK: - Property
         public let count: Int
         public let changed: Int
-        public let orphans: Int
+        /// The notes that were known before and whose files are away now.
+        public let away: Int
         /// Every line that says nothing, by path and then by line, whether or not its file changed.
         public let faults: [NoteFileFault]
         /// The Markdown files that are at no note's place.
@@ -64,7 +65,7 @@ public struct Indexer: Sendable {
         }
     }
     
-    /// Reads every file. It throws when one cannot be read, since a note left out would be taken for deleted.
+    /// Reads every file. It throws when one cannot be read, since a note left out would be taken for one that is away.
     func scan(_ brain: BrainContext) throws -> CorpusScan {
         var notes: [ScannedNote] = []
         var strays: [String] = []
@@ -112,7 +113,8 @@ public struct Indexer: Sendable {
         }
     }
     
-    /// Makes the notes those of the scan. A file that holds what it held is not projected again unless `rebuild` asks.
+    /// Makes the notes those of the scan. What is kept of a note whose file is not in it waits for the file. A file that
+    /// holds what it held is not projected again unless `rebuild` asks.
     func reconcile(
         _ brain: BrainContext,
         _ db: StoreTransaction,
@@ -122,29 +124,25 @@ public struct Indexer: Sendable {
     ) throws -> BuildResult {
         try LinkLearner(brain).learn(db, now: now)
         
-        if rebuild {
-            try SnapshotArtifactsForRebuildOperation().execute(db)
-            try ClearIndexOperation().execute(db)
-        }
+        let known = Set(try FetchNoteIdsOperation().execute(db))
+        
+        if rebuild { try ClearIndexOperation().execute(db) }
         
         let indexed = Dictionary(
             uniqueKeysWithValues: try FetchIndexedNotesOperation().execute(db).map { note in (note.id, note.contentHash) }
         )
         let changed = scan.notes.filter { note in indexed[note.id] != note.contentHash }
-        let orphans = Set(indexed.keys).subtracting(scan.notes.map(\.id))
+        let away = known.subtracting(scan.notes.map(\.id))
         
         for note in changed { try index(note, db, brain, now: now) }
-        for orphan in orphans { try DeleteNoteRowOperation(nid: orphan).execute(db) }
+        for noteId in away { try DeleteNoteRowOperation(nid: noteId).execute(db) }
         
-        if rebuild {
-            try RestoreArtifactsAfterRebuildOperation().execute(db)
-            try BumpCandidateGenerationOperation().execute(db)
-        }
+        if rebuild { try BumpCandidateGenerationOperation().execute(db) }
         
         return BuildResult(
             count: try CountNotesOperation().execute(db),
             changed: changed.count,
-            orphans: orphans.count,
+            away: away.count,
             faults: scan.notes.flatMap(\.faults),
             strays: scan.strays
         )

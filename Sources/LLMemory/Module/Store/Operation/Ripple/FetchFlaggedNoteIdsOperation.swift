@@ -21,7 +21,7 @@ struct FetchFlaggedNoteIdsOperation: StoreReadOperation {
     // MARK: - Public
     func execute(_ db: Database) throws -> [String] {
         try String.fetchAll(db, sql: """
-            SELECT note_id FROM ripple_flags WHERE flag = ? AND resolved_at IS NULL ORDER BY note_id
+            SELECT note_id FROM ripple_flags WHERE flag = ? AND resolved_at IS NULL AND \(Policy.present("note_id")) ORDER BY note_id
             """, arguments: [flag])
     }
     

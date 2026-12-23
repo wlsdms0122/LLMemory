@@ -40,5 +40,21 @@ struct NoteExistence {
         return "unknown id: \(nid)"
     }
     
+    /// Whether an operation may end the note. One that is away can be ended too, unless a file is back at its place that
+    /// was not read yet.
+    func rejectionForEnding(
+        _ nid: String,
+        context: HandlerContext,
+        db: StoreTransaction
+    ) throws -> String? {
+        if !context.removedIds.contains(nid),
+            try NoteIdentityExistsOperation(nid: nid).execute(db),
+            try !NoteFile().isPresent(at: context.brain.layout.file(forId: nid)) {
+            return nil
+        }
+        
+        return try rejectionForUnknown(nid, context: context, db: db)
+    }
+    
     // MARK: - Private
 }

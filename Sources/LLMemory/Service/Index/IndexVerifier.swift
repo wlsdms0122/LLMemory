@@ -48,7 +48,7 @@ struct IndexVerifier: Sendable {
                 
                 messages += verifyContent(files: files, notes: notes, projection: projection)
                 messages += verifyFTS(noteIds: Set(notes.keys), projection: projection)
-                messages += verifyLinks(noteIds: Set(notes.keys), projection: projection)
+                messages += verifyLinks(projection)
                 
                 if level.rawValue >= IntegrityLevel.l3.rawValue {
                     let vocabulary = try FetchTagVocabularyOperation().execute(db)
@@ -195,12 +195,12 @@ struct IndexVerifier: Sendable {
             + headless.map { id in "L2\tfts-headless\t\(id)\t(head row 없음 — index build --rebuild 필요)" }
     }
     
-    private func verifyLinks(noteIds: Set<String>, projection: IndexProjection) -> [String] {
+    private func verifyLinks(_ projection: IndexProjection) -> [String] {
         projection.links.flatMap { link -> [String] in
             let edge = "\(link.src)->\(link.dst)/\(link.kind)"
             
-            return (noteIds.contains(link.src) ? [] : ["L2\tlink-src-missing\t\(edge)"])
-                + (noteIds.contains(link.dst) ? [] : ["L2\tlink-dst-missing\t\(edge)"])
+            return (projection.identities.contains(link.src) ? [] : ["L2\tlink-src-missing\t\(edge)"])
+                + (projection.identities.contains(link.dst) ? [] : ["L2\tlink-dst-missing\t\(edge)"])
         }
     }
     

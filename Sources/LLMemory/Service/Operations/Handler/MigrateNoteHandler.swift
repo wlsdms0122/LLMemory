@@ -87,13 +87,15 @@ struct MigrateNoteHandler: OperationHandling {
             ? try FetchNoteEntityHitsOperation(noteId: targetId).execute(db)
             : []
         
+        if newId != targetId { try DeleteNoteIdentityOperation(nid: newId).execute(db) }
+        
         try noteIndexer.reindex(db, context.brain, file: newPath)
         
         var rewritten: [String] = []
         
         if newId != targetId {
             try ReparentNoteArtifactsOperation(from: targetId, to: newId).execute(db)
-            try DeleteNoteRowOperation(nid: targetId).execute(db)
+            try DeleteNoteIdentityOperation(nid: targetId).execute(db)
             try ClearNoteTagsOperation(noteId: targetId).execute(db)
             
             for hit in oldEntityHits {

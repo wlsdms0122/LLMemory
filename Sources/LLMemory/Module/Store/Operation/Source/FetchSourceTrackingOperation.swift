@@ -21,7 +21,7 @@ struct FetchSourceTrackingOperation: StoreReadOperation {
     func execute(_ db: Database) throws -> [SourceTracking] {
         try Row.fetchAll(db, sql: """
             SELECT note_id, source_hash, source_stale, decl_hash FROM note_source
-            WHERE source_hash IS NOT NULL
+            WHERE source_hash IS NOT NULL AND \(Policy.present("note_id"))
             """)
             .map(SourceTracking.init)
     }

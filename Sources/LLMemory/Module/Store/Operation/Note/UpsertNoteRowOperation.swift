@@ -7,7 +7,7 @@
 
 import SQLite
 
-/// Writes the catalog row. A note seen for the first time gets its usage row with it.
+/// Writes the catalog row. An id under which nothing is kept gets its identity and its usage row with it.
 struct UpsertNoteRowOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = NoteRow
@@ -20,6 +20,7 @@ struct UpsertNoteRowOperation: StoreOperation {
     
     // MARK: - Public
     func execute(_ db: Database) throws {
+        try db.execute(sql: "INSERT OR IGNORE INTO note_identities (id) VALUES (?)", arguments: [note.id])
         try db.execute(sql: """
             INSERT INTO notes (id, title, summary, priority,
                                stale, template, locked, seed,

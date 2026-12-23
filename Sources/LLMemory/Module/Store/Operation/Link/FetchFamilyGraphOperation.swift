@@ -20,7 +20,7 @@ struct FetchFamilyGraphOperation: StoreReadOperation {
         let notes = try String.fetchAll(db, sql: "SELECT id FROM notes")
         let links = try Row.fetchAll(
             db,
-            sql: "SELECT src, dst FROM note_links WHERE kind = ?",
+            sql: "SELECT src, dst FROM note_links WHERE kind = ? AND \(Policy.present("src", "dst"))",
             arguments: [LinkKind.sibling.rawValue]
         )
             .map { row in (src: row["src"] as String, dst: row["dst"] as String) }

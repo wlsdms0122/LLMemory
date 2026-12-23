@@ -21,7 +21,7 @@ struct EntityExistsOperation: StoreReadOperation {
     func execute(_ db: Database) throws -> Bool {
         try Int.fetchOne(
             db,
-            sql: "SELECT 1 FROM entity_index WHERE entity = ? LIMIT 1",
+            sql: "SELECT 1 FROM entity_index WHERE entity = ? AND \(Policy.present("note_id")) LIMIT 1",
             arguments: [entity]
         ) != nil
     }
