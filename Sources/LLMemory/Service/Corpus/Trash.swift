@@ -60,7 +60,7 @@ public struct Trash: Sendable {
         let relativePath = try layout.requireRelative(of: source)
         var (doc, body) = try frontmatter.parse(try String(contentsOf: source, encoding: .utf8))
         doc.trashedAt = now
-        doc.trashedReason = reason.unicodeScalarPrefix(200)
+        doc.trashedReason = frontmatter.reasonLine(reason)
 
         let trashPath = try resolvePath(relativePath)
 

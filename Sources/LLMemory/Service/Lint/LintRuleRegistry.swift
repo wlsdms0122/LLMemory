@@ -54,9 +54,6 @@ struct LintRuleRegistry: Sendable {
             EmptySectionRule()
         ],
         noteRules: [any NoteLintRule] = [
-            InvalidIDRule(),
-            InvalidPriorityRule(),
-            AddressInFrontmatterRule(),
             NoTagsRule(),
             EmptySummaryRule(),
             SummaryLongRule(),

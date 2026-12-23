@@ -26,8 +26,8 @@ struct NoteFile: Sendable {
 
     // MARK: - Initializer
     // MARK: - Public
-    func contentHash(_ text: String) -> String {
-        let digest = SHA256.hash(data: text.data(using: .utf8) ?? Data())
+    func contentHash(_ data: Data) -> String {
+        let digest = SHA256.hash(data: data)
         
         return String(digest.map { byte in String(format: "%02x", byte) }.joined().prefix(16))
     }
@@ -44,21 +44,26 @@ struct NoteFile: Sendable {
         )
     }
     
-    func requireNote(at url: URL) throws -> (doc: FrontmatterDocument, body: String) {
-        guard let read = try readNoteIfPresent(at: url) else {
+    func requireNote(at url: URL) throws -> NoteReading {
+        guard let reading = try readNoteIfPresent(at: url) else {
             throw NoteUnreadable(path: url.path, reason: "file does not exist")
         }
         
-        return read
+        return reading
     }
     
-    func readNoteIfPresent(at url: URL) throws -> (doc: FrontmatterDocument, body: String)? {
+    /// What the file says, or nil when there is none. It throws only when the file cannot be looked at.
+    func readNoteIfPresent(at url: URL) throws -> NoteReading? {
         guard FileManager.default.fileExists(atPath: url.path) else { return nil }
         
+        return frontmatter.read(try contents(of: url))
+    }
+    
+    func contents(of url: URL) throws -> Data {
         do {
-            return try frontmatter.parse(try String(contentsOf: url, encoding: .utf8))
+            return try Data(contentsOf: url)
         } catch {
-            throw NoteUnreadable(path: url.path, reason: "\(error)")
+            throw NoteUnreadable(path: url.path, reason: error.localizedDescription)
         }
     }
     

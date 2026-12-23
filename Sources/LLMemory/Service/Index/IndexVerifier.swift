@@ -11,8 +11,8 @@ import enum SQLite.SchemaDifference
 /// Whether the index says what the cortex says. It reports every disagreement as a line and repairs none.
 struct IndexVerifier: Sendable {
     // MARK: - Property
-    private let noteFile = NoteFile()
     private let frontmatter = Frontmatter()
+    private let noteFile = NoteFile()
     
     // MARK: - Initializer
     // MARK: - Public
@@ -28,7 +28,7 @@ struct IndexVerifier: Sendable {
             // mismatch rather than as two ghosts.
             var files: [String: URL] = [:]
             
-            for file in brain.layout.scanNotes() {
+            for file in try brain.layout.scanNotes() {
                 guard let id = brain.layout.id(ofFile: file) else {
                     messages.append("L1\tunaddressable\t\(brain.layout.relative(of: file) ?? file.path)")
                     continue
@@ -103,34 +103,34 @@ struct IndexVerifier: Sendable {
     ) -> [String] {
         files.sorted { lhs, rhs in lhs.key < rhs.key }
             .flatMap { id, file -> [String] in
-                let text: String
-                let fields: FrontmatterDocument
+                let contents: Data
                 
                 do {
-                    text = try String(contentsOf: file, encoding: .utf8)
-                    (fields, _) = try frontmatter.parse(text)
+                    contents = try noteFile.contents(of: file)
                 } catch {
-                    return ["L2\tfrontmatter-parse\t\(id)\t\(error)"]
+                    return ["L2\tfile-unreadable\t\(id)\t\(error)"]
                 }
                 
-                guard let note = notes[id] else { return [] }
+                let reading = frontmatter.read(contents)
+                let fields = reading.document
+                let faults = reading.faults.map { fault in "L2\tfile-fault\t\(id)\t\(fault)" }
                 
-                return verifyFields(fields, note: note)
+                guard let note = notes[id] else { return faults }
+                
+                return faults
+                    + verifyFields(fields, note: note)
                     + verifyTags(fields, note: note, indexed: projection.tagsByNote[id] ?? [])
                     + verifyExtra(fields, note: note, indexed: projection.extraByNote[id] ?? [:])
                     + verifyActions(fields, note: note, indexed: projection.actionsByNote[id] ?? [])
-                    + verifyHash(text, note: note)
+                    + verifyHash(contents, note: note)
             }
     }
     
     private func verifyFields(_ fields: FrontmatterDocument, note: IndexedNote) -> [String] {
-        // A file that leaves its priority blank is indexed as the default.
-        let priority = fields.priority.isEmpty && note.priority == "lazy" ? "lazy" : fields.priority
-        
-        return [
+        [
             ("title", fields.title, note.title),
             ("summary", fields.summary, note.summary ?? ""),
-            ("priority", priority, note.priority)
+            ("priority", fields.priority, note.priority)
         ]
             .filter { _, file, indexed in file != indexed }
             .map { name, file, indexed in
@@ -177,8 +177,8 @@ struct IndexVerifier: Sendable {
         return ["L2\taction-mismatch\t\(note.id)\tfile=\(declared.sorted()) db=\(indexed.sorted())"]
     }
     
-    private func verifyHash(_ text: String, note: IndexedNote) -> [String] {
-        guard noteFile.contentHash(text) != note.contentHash else { return [] }
+    private func verifyHash(_ contents: Data, note: IndexedNote) -> [String] {
+        guard noteFile.contentHash(contents) != note.contentHash else { return [] }
         
         return [
             "L2\tstale-content\t\(note.id)\t(file text differs from indexed projection — reindex needed)"
@@ -212,19 +212,8 @@ struct IndexVerifier: Sendable {
         let noteMessages = notes.values
             .sorted { lhs, rhs in lhs.id < rhs.id }
             .flatMap { note -> [String] in
-                let address = NoteAddress.idRegex.firstMatch(
-                    in: note.id,
-                    range: NSRange(location: 0, length: (note.id as NSString).length)
-                )
-                let unknownTags = (projection.tagsByNote[note.id] ?? []).subtracting(vocabulary.tags).sorted()
-                
-                return (address == nil
-                    ? ["L3\tinvalid-id\t\(note.id)\t(dot-joined kebab-case labels required)"]
-                    : [])
-                    + (["eager", "lazy"].contains(note.priority)
-                        ? []
-                        : ["L3\tinvalid-priority\t\(note.id)\t\(note.priority)"])
-                    + unknownTags.map { tag in "L3\ttag-not-in-vocab\t\(note.id)\t\(tag)" }
+                (projection.tagsByNote[note.id] ?? []).subtracting(vocabulary.tags).sorted()
+                    .map { tag in "L3\ttag-not-in-vocab\t\(note.id)\t\(tag)" }
             }
         let aliasMessages = vocabulary.aliases
             .filter { _, canonical in !vocabulary.tags.contains(canonical) }

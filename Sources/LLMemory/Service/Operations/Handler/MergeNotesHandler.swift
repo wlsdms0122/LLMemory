@@ -24,6 +24,7 @@ struct MergeNotesHandler: OperationHandling {
         example: ##"{"op":"merge_notes","into_id":"umbrella","from_ids":["a","b"],"merged_content":"...","summary":"...","tags":["persona"]}"##
     )
     
+    private let composer = NoteComposer()
     private let noteExistence = NoteExistence()
     private let sourceInput = NoteSourceInput()
     
@@ -65,6 +66,18 @@ struct MergeNotesHandler: OperationHandling {
         }
         
         if let rejection = sourceInput.sourceInputError(op["source"]) { return rejection }
+        
+        do {
+            var probe = FrontmatterDocument()
+            
+            try composer.mergeFields(
+                &probe,
+                op.filter { entry in ["title", "summary", "tags", "priority"].contains(entry.key) }
+            )
+            _ = try frontmatter.dump(probe)
+        } catch {
+            return "\(error)"
+        }
         
         return nil
     }

@@ -25,7 +25,7 @@ struct LintScanner: LintScanning {
     
     var errorCodes: Set<String> { rules.errorCodes }
     
-    private let frontmatter = Frontmatter()
+    private let noteFile = NoteFile()
     
     private let dismissalPolicy = DismissalPolicy()
 
@@ -241,28 +241,6 @@ struct LintScanner: LintScanning {
     }
     
     // MARK: - Private
-    // The frontmatter block only — an "id:" further down is prose.
-    private func declaredId(in text: String) -> String? {
-        var seenOpen = false
-        
-        for line in text.unicodeLines() {
-            if line == "---" {
-                if seenOpen { return nil }
-                
-                seenOpen = true
-                continue
-            }
-            
-            guard seenOpen else { return nil }
-            
-            if line.hasPrefix("id:") {
-                return String(line.dropFirst(3)).trimmingCharacters(in: .whitespaces)
-            }
-        }
-        
-        return nil
-    }
-    
     private func lintNote(
         _ db: StoreTransaction,
         nid: String,
@@ -279,24 +257,22 @@ struct LintScanner: LintScanning {
             return [LintIssue("error", "file-missing", "file does not exist: \(relativePath)", .note(nid))]
         }
         
-        let document: FrontmatterDocument
-        let body: String
-        let text: String
+        let reading: NoteReading
         do {
-            text = try String(contentsOf: path, encoding: .utf8)
-            (document, body) = try frontmatter.parse(text)
+            reading = try noteFile.requireNote(at: path)
         } catch {
-            return [LintIssue("error", "frontmatter-parse", "parse failed: \(error)", .note(nid))]
+            return [LintIssue("error", "file-unreadable", "\(error)", .note(nid))]
         }
         
         let note = NoteLintInput(
             nid: nid,
-            declaredId: declaredId(in: text),
-            doc: document,
-            body: body,
-            document: rules.document(nid: nid, body: body)
+            doc: reading.document,
+            body: reading.body,
+            document: rules.document(nid: nid, body: reading.body)
         )
-        var issues: [LintIssue] = []
+        var issues = reading.faults.map { fault in
+            LintIssue("error", "file-fault", "\(relativePath) \(fault)", .note(nid), key: "line:\(fault.line)")
+        }
         
         issues.append(
             contentsOf: engine.run(rules.documentRules, over: note.document).map { output in

@@ -60,10 +60,11 @@ struct SetFrontmatterHandler: OperationHandling {
             
             if let path = try context.brain.notePath(db, noteId),
                 let read = try noteFile.readNoteIfPresent(at: path) {
-                probe = read.doc
+                probe = read.document
             }
             
             try composer.mergeFields(&probe, fields)
+            _ = try frontmatter.dump(probe)
         } catch {
             return "\(error)"
         }

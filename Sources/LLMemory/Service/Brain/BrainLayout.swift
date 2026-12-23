@@ -80,33 +80,14 @@ struct BrainLayout: Sendable {
         return nil
     }
     
-    func scanNotes() -> [URL] {
-        let fileManager = FileManager.default
-        let notesRoot = cortexRoot
+    /// Every Markdown file of the cortex outside its trash and archive, in the order of paths. It throws when a folder
+    /// cannot be looked into: what is in it is not known to be gone.
+    func scanNotes() throws -> [URL] {
+        var files: [URL] = []
         
-        guard fileManager.fileExists(atPath: notesRoot.path) else { return [] }
+        try collectNotes(in: cortexRoot, into: &files)
         
-        var notes: [URL] = []
-        
-        guard let iterator = fileManager.enumerator(
-            at: notesRoot,
-            includingPropertiesForKeys: [.isRegularFileKey],
-            options: []
-        ) else {
-            return []
-        }
-        
-        for case let url as URL in iterator {
-            let resolved = url.standardized
-            
-            if liveNoteRejection(of: resolved) != nil {
-                continue
-            }
-            
-            notes.append(resolved)
-        }
-        
-        return notes
+        return files.sorted { lhs, rhs in lhs.path.utf8.lexicographicallyPrecedes(rhs.path.utf8) }
     }
     
     // The address is the location. `a.b.c` lives at `cortex/a/b/c.md`, and
@@ -148,7 +129,7 @@ struct BrainLayout: Sendable {
 
         let id = labels.joined(separator: ".")
 
-        guard canonical(self.file(forId: id)) == canonical(file) else { return nil }
+        guard NoteAddress.isID(id), canonical(self.file(forId: id)) == canonical(file) else { return nil }
 
         return id
     }
@@ -157,13 +138,37 @@ struct BrainLayout: Sendable {
     func addressRejection(of file: URL) -> String? {
         guard id(ofFile: file) == nil else { return nil }
 
-        return "no address: a path label may not contain '.' "
-            + "(\(relative(of: file) ?? file.path))"
+        return "no note's place: each part of the path must be a-z, 0-9 and '-', starting with a letter or a digit"
     }
 
     func canonicalPath(_ url: URL) -> String { canonical(url) }
 
     // MARK: - Private
+    private func collectNotes(in folder: URL, into files: inout [URL]) throws {
+        let fileManager = FileManager.default
+        
+        do {
+            for name in try fileManager.contentsOfDirectory(atPath: folder.path) {
+                let url = folder.appendingPathComponent(name)
+                let type = try fileManager.attributesOfItem(atPath: url.path)[.type] as? FileAttributeType
+                var leadsToFolder: ObjCBool = false
+                
+                if type == .typeDirectory {
+                    guard folder != cortexRoot || ![".trash", ".archive"].contains(name) else { continue }
+                    
+                    try collectNotes(in: url, into: &files)
+                } else if name.hasSuffix(".md"), type == .typeRegular || type == .typeSymbolicLink,
+                    !(fileManager.fileExists(atPath: url.path, isDirectory: &leadsToFolder) && leadsToFolder.boolValue) {
+                    files.append(url)
+                }
+            }
+        } catch let error as NotesError {
+            throw error
+        } catch {
+            throw NotesError.unreadableFolder(path: relative(of: folder) ?? folder.path, reason: error.localizedDescription)
+        }
+    }
+    
     private func canonical(_ url: URL) -> String {
         let path = url.standardized.path
         for aliased in ["/tmp", "/var", "/etc"] {

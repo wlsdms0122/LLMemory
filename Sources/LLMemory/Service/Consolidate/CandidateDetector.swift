@@ -571,7 +571,7 @@ public struct CandidateDetector: Sendable {
         guard let path = try brain.notePath(db, nid) else {
             return []
         }
-        let (_, body) = try noteFile.requireNote(at: path)
+        let body = try noteFile.requireNote(at: path).body
         let sections = sectionEdit.splitSections(body)
         let lines = body.unicodeLines()
         var sketches: [SectionSketch] = []

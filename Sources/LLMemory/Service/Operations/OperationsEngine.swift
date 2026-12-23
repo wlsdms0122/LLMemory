@@ -487,6 +487,10 @@ public struct OperationsEngine: Sendable {
                 return ("op[\(index)] \(name): \(message)", index)
             }
             
+            if let message = try faultGate(op: op, handler: handler, context: context, db: db) {
+                return ("op[\(index)] \(name): \(message)", index)
+            }
+            
             if let message = handler.schema.missingRequiredField(in: op) {
                 return ("op[\(index)] \(name): \(message)", index)
             }
@@ -541,6 +545,23 @@ public struct OperationsEngine: Sendable {
             if try NoteLockedOperation(nid: noteId).execute(db) {
                 return "note is locked (human-only) — edit the file directly, not via ops: \(noteId)"
             }
+        }
+        
+        return nil
+    }
+    
+    /// Writing a file again would lose the lines of it that say nothing, so one that has any is left to its writer.
+    private func faultGate(
+        op: [String: Any],
+        handler: any OperationHandling,
+        context: HandlerContext,
+        db: StoreTransaction
+    ) throws -> String? {
+        for url in try handler.touches(op, context, db) {
+            guard let fault = try noteFile.readNoteIfPresent(at: url)?.faults.first else { continue }
+            
+            return "\(brain.layout.relative(of: url) ?? url.path) \(fault). "
+                + "The operation would write the file without that line, so mend it in the file first"
         }
         
         return nil
@@ -671,7 +692,7 @@ public struct OperationsEngine: Sendable {
             do {
                 guard let read = try noteFile.readNoteIfPresent(at: path) else { continue }
                 
-                (doc, body) = read
+                (doc, body) = (read.document, read.body)
             } catch {
                 let noteId = brain.layout.id(ofFile: path) ?? path.lastPathComponent
                 violations.append("\(noteId): unreadable, template frame unverifiable: \(error)")

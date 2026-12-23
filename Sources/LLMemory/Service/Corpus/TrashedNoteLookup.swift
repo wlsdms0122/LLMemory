@@ -79,7 +79,9 @@ struct TrashedNoteLookup {
             do {
                 guard let read = try noteFile.readNoteIfPresent(at: url) else { continue }
                 
-                (doc, body) = read
+                if let fault = read.faults.first { throw NoteUnreadable(path: url.path, reason: "\(fault)") }
+                
+                (doc, body) = (read.document, read.body)
             } catch let error as NoteUnreadable {
                 if trashStemId(url) == nid {
                     unreadable.append("\(url.lastPathComponent): \(error.reason)")

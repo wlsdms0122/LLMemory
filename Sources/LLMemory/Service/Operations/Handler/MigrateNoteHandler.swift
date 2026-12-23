@@ -39,14 +39,8 @@ struct MigrateNoteHandler: OperationHandling {
         }
         
         let newId = (op["new_id"] as? String) ?? noteId
-        let nsNewId = newId as NSString
         
-        if NoteAddress.idRegex.firstMatch(
-            in: newId,
-            range: NSRange(location: 0, length: nsNewId.length)
-        ) == nil {
-            return "invalid new_id format: \(newId)"
-        }
+        guard NoteAddress.isID(newId) else { return "invalid new_id format: \(newId)" }
         
         if newId != noteId, try noteExistence.isTaken(newId, context: context, db: db) {
             return "new_id collision: \(newId)"

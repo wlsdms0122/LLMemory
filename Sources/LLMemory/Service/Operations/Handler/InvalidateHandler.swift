@@ -62,7 +62,7 @@ struct InvalidateHandler: OperationHandling {
         doc.invalidatedAt = now
         
         if let reason = op["reason"] as? String, !reason.isEmpty {
-            doc.invalidatedReason = reason.unicodeScalarPrefix(200)
+            doc.invalidatedReason = frontmatter.reasonLine(reason)
         }
         
         try (frontmatter.dump(doc) + body).write(to: path, atomically: true, encoding: .utf8)

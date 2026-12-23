@@ -41,16 +41,12 @@ public struct IndexService: IndexServiceable {
         // lock could mark a concurrently committed note as an orphan and
         // delete it. Atomicity beats lock duration here.
         try await storage.write { db in
-            let scan = indexer.scanPending(brain)
-
-            return try indexer.reconcile(
+            try indexer.reconcile(
                 brain,
                 db,
-                pending: scan.pending,
-                scannedRels: scan.scannedRels,
+                scan: try indexer.scan(brain),
                 rebuild: rebuild,
-                now: Int(Date().timeIntervalSince1970),
-                fileErrors: scan.errors
+                now: Int(Date().timeIntervalSince1970)
             )
         }
     }

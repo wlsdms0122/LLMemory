@@ -18,7 +18,7 @@ public struct NotesService: NotesServiceable {
 
     private let sectionEdit = SectionEdit()
 
-    private let frontmatter = Frontmatter()
+    private let noteFile = NoteFile()
 
     private let template = Template()
 
@@ -154,21 +154,19 @@ public struct NotesService: NotesServiceable {
         var missing: [String] = []
 
         for id in ids {
-            guard let record = byId[id] else {
+            let path = brain.layout.file(forId: id)
+
+            guard let record = byId[id], let reading = try noteFile.readNoteIfPresent(at: path) else {
                 missing.append(id)
                 continue
             }
-
-            let path = brain.layout.file(forId: id)
-            let text = try String(contentsOf: path, encoding: .utf8)
-            let (doc, body) = try frontmatter.parse(text)
 
             found.append(
                 NoteView(
                     id: id,
                     path: brain.layout.relative(of: path) ?? path.path,
-                    frontmatter: NoteFrontmatter(doc),
-                    body: body,
+                    frontmatter: NoteFrontmatter(reading.document),
+                    body: reading.body,
                     hitCount: record.hitCount,
                     createdAt: record.createdAt,
                     editedAt: record.editedAt,

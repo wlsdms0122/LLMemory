@@ -20,6 +20,7 @@ struct SplitNoteHandler: OperationHandling {
         example: ###"{"op":"split_note","from_id":"persona.big-note","into":[{"id":"persona.big-note.a","title":"A","tags":["persona"],"summary":"...","sections":["## A"]},{"id":"persona.big-note.b","title":"B","tags":["persona"],"summary":"...","sections":["## B"]}]}"###
     )
     
+    private let composer = NoteComposer()
     private let noteExistence = NoteExistence()
     private let sourceInput = NoteSourceInput()
     
@@ -64,14 +65,8 @@ struct SplitNoteHandler: OperationHandling {
             }
             
             let childId = child["id"] as! String
-            let nsChildId = childId as NSString
             
-            if NoteAddress.idRegex.firstMatch(
-                in: childId,
-                range: NSRange(location: 0, length: nsChildId.length)
-            ) == nil {
-                return "into[\(index)] invalid id: \(childId)"
-            }
+            guard NoteAddress.isID(childId) else { return "into[\(index)] invalid id: \(childId)" }
             
             if childId != fromId,
                 try noteExistence.isTaken(childId, context: context, db: db) {
@@ -92,6 +87,12 @@ struct SplitNoteHandler: OperationHandling {
             
             if let rejection = sourceInput.sourceInputError(child["source"]) {
                 return "into[\(index)] \(rejection)"
+            }
+            
+            do {
+                _ = try frontmatter.dump(childDocument(child))
+            } catch {
+                return "into[\(index)] \(error)"
             }
             
             var normalizedSections: [String] = []
@@ -214,12 +215,7 @@ struct SplitNoteHandler: OperationHandling {
                 withIntermediateDirectories: true
             )
             
-            var childDoc = FrontmatterDocument(
-                title: child["title"] as? String ?? "",
-                priority: child["priority"] as? String ?? "lazy",
-                summary: child["summary"] as? String ?? "",
-                tags: (child["tags"] as? [Any])?.compactMap { tag in tag as? String } ?? []
-            )
+            var childDoc = try childDocument(child)
             childDoc.source = child["source"] != nil
                 ? try sourceInput.finalizeSource(child["source"])
                 : srcDoc.source
@@ -355,6 +351,18 @@ struct SplitNoteHandler: OperationHandling {
     }
     
     // MARK: - Private
+    /// The front matter a child is given by the operation.
+    private func childDocument(_ child: [String: Any]) throws -> FrontmatterDocument {
+        var document = FrontmatterDocument()
+        
+        try composer.mergeFields(
+            &document,
+            child.filter { entry in ["title", "summary", "tags", "priority"].contains(entry.key) }
+        )
+        
+        return document
+    }
+    
     /// Hands the links of the note that was split to the notes that now hold its text. A learned strength is divided
     /// among them, unless the author said where it goes.
     private func divide(

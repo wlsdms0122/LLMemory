@@ -119,7 +119,7 @@ struct NoteComposer {
                 doc.entities = entities.isEmpty ? nil : entities
             
             case "governs":
-                let actions = try list(key, value)
+                let actions = try list(key, value).map(FrontmatterValue().trimmed)
                 
                 for action in actions where ActionName(action) == nil { throw NotesError.invalidAction(action) }
                 

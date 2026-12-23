@@ -16,7 +16,7 @@ import Foundation
 struct TemplateFrames {
     // MARK: - Property
     private let template = Template()
-    private let frontmatter = Frontmatter()
+    private let noteFile = NoteFile()
 
     // MARK: - Initializer
     // MARK: - Public
@@ -30,9 +30,7 @@ struct TemplateFrames {
     ) throws -> [TemplateFrameNode]? {
         guard let file = try brain.notePath(db, templateId) else { return nil }
 
-        let (_, body) = try frontmatter.parse(try String(contentsOf: file, encoding: .utf8))
-
-        return template.parseFrame(body)
+        return template.parseFrame(try noteFile.requireNote(at: file).body)
     }
 
     // MARK: - Private

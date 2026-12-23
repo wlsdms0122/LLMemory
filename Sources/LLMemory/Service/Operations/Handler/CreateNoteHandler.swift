@@ -56,14 +56,8 @@ struct CreateNoteHandler: OperationHandling {
         }
         
         let noteId = op["id"] as? String ?? ""
-        let nsNoteId = noteId as NSString
         
-        if NoteAddress.idRegex.firstMatch(
-            in: noteId,
-            range: NSRange(location: 0, length: nsNoteId.length)
-        ) == nil {
-            return "invalid id format: \(noteId)"
-        }
+        guard NoteAddress.isID(noteId) else { return "invalid id format: \(noteId)" }
         
         guard let tags = op["tags"] as? [Any], !tags.isEmpty else {
             return "tags must be non-empty list"
@@ -73,14 +67,14 @@ struct CreateNoteHandler: OperationHandling {
         
         if !OperationVocabulary.validPriority.contains(priority) { return "invalid priority: \(priority)" }
         
-        if let entities = op["entities"], !(entities is [Any]) { return "entities must be list" }
-        
         if let rejection = sourceInput.sourceInputError(op["source"]) { return rejection }
         
         do {
             var probe = FrontmatterDocument()
             
+            try composer.mergeFields(&probe, op.filter { entry in ["title", "summary", "tags", "entities"].contains(entry.key) })
             try composer.mergeFields(&probe, noteFields(of: op))
+            _ = try frontmatter.dump(probe)
         } catch {
             return "\(error)"
         }
@@ -131,11 +125,7 @@ struct CreateNoteHandler: OperationHandling {
             doc.source = try sourceInput.finalizeSource(op["source"])
         }
         
-        let entities = (op["entities"] as? [Any])?
-            .compactMap { entity in entity as? String }
-            .filter { entity in !entity.trimmingCharacters(in: .whitespaces).isEmpty } ?? []
-        
-        if !entities.isEmpty { doc.entities = entities }
+        doc.entities = (op["entities"] as? [Any])?.compactMap { entity in entity as? String }
         
         try composer.mergeFields(&doc, noteFields(of: op))
         try (frontmatter.dump(doc) + body).write(to: path, atomically: true, encoding: .utf8)
