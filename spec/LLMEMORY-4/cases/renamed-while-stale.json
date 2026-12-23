@@ -1,0 +1,35 @@
+{
+  "note": "A stale note that is renamed is still stale, and governs nothing.",
+  "events": [
+    {
+      "at": 0,
+      "govern": "a",
+      "actions": [
+        "create_note"
+      ]
+    },
+    {
+      "at": 0,
+      "stale": "a"
+    },
+    {
+      "at": 0,
+      "rename": "a",
+      "into": "z"
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "take": [
+        "create_note"
+      ],
+      "given": []
+    },
+    {
+      "at": 0,
+      "governs": "create_note",
+      "governing": []
+    }
+  ]
+}

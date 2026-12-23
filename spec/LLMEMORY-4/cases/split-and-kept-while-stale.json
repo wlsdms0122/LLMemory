@@ -1,0 +1,34 @@
+{
+  "note": "A stale note that keeps some of its text in a split stays stale, and the notes made name nothing.",
+  "events": [
+    {
+      "at": 0,
+      "govern": "a",
+      "actions": [
+        "create_note"
+      ]
+    },
+    {
+      "at": 0,
+      "stale": "a"
+    },
+    {
+      "at": 0,
+      "split": "a",
+      "into": [
+        "b",
+        "c"
+      ],
+      "keep": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "take": [
+        "create_note"
+      ],
+      "given": []
+    }
+  ]
+}

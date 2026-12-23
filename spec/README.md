@@ -84,7 +84,7 @@ An event and an expectation have `at`, the seconds from the start of the case. A
 | `parameters` | the parameters are set |
 | `upkeep` | upkeep runs |
 
-An event with `refused` true is one that must be refused, and changes nothing. An event that changes notes is an operation, and may have `session`, the label it carries, and `given`, the notes given with its answer. The operation is `set_frontmatter` for `govern`, `eager` and `lazy`, `migrate_note` for `rename`, `merge_notes` for `merge`, `split_note` for `split`, `delete_note` for `delete`, and `invalidate` for `stale`. An expectation is one of these:
+An event with `refused` true is one that must be refused, and changes no note, link or parameter. An event that changes notes is an operation, and may have `session`, the label it carries, and `given`, the notes given with its answer. The operation is `set_frontmatter` for `govern`, `eager` and `lazy`, `migrate_note` for `rename`, `merge_notes` for `merge`, `split_note` for `split`, `delete_note` for `delete`, and `invalidate` for `stale`. An expectation is one of these:
 
 | Asked | Answer |
 |---|---|
@@ -98,4 +98,4 @@ An event with `refused` true is one that must be refused, and changes nothing. A
 
 A number is met when it is within 1e-9 of the one expected.
 
-LLMemory refuses at one stage: an operation is refused before anything is written, and nothing of what it asked for is kept.
+LLMemory refuses as soon as what it was given is seen to be wrong: an operation before anything is written, so that nothing of what it asked for is kept, a question before it is answered, and a file when it is read.

@@ -1,0 +1,44 @@
+{
+  "note": "The shortest name is one letter.",
+  "events": [
+    {
+      "at": 0,
+      "govern": "a",
+      "actions": [
+        "c"
+      ]
+    },
+    {
+      "at": 0,
+      "govern": "b",
+      "actions": [
+        "z0"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "governs": "c",
+      "governing": [
+        "a"
+      ]
+    },
+    {
+      "at": 0,
+      "governs": "z0",
+      "governing": [
+        "b"
+      ]
+    },
+    {
+      "at": 0,
+      "take": [
+        "c"
+      ],
+      "given": [
+        "a"
+      ]
+    }
+  ]
+}

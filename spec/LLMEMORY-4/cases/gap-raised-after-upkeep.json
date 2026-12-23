@@ -1,0 +1,42 @@
+{
+  "note": "An opening counts under the gap as it is when the request is made, though upkeep took up its window before the gap was raised.",
+  "parameters": {
+    "activation.window_gap_sec": 60
+  },
+  "events": [
+    {
+      "at": 0,
+      "govern": "a",
+      "actions": [
+        "create_note"
+      ]
+    },
+    {
+      "at": 0,
+      "read": [
+        "a"
+      ],
+      "session": "x"
+    },
+    {
+      "at": 100,
+      "upkeep": true
+    },
+    {
+      "at": 150,
+      "parameters": {
+        "activation.window_gap_sec": 900
+      }
+    }
+  ],
+  "expect": [
+    {
+      "at": 200,
+      "session": "x",
+      "take": [
+        "create_note"
+      ],
+      "given": []
+    }
+  ]
+}
