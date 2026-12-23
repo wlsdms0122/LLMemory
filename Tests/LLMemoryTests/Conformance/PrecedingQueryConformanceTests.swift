@@ -1,5 +1,5 @@
 //
-//  PrecedingQuestionConformanceTests.swift
+//  PrecedingQueryConformanceTests.swift
 //  LLMemoryTests
 //
 //  Created by JSilver on 12/24/26.
@@ -10,7 +10,7 @@ import Testing
 @testable import LLMemory
 
 @Suite("LLMEMORY-7 Conformance Tests")
-struct PrecedingQuestionConformanceTests {
+struct PrecedingQueryConformanceTests {
     // MARK: - Property
     private static let cases = ConformanceCase.all(of: "LLMEMORY-7")
     

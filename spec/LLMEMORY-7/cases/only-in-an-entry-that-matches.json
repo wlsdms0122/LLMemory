@@ -1,5 +1,5 @@
 {
-  "note": "An entry in which no stem of this question occurs is not scored, though the note matches and the question before is found there.",
+  "note": "An entry in which no stem of this query occurs is not scored, though the note matches and the query before is found there.",
   "notes": [
     {
       "id": "a",

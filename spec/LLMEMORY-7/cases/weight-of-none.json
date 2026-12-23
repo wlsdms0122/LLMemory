@@ -1,5 +1,5 @@
 {
-  "note": "At a weight of 0 the question before changes nothing.",
+  "note": "At a weight of 0 the query before changes nothing.",
   "parameters": {
     "priming.weight": 0
   },

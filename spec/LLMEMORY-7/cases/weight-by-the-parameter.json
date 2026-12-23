@@ -1,5 +1,5 @@
 {
-  "note": "What the question before counts for is the parameter's.",
+  "note": "What the query before counts for is the parameter's.",
   "parameters": {
     "priming.weight": 0.7
   },

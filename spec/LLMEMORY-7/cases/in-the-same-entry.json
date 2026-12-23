@@ -5,42 +5,42 @@
       "id": "a",
       "title": "t",
       "summary": "s",
-      "text": "## A\nedge one edge edge blue node one\n"
+      "text": "## A\nred one graph one\n"
     },
     {
       "id": "b",
       "title": "t",
       "summary": "s",
-      "text": "## A\nnode one\n"
+      "text": "## A\nnode blue\n## B\nblue two edge blue\n"
     },
     {
       "id": "c",
       "title": "t",
       "summary": "s",
-      "text": "## A\nedge\n"
+      "text": "## A\ntwo\n## B\nedge edge node one two red\n"
     },
     {
       "id": "d",
       "title": "t",
       "summary": "s",
-      "text": "## A\nred node red\n## B\nedge\n"
+      "text": "## A\nedge edge two two\n"
     }
   ],
   "events": [
     {
       "at": 0,
-      "ask": "edge",
+      "ask": "node",
       "session": "s"
     }
   ],
   "expect": [
     {
       "at": 1,
-      "text": "node",
+      "text": "edge",
       "session": "s",
       "matches": [
+        "c",
         "b",
-        "a",
         "d"
       ]
     }

@@ -1,5 +1,5 @@
 //
-//  PrecedingQuestionTests.swift
+//  PrecedingQueryTests.swift
 //  LLMemoryTests
 //
 //  Created by JSilver on 12/24/26.
@@ -10,8 +10,8 @@ import Testing
 @testable import LLMemory
 
 /// What LLMEMORY-7 says that a case has no form for.
-@Suite("PrecedingQuestion Tests")
-struct PrecedingQuestionTests {
+@Suite("PrecedingQuery Tests")
+struct PrecedingQueryTests {
     // MARK: - Property
     private let home: MemoryHome
     private let session = SessionId("s")
@@ -40,7 +40,7 @@ struct PrecedingQuestionTests {
         #expect(ids == ["alone", "linked"])
     }
     
-    @Test("an expression of the index is before no question")
+    @Test("an expression of the index is before no query")
     func expressionPrimesNothing() async throws {
         // Given
         let sut = home.retrievalService
@@ -53,8 +53,22 @@ struct PrecedingQuestionTests {
         #expect(ids == ["alone", "linked"])
     }
     
-    @Test("a question that leaves no trace is before no question, and is itself answered after the one before it")
-    func unrecordedQuestionPrimesNothing() async throws {
+    @Test("asking for the neighbors of a note is before no query, and the one before it still counts")
+    func neighborsPrimeNothing() async throws {
+        // Given
+        let sut = home.retrievalService
+        try await search(sut, "walk")
+        _ = try await sut.neighbors(id: "alone", k: 5, sessionId: session)
+        
+        // When
+        let ids = try await search(sut, "default")
+        
+        // Then
+        #expect(ids == ["linked", "alone"])
+    }
+    
+    @Test("a query that leaves no trace is before no query, and is itself answered after the one before it")
+    func unrecordedQueryPrimesNothing() async throws {
         // Given
         let sut = home.retrievalService
         let unrecorded = RetrievalService(
@@ -76,7 +90,7 @@ struct PrecedingQuestionTests {
         #expect(unrecordedIds == ["linked", "alone"])
     }
     
-    @Test("a replay gives a logged question the one before it then, and not what was asked since")
+    @Test("a replay gives a logged query the one before it then, and not what was asked since")
     func replayAsksAsItWasAsked() async throws {
         // Given
         let sut = home.genomeService

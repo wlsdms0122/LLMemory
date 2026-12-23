@@ -1,5 +1,5 @@
 {
-  "note": "At a weight of 1 it counts as much as this question.",
+  "note": "At a weight of 1 it counts as much as this query.",
   "parameters": {
     "priming.weight": 1
   },

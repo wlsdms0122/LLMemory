@@ -1,23 +1,17 @@
 {
-  "note": "A question that looks for nothing is passed over.",
+  "note": "A query that looks for one stem less than this one is another query.",
   "notes": [
     {
       "id": "m-link",
       "title": "t",
       "summary": "s",
-      "text": "## A\ndefault walk\n"
+      "text": "## A\nwalk blue\n"
     },
     {
       "id": "a-font",
       "title": "t",
       "summary": "s",
-      "text": "## A\ndefault size\n"
-    },
-    {
-      "id": "k-links",
-      "title": "t",
-      "summary": "s",
-      "text": "## A\nwalk\n"
+      "text": "## A\nsize blue\n"
     },
     {
       "id": "z0",
@@ -73,21 +67,24 @@
       "at": 0,
       "ask": "walk",
       "session": "s"
-    },
-    {
-      "at": 1,
-      "ask": "? !",
-      "session": "s"
     }
   ],
   "expect": [
     {
-      "at": 2,
-      "text": "default",
+      "at": 1,
+      "text": "walk size",
       "session": "s",
       "matches": [
         "m-link",
         "a-font"
+      ]
+    },
+    {
+      "at": 1,
+      "text": "walk size",
+      "matches": [
+        "a-font",
+        "m-link"
       ]
     }
   ]

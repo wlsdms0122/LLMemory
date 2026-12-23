@@ -1,5 +1,5 @@
 {
-  "note": "How long a question is before the next is the parameter's.",
+  "note": "How long a query is before the next is the parameter's.",
   "parameters": {
     "activation.window_gap_sec": 60
   },

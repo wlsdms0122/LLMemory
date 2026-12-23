@@ -1,5 +1,8 @@
 {
-  "note": "A text asked for what it is related to is a question like a search.",
+  "note": "A query is still before this one 7,200 seconds later when G is 7,200, and not a second after that.",
+  "parameters": {
+    "activation.window_gap_sec": 7200
+  },
   "notes": [
     {
       "id": "m-link",
@@ -71,18 +74,27 @@
   "events": [
     {
       "at": 0,
-      "relate": "walk",
+      "ask": "walk",
       "session": "s"
     }
   ],
   "expect": [
     {
-      "at": 1,
+      "at": 7200,
       "text": "default",
       "session": "s",
       "matches": [
         "m-link",
         "a-font"
+      ]
+    },
+    {
+      "at": 7201,
+      "text": "default",
+      "session": "s",
+      "matches": [
+        "a-font",
+        "m-link"
       ]
     }
   ]
