@@ -1,0 +1,616 @@
+{
+  "note": "However many links a note has, each joins a neighbor.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nworda\n"
+    },
+    {
+      "id": "m00",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\nwordm00\n"
+    },
+    {
+      "id": "m01",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\nwordm01\n"
+    },
+    {
+      "id": "m02",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\nwordm02\n"
+    },
+    {
+      "id": "m03",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\nwordm03\n"
+    },
+    {
+      "id": "m04",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\nwordm04\n"
+    },
+    {
+      "id": "m05",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\nwordm05\n"
+    },
+    {
+      "id": "m06",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\nwordm06\n"
+    },
+    {
+      "id": "m07",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\nwordm07\n"
+    },
+    {
+      "id": "m08",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\nwordm08\n"
+    },
+    {
+      "id": "m09",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\nwordm09\n"
+    },
+    {
+      "id": "m10",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\nwordm10\n"
+    },
+    {
+      "id": "m11",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\nwordm11\n"
+    },
+    {
+      "id": "m12",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\nwordm12\n"
+    },
+    {
+      "id": "m13",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\nwordm13\n"
+    },
+    {
+      "id": "m14",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\nwordm14\n"
+    },
+    {
+      "id": "m15",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\nwordm15\n"
+    },
+    {
+      "id": "m16",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\nwordm16\n"
+    },
+    {
+      "id": "m17",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\nwordm17\n"
+    },
+    {
+      "id": "m18",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\nwordm18\n"
+    },
+    {
+      "id": "m19",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\nwordm19\n"
+    },
+    {
+      "id": "m20",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\nwordm20\n"
+    },
+    {
+      "id": "m21",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\nwordm21\n"
+    },
+    {
+      "id": "m22",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\nwordm22\n"
+    },
+    {
+      "id": "m23",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\nwordm23\n"
+    },
+    {
+      "id": "m24",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\nwordm24\n"
+    },
+    {
+      "id": "m25",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\nwordm25\n"
+    },
+    {
+      "id": "m26",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\nwordm26\n"
+    },
+    {
+      "id": "m27",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\nwordm27\n"
+    },
+    {
+      "id": "m28",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\nwordm28\n"
+    },
+    {
+      "id": "m29",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\nwordm29\n"
+    },
+    {
+      "id": "m30",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\nwordm30\n"
+    },
+    {
+      "id": "m31",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\nwordm31\n"
+    },
+    {
+      "id": "m32",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\nwordm32\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "m00"
+      ],
+      "kind": "promoted_to"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "m01"
+      ],
+      "kind": "promoted_to"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "m02"
+      ],
+      "kind": "promoted_to"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "m03"
+      ],
+      "kind": "promoted_to"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "m04"
+      ],
+      "kind": "promoted_to"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "m05"
+      ],
+      "kind": "promoted_to"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "m06"
+      ],
+      "kind": "promoted_to"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "m07"
+      ],
+      "kind": "promoted_to"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "m08"
+      ],
+      "kind": "promoted_to"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "m09"
+      ],
+      "kind": "promoted_to"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "m10"
+      ],
+      "kind": "promoted_to"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "m11"
+      ],
+      "kind": "promoted_to"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "m12"
+      ],
+      "kind": "promoted_to"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "m13"
+      ],
+      "kind": "promoted_to"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "m14"
+      ],
+      "kind": "promoted_to"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "m15"
+      ],
+      "kind": "promoted_to"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "m16"
+      ],
+      "kind": "promoted_to"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "m17"
+      ],
+      "kind": "promoted_to"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "m18"
+      ],
+      "kind": "promoted_to"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "m19"
+      ],
+      "kind": "promoted_to"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "m20"
+      ],
+      "kind": "promoted_to"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "m21"
+      ],
+      "kind": "promoted_to"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "m22"
+      ],
+      "kind": "promoted_to"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "m23"
+      ],
+      "kind": "promoted_to"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "m24"
+      ],
+      "kind": "promoted_to"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "m25"
+      ],
+      "kind": "promoted_to"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "m26"
+      ],
+      "kind": "promoted_to"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "m27"
+      ],
+      "kind": "promoted_to"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "m28"
+      ],
+      "kind": "promoted_to"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "m29"
+      ],
+      "kind": "promoted_to"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "m30"
+      ],
+      "kind": "promoted_to"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "m31"
+      ],
+      "kind": "promoted_to"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "m32"
+      ],
+      "kind": "promoted_to"
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "near": "a",
+      "limit": 40,
+      "neighbors": [
+        {
+          "note": "m00",
+          "score": 1
+        },
+        {
+          "note": "m01",
+          "score": 1
+        },
+        {
+          "note": "m02",
+          "score": 1
+        },
+        {
+          "note": "m03",
+          "score": 1
+        },
+        {
+          "note": "m04",
+          "score": 1
+        },
+        {
+          "note": "m05",
+          "score": 1
+        },
+        {
+          "note": "m06",
+          "score": 1
+        },
+        {
+          "note": "m07",
+          "score": 1
+        },
+        {
+          "note": "m08",
+          "score": 1
+        },
+        {
+          "note": "m09",
+          "score": 1
+        },
+        {
+          "note": "m10",
+          "score": 1
+        },
+        {
+          "note": "m11",
+          "score": 1
+        },
+        {
+          "note": "m12",
+          "score": 1
+        },
+        {
+          "note": "m13",
+          "score": 1
+        },
+        {
+          "note": "m14",
+          "score": 1
+        },
+        {
+          "note": "m15",
+          "score": 1
+        },
+        {
+          "note": "m16",
+          "score": 1
+        },
+        {
+          "note": "m17",
+          "score": 1
+        },
+        {
+          "note": "m18",
+          "score": 1
+        },
+        {
+          "note": "m19",
+          "score": 1
+        },
+        {
+          "note": "m20",
+          "score": 1
+        },
+        {
+          "note": "m21",
+          "score": 1
+        },
+        {
+          "note": "m22",
+          "score": 1
+        },
+        {
+          "note": "m23",
+          "score": 1
+        },
+        {
+          "note": "m24",
+          "score": 1
+        },
+        {
+          "note": "m25",
+          "score": 1
+        },
+        {
+          "note": "m26",
+          "score": 1
+        },
+        {
+          "note": "m27",
+          "score": 1
+        },
+        {
+          "note": "m28",
+          "score": 1
+        },
+        {
+          "note": "m29",
+          "score": 1
+        },
+        {
+          "note": "m30",
+          "score": 1
+        },
+        {
+          "note": "m31",
+          "score": 1
+        },
+        {
+          "note": "m32",
+          "score": 1
+        }
+      ]
+    }
+  ]
+}

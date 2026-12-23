@@ -37,6 +37,9 @@ struct ConformanceReplay {
             if let actions = note.governs {
                 #expect(home.apply(["op": "set_frontmatter", "id": note.id, "fields": ["governs": actions]]).status == "ok")
             }
+            if let entities = note.entities {
+                #expect(home.apply(["op": "set_frontmatter", "id": note.id, "fields": ["entities": entities]]).status == "ok")
+            }
             if let terms = note.terms {
                 #expect(home.apply(["op": "add_retrieval_terms", "id": note.id, "kind": "cue", "terms": terms]).status == "ok")
             }

@@ -1,0 +1,93 @@
+{
+  "note": "Ids are ordered by code point: `-` before `.`, `.` before a digit, a digit before a letter.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nworda\n"
+    },
+    {
+      "id": "sb",
+      "title": "t",
+      "summary": "s",
+      "text": "## S\nwordsb\n"
+    },
+    {
+      "id": "s1",
+      "title": "t",
+      "summary": "s",
+      "text": "## S\nwords1\n"
+    },
+    {
+      "id": "s.b",
+      "title": "t",
+      "summary": "s",
+      "text": "## S\nwords.b\n"
+    },
+    {
+      "id": "s-b",
+      "title": "t",
+      "summary": "s",
+      "text": "## S\nwords-b\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "sb"
+      ],
+      "kind": "promoted_to"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "s1"
+      ],
+      "kind": "promoted_to"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "s.b"
+      ],
+      "kind": "promoted_to"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "s-b"
+      ],
+      "kind": "promoted_to"
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "near": "a",
+      "neighbors": [
+        {
+          "note": "s-b",
+          "score": 1
+        },
+        {
+          "note": "s.b",
+          "score": 1
+        },
+        {
+          "note": "s1",
+          "score": 1
+        },
+        {
+          "note": "sb",
+          "score": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "note": "An entity a note names twice is one.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nworda\n",
+      "entities": [
+        "Atlas",
+        "Atlas"
+      ]
+    },
+    {
+      "id": "b",
+      "title": "t",
+      "summary": "s",
+      "text": "## B\nwordb\n",
+      "entities": [
+        "Atlas",
+        "Borea",
+        "Borea"
+      ]
+    }
+  ],
+  "events": [],
+  "expect": [
+    {
+      "at": 0,
+      "near": "a",
+      "neighbors": [
+        {
+          "note": "b",
+          "score": 0.5
+        }
+      ]
+    }
+  ]
+}

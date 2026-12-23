@@ -17,7 +17,7 @@ struct CandidatesTests {
     // MARK: - Property
     private let home: MemoryHome
     
-    private var detector: CandidateDetector { CandidateDetector(brain: home.brain) }
+    private var detector: CandidateDetector { home.candidateDetector }
 
     // MARK: - Initializer
     init() async throws {
@@ -62,7 +62,7 @@ struct CandidatesTests {
         
         // When
         let hits = try home.readScope { db in
-            try detector.neighbors(db, noteId: "nbr-seed", k: 10)
+            try home.neighborFinder.neighbors(db, of: "nbr-seed", limit: 10)
         }
         
         // Then

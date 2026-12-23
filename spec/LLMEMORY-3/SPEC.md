@@ -97,6 +97,7 @@ A note that is [away](../LLMEMORY-1/SPEC.md#notes-that-are-away) is no note: it 
 
 - [LLMEMORY-1](../LLMEMORY-1/SPEC.md) decides when a note is away, and keeps its terms until it is back or an operation ends it.
 - [LLMEMORY-2](../LLMEMORY-2/SPEC.md) starts its walk from the notes this spec finds, in this order.
+- [LLMEMORY-6](../LLMEMORY-6/SPEC.md) takes a note's own title and text as a text, and the notes it matches as near to it by their words.
 
 ## Alternatives considered
 

@@ -13,20 +13,22 @@ import Foundation
 //
 // It is not a service. An XxxService instance is an effectful surface over
 // storage — it owns the async doors and the container wires it. This is
-// stateless judgement over a scope somebody else opened, which is why both
-// Consolidate (dispatching batches) and Retrieval (scoring neighbors) can
-// hold one without either owning it.
+// stateless judgement over a scope somebody else opened.
 public struct CandidateDetector: Sendable {
     // MARK: - Property
     // The brain being judged — its config and genes set the thresholds, and
     // its layout says where a note id lives. A scope cannot answer either.
     let brain: BrainContext
+    let keywords: any KeywordExtracting
 
     private let sectionEdit = SectionEdit()
     private let noteFile = NoteFile()
     private let vectorMath = VectorMath()
     private let dismissalPolicy = DismissalPolicy()
     private var links: LinkReader { LinkReader(plasticity: LinkPlasticity(brain.genes)) }
+    private var neighborFinder: NeighborFinder {
+        NeighborFinder(keywords: keywords, tuning: RetrievalTuning(brain.genes), layout: brain.layout)
+    }
 
     // The closed candidate vocabulary — the compiler owns exhaustiveness;
     // strings exist only at the API boundary.
@@ -52,8 +54,9 @@ public struct CandidateDetector: Sendable {
     private static let wordRegex = try! NSRegularExpression(pattern: #"[A-Za-z0-9가-힣]{3,}"#)
     
     // MARK: - Initializer
-    init(brain: BrainContext) {
+    init(brain: BrainContext, keywords: any KeywordExtracting) {
         self.brain = brain
+        self.keywords = keywords
     }
 
     // MARK: - Public
@@ -123,113 +126,6 @@ public struct CandidateDetector: Sendable {
         limit: Int = 20
     ) throws -> [FlaggedCandidate] {
         try flagged(db, flag: DisagreementReviewer.flagKind, limit: limit)
-    }
-    
-    func neighbors(_ db: StoreTransaction, noteId: String, k: Int = 10) throws -> [NeighborScore] {
-        guard let title = try FetchNoteAnchorOperation(nid: noteId).execute(db) else {
-            throw NotesError.unknownIds([noteId])
-        }
-        
-        let body = try noteFile.requireNote(at: brain.layout.file(forId: noteId)).body
-        
-        return try neighbors(db, noteId: noteId, tokens: tokenize("\(title) \(body)"), k: k)
-    }
-
-    // The scoring core — private, so every outside caller passes the anchor
-    // existence gate above; a caller that already holds the body hands the
-    // derived tokens, and nothing re-reads a file or keeps its text alive.
-    private func neighbors(
-        _ db: StoreTransaction,
-        noteId: String,
-        tokens: Set<String>,
-        k: Int
-    ) throws -> [NeighborScore] {
-        var scores: [String: NeighborScore] = [:]
-        
-        if !tokens.isEmpty {
-            let tokenList = tokens.sorted()
-            let matchExpr = tokenList.map { token in "\"\(token)\"" }.joined(separator: " OR ")
-            // The match expression is derived text — an unparsable one is a
-            // miss, not a failure (same contract as the inline try? before).
-            let rows = (try? SearchFTSNeighborRowsOperation(matchExpr: matchExpr, excludeId: noteId).execute(db)) ?? []
-            let total = max(rows.count, 1)
-            
-            for (rank, row) in rows.enumerated() {
-                let normalized = 1.0 - Double(rank) / Double(total)
-                var score = scores[row.id] ?? NeighborScore(
-                    id: row.id,
-                    title: row.title,
-                    summary: row.summary,
-                    fts: 0,
-                    entity: 0,
-                    link: 0,
-                    score: 0
-                )
-                score.fts = normalized
-                scores[row.id] = score
-            }
-        }
-        
-        let targetEntities = try FetchNoteEntitySetOperation(nid: noteId).execute(db)
-        
-        if !targetEntities.isEmpty {
-            let rows = try FetchEntityOverlapRowsOperation(nid: noteId).execute(db)
-            let targetSize = targetEntities.count
-            
-            for row in rows {
-                if row.intersection == 0 { continue }
-                
-                let denominator = max(targetSize + row.size - row.intersection, 1)
-                let jaccard = Double(row.intersection) / Double(denominator)
-                var score = scores[row.id] ?? NeighborScore(
-                    id: row.id,
-                    title: row.title,
-                    summary: row.summary,
-                    fts: 0,
-                    entity: 0,
-                    link: 0,
-                    score: 0
-                )
-                score.entity = jaccard
-                scores[row.id] = score
-            }
-        }
-        
-        let linkRows = try linkNeighbors(db, of: noteId)
-        
-        if !linkRows.isEmpty {
-            let maxWeight = linkRows.map { row in row.value }.max() ?? 1.0
-            let normalizer = maxWeight == 0 ? 1.0 : maxWeight
-            
-            for row in linkRows {
-                var score = scores[row.id] ?? NeighborScore(
-                    id: row.id,
-                    title: row.title,
-                    summary: row.summary,
-                    fts: 0,
-                    entity: 0,
-                    link: 0,
-                    score: 0
-                )
-                score.link = row.value / normalizer
-                scores[row.id] = score
-            }
-        }
-        
-        var ranked: [NeighborScore] = scores.values.map { neighbor in
-            var scored = neighbor
-            scored.score = round((scored.fts + scored.entity + scored.link) * 10000) / 10000
-            
-            return scored
-        }
-        
-        ranked.sort { lhs, rhs in
-            if lhs.score != rhs.score { return lhs.score > rhs.score }
-            
-            return lhs.id < rhs.id
-        }
-        
-        return Array(ranked.prefix(k))
     }
     
     func clusters(
@@ -458,7 +354,6 @@ public struct CandidateDetector: Sendable {
         let rows = try FetchSurfaceNoteRowsOperation().execute(db)
         var tokensById: [String: Set<String>] = [:]
         var summaryById: [String: String?] = [:]
-        var ftsTokensById: [String: Set<String>] = [:]
         
         for row in rows {
             let bodyPath = brain.layout.file(forId: row.id)
@@ -471,7 +366,6 @@ public struct CandidateDetector: Sendable {
             
             tokensById[row.id] = tokenize(row.title + " " + (row.summary ?? "") + " " + body)
             summaryById[row.id] = row.summary
-            ftsTokensById[row.id] = tokenize("\(row.title) \(body)")
         }
         
         var seen: Set<String> = []
@@ -482,13 +376,9 @@ public struct CandidateDetector: Sendable {
             let title = row.title
             let summary = row.summary
             
-            guard let ownTokens = tokensById[id],
-                let ftsTokens = ftsTokensById[id]
-            else {
-                continue
-            }
+            guard let ownTokens = tokensById[id] else { continue }
             
-            let neighborScores = try neighbors(db, noteId: id, tokens: ftsTokens, k: 3)
+            let neighborScores = try neighborFinder.neighbors(db, of: id, limit: 3)
             
             for neighbor in neighborScores {
                 if neighbor.fts < minFts { continue }
@@ -543,30 +433,6 @@ public struct CandidateDetector: Sendable {
     }
     
     // MARK: - Private
-    private func linkNeighbors(_ db: StoreTransaction, of noteId: String) throws -> [NeighborRow] {
-        let weights = try links.pairs(
-            db,
-            touching: [noteId],
-            siblingDiscount: brain.genes.double("links.sibling_rank_weight"),
-            at: Int(Date().timeIntervalSince1970)
-        )
-            .reduce(into: [String: Double]()) { weights, pair in weights[pair.other(than: noteId)] = pair.rankWeight }
-        
-        return Array(
-            try FetchFreshNoteHeadersOperation(noteIds: Array(weights.keys)).execute(db)
-                .map { header in
-                    NeighborRow(
-                        id: header.id,
-                        title: header.title,
-                        summary: header.summary,
-                        value: weights[header.id] ?? 0
-                    )
-                }
-                .sorted { lhs, rhs in lhs.value != rhs.value ? lhs.value > rhs.value : lhs.id < rhs.id }
-                .prefix(30)
-        )
-    }
-    
     private func sectionSketch(_ db: StoreTransaction, nid: String) throws -> [SectionSketch] {
         guard let path = try brain.notePath(db, nid) else {
             return []
@@ -628,11 +494,7 @@ public struct CandidateDetector: Sendable {
         for memberId in memberIds {
             let neighborScores: [NeighborScore]
             do {
-                neighborScores = try neighbors(
-                    db,
-                    noteId: memberId,
-                    k: max(memberIds.count, 30)
-                )
+                neighborScores = try neighborFinder.neighbors(db, of: memberId, limit: max(memberIds.count, 30))
             } catch is NoteUnreadable {
                 continue
             }

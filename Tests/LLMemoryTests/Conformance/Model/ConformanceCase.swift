@@ -105,6 +105,7 @@ struct ConformanceCase: Decodable, Sendable, CustomTestStringConvertible {
         let text: String
         let tags: [String]?
         let terms: [String]?
+        let entities: [String]?
         let governs: [String]?
         
         // MARK: - Initializer
@@ -128,12 +129,22 @@ struct ConformanceCase: Decodable, Sendable, CustomTestStringConvertible {
         // MARK: - Private
     }
     
-    /// A pair and what it weighs, a walk and what it finds, a text and what it matches, actions and what governs them, or a note and what it says.
+    /// A pair and what it weighs, a walk and what it finds, a text and what it matches, a note and what is near it, actions and what governs them, or a note and what it says.
     struct Expectation: Decodable, Sendable {
         struct Found: Decodable, Sendable {
             // MARK: - Property
             let note: String
             let activation: Double
+            
+            // MARK: - Initializer
+            // MARK: - Public
+            // MARK: - Private
+        }
+        
+        struct Near: Decodable, Sendable {
+            // MARK: - Property
+            let note: String
+            let score: Double
             
             // MARK: - Initializer
             // MARK: - Public
@@ -153,6 +164,8 @@ struct ConformanceCase: Decodable, Sendable, CustomTestStringConvertible {
         let related: String?
         let linked: String?
         let count: Int?
+        let near: String?
+        let neighbors: [Near]?
         let matches: [String]?
         let session: String?
         let take: [String]?

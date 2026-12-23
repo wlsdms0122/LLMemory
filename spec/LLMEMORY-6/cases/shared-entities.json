@@ -1,0 +1,67 @@
+{
+  "note": "Entities count for how many both name over how many either names.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nworda\n",
+      "entities": [
+        "Atlas",
+        "Borea"
+      ]
+    },
+    {
+      "id": "b",
+      "title": "t",
+      "summary": "s",
+      "text": "## B\nwordb\n",
+      "entities": [
+        "Atlas"
+      ]
+    },
+    {
+      "id": "c",
+      "title": "t",
+      "summary": "s",
+      "text": "## C\nwordc\n",
+      "entities": [
+        "Atlas",
+        "Borea",
+        "Ceres"
+      ]
+    },
+    {
+      "id": "d",
+      "title": "t",
+      "summary": "s",
+      "text": "## D\nwordd\n",
+      "entities": [
+        "Ceres"
+      ]
+    },
+    {
+      "id": "e",
+      "title": "t",
+      "summary": "s",
+      "text": "## E\nworde\n"
+    }
+  ],
+  "events": [],
+  "expect": [
+    {
+      "at": 0,
+      "near": "a",
+      "neighbors": [
+        {
+          "note": "c",
+          "score": 0.666666667
+        },
+        {
+          "note": "b",
+          "score": 0.5
+        }
+      ]
+    }
+  ]
+}
