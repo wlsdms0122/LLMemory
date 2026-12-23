@@ -18,8 +18,8 @@ struct RetrievalLog: Sendable {
         return Array(events.lazy.compactMap(RetrievalEvent.init).compactMap(LoggedQuery.init).prefix(limit))
     }
     
-    /// The stems of the question a session asked last before one that looks for `stems` (LLMEMORY-7). One that looked for
-    /// nothing, or for the same, is passed over. `eventId` is that of the question itself when it is in the log.
+    /// The stems of the query a session asked last before one that looks for `stems` (LLMEMORY-7). One that looked for
+    /// nothing, or for the same, is passed over. `eventId` is that of the query itself when it is in the log.
     func stemsAskedBefore(
         _ db: StoreTransaction,
         stems: [String],

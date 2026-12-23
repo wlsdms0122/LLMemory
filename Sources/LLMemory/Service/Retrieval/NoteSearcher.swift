@@ -5,7 +5,7 @@
 //  Created by JSilver on 12/23/26.
 //
 
-/// Full-text search. A question that came before has a part in the order and none in what matches (LLMEMORY-7).
+/// Full-text search. A query that came before has a part in the order and none in what matches (LLMEMORY-7).
 struct NoteSearcher: Sendable {
     // MARK: - Property
     let keywords: any KeywordExtracting
@@ -21,7 +21,7 @@ struct NoteSearcher: Sendable {
     
     // MARK: - Public
     /// Finds notes by free text, or by the caller's own FTS5 expression when it is `raw`. `stemsBefore` are what the
-    /// question before looked for.
+    /// query before looked for.
     func search(
         _ db: StoreTransaction,
         query: String,

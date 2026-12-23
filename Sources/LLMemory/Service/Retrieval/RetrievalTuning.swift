@@ -27,10 +27,10 @@ struct RetrievalTuning: Sendable {
     // How much a sibling link is discounted against a deliberate one.
     let siblingDiscount: Double
 
-    // How long a question stays the one before the next.
+    // How long a query stays the one before the next.
     let primingWindowSec: Int
 
-    // What a stem of the question before counts for against one of this.
+    // What a stem of the query before counts for against one of this.
     let primingWeight: Double
 
     // MARK: - Initializer
