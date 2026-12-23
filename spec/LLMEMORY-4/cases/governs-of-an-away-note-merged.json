@@ -1,0 +1,52 @@
+{
+  "note": "What a note that is away named was said by its file, so the note it is merged into names only what it named.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nx\n",
+      "governs": [
+        "create_note"
+      ]
+    },
+    {
+      "id": "b",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nx\n",
+      "governs": [
+        "patch_section"
+      ]
+    }
+  ],
+  "events": [
+    {
+      "at": 10,
+      "remove": "cortex/a.md"
+    },
+    {
+      "at": 10,
+      "reading": true
+    },
+    {
+      "at": 11,
+      "merge": "a",
+      "into": "b"
+    }
+  ],
+  "expect": [
+    {
+      "at": 11,
+      "governs": "create_note",
+      "governing": []
+    },
+    {
+      "at": 11,
+      "governs": "patch_section",
+      "governing": [
+        "b"
+      ]
+    }
+  ]
+}

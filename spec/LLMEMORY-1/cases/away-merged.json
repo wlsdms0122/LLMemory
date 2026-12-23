@@ -1,0 +1,83 @@
+{
+  "note": "A note that is away can be merged into another, which has what was kept of it.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "c"
+      ]
+    },
+    {
+      "at": 86400,
+      "read": [
+        "b",
+        "c"
+      ]
+    },
+    {
+      "at": 172800,
+      "assert": [
+        "a",
+        "d"
+      ],
+      "kind": "supersedes"
+    },
+    {
+      "at": 172800,
+      "remove": "cortex/a.md"
+    },
+    {
+      "at": 172800,
+      "reading": true
+    },
+    {
+      "at": 172800,
+      "merge": "a",
+      "into": "b"
+    },
+    {
+      "at": 259200,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: a\npriority: lazy\ntags: [tech]\nsummary: a\n---\n\nback\n"
+    },
+    {
+      "at": 259200,
+      "reading": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 172800,
+      "pair": [
+        "b",
+        "c"
+      ],
+      "weight": 0.9943617247152483
+    },
+    {
+      "at": 172800,
+      "pair": [
+        "b",
+        "d"
+      ],
+      "weight": 1
+    },
+    {
+      "at": 259200,
+      "pair": [
+        "a",
+        "c"
+      ],
+      "weight": 0
+    },
+    {
+      "at": 259200,
+      "pair": [
+        "a",
+        "d"
+      ],
+      "weight": 0
+    }
+  ]
+}

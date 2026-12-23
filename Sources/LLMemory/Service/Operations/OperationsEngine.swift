@@ -456,7 +456,7 @@ public struct OperationsEngine: Sendable {
         sessionId: SessionId? = nil,
         now: Int = Int(Date().timeIntervalSince1970)
     ) throws -> (String, Int?)? {
-        // Making the folder again would have the next reading take every note it had for deleted.
+        // Making the folder again would have the next reading take every note it had for away.
         do {
             _ = try FileManager.default.contentsOfDirectory(atPath: brain.layout.cortexRoot.path)
         } catch {

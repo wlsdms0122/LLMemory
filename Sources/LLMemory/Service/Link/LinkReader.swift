@@ -7,7 +7,8 @@
 
 import Foundation
 
-/// Links as they weigh at a time. A forgotten link is not among them.
+/// Links as they weigh at a time. A forgotten link is not among them, and one to a note that is away only when asked
+/// for.
 struct LinkReader: Sendable {
     // MARK: - Property
     private struct Pair: Hashable {
@@ -28,9 +29,11 @@ struct LinkReader: Sendable {
         _ db: StoreTransaction,
         kind: LinkKind? = nil,
         touching noteIds: [String]? = nil,
+        includingAway: Bool = false,
         at now: Int
     ) throws -> [WeighedLink] {
-        try FetchLinksOperation(kind: kind, noteIds: noteIds).execute(db).compactMap { link in weigh(link, at: now) }
+        try FetchLinksOperation(kind: kind, noteIds: noteIds, includesAway: includingAway).execute(db)
+            .compactMap { link in weigh(link, at: now) }
     }
     
     func pairs(

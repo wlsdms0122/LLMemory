@@ -1,0 +1,42 @@
+{
+  "note": "A note renamed to the id of one that is away has none of its retrieval terms.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nx\n",
+      "terms": [
+        "graph"
+      ]
+    },
+    {
+      "id": "b",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nx\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 10,
+      "remove": "cortex/a.md"
+    },
+    {
+      "at": 10,
+      "reading": true
+    },
+    {
+      "at": 11,
+      "rename": "b",
+      "into": "a"
+    }
+  ],
+  "expect": [
+    {
+      "at": 11,
+      "text": "graph",
+      "matches": []
+    }
+  ]
+}

@@ -303,18 +303,15 @@ struct SourceVerifyInvariantTests {
         #expect(try Self.sourceRow(queue, "src-rb")?.stale == 1)
         
         try queue.write { db in
-            try SnapshotArtifactsForRebuildOperation().execute(db)
-            try db.execute(sql: "DELETE FROM notes")
+            try ClearIndexOperation().execute(db)
             
             _ = try NoteIndexer().reindex(StoreTransaction(db), home.brain, file: notePath)
-            
-            try RestoreArtifactsAfterRebuildOperation().execute(db)
         }
         
         let after = try Self.sourceRow(queue, "src-rb")
         
         #expect(after?.stale == 1, "rebuild must not swallow the drift signal")
-        #expect(after?.hash == baseline?.hash, "rebuild must restore the observed baseline")
+        #expect(after?.hash == baseline?.hash, "rebuild must keep the observed baseline")
     }
     
     @Test("rebase_source is the op that rebaselines, and it clears the signal")

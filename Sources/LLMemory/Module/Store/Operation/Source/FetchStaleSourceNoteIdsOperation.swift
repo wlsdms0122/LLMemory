@@ -17,7 +17,7 @@ struct FetchStaleSourceNoteIdsOperation: StoreReadOperation {
 
     // MARK: - Public
     func execute(_ db: Database) throws -> Set<String> {
-        Set(try String.fetchAll(db, sql: "SELECT note_id FROM note_source WHERE source_stale = 1"))
+        Set(try String.fetchAll(db, sql: "SELECT note_id FROM note_source WHERE source_stale = 1 AND \(Policy.present("note_id"))"))
     }
 
     // MARK: - Private

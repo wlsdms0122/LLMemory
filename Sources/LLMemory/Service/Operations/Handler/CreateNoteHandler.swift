@@ -125,6 +125,8 @@ struct CreateNoteHandler: OperationHandling {
         try composer.mergeFields(&doc, noteFields(of: op))
         try (frontmatter.dump(doc) + body).write(to: path, atomically: true, encoding: .utf8)
         
+        // A note that is made is another than the one that is away under its id.
+        try DeleteNoteIdentityOperation(nid: noteId).execute(db)
         try noteIndexer.reindex(db, context.brain, file: path)
         try StampNoteLifecycleOperation(noteId: noteId, now: now, isNew: true).execute(db)
         try RecordNoteLifecycleEventOperation(nid: noteId,

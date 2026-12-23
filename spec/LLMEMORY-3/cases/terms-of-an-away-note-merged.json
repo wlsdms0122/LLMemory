@@ -1,0 +1,44 @@
+{
+  "note": "The retrieval terms of a note that is away go over when it is merged into another.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nx\n",
+      "terms": [
+        "graph"
+      ]
+    },
+    {
+      "id": "b",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nx\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 10,
+      "remove": "cortex/a.md"
+    },
+    {
+      "at": 10,
+      "reading": true
+    },
+    {
+      "at": 11,
+      "merge": "a",
+      "into": "b"
+    }
+  ],
+  "expect": [
+    {
+      "at": 11,
+      "text": "graph",
+      "matches": [
+        "b"
+      ]
+    }
+  ]
+}

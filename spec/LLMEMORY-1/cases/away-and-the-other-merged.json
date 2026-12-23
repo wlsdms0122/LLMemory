@@ -1,0 +1,51 @@
+{
+  "note": "Merging adds what is left of two strengths with a note that is away.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 86400,
+      "read": [
+        "a",
+        "c"
+      ]
+    },
+    {
+      "at": 172800,
+      "remove": "cortex/a.md"
+    },
+    {
+      "at": 172800,
+      "reading": true
+    },
+    {
+      "at": 172800,
+      "merge": "b",
+      "into": "c"
+    },
+    {
+      "at": 259200,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: a\npriority: lazy\ntags: [tech]\nsummary: a\n---\n\nback\n"
+    },
+    {
+      "at": 259200,
+      "reading": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 259200,
+      "pair": [
+        "a",
+        "c"
+      ],
+      "weight": 0.9908132908928889
+    }
+  ]
+}

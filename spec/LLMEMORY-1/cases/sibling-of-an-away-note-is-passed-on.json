@@ -1,0 +1,64 @@
+{
+  "note": "A sibling link with a note that is away is kept and passed on by a split.",
+  "events": [
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "b"
+      ],
+      "kind": "sibling"
+    },
+    {
+      "at": 1,
+      "remove": "cortex/a.md"
+    },
+    {
+      "at": 1,
+      "reading": true
+    },
+    {
+      "at": 2,
+      "split": "b",
+      "into": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "at": 3,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: a\npriority: lazy\ntags: [tech]\nsummary: a\n---\n\nback\n"
+    },
+    {
+      "at": 3,
+      "reading": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 2,
+      "pair": [
+        "a",
+        "x"
+      ],
+      "weight": 0
+    },
+    {
+      "at": 3,
+      "pair": [
+        "a",
+        "x"
+      ],
+      "weight": 1
+    },
+    {
+      "at": 3,
+      "pair": [
+        "a",
+        "y"
+      ],
+      "weight": 1
+    }
+  ]
+}

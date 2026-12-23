@@ -1,0 +1,31 @@
+{
+  "note": "A reading by id opens those of the notes given that are there.",
+  "events": [
+    {
+      "at": 0,
+      "remove": "cortex/a.md"
+    },
+    {
+      "at": 0,
+      "reading": true
+    },
+    {
+      "at": 100,
+      "read": [
+        "a",
+        "b",
+        "c"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 1001,
+      "pair": [
+        "b",
+        "c"
+      ],
+      "weight": 0.9500585397067751
+    }
+  ]
+}

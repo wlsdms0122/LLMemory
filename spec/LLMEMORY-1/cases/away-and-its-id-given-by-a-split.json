@@ -1,0 +1,62 @@
+{
+  "note": "A note that a split makes under the id of one that is away is another note.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 1000,
+      "assert": [
+        "a",
+        "d"
+      ],
+      "kind": "supersedes"
+    },
+    {
+      "at": 2000,
+      "remove": "cortex/a.md"
+    },
+    {
+      "at": 2000,
+      "reading": true
+    },
+    {
+      "at": 2001,
+      "split": "c",
+      "into": [
+        "a",
+        "x"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 2001,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0
+    },
+    {
+      "at": 2001,
+      "pair": [
+        "a",
+        "d"
+      ],
+      "weight": 0
+    },
+    {
+      "at": 2001,
+      "pair": [
+        "a",
+        "x"
+      ],
+      "weight": 1
+    }
+  ]
+}

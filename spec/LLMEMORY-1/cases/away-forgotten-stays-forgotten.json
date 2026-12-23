@@ -1,0 +1,45 @@
+{
+  "note": "What was forgotten while a note was away does not come back with a lower floor.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 86400,
+      "remove": "cortex/a.md"
+    },
+    {
+      "at": 86400,
+      "reading": true
+    },
+    {
+      "at": 3550207,
+      "parameters": {
+        "links.half_life_days": 90
+      }
+    },
+    {
+      "at": 3550208,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: a\npriority: lazy\ntags: [tech]\nsummary: a\n---\n\nback\n"
+    },
+    {
+      "at": 3550208,
+      "reading": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 3550208,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0
+    }
+  ]
+}

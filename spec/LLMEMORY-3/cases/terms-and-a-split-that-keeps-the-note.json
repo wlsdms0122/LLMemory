@@ -1,0 +1,40 @@
+{
+  "note": "The retrieval terms of a note that is split stay with it when it keeps some of its text.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nx\n## B\ny\n## C\nz\n",
+      "terms": [
+        "graph"
+      ]
+    },
+    {
+      "id": "b",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nx\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 1,
+      "split": "a",
+      "into": [
+        "x",
+        "y"
+      ],
+      "keep": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 1,
+      "text": "graph",
+      "matches": [
+        "a"
+      ]
+    }
+  ]
+}

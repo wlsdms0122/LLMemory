@@ -1,0 +1,63 @@
+{
+  "note": "Only the id is looked at, so a new note under the id of one opened a moment ago is held back.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nx\n",
+      "governs": [
+        "create_note"
+      ]
+    },
+    {
+      "id": "b",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nx\n",
+      "governs": [
+        "patch_section"
+      ]
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a"
+      ],
+      "session": "x"
+    },
+    {
+      "at": 10,
+      "remove": "cortex/a.md"
+    },
+    {
+      "at": 10,
+      "reading": true
+    },
+    {
+      "at": 20,
+      "delete": "a"
+    },
+    {
+      "at": 30,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: a\npriority: lazy\ntags: [tech]\nsummary: a\ngoverns: [create_note]\n---\n\nback\n"
+    },
+    {
+      "at": 30,
+      "reading": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 40,
+      "session": "x",
+      "take": [
+        "create_note"
+      ],
+      "given": []
+    }
+  ]
+}

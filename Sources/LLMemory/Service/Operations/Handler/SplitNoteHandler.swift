@@ -169,7 +169,7 @@ struct SplitNoteHandler: OperationHandling {
         
         let (srcDoc, srcBody) = try noteFile.parse(at: srcPath)
         let plasticity = LinkPlasticity(context.brain.genes)
-        let links = try LinkReader(plasticity: plasticity).links(db, touching: [fromId], at: context.now)
+        let links = try LinkReader(plasticity: plasticity).links(db, touching: [fromId], includingAway: true, at: context.now)
         let routing = parseRouting(op)
         let srcTerms = try FetchRetrievalTermsOperation(status: .active, noteIds: [fromId]).execute(db)
         var written: [URL] = []
@@ -233,6 +233,7 @@ struct SplitNoteHandler: OperationHandling {
                 atomically: true,
                 encoding: .utf8
             )
+            try DeleteNoteIdentityOperation(nid: childId).execute(db)
             try noteIndexer.reindex(db, context.brain, file: childPath)
             try InheritSourceObservationOperation(from: fromId, to: childId).execute(db)
             try StampNoteLifecycleOperation(noteId: childId, now: now, isNew: true).execute(db)
@@ -255,7 +256,7 @@ struct SplitNoteHandler: OperationHandling {
                 reason: "split into \(newIds.joined(separator: ", "))",
                 now: now
             ).execute(db)
-            try DeleteNoteRowOperation(nid: fromId).execute(db)
+            try DeleteNoteIdentityOperation(nid: fromId).execute(db)
             try Trash(layout: context.brain.layout).file(
                 srcPath,
                 reason: "split into \(newIds.joined(separator: ", "))",

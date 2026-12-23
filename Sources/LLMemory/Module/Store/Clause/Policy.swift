@@ -14,6 +14,11 @@ enum Policy {
     // MARK: - Property
     // MARK: - Initializer
     // MARK: - Public
+    /// The notes these columns name are there, and none of them is away.
+    static func present(_ columns: String...) -> String {
+        columns.map { column in "\(column) IN (SELECT id FROM notes)" }.joined(separator: " AND ")
+    }
+    
     static func fresh(_ alias: String = "n") -> String {
         "COALESCE(\(qualifier(alias))stale, 0) = 0"
     }

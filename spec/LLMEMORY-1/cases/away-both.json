@@ -1,0 +1,60 @@
+{
+  "note": "A link is there when both of its notes are.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 1000,
+      "remove": "cortex/a.md"
+    },
+    {
+      "at": 1000,
+      "remove": "cortex/b.md"
+    },
+    {
+      "at": 1000,
+      "reading": true
+    },
+    {
+      "at": 2000,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: a\npriority: lazy\ntags: [tech]\nsummary: a\n---\n\nback\n"
+    },
+    {
+      "at": 2000,
+      "reading": true
+    },
+    {
+      "at": 3000,
+      "write": "cortex/b.md",
+      "content": "---\ntitle: b\npriority: lazy\ntags: [tech]\nsummary: b\n---\n\nback\n"
+    },
+    {
+      "at": 3000,
+      "reading": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 2000,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0
+    },
+    {
+      "at": 3000,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0.94969762677848
+    }
+  ]
+}

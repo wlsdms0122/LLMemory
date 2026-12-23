@@ -163,6 +163,7 @@ struct CutTotalOrderInvariantTests {
         try home.database().write { database in
             
             for noteId in ids.sorted(by: >) {
+                try database.execute(sql: "INSERT INTO note_identities (id) VALUES (?)", arguments: [noteId])
                 try database.execute(sql: """
                     INSERT INTO notes (id, title, summary, priority,
                                        word_count, section_count)

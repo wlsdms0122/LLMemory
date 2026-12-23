@@ -8,21 +8,24 @@
 import Foundation
 import SQLite
 
-/// Links in key order: all of them, or those of one kind, or those that touch any of `noteIds`.
+/// Links in key order: all of them, or those of one kind, or those that touch any of `noteIds`. One with an end whose
+/// file is away is among them only when `includesAway` asks.
 struct FetchLinksOperation: StoreReadOperation {
     // MARK: - Property
-    typealias Parameter = (LinkKind?, [String]?)
+    typealias Parameter = (LinkKind?, [String]?, Bool)
     
     /// Keeps each IN (...) under SQLite's bind-variable ceiling.
     private static let chunkSize = 500
     
     let kind: LinkKind?
     let noteIds: [String]?
+    let includesAway: Bool
     
     // MARK: - Initializer
-    init(kind: LinkKind? = nil, noteIds: [String]? = nil) {
+    init(kind: LinkKind? = nil, noteIds: [String]? = nil, includesAway: Bool = false) {
         self.kind = kind
         self.noteIds = noteIds
+        self.includesAway = includesAway
     }
     
     // MARK: - Public
@@ -59,6 +62,8 @@ struct FetchLinksOperation: StoreReadOperation {
             conditions.append("kind = ?")
             arguments.append(kind.rawValue)
         }
+        
+        if !includesAway { conditions.append(Policy.present("src", "dst")) }
         
         let filter = conditions.isEmpty ? "" : "WHERE \(conditions.joined(separator: " AND "))"
         

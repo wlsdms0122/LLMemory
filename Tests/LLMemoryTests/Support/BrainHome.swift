@@ -207,6 +207,7 @@ extension BrainHome {
     func seedBareNotes(ids: [String]) throws {
         try write { database in
             for noteId in ids {
+                try database.execute(sql: "INSERT INTO note_identities (id) VALUES (?)", arguments: [noteId])
                 try database.execute(sql: """
                     INSERT INTO notes (id, title, summary, priority)
                     VALUES (?, ?, '', 'lazy')

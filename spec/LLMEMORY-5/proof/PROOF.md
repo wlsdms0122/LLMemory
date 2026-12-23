@@ -18,11 +18,11 @@ Let a reading of all the files be done and not refused. The notes are then { id(
 
 - two brains with the same files have the same notes after a reading, whatever each knew,
 - a second reading right after the first changes nothing and names the same faults,
-- a file need not be taken in again when it holds what it held when its note was last known from it, whether by a reading or by an operation that wrote it.
+- a file need not be taken in again when its note is known and it holds what it held when the note was last known from it, whether by a reading or by an operation that wrote it.
 
 The last holds since read has nothing in it but what the file holds. It does not hold of a file that is as it was at the reading before when an operation wrote it in between. ∎
 
-What was learned of a note is not of this kind, and [LLMEMORY-1](../../LLMEMORY-1/SPEC.md) says what becomes of it. It is why a reading is refused when something cannot be looked at. With F known only in part, the notes left out of the map would be taken for deleted, and the two brains above would part for good.
+What was learned of a note is not of this kind, and [LLMEMORY-1](../../LLMEMORY-1/SPEC.md#notes-that-are-away) says what becomes of it. With F known only in part the notes left out of the map would be no notes, though their files say otherwise, which is why a reading is refused when something cannot be looked at.
 
 ## 3. What is written reads back
 

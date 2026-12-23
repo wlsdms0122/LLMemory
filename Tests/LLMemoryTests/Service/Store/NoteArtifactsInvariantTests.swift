@@ -24,22 +24,30 @@ struct NoteArtifactsInvariantTests {
     
     // MARK: - Test
     
-    @Test("every table that cascades from a note is classified — an unclassified one is invisible to the ops that must carry it")
+    @Test("every table that hangs on a note is classified by what it hangs on, its file or its identity")
     func everyNoteCascadeTableIsClassified() throws {
         // When
         let queue = try home.storage.connect()
-        let cascade = try queue.read { db in try FetchNoteCascadeTablesOperation().execute(db) }
+        let (projected, kept) = try queue.read { db in
+            (
+                try FetchNoteCascadeTablesOperation(anchor: "notes").execute(db),
+                try FetchNoteCascadeTablesOperation(anchor: "note_identities").execute(db)
+            )
+        }
         
         // Then
-        #expect(!cascade.isEmpty)
+        #expect(!projected.isEmpty)
+        #expect(!kept.isEmpty)
         
-        for table in cascade {
-            #expect(NoteArtifactPolicy.tableDisposition[table] != nil,
-                """
-                    note-cascade table '\(table)' is unclassified — add it to \
-                    NoteArtifactPolicy.tableDisposition as reconstructable, preserved or acceptedLoss. \
-                    A preserved one needs the snapshot and restore path too.
-                    """)
+        for table in projected {
+            let disposition = NoteArtifactPolicy.tableDisposition[table]
+            
+            #expect(disposition == .reconstructable || disposition == .acceptedLoss,
+                "'\(table)' goes with the note's file, so nothing in it may be what no file gives back")
+        }
+        for table in kept where table != "notes" {
+            #expect(NoteArtifactPolicy.tableDisposition[table] == .preserved,
+                "'\(table)' stays while the note's file is away, so classify it as preserved")
         }
     }
     
@@ -47,7 +55,14 @@ struct NoteArtifactsInvariantTests {
     func everyArtifactHasSplitPolicy() throws {
         // When
         let queue = try home.storage.connect()
-        let cascade = Set(try queue.read { db in try FetchNoteCascadeTablesOperation().execute(db) })
+        let cascade = Set(
+            try queue.read { db in
+                try ["notes", "note_identities"].flatMap { anchor in
+                    try FetchNoteCascadeTablesOperation(anchor: anchor).execute(db)
+                }
+            }
+        )
+            .subtracting(["notes"])
         
         // Then
         for table in cascade where table != "note_links" {
@@ -72,7 +87,14 @@ struct NoteArtifactsInvariantTests {
     func dispositionEntriesAreRealCascadeTables() throws {
         // When
         let queue = try home.storage.connect()
-        let cascade = Set(try queue.read { db in try FetchNoteCascadeTablesOperation().execute(db) })
+        let cascade = Set(
+            try queue.read { db in
+                try ["notes", "note_identities"].flatMap { anchor in
+                    try FetchNoteCascadeTablesOperation(anchor: anchor).execute(db)
+                }
+            }
+        )
+            .subtracting(["notes"])
         
         // Then
         for (table, _) in NoteArtifactPolicy.tableDisposition {
@@ -99,6 +121,8 @@ struct NoteArtifactsInvariantTests {
         #expect(home.apply([["op": "create_note", "id": "rt-c", "title": "t",
             "tags": ["flow"], "summary": "s", "content": "## Body\nc\n",
             "source": [source.path]]]).status == "ok")
+        #expect(home.apply([["op": "set_frontmatter", "id": "rt-a",
+            "fields": ["entities": ["zephyrine"]]]]).status == "ok")
         
         try home.write { db in
             try db.execute(sql: "INSERT INTO ripple_flags (note_id, flag, created_at, last_flagged_at) VALUES ('rt-a','reconsolidate',1,1)")

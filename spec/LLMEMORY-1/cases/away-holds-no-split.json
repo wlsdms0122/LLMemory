@@ -1,0 +1,55 @@
+{
+  "note": "A split that leaves nothing of a note is not refused for a proposal with a note that is away, which is divided.",
+  "events": [
+    {
+      "at": 0,
+      "propose": [
+        "a",
+        "c"
+      ]
+    },
+    {
+      "at": 86400,
+      "remove": "cortex/c.md"
+    },
+    {
+      "at": 86400,
+      "reading": true
+    },
+    {
+      "at": 86400,
+      "split": "a",
+      "into": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "at": 86409,
+      "write": "cortex/c.md",
+      "content": "---\ntitle: c\npriority: lazy\ntags: [tech]\nsummary: c\n---\n\nback\n"
+    },
+    {
+      "at": 86409,
+      "reading": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 86409,
+      "pair": [
+        "x",
+        "c"
+      ],
+      "weight": 0.25956005494422174
+    },
+    {
+      "at": 86409,
+      "pair": [
+        "y",
+        "c"
+      ],
+      "weight": 0.25956005494422174
+    }
+  ]
+}

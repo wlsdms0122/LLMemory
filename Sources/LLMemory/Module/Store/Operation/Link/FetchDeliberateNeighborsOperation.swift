@@ -29,6 +29,7 @@ struct FetchDeliberateNeighborsOperation: StoreReadOperation {
         return try String.fetchAll(db, sql: """
             SELECT CASE WHEN src = ? THEN dst ELSE src END AS other FROM note_links
             WHERE (src = ? OR dst = ?) AND kind IN (\(kindPlaceholders))
+              AND \(Policy.present("src", "dst"))
             """, arguments: Arguments(arguments))
     }
 

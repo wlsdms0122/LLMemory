@@ -1,0 +1,45 @@
+{
+  "note": "A change of the half-life reaches what is kept of a note that is away: what has passed passed under the old one.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 86400,
+      "remove": "cortex/a.md"
+    },
+    {
+      "at": 86400,
+      "reading": true
+    },
+    {
+      "at": 604800,
+      "parameters": {
+        "links.half_life_days": 14
+      }
+    },
+    {
+      "at": 1814400,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: a\npriority: lazy\ntags: [tech]\nsummary: a\n---\n\nback\n"
+    },
+    {
+      "at": 1814400,
+      "reading": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 1814400,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0.5276334472589853
+    }
+  ]
+}

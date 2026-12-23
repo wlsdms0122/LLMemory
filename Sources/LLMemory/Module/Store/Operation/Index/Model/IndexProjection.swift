@@ -17,6 +17,8 @@ struct IndexProjection: Sendable {
     /// The notes whose title row is in the full-text index, not only their sections.
     let ftsHeadIds: Set<String>
     let links: [IndexedLink]
+    /// The ids something is kept under, whether or not the note's file is away.
+    let identities: Set<String>
     
     // MARK: - Initializer
     // MARK: - Public

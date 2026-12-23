@@ -1,0 +1,55 @@
+{
+  "note": "However often upkeep runs and the notes are read while one is away, what was learned of it stays.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 1000,
+      "remove": "cortex/a.md"
+    },
+    {
+      "at": 1000,
+      "reading": true
+    },
+    {
+      "at": 1500,
+      "upkeep": true
+    },
+    {
+      "at": 2000,
+      "reading": true
+    },
+    {
+      "at": 86400,
+      "upkeep": true
+    },
+    {
+      "at": 86400,
+      "reading": true
+    },
+    {
+      "at": 259200,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: a\npriority: lazy\ntags: [tech]\nsummary: a\n---\n\nback\n"
+    },
+    {
+      "at": 259200,
+      "reading": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 259200,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0.8923630656061902
+    }
+  ]
+}
