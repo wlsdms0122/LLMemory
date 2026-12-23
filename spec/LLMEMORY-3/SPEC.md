@@ -8,7 +8,7 @@ A text finds notes by the words the two share. This spec decides which words of 
 
 ## Motivation
 
-[LLMEMORY-2](../LLMEMORY-2/SPEC.md) starts from the notes a text matched, in the order of the match. What a text matches is worked out from an index that only LLMemory holds, so only LLMemory can decide it.
+[LLMEMORY-2](../LLMEMORY-2/SPEC.md) starts from the notes a text matched, the best first. What a text matches is worked out from an index that only LLMemory holds, so only LLMemory can decide it.
 
 Suppose a word is met only by the very same word. Korean writes a particle or an ending onto the end of a word, so `가중치가`, `가중치를` and `가중치` are three words, and a text that asks with one does not find a note that writes only another. A user cannot mend this from outside. The one who asks does not know which form the note wrote, and the one who wrote the note cannot write every form.
 
@@ -96,9 +96,9 @@ A note that is [away](../LLMEMORY-1/SPEC.md#notes-that-are-away) is no note: it 
 ## Interactions
 
 - [LLMEMORY-1](../LLMEMORY-1/SPEC.md) decides when a note is away, and keeps its terms until it is back or an operation ends it.
-- [LLMEMORY-2](../LLMEMORY-2/SPEC.md) starts its walk from the notes this spec finds, in this order.
+- [LLMEMORY-2](../LLMEMORY-2/SPEC.md) starts its walk from the notes this spec finds, in the order that LLMEMORY-7 gives them.
 - [LLMEMORY-6](../LLMEMORY-6/SPEC.md) takes a note's own title and text as a text, and the notes it matches as near to it by their words.
-- [LLMEMORY-7](../LLMEMORY-7/SPEC.md) adds what an entry scores for the question before.
+- [LLMEMORY-7](../LLMEMORY-7/SPEC.md) adds what an entry scores for the query before.
 
 ## Alternatives considered
 

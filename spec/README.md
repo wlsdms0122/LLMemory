@@ -10,7 +10,7 @@ LLMemory keeps what one agent knows as notes, and works out from the notes and f
 
 - **The notes are the knowledge.** What a note says is in its file and nowhere else. What LLMemory holds beside the files is either worked out from them, and can be worked out again, or learned from use, and cannot.
 - **Every answer is computed.** The same notes, the same record of use, the same parameters and the same time give the same answer. No language model takes part in an answer or in learning.
-- **Structure follows use.** What LLMemory learns is a function of the record of use. How often its upkeep runs, and how often or in what order it is asked something, is not use and changes nothing that is learned. A change of the notes is another matter, and a reading of their files is one.
+- **Structure follows use.** What LLMemory learns is a function of the record of use. How often its upkeep runs is not use and changes nothing that is learned. What it is asked is use, and what that counts for is said where it counts. A change of the notes is another matter, and a reading of their files is one.
 - **It offers and does not judge.** What a note should say, whether two notes belong together and what to do with a finding are its user's. LLMemory gives what is needed to decide and the next place to look.
 - **It assumes no caller.** It is told where the notes are and nothing else about who calls it or why.
 
