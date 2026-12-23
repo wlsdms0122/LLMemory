@@ -28,6 +28,7 @@ struct ConformanceCase: Decodable, Sendable, CustomTestStringConvertible {
         let keep: Bool?
         let give: [String: [String]]?
         let delete: String?
+        let insist: Bool?
         let eager: String?
         let lazy: String?
         let recorded: Bool?
@@ -121,7 +122,7 @@ struct ConformanceCase: Decodable, Sendable, CustomTestStringConvertible {
                 .compactMap { ids in ids }
                 .flatMap { ids in ids }
         }
-        let made = Set(events.filter { event in event.split != nil || event.rename != nil }.flatMap { event in event.into?.ids ?? [] })
+        let made = Set(events.filter { event in event.refused != true && (event.split != nil || event.rename != nil) }.flatMap { event in event.into?.ids ?? [] })
         
         // A case that writes its notes whole has no others.
         guard notes == nil else { return [] }

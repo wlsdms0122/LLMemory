@@ -121,7 +121,7 @@ struct ConformanceReplay {
             try apply(["op": "migrate_note", "id": id, "new_id": event.into?.ids.first ?? ""], event, db, at: now)
         }
         if let id = event.delete {
-            try apply(["op": "delete_note", "id": id, "reason": "case", "force": true], event, db, at: now)
+            try apply(["op": "delete_note", "id": id, "reason": "case", "force": event.insist ?? false], event, db, at: now)
         }
         for (id, priority) in [(event.eager, "eager"), (event.lazy, "lazy")] {
             guard let id else { continue }
