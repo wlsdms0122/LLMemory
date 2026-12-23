@@ -1,6 +1,6 @@
 # LLMEMORY-7: The query before
 
-Status: draft
+Status: accepted
 
 ## Summary
 
