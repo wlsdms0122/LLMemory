@@ -30,7 +30,9 @@ struct QueryNeighbors: AsyncParsableCommand {
         commandName: "neighbors",
         abstract: "Composite-ranked neighbors of one note (FTS + entity + link).",
         discussion: """
-            Score = round(fts + entity + link, 4). Ties broken by id ascending.
+            Score = fts + entity + link, each from 0 to 1. Ties broken by id ascending.
+            fts is the place among the 30 notes that match its text best, entity the
+            share of entities the two have in common, link what their links count for.
             Use when you have a known anchor; for free-form text use `related`.
             
             EXAMPLES
@@ -54,6 +56,8 @@ struct QueryNeighbors: AsyncParsableCommand {
     // MARK: - Initializer
     // MARK: - Public
     func run() async throws {
+        guard k >= 0 else { throw ValidationError("--k must not be negative") }
+        
         let brain = try await Brain.open(home: global.home, recordsUse: recording.recordsUse)
         
         let scores = try await brain.query.neighbors(
