@@ -22,9 +22,8 @@ struct GenomeShadow: AsyncParsableCommand {
               · both runs use the CURRENT corpus — the diff isolates the gene
                 change; it does not claim what a past session would have been
                 (the agent's next query would have differed).
-              · search + related's read-only core — related replays skip the
-                rebirth write half (dryRun), so introspection never rehearses
-                edges.
+              · nothing is recorded, so introspection is no part of the
+                brain's use.
             
             EXAMPLES
                 llmemory genome shadow --gene links.sibling_rank_weight --value 0.15 --home brain

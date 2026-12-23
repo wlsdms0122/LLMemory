@@ -1,0 +1,36 @@
+{
+  "note": "A pair that is also joined by another asserted link counts for 1.",
+  "events": [
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "b"
+      ],
+      "kind": "sibling"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "b"
+      ],
+      "kind": "promoted_to"
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "from": [
+        "a"
+      ],
+      "hops": 1,
+      "answer": [
+        {
+          "note": "b",
+          "activation": 1.0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "note": "Any retrieval keeps a window open, and it is dated at the last one.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a"
+      ]
+    },
+    {
+      "at": 800,
+      "show": [
+        "c"
+      ]
+    },
+    {
+      "at": 1600,
+      "read": [
+        "b"
+      ]
+    },
+    {
+      "at": 1700,
+      "show": [
+        "c"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 2601,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0.9500585397067751
+    }
+  ]
+}

@@ -70,7 +70,7 @@ public struct IndexService: IndexServiceable {
     }
 
     public func buildVectors() async throws -> VectorBuildResult {
-        try await storage.write { db in try VectorIndexer(dimension: enrichment.vectorDimension).build(db) }
+        try await storage.write { db in try VectorIndexer(dimension: enrichment.vectorDimension, plasticity: LinkPlasticity(brain.genes)).build(db) }
     }
 
     public func verifySources() async throws -> SourceVerifyResult {

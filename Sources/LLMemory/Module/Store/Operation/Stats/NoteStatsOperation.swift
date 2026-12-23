@@ -10,12 +10,14 @@ import SQLite
 
 struct NoteStatsOperation: StoreReadOperation {
     // MARK: - Property
-    typealias Parameter = String
+    typealias Parameter = (String, Int)
     let id: String
+    let linkCount: Int
 
     // MARK: - Initializer
-    init(id: String) {
+    init(id: String, linkCount: Int) {
         self.id = id
+        self.linkCount = linkCount
     }
 
     // MARK: - Public
@@ -25,8 +27,7 @@ struct NoteStatsOperation: StoreReadOperation {
                    u.created_at, edited_at, u.hit_count, u.last_retrieved_at,
                    word_count, section_count,
                    COALESCE(stale, 0) AS s,
-                   (SELECT COUNT(*) FROM tags WHERE note_id = notes.id) AS tag_count,
-                   (SELECT COUNT(*) FROM note_links WHERE src = notes.id OR dst = notes.id) AS link_count
+                   (SELECT COUNT(*) FROM tags WHERE note_id = notes.id) AS tag_count
             FROM notes LEFT JOIN note_usage u ON u.note_id = notes.id WHERE notes.id = ?
             """, arguments: [id])
 
@@ -52,7 +53,7 @@ struct NoteStatsOperation: StoreReadOperation {
             sectionCount: row["section_count"] as Int? ?? 0,
             stale: (row["s"] as Int? ?? 0) != 0,
             tagCount: row["tag_count"] as Int? ?? 0,
-            linkCount: row["link_count"] as Int? ?? 0
+            linkCount: linkCount
         )
     }
 

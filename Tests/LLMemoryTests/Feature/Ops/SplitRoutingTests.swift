@@ -76,16 +76,12 @@ struct SplitRoutingTests {
         ])
         
         // Then
-        let weight = try home.read { database in
-            try Double.fetchOne(database, sql: """
-                SELECT weight FROM note_links WHERE kind='assoc' AND (src='rt-a' OR dst='rt-a')
-                """) ?? -1
-        }
+        let weight = try home.linkWeight("rt-a", "nbr", kind: .assoc) ?? -1
         
         #expect(result.status == "ok", "\(result.error)")
         #expect(try assocEdges(touching: "rt-a") > 0, "the routed edge is not on the chosen child")
         #expect(try assocEdges(touching: "rt-b") == 0, "the edge leaked to a child it was not routed to")
-        #expect(weight > 0.6, "a routed copy keeps the full learned weight (0.7), not weight/share (0.35)")
+        #expect(weight > 0.6, "a routed copy keeps the full learned weight (0.7), not a share of it")
     }
     
     @Test("routing an edge to no child drops it rather than sending it somewhere")
@@ -127,12 +123,7 @@ struct SplitRoutingTests {
     func lineageLinkDropsWithoutConflict() throws {
         // Given
         try seedSourceAndNeighbor()
-        try home.database().write { database in
-            try database.execute(sql: """
-                INSERT OR IGNORE INTO note_links (src, dst, kind, weight, created_at, last_activated_at)
-                VALUES ('src', 'nbr', 'supersedes', 1.0, 1, 1)
-                """)
-        }
+        try home.linkNotes("src", "nbr", kind: "supersedes")
         
         // When
         let result = split()
@@ -178,13 +169,7 @@ struct SplitRoutingTests {
     }
     
     private func seedAssocEdge(weight: Double = 0.7) throws {
-        try home.database().write { database in
-            try database.execute(sql: """
-                INSERT OR IGNORE INTO note_links
-                    (src, dst, kind, weight, created_at, last_activated_at, provenance)
-                VALUES ('nbr', 'src', 'assoc', ?, 1, 1, 'p')
-                """, arguments: [weight])
-        }
+        try home.linkNotes("nbr", "src", kind: "assoc", weight: weight, provenance: "p")
     }
     
     private func childCount() throws -> Int {

@@ -1,0 +1,25 @@
+{
+  "note": "Where the initial weight is not under the floor, a proposal is held to nine tenths of the floor.",
+  "parameters": {
+    "links.proposed_initial_weight": 0.6
+  },
+  "events": [
+    {
+      "at": 0,
+      "propose": [
+        "a",
+        "b"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0.45
+    }
+  ]
+}

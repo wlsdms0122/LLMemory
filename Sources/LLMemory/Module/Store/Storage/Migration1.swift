@@ -140,6 +140,8 @@ CREATE INDEX IF NOT EXISTS idx_note_extra_key ON note_extra(key, value);
 -- 'promoted_to' 도 일반 link kind — domain 이 노트 간 승격 관계를 그래프로 표현.
 -- ripple_flags 와 일관되게 vocabulary 는 자유 (CHECK 없음). 검증은 L3.
 -- 신규 kind 'assoc' = LLM 이 capture 때 심은 의미 연상 edge (propose_link).
+-- strength/strengthened_at — 학습 링크의 세기와 그 세기가 매겨진 시각. 사실 링크는 둘 다 NULL.
+-- 지금의 무게는 저장하지 않는다 (LLMEMORY-1).
 -- provenance — LLM-proposed edge 의 생산자 id (algorithmic edge 는 NULL).
 -- 노이즈 모델 batch 단위 회수(purge_enrichment)를 위해 보관.
 -- ─────────────────────────────────────────────────────────
@@ -147,16 +149,17 @@ CREATE TABLE IF NOT EXISTS note_links (
   src TEXT NOT NULL REFERENCES notes(id) ON DELETE CASCADE,
   dst TEXT NOT NULL REFERENCES notes(id) ON DELETE CASCADE,
   kind TEXT NOT NULL,
-  weight REAL NOT NULL DEFAULT 1.0,
+  strength REAL,
+  strengthened_at INTEGER,
   created_at INTEGER NOT NULL,
-  last_activated_at INTEGER NOT NULL,
   provenance TEXT,
   PRIMARY KEY (src, dst, kind),
-  CHECK (src != dst)
+  CHECK (src != dst),
+  CHECK ((strength IS NULL) = (strengthened_at IS NULL))
 );
 CREATE INDEX IF NOT EXISTS idx_note_links_src ON note_links(src);
 CREATE INDEX IF NOT EXISTS idx_note_links_dst ON note_links(dst);
-CREATE INDEX IF NOT EXISTS idx_note_links_kw ON note_links(kind, weight DESC);
+CREATE INDEX IF NOT EXISTS idx_note_links_kind ON note_links(kind);
 
 -- ─────────────────────────────────────────────────────────
 -- note_retrieval_terms — LLM 이 capture 때 emit 하는 retrieval 보조 텍스트.

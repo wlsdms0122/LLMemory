@@ -1,0 +1,30 @@
+{
+  "note": "A strength halves in one half-life.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "b"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 604800,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0.7768698398515702
+    },
+    {
+      "at": 1209600,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0.5276334472589853
+    }
+  ]
+}

@@ -28,7 +28,7 @@ struct QuerySearch: AsyncParsableCommand {
         // MARK: - Property
         let id, title: String
         let summary: String?
-        let weight: Double
+        let activation: Double
         let path: String?
         
         // MARK: - Initializer
@@ -73,6 +73,7 @@ struct QuerySearch: AsyncParsableCommand {
     )
     
     @OptionGroup var global: GlobalHomeOptions
+    @OptionGroup var recording: RecordingOptions
     @OptionGroup var format: OutputFormat
     
     @Argument(help: "FTS5 query string.")
@@ -84,7 +85,7 @@ struct QuerySearch: AsyncParsableCommand {
     @Option(name: .long, help: "Max rows returned (default 5).")
     var limit: Int = 5
     
-    @Option(name: .long, help: "Pull N additional 2-hop linked notes (default 0).")
+    @Option(name: .long, help: "Add up to N notes the matches are linked to (default 0).")
     var expand: Int = 0
     
     @Flag(name: .long, help: "Include notes marked stale.")
@@ -102,7 +103,7 @@ struct QuerySearch: AsyncParsableCommand {
     // MARK: - Initializer
     // MARK: - Public
     func run() async throws {
-        let brain = try await Brain.open(home: global.home)
+        let brain = try await Brain.open(home: global.home, recordsUse: recording.recordsUse)
         
         let (rows, extra) = try await brain.query.search(
             query: query,
@@ -135,7 +136,7 @@ struct QuerySearch: AsyncParsableCommand {
                     id: note.id,
                     title: note.title,
                     summary: note.summary,
-                    weight: note.weight,
+                    activation: note.activation,
                     path: verbose ? NoteAddress.relativeFile(forId: note.id) : nil
                 )
             }
@@ -173,24 +174,24 @@ struct QuerySearch: AsyncParsableCommand {
                             output.expanded.map { note in
                                 [
                                     note.id,
-                                    String(format: "%.2f", note.weight),
+                                    String(format: "%.2f", note.activation),
                                     note.title,
                                     note.path ?? "",
                                     note.summary ?? ""
                                 ]
                             },
-                            headers: ["id", "weight", "title", "path", "summary"]
+                            headers: ["id", "activation", "title", "path", "summary"]
                         )
                         : .table(
                             output.expanded.map { note in
                                 [
                                     note.id,
-                                    String(format: "%.2f", note.weight),
+                                    String(format: "%.2f", note.activation),
                                     note.title,
                                     note.summary ?? ""
                                 ]
                             },
-                            headers: ["id", "weight", "title", "summary"]
+                            headers: ["id", "activation", "title", "summary"]
                         )
                 )
             }

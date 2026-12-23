@@ -40,6 +40,7 @@ public struct ConsolidateService: ConsolidateServiceable {
     // from this brain each time they are needed.
     var enrichment: EnrichmentTuning { EnrichmentTuning(brain.config) }
 
+    private var plasticity: LinkPlasticity { LinkPlasticity(brain.genes) }
     private let detector: CandidateDetector
 
     private let corpus = CorpusReconciler()
@@ -149,37 +150,11 @@ public struct ConsolidateService: ConsolidateServiceable {
         return report
     }
 
-    public func prune() async throws -> PruneResult {
-        try await storage.write { db in try prune(db) }
-    }
-
     public func report() async throws -> ConsolidateTagReport {
         try await storage.run(FetchTagReportOperation())
     }
 
     // MARK: - Internal
-
-    // B: synaptic pruning — decays the learned edges and cuts those below
-    // the floor. Rare by design; structure loss is the point.
-    func prune(_ db: StoreTransaction) throws -> PruneResult {
-        let now = Int(Date().timeIntervalSince1970)
-        let decay = try DecayAndPruneLinksOperation(
-            factor: brain.genes.double("links.decay_factor"),
-            floor: brain.genes.double("links.prune_floor")
-        ).execute(db)
-
-        try? RecordEventOperation(
-            kind: .consolidation,
-            payload: EventPayload([
-                "action": "prune",
-                "links_decayed": .integer(decay.decayed),
-                "links_pruned": .integer(decay.pruned)
-            ]).json,
-            ts: now
-        ).execute(db)
-
-        return PruneResult(linksDecayed: decay.decayed, linksPruned: decay.pruned)
-    }
 
     // A: non-destructive integration — succession, retention compaction,
     // hygiene prunes, term validation, disagreement review, vector rebuild.
@@ -187,7 +162,10 @@ public struct ConsolidateService: ConsolidateServiceable {
         let now = Int(Date().timeIntervalSince1970)
         let retentionSec = brain.config.getInt("events.retention_days", default: 30) * 24 * 60 * 60
 
-        try ActivityWindowDeriver(windowGapSec: ActivationTuning(brain).windowGapSec).derive(db)
+        let learner = LinkLearner(brain)
+        
+        try learner.learn(db, now: now)
+        let linksPruned = try learner.removeForgotten(db, now: now)
 
         let eventsCompacted = try CompactOldEventsOperation(now: now, retentionSec: retentionSec).execute(db).compacted
         let tagSummary = try FetchTagReportOperation().execute(db)
@@ -228,9 +206,10 @@ public struct ConsolidateService: ConsolidateServiceable {
         case .failure(let error): degrade("stale_rejection", error)
         }
 
+        let assocLinks = try LinkReader(plasticity: plasticity).links(db, kind: .assoc, at: now).map(\.link)
         let reviewer = DisagreementReviewer(floor: enrichment.disagreeFloor)
 
-        switch try db.savepoint({ try reviewer.review(db, now: now) }) {
+        switch try db.savepoint({ try reviewer.review(assocLinks, db, now: now) }) {
         case .success(let pass): reviewPass = pass
         case .failure(let error): degrade("enrich_review", error)
         }
@@ -238,10 +217,9 @@ public struct ConsolidateService: ConsolidateServiceable {
         let termsActivated = validationPass.activated
         let termsRejected = validationPass.rejected + staleRejected
 
-        let decay: (decayed: Int, pruned: Int) = (0, 0)
         var vectorBuild: VectorBuildResult?
 
-        switch try db.savepoint({ try VectorIndexer(dimension: enrichment.vectorDimension).build(db) }) {
+        switch try db.savepoint({ try VectorIndexer(dimension: enrichment.vectorDimension, plasticity: plasticity).build(db) }) {
         case .success(let build): vectorBuild = build
         case .failure(let error): degrade("vector_build", error)
         }
@@ -254,8 +232,7 @@ public struct ConsolidateService: ConsolidateServiceable {
             ftsOrphansPruned: ftsPrune.orphansPruned,
             ftsRefilled: ftsPrune.refilled,
             integrityL1Issues: 0,
-            linksDecayed: decay.decayed,
-            linksPruned: decay.pruned,
+            linksPruned: linksPruned,
             sourcesRechecked: sourceVerify.rechecked,
             sourcesBecameStale: sourceVerify.becameStale,
             sourcesRecovered: sourceVerify.recovered,

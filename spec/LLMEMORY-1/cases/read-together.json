@@ -1,0 +1,35 @@
+{
+  "note": "Two notes that are all a window read gain the whole of the read gain, and a weight is the same read from either note.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a"
+      ]
+    },
+    {
+      "at": 60,
+      "read": [
+        "b"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 961,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0.9500585397067751
+    },
+    {
+      "at": 961,
+      "pair": [
+        "b",
+        "a"
+      ],
+      "weight": 0.9500585397067751
+    }
+  ]
+}

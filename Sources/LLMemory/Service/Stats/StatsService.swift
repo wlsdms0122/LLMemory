@@ -12,17 +12,24 @@ import Foundation
 public struct StatsService: StatsServiceable {
     // MARK: - Property
     let storage: any StoreAccessible
+    let brain: BrainContext
 
     // MARK: - Initializer
-    init(storage: any StoreAccessible) {
+    init(storage: any StoreAccessible, brain: BrainContext) {
         self.storage = storage
+        self.brain = brain
     }
 
     // MARK: - Public
     public func noteStats(
         id: String
     ) async throws -> NoteStats? {
-        try await storage.run(NoteStatsOperation(id: id))
+        try await storage.read { db in
+            let links = try LinkReader(plasticity: LinkPlasticity(brain.genes))
+                .links(db, touching: [id], at: Int(Date().timeIntervalSince1970))
+            
+            return try NoteStatsOperation(id: id, linkCount: links.count).execute(db)
+        }
     }
 
     public func prefixStats(

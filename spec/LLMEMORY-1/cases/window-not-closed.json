@@ -1,0 +1,30 @@
+{
+  "note": "A window gives its evidence once the gap has passed since its last event, and not at the gap.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "b"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 900,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0
+    },
+    {
+      "at": 901,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0.9500585397067751
+    }
+  ]
+}

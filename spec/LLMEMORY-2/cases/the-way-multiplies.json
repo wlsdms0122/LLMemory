@@ -1,0 +1,39 @@
+{
+  "note": "A note at distance 2 has the activation of the note on the way times what the pair counts for.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 0,
+      "read": [
+        "b",
+        "c"
+      ],
+      "session": "x"
+    }
+  ],
+  "expect": [
+    {
+      "at": 901,
+      "from": [
+        "a"
+      ],
+      "hops": 2,
+      "answer": [
+        {
+          "note": "b",
+          "activation": 0.9500585397067751
+        },
+        {
+          "note": "c",
+          "activation": 0.90261122886977
+        }
+      ]
+    }
+  ]
+}

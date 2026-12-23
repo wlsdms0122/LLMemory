@@ -22,8 +22,7 @@ struct RetrievalTuning: Sendable {
     // How many link hops the snapshot expands through.
     let expandHops: Int
 
-    // Weight below which a link is not worth following.
-    let neighborFloor: Double
+    let plasticity: LinkPlasticity
 
     // How much a sibling link is discounted against a deliberate one.
     let siblingDiscount: Double
@@ -38,14 +37,14 @@ struct RetrievalTuning: Sendable {
     init(
         similarLimit: Int,
         expandHops: Int,
-        neighborFloor: Double,
+        plasticity: LinkPlasticity,
         siblingDiscount: Double,
         primingWindowMin: Int,
         primingAlpha: Double
     ) {
         self.similarLimit = similarLimit
         self.expandHops = expandHops
-        self.neighborFloor = neighborFloor
+        self.plasticity = plasticity
         self.siblingDiscount = siblingDiscount
         self.primingWindowMin = primingWindowMin
         self.primingAlpha = primingAlpha

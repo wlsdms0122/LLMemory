@@ -1,0 +1,31 @@
+{
+  "note": "An eager note is left out before the notes of a window are counted.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "b",
+        "eager"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 901,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0.9500585397067751
+    },
+    {
+      "at": 901,
+      "pair": [
+        "a",
+        "eager"
+      ],
+      "weight": 0
+    }
+  ]
+}

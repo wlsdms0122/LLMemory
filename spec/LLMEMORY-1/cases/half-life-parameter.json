@@ -1,0 +1,25 @@
+{
+  "note": "The half-life is the parameter's.",
+  "parameters": {
+    "links.half_life_days": 14
+  },
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "b"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 1209600,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0.7768698398515702
+    }
+  ]
+}

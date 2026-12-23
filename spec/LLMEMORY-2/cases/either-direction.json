@@ -1,0 +1,28 @@
+{
+  "note": "A link is walked from either of its notes.",
+  "events": [
+    {
+      "at": 0,
+      "assert": [
+        "c",
+        "a"
+      ],
+      "kind": "reference"
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "from": [
+        "a"
+      ],
+      "hops": 1,
+      "answer": [
+        {
+          "note": "c",
+          "activation": 1.0
+        }
+      ]
+    }
+  ]
+}

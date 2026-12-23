@@ -102,9 +102,9 @@ struct NoteArtifactsInvariantTests {
         
         try home.write { db in
             try db.execute(sql: "INSERT INTO ripple_flags (note_id, flag, created_at, last_flagged_at) VALUES ('rt-a','reconsolidate',1,1)")
-            try db.execute(sql: "INSERT OR IGNORE INTO note_links (src,dst,kind,weight,created_at,last_activated_at) VALUES ('rt-a','rt-b','cooccur',1.0,1,1)")
-            try db.execute(sql: "INSERT OR IGNORE INTO note_links (src,dst,kind,weight,created_at,last_activated_at) VALUES ('rt-a','rt-b','assoc',1.0,1,1)")
         }
+        try home.linkNotes("rt-a", "rt-b", kind: "cooccur")
+        try home.linkNotes("rt-a", "rt-b", kind: "assoc")
         
         let preserved = NoteArtifactPolicy.tableDisposition.filter { entry in entry.value == .preserved }.map { entry in entry.key }
         let counts: ([String]) throws -> [String: Int] = { tables in

@@ -18,7 +18,6 @@ struct CutTotalOrderInvariantTests {
     // MARK: - Property
     private let home: MemoryHome
     
-    private let bookkeeper = NoteWriteBookkeeper()
 
     private let frontmatter = Frontmatter()
 
@@ -101,31 +100,6 @@ struct CutTotalOrderInvariantTests {
         #expect(rows.map(\.id) == ["sp-n1", "sp-n2", "sp-n3"])
     }
     
-    @Test("initial link seeding cuts deterministically when every sibling shares the same tag")
-    func seedInitialLinksCutIsDeterministicOnSharedTies() throws {
-        // Given
-        let siblings = (1 ... 7).map { index in "sd-n\(index)" }
-        
-        try seedNotes(ids: siblings + ["sd-new"])
-        try seedTags(ids: siblings + ["sd-new"]) { _ in ["shared"] }
-        
-        // When
-        try home.database().write { database in
-            try bookkeeper.seedInitialLinks(StoreTransaction(database), nid: "sd-new", tags: ["shared"])
-        }
-        
-        // Then
-        let linked = try home.read { database in
-            try String.fetchAll(database, sql: """
-                SELECT CASE WHEN src = 'sd-new' THEN dst ELSE src END
-                FROM note_links WHERE src = 'sd-new' OR dst = 'sd-new'
-                ORDER BY 1
-                """)
-        }
-        
-        #expect(linked == ["sd-n1", "sd-n2", "sd-n3", "sd-n4", "sd-n5"])
-    }
-    
     @Test("tag co-occurrence cuts deterministically when every pair has the same count")
     func cooccurCutIsDeterministicOnCountTies() throws {
         // Given
@@ -148,14 +122,8 @@ struct CutTotalOrderInvariantTests {
         let ids = ["cl-a", "cl-b", "cl-c"]
         
         try seedNotes(ids: ids)
-        try home.database().write { database in
-            for (source, destination) in [("cl-a", "cl-b"), ("cl-b", "cl-c")] {
-                try database.execute(sql: """
-                    INSERT INTO note_links (src, dst, kind, weight, created_at, last_activated_at)
-                    VALUES (?, ?, 'cooccur', 1.0, ?, ?)
-                    """, arguments: [source, destination, home.now, home.now])
-            }
-        }
+        try home.linkNotes("cl-a", "cl-b", kind: "cooccur")
+        try home.linkNotes("cl-b", "cl-c", kind: "cooccur")
         
         // When
         let clusters = try home.readScope { db in try detector.clusters(db) }

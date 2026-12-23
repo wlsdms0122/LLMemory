@@ -76,45 +76,29 @@ struct LinksTests {
         #expect(count == 0, "a rejected op must leave no edge behind")
     }
     
-    @Test("strengthening a pair with no edge yet creates one")
-    func newLinkCreated() throws {
+    @Test("asking anything takes up the windows that have closed, so learning waits for no upkeep")
+    func retrievalTakesUpClosedWindows() async throws {
         // Given
-        try seedPair()
-        
-        // Then
-        #expect(try home.database().write { db in try StrengthenLinksOperation(pairs: [("temp-a", "temp-b")], step: home.genes.double("links.strengthen_step")).execute(db) } == 1)
-    }
-    
-    @Test("strengthening a note against itself does nothing")
-    func sameSrcDstSkipped() throws {
-        // Given
-        try seedPair()
-        
-        // Then
-        #expect(try home.database().write { db in try StrengthenLinksOperation(pairs: [("temp-a", "temp-a")], step: home.genes.double("links.strengthen_step")).execute(db) } == 0)
-    }
-    
-    @Test("rebirth strengthens the learned edge and leaves the fact edge exactly as it was")
-    func rebirthTouchesOnlyLearnedKinds() throws {
-        // Given
-        try seedPair()
-        try home.linkNotes("temp-a", "temp-b", kind: "reference", weight: 0.5)
-        try home.linkNotes("temp-a", "temp-b", kind: "cooccur", weight: 0.5)
-        
-        // When
-        _ = try home.database().write { db in try RebirthLinksOperation(noteIds: ["temp-a", "temp-b"], defaultFactor: home.genes.double("rebirth.default_factor")).execute(db) }
-        
-        // Then
-        let weights = try home.read { database -> [String: Double] in
-            let rows = try Row.fetchAll(database, sql: "SELECT kind, weight FROM note_links")
-            
-            return Dictionary(uniqueKeysWithValues: rows.map { row in
-                (row["kind"] as String, row["weight"] as Double)
-            })
+        home.createNote(id: "learn-a")
+        home.createNote(id: "learn-b")
+        try home.write { database in
+            for id in ["learn-a", "learn-b"] {
+                try RecordEventOperation(
+                    kind: .retrieval,
+                    payload: EventPayload(command: .get, ["hit_ids": JSONValue([id])]).json,
+                    ts: home.now - 3600
+                )
+                    .execute(database)
+            }
         }
         
-        #expect(weights["cooccur"] ?? 0 > 0.5, "a learned edge must strengthen")
-        #expect(weights["reference"] == 0.5, "a fact edge is not something rebirth may touch")
+        // When
+        _ = try await home.retrievalService.neighbors(id: "learn-a", k: 5, sessionId: nil)
+        
+        // Then
+        let weight = try home.linkWeight("learn-a", "learn-b", kind: .cooccur) ?? 0
+        
+        #expect(weight > home.plasticity.neighborFloor, "two notes read together an hour ago are not linked")
     }
     
     @Test("deleting a note takes its edges with it")
@@ -155,7 +139,7 @@ struct LinksTests {
         // When
         let expanded = try home.database().read { db in
             try LinkExpander(
-                minWeight: home.retrievalTuning.neighborFloor,
+                plasticity: home.plasticity,
                 siblingDiscount: home.retrievalTuning.siblingDiscount
             )
                 .expand(StoreTransaction(db), from: ["exp-hub"], limit: 3)
@@ -176,7 +160,7 @@ struct LinksTests {
         // When
         let expanded = try home.database().read { db in
             try LinkExpander(
-                minWeight: home.retrievalTuning.neighborFloor,
+                plasticity: home.plasticity,
                 siblingDiscount: home.retrievalTuning.siblingDiscount
             )
                 .expand(StoreTransaction(db), from: ["sib-hub"], limit: 3)

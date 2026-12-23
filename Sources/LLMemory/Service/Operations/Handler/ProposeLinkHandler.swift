@@ -10,13 +10,13 @@ import Foundation
 struct ProposeLinkHandler: OperationHandling {
     // MARK: - Property
     let schema = OperationSchema(
-        summary: "propose an LLM semantic-association edge (kind=assoc) between two notes at a low dormant weight. No separate validation: the edge starts BELOW the traversal floor (links.neighbor_floor 0.5) so retrieval ignores it until co-retrieval strengthens it past 0.5; if never used, decay prunes it. The existing Hebbian decay/strengthen loop IS the validator (synaptic pruning).",
+        summary: "propose an LLM semantic-association link (kind=assoc) between two notes. A proposal alone always weighs less than links.neighbor_floor, so retrieval does not follow it until the two notes are read together; one that nobody reads together fades and is forgotten. Proposing again renews it and adds nothing.",
         fields: [
             .required("src", role: .noteId, "source note id"),
             .required("dst", role: .noteId, "destination note id (must differ from src)"),
             .optional("kind", "link kind — only 'assoc' is accepted; default 'assoc'"),
             .optional("provenance", "producer id; used for batch audit + purge_enrichment recall"),
-            .optional("confidence", "(0,1] LLM self-reported confidence; uncalibrated, so it only positions the initial weight within the dormant band [links.proposed_initial_weight, links.neighbor_floor) — higher = closer to the traversal floor, never at or above it. Default 1.0.")
+            .optional("confidence", "(0,1] LLM self-reported confidence; uncalibrated, so it only places the proposal between links.proposed_initial_weight and links.neighbor_floor, never at or above the floor. Default 1.0.")
         ],
         example: ##"{"op":"propose_link","src":"note-a","dst":"note-b","kind":"assoc","confidence":0.8,"provenance":"forge:capture:claude-sonnet-4-6"}"##
     )
@@ -75,23 +75,14 @@ struct ProposeLinkHandler: OperationHandling {
         let provenance = (op["provenance"] as? String)
             .flatMap { value in value.isEmpty ? nil : value }
         let confidence = number.value(of: op["confidence"]) ?? 1.0
-        let base = context.brain.genes.double("links.proposed_initial_weight")
-        let neighborFloor = context.brain.genes.double("links.neighbor_floor")
-        let ceiling = neighborFloor - 0.02
-        let weight = min(ceiling, base + max(0, ceiling - base) * confidence)
         
         // validate() refused every other kind, so there is only this one left.
         guard let (source, destination) = LinkKind.assoc.endpoints(src: src, dst: dst) else {
             return ["status": "ok", "ids": [], "note": "skipped self-loop \(src)"]
         }
         
-        try UpsertAssocLinkOperation(
-            src: source,
-            dst: destination,
-            weight: weight,
-            now: now,
-            provenance: provenance
-        ).execute(db)
+        let weight = try LinkWriter(plasticity: LinkPlasticity(context.brain.genes))
+            .propose(db, src: source, dst: destination, confidence: confidence, provenance: provenance, at: now)
         
         return [
             "status": "ok",

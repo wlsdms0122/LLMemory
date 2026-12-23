@@ -1,0 +1,48 @@
+{
+  "note": "A gain too small to weigh the forget floor makes no link. s(0.1) is 0.1054, so 0.5 shared by six notes is under it and by five is over.",
+  "parameters": {
+    "links.read_gain": 0.5,
+    "links.forget_floor": 0.1
+  },
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f"
+      ]
+    },
+    {
+      "at": 86400,
+      "read": [
+        "g",
+        "h",
+        "i",
+        "j",
+        "k"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 86400,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0
+    },
+    {
+      "at": 87301,
+      "pair": [
+        "g",
+        "h"
+      ],
+      "weight": 0.11738923891053044
+    }
+  ]
+}

@@ -13,10 +13,10 @@ struct ConsolidateIntegrate: AsyncParsableCommand {
     // MARK: - Property
     static let configuration = CommandConfiguration(
         commandName: "integrate",
-        abstract: "(A) Non-destructive upkeep — no decay.",
+        abstract: "(A) Non-destructive upkeep.",
         discussion: """
             LLM-free, idempotent. Safe to run frequently (e.g. hourly) and for
-            recovery — never decays links.
+            recovery — it changes no answer.
             Default output is plain text; --json emits the typed summary.
             
             EXAMPLES

@@ -8,46 +8,29 @@
 import Foundation
 import SQLite
 
+/// Writes a link unless it is already there.
 struct AddLinkOperation: StoreOperation {
     // MARK: - Property
-    typealias Parameter = (String, String, String, Double, Int, Int, String?)
-    let src: String
-    let dst: String
-    let kind: String
-    let weight: Double
-    let createdAt: Int
-    let lastActivatedAt: Int
-    let provenance: String?
-
+    typealias Parameter = LinkRow
+    
+    let link: LinkRow
+    
     // MARK: - Initializer
-    init(
-        src: String,
-        dst: String,
-        kind: String,
-        weight: Double,
-        createdAt: Int,
-        lastActivatedAt: Int,
-        provenance: String? = nil
-    ) {
-        self.src = src
-        self.dst = dst
-        self.kind = kind
-        self.weight = weight
-        self.createdAt = createdAt
-        self.lastActivatedAt = lastActivatedAt
-        self.provenance = provenance
+    init(_ link: LinkRow) {
+        self.link = link
     }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws {
-        if src == dst { return }
-
+        guard link.src != link.dst else { return }
+        
         try db.execute(sql: """
-            INSERT OR IGNORE INTO note_links
-              (src, dst, kind, weight, created_at, last_activated_at, provenance)
+            INSERT OR IGNORE INTO note_links (src, dst, kind, strength, strengthened_at, created_at, provenance)
             VALUES (?, ?, ?, ?, ?, ?, ?)
-            """, arguments: [src, dst, kind, weight, createdAt, lastActivatedAt, provenance])
+            """, arguments: [
+                link.src, link.dst, link.kind, link.strength, link.strengthenedAt, link.createdAt, link.provenance
+            ])
     }
-
+    
     // MARK: - Private
 }

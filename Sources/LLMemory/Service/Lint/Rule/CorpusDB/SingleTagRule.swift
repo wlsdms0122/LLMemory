@@ -18,9 +18,15 @@ struct SingleTagRule: CorpusDBLintRule {
     // MARK: - Initializer
     // MARK: - Public
     func check(_ db: StoreTransaction, _ tuning: LintTuning) throws -> [LintFinding] {
-        try FetchFragmentationRowsOperation().execute(db)
+        let linked = Set(
+            try LinkReader(plasticity: tuning.plasticity)
+                .links(db, at: Int(Date().timeIntervalSince1970))
+                .flatMap { weighed in [weighed.link.src, weighed.link.dst] }
+        )
+        
+        return try FetchFragmentationRowsOperation().execute(db)
             .filter { row in
-                !(row.linkN == 0 && row.entN == 0 && row.tagN <= 1) && row.tagN <= 1
+                !(!linked.contains(row.nid) && row.entN == 0 && row.tagN <= 1) && row.tagN <= 1
             }
             .map { row in
                 .init("a single tag — one label is one way in", target: .note(row.nid))

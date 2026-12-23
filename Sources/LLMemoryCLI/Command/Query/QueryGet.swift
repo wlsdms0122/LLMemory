@@ -129,6 +129,7 @@ struct QueryGet: AsyncParsableCommand {
     )
     
     @OptionGroup var global: GlobalHomeOptions
+    @OptionGroup var recording: RecordingOptions
     @OptionGroup var format: OutputFormat
     
     @Argument(help: "Note ids — an id is its address, so `a.b.c` is cortex/a/b/c.md.")
@@ -165,7 +166,7 @@ struct QueryGet: AsyncParsableCommand {
     }
     
     func run() async throws {
-        let brain = try await Brain.open(home: global.home)
+        let brain = try await Brain.open(home: global.home, recordsUse: recording.recordsUse)
         
         if toc {
             try await runToc()
@@ -227,7 +228,7 @@ struct QueryGet: AsyncParsableCommand {
     
     // MARK: - Private
     private func runSections() async throws {
-        let brain = try await Brain.open(home: global.home)
+        let brain = try await Brain.open(home: global.home, recordsUse: recording.recordsUse)
         
         let (note, slices) = try await brain.query.getSections(
             id: ids[0],
@@ -256,7 +257,7 @@ struct QueryGet: AsyncParsableCommand {
     }
     
     private func runBudget(_ budget: Int) async throws {
-        let brain = try await Brain.open(home: global.home)
+        let brain = try await Brain.open(home: global.home, recordsUse: recording.recordsUse)
         
         let (note, cut) = try await brain.query.getBudget(
             id: ids[0],
@@ -354,7 +355,7 @@ struct QueryGet: AsyncParsableCommand {
     }
     
     private func runToc() async throws {
-        let brain = try await Brain.open(home: global.home)
+        let brain = try await Brain.open(home: global.home, recordsUse: recording.recordsUse)
         
         let (note, entries) = try await brain.query.toc(id: ids[0], sessionId: global.session)
         let output = TocOutput(

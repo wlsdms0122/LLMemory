@@ -1,0 +1,27 @@
+{
+  "note": "A window that has closed gives its evidence before a note is changed, whether or not upkeep ran between.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "c"
+      ]
+    },
+    {
+      "at": 1000,
+      "merge": "a",
+      "into": "b"
+    }
+  ],
+  "expect": [
+    {
+      "at": 1000,
+      "pair": [
+        "b",
+        "c"
+      ],
+      "weight": 0.9500415560148471
+    }
+  ]
+}

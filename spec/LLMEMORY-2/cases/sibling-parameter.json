@@ -1,0 +1,31 @@
+{
+  "note": "What siblings count for is the parameter's.",
+  "parameters": {
+    "links.sibling_rank_weight": 0.8
+  },
+  "events": [
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "b"
+      ],
+      "kind": "sibling"
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "from": [
+        "a"
+      ],
+      "hops": 1,
+      "answer": [
+        {
+          "note": "b",
+          "activation": 0.8
+        }
+      ]
+    }
+  ]
+}

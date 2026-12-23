@@ -16,7 +16,7 @@ extension RetrievalTuning {
         self.init(
             similarLimit: genes.int("related.similar_limit"),
             expandHops: genes.int("related.expand_hops"),
-            neighborFloor: genes.double("links.neighbor_floor"),
+            plasticity: LinkPlasticity(genes),
             siblingDiscount: genes.double("links.sibling_rank_weight"),
             primingWindowMin: genes.int("priming.window_min"),
             primingAlpha: genes.double("priming.alpha")

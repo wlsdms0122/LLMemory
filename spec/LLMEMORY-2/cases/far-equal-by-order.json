@@ -1,0 +1,105 @@
+{
+  "note": "Between equals at distance 2, the note joined to the note that came earlier at distance 1 comes first.",
+  "events": [
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "c"
+      ],
+      "kind": "reference"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "b",
+        "c"
+      ],
+      "kind": "reference"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "b2"
+      ],
+      "kind": "reference"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "c",
+        "z"
+      ],
+      "kind": "reference"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "b2",
+        "d"
+      ],
+      "kind": "reference"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "z2"
+      ],
+      "kind": "reference"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "b",
+        "z2"
+      ],
+      "kind": "reference"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "z2",
+        "y"
+      ],
+      "kind": "reference"
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "from": [
+        "a",
+        "b"
+      ],
+      "hops": 2,
+      "answer": [
+        {
+          "note": "c",
+          "activation": 2.0
+        },
+        {
+          "note": "z2",
+          "activation": 2.0
+        },
+        {
+          "note": "b2",
+          "activation": 1.0
+        },
+        {
+          "note": "z",
+          "activation": 2.0
+        },
+        {
+          "note": "y",
+          "activation": 2.0
+        },
+        {
+          "note": "d",
+          "activation": 1.0
+        }
+      ]
+    }
+  ]
+}

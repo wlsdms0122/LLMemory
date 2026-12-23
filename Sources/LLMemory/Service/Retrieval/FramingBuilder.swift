@@ -43,7 +43,7 @@ struct FramingBuilder: Sendable {
         }
         
         let linked = attempt("linked") {
-            try LinkExpander(minWeight: tuning.neighborFloor, siblingDiscount: tuning.siblingDiscount)
+            try LinkExpander(plasticity: tuning.plasticity, siblingDiscount: tuning.siblingDiscount)
                 .expand(db, from: similarIds, hops: tuning.expandHops, kind: kind)
         }
         let vectorLinked = attempt("vector_linked") {

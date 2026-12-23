@@ -22,9 +22,12 @@ struct LintTuning: Sendable {
 
     // How many notes share a stem before they are treated as a family.
     let fragmentMinFamily: Int
+    let plasticity: LinkPlasticity
 
     // MARK: - Initializer
-    init(_ config: Config) {
+    init(_ brain: BrainContext) {
+        let config = brain.config
+        plasticity = LinkPlasticity(brain.genes)
         oversizedWords = config.getInt("lint.oversized_words", default: 2_000)
         growthMinDatedSections = config.getInt("lint.growth_min_dated_sections", default: 8)
         fragmentMinFamily = config.getInt("lint.fragment_min_family", default: 3)

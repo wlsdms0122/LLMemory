@@ -492,12 +492,7 @@ struct EnrichmentTests {
         
         let queue = try home.storage.connect()
         
-        try home.write { db in
-            try db.execute(sql: """
-                INSERT OR IGNORE INTO note_links (src, dst, kind, weight, created_at, last_activated_at)
-                VALUES ('co-a','co-b','cooccur', 1.0, 1700000000, 1700000000)
-                """)
-        }
+        try home.linkNotes("co-a", "co-b", kind: "cooccur")
         
         _ = try indexer.buildLocked(home.connection(), home.brain, rebuild: true)
         
@@ -708,15 +703,12 @@ struct EnrichmentTests {
         // Then
         #expect(result.status == "ok", "unexpected: \(result.error)")
 
-        let queue = try home.storage.connect()
-        let weight = try queue.read { db in
-            try Double.fetchOne(db, sql: "SELECT weight FROM note_links WHERE kind = 'assoc'") ?? 0
-        }
+        let weight = try home.linkWeight("enr-pl-int-a", "enr-pl-int-b", kind: .assoc) ?? 0
 
         #expect(weight > 0.45, "confidence 1 must position the edge at the top of the dormant band")
     }
 
-    @Test("a proposed edge enters dormant, so the decay loop is its validator")
+    @Test("a proposed edge enters dormant, so being read together is what validates it")
     func proposeLinkInsertsDormantAssocEdge() throws {
         // Given
         home.createNote(id: "enr-pl-a")
@@ -733,18 +725,16 @@ struct EnrichmentTests {
         
         let queue = try home.storage.connect()
         let row = try queue.read { db in
-            try Row.fetchOne(db, sql: """
-                SELECT weight, provenance FROM note_links WHERE kind = 'assoc'
-                """)
+            try Row.fetchOne(db, sql: "SELECT provenance FROM note_links WHERE kind = 'assoc'")
         }
-        let weight = row?["weight"] as Double? ?? 0
+        let weight = try home.linkWeight("enr-pl-a", "enr-pl-b", kind: .assoc) ?? 0
         
-        #expect(abs(weight - 0.454) < 0.001)
+        #expect(abs(weight - 0.458) < 0.001)
         #expect((row?["provenance"] as String?) == "test:capture")
         
         let assocExpanded = try home.database().read { db in
             try LinkExpander(
-                minWeight: home.retrievalTuning.neighborFloor,
+                plasticity: home.plasticity,
                 siblingDiscount: home.retrievalTuning.siblingDiscount
             )
                 .expand(StoreTransaction(db), from: ["enr-pl-a"], hops: 1, kind: .assoc)
@@ -752,14 +742,14 @@ struct EnrichmentTests {
         
         #expect(!assocExpanded.contains { hit in hit.id == "enr-pl-b" })
         
-        _ = try home.database().write { db in try StrengthenLinksOperation(pairs: [("enr-pl-a", "enr-pl-b")], kind: .assoc, step: 0.3).execute(db) }
+        try home.linkNotes("enr-pl-a", "enr-pl-b", kind: "cooccur", weight: 0.3)
         
         let after = try home.database().read { db in
             try LinkExpander(
-                minWeight: home.retrievalTuning.neighborFloor,
+                plasticity: home.plasticity,
                 siblingDiscount: home.retrievalTuning.siblingDiscount
             )
-                .expand(StoreTransaction(db), from: ["enr-pl-a"], hops: 1, kind: .assoc)
+                .expand(StoreTransaction(db), from: ["enr-pl-a"], hops: 1)
         }
         
         #expect(after.contains { hit in hit.id == "enr-pl-b" })
@@ -857,12 +847,7 @@ struct EnrichmentTests {
         
         let queue = try home.storage.connect()
         
-        try queue.write { db in
-            try db.execute(sql: """
-                INSERT OR IGNORE INTO note_links (src, dst, kind, weight, created_at, last_activated_at)
-                VALUES ('ued-a','ued-m','cooccur',1.0,1700000000,1700000000)
-                """)
-        }
+        try home.linkNotes("ued-a", "ued-m", kind: "cooccur")
         
         // When
         let result = home.apply([[
@@ -887,7 +872,7 @@ struct EnrichmentTests {
         #expect(denormalized == 0)
     }
     
-    @Test("when both notes knew the same neighbour, their weights add rather than one replacing the other")
+    @Test("when both notes knew the same neighbour, their strengths add rather than one replacing the other")
     func mergeAccumulatesSharedNeighborWeight() throws {
         // Given
         home.createNote(id: "mwa-from", tags: ["tech"], content: "## Body\nalpha body\n")
@@ -896,13 +881,8 @@ struct EnrichmentTests {
         
         let queue = try home.storage.connect()
         
-        try queue.write { db in
-            try db.execute(sql: """
-                INSERT INTO note_links (src, dst, kind, weight, created_at, last_activated_at)
-                VALUES ('mwa-from','mwa-nbr','cooccur',0.5,1700000000,1700000000),
-                       ('mwa-into','mwa-nbr','cooccur',0.3,1700000000,1700000000)
-                """)
-        }
+        try home.linkNotes("mwa-from", "mwa-nbr", kind: "cooccur", weight: 0.5)
+        try home.linkNotes("mwa-into", "mwa-nbr", kind: "cooccur", weight: 0.3)
         
         // When
         let result = home.apply([[
@@ -914,18 +894,13 @@ struct EnrichmentTests {
         // Then
         #expect(result.status == "ok")
         
-        let (weight, fromEdges) = try queue.read { db -> (Double, Int) in
-            let weight = try Double.fetchOne(db, sql: """
-                SELECT weight FROM note_links WHERE kind='cooccur'
-                  AND ((src='mwa-into' AND dst='mwa-nbr') OR (src='mwa-nbr' AND dst='mwa-into'))
-                """) ?? -1
-            let fromEdges = try Int.fetchOne(db,
-                sql: "SELECT COUNT(*) FROM note_links WHERE src='mwa-from' OR dst='mwa-from'") ?? -1
-            
-            return (weight, fromEdges)
+        let weight = try home.linkWeight("mwa-into", "mwa-nbr", kind: .cooccur) ?? -1
+        let fromEdges = try queue.read { db in
+            try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM note_links WHERE src='mwa-from' OR dst='mwa-from'") ?? -1
         }
         
-        #expect(abs(weight - 0.8) < 1e-9, "shared-neighbor weight not accumulated (0.3 + 0.5 = 0.8)")
+        // Strengths add, so the chance neither note was needed with the neighbour multiplies: 1 - 0.5 * 0.7.
+        #expect(abs(weight - 0.65) < 1e-4)
         #expect(fromEdges == 0, "merged-away source still has edges")
     }
     

@@ -89,12 +89,7 @@ struct CandidateDiscoveryTests {
         #expect(try missingEdgeHoldsTheSeededPair(), "a cold pair sharing a rare token is a missing edge")
         
         // When
-        try home.database().write { database in
-            try database.execute(sql: """
-                INSERT INTO note_links (src, dst, kind, weight, created_at, last_activated_at)
-                VALUES ('me-a','me-b','assoc',0.5,?,?)
-                """, arguments: [home.now, home.now])
-        }
+        try home.linkNotes("me-a", "me-b", kind: "assoc", weight: 0.4)
         
         // Then
         #expect(try !missingEdgeHoldsTheSeededPair(), "an already-linked pair is no longer missing an edge")

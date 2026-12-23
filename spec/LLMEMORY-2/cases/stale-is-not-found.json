@@ -1,0 +1,35 @@
+{
+  "note": "A stale note is not found and nothing is found through it.",
+  "events": [
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "b"
+      ],
+      "kind": "reference"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "b",
+        "c"
+      ],
+      "kind": "reference"
+    },
+    {
+      "at": 0,
+      "stale": "b"
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "from": [
+        "a"
+      ],
+      "hops": 2,
+      "answer": []
+    }
+  ]
+}

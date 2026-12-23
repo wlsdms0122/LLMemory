@@ -34,6 +34,11 @@ struct ReparentNoteArtifactsOperation: StoreOperation {
             )
         }
         
+        try db.execute(
+            sql: "UPDATE retrieval_hits SET note_id = ? WHERE note_id = ?",
+            arguments: [to, self.from]
+        )
+        
         try artifactPolicy.moveAuthoredLinks(db, from: self.from, to: to)
     }
 

@@ -11,8 +11,7 @@ import Foundation
 /// attempts, and the ones that failed come back by name.
 struct RetrievalRecorder: Sendable {
     // MARK: - Property
-    let strengthenStep: Double
-    let rebirthFactor: Double
+    let learner: LinkLearner
     
     // MARK: - Initializer
     // MARK: - Public
@@ -28,27 +27,6 @@ struct RetrievalRecorder: Sendable {
             try ActivateNotesOperation(ids: record.activateIds, now: now).execute(db)
         }
         
-        if !record.strengthenPairs.isEmpty {
-            attempt("strengthen") {
-                try StrengthenLinksOperation(
-                    pairs: record.strengthenPairs.map { pair in (pair.source, pair.destination) },
-                    step: strengthenStep,
-                    cap: 1.0
-                )
-                    .execute(db)
-            }
-        }
-        
-        if record.rebirthRanked.count >= 2 {
-            attempt("rebirth") {
-                try RebirthLinksOperation(
-                    ranked: record.rebirthRanked.map { ranked in (ranked.id, ranked.factor) },
-                    defaultFactor: rebirthFactor
-                )
-                    .execute(db)
-            }
-        }
-        
         attempt("event") {
             try RecordEventOperation(
                 kind: .retrieval,
@@ -57,6 +35,10 @@ struct RetrievalRecorder: Sendable {
                 ts: now
             )
                 .execute(db)
+        }
+        
+        attempt("learn") {
+            try db.savepoint { try learner.learn(db, now: now) }.get()
         }
         
         return degraded

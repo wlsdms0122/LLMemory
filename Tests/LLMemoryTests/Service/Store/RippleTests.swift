@@ -100,12 +100,7 @@ struct RippleTests {
     }
     
     private func link(_ source: String, _ destination: String, kind: String) throws {
-        try home.database().write { database in
-            try database.execute(sql: """
-                INSERT INTO note_links (src, dst, kind, weight, created_at, last_activated_at)
-                VALUES (?, ?, ?, 1.0, ?, ?)
-                """, arguments: [source, destination, kind, home.now, home.now])
-        }
+        try home.linkNotes(source, destination, kind: kind)
     }
     
     private func flagReferrers(of noteId: String) throws {

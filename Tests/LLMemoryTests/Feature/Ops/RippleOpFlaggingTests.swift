@@ -100,11 +100,6 @@ struct RippleOpFlaggingTests {
         ))
         try home.reindexFile(at: try home.writeNoteFile(id: neighbor, body: "## N\nneighbor\n"))
         
-        try home.database().write { database in
-            try database.execute(sql: """
-                INSERT OR IGNORE INTO note_links (src, dst, kind, weight, created_at, last_activated_at)
-                VALUES (?, ?, 'cooccur', 0.5, 1, 1)
-                """, arguments: [neighbor, neighborOf ?? target])
-        }
+        try home.linkNotes(neighbor, neighborOf ?? target, kind: "cooccur", weight: 0.5)
     }
 }

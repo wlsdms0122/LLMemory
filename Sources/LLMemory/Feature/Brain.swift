@@ -26,12 +26,13 @@ public struct Brain {
     // MARK: - Initializer
     // Binding a home is async because opening the database is: whether that
     // means waiting is the driver's answer, and this one happens not to.
-    public static func open(home: String) async throws -> Brain {
-        Brain(session: try await Session.open(home: home))
+    /// Opens a brain. With `recordsUse` off, reading it leaves no trace: nothing is learned from what was asked or read.
+    public static func open(home: String, recordsUse: Bool = true) async throws -> Brain {
+        Brain(session: try await Session.open(home: home), recordsUse: recordsUse)
     }
 
-    private init(session: Session) {
-        let container = Container(storage: session.store, brain: session.context)
+    private init(session: Session, recordsUse: Bool) {
+        let container = Container(storage: session.store, brain: session.context, recordsUse: recordsUse)
 
         self.session = session
         self.container = container

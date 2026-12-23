@@ -1,0 +1,28 @@
+{
+  "note": "A note shown beside one that was read was not read with it.",
+  "events": [
+    {
+      "at": 0,
+      "show": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 9,
+      "read": [
+        "a"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 910,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0
+    }
+  ]
+}

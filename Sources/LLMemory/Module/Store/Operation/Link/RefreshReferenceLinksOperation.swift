@@ -39,17 +39,17 @@ struct RefreshReferenceLinksOperation: StoreOperation {
             arguments: [nid, LinkKind.reference.rawValue]
         )
         try db.execute(sql: """
-            INSERT OR IGNORE INTO note_links (src, dst, kind, weight, created_at, last_activated_at)
-            SELECT m.src, n.id, ?, 1.0, ?, ?
+            INSERT OR IGNORE INTO note_links (src, dst, kind, created_at)
+            SELECT m.src, n.id, ?, ?
             FROM note_ref_markers m JOIN notes n ON n.id = m.marker
             WHERE m.src = ?
-            """, arguments: [LinkKind.reference.rawValue, now, now, nid])
+            """, arguments: [LinkKind.reference.rawValue, now, nid])
         try db.execute(sql: """
-            INSERT OR IGNORE INTO note_links (src, dst, kind, weight, created_at, last_activated_at)
-            SELECT m.src, ?, ?, 1.0, ?, ?
+            INSERT OR IGNORE INTO note_links (src, dst, kind, created_at)
+            SELECT m.src, ?, ?, ?
             FROM note_ref_markers m JOIN notes s ON s.id = m.src
             WHERE m.marker = ? AND m.src != ?
-            """, arguments: [nid, LinkKind.reference.rawValue, now, now, nid, nid])
+            """, arguments: [nid, LinkKind.reference.rawValue, now, nid, nid])
     }
 
     // MARK: - Private

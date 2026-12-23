@@ -10,23 +10,26 @@ import SQLite
 /// Note ids in id order, narrowed to the stale or the fresh ones when asked.
 struct FetchNoteIdsOperation: StoreReadOperation {
     // MARK: - Property
-    typealias Parameter = Bool?
+    typealias Parameter = (Bool?, String?)
     let stale: Bool?
+    let priority: String?
     
     // MARK: - Initializer
-    init(stale: Bool? = nil) {
+    init(stale: Bool? = nil, priority: String? = nil) {
         self.stale = stale
+        self.priority = priority
     }
     
     // MARK: - Public
     func execute(_ db: Database) throws -> [String] {
-        let condition = switch stale {
-        case .none: ""
-        case .some(true): " WHERE \(Policy.stale(""))"
-        case .some(false): " WHERE \(Policy.fresh(""))"
-        }
+        var conditions: [String] = []
+        if let stale { conditions.append(stale ? Policy.stale("") : Policy.fresh("")) }
+        if priority != nil { conditions.append("priority = ?") }
         
-        return try String.fetchAll(db, sql: "SELECT id FROM notes\(condition) ORDER BY id")
+        let filter = conditions.isEmpty ? "" : " WHERE \(conditions.joined(separator: " AND "))"
+        let arguments: [ValueConvertible?] = priority.map { priority in [priority] } ?? []
+        
+        return try String.fetchAll(db, sql: "SELECT id FROM notes\(filter) ORDER BY id", arguments: Arguments(arguments))
     }
     
     // MARK: - Private

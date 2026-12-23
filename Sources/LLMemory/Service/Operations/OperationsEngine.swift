@@ -67,7 +67,8 @@ public struct OperationsEngine: Sendable {
     public func apply(
         _ db: StoreTransaction,
         _ payload: [String: Any],
-        sessionId: SessionId? = nil
+        sessionId: SessionId? = nil,
+        at now: Int = Int(Date().timeIntervalSince1970)
     ) -> OperationsResult {
         let rationale = payload["rationale"] as? String ?? ""
         
@@ -89,7 +90,8 @@ public struct OperationsEngine: Sendable {
                 db,
                 opsRaw: opsRaw,
                 sessionId: sessionId,
-                rationale: rationale
+                rationale: rationale,
+                now: now
             )
         } catch let conflict as SplitConflict {
             result = OperationsResult(
@@ -121,9 +123,11 @@ public struct OperationsEngine: Sendable {
         _ db: StoreTransaction,
         opsRaw: [[String: Any]],
         sessionId: SessionId?,
-        rationale: String
+        rationale: String,
+        now: Int
     ) throws -> OperationsResult {
-        let now = Int(Date().timeIntervalSince1970)
+        try LinkLearner(brain).learn(db, now: now)
+        
         let applyContext = HandlerContext(sessionId: sessionId, now: now, brain: brain)
         
         if let (message, index) = try validate(

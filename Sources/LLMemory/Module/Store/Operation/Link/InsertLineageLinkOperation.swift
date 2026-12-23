@@ -30,9 +30,9 @@ struct InsertLineageLinkOperation: StoreOperation {
 
         try db.execute(sql: """
             INSERT OR IGNORE INTO note_links
-              (src, dst, kind, weight, created_at, last_activated_at)
-            VALUES (?, ?, ?, ?, ?, ?)
-            """, arguments: [source, destination, kind.rawValue, 1.0, now, now])
+              (src, dst, kind, created_at)
+            VALUES (?, ?, ?, ?)
+            """, arguments: [source, destination, kind.rawValue, now])
     }
 
     // MARK: - Private

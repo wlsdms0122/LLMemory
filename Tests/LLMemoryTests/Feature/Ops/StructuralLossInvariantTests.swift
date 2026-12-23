@@ -200,13 +200,7 @@ struct StructuralLossInvariantTests {
         home.createNote(id: "bbb-src", content: "## A\nalpha\n## B\nbeta\n")
         home.createNote(id: "ccc-nbr", content: "## X\nneighbor\n")
         
-        try home.database().write { database in
-            try database.execute(sql: """
-                INSERT OR IGNORE INTO note_links
-                    (src, dst, kind, weight, created_at, last_activated_at, provenance)
-                VALUES ('bbb-src', 'ccc-nbr', 'assoc', 0.4, 1, 1, 'forge:capture:test-model')
-                """)
-        }
+        try home.linkNotes("bbb-src", "ccc-nbr", kind: "assoc", weight: 0.4, provenance: "forge:capture:test-model")
         
         // When
         let result = home.apply([
@@ -347,12 +341,7 @@ struct StructuralLossInvariantTests {
         home.createNote(id: "bbb-src", content: "## A\nalpha body\n## B\nbeta body\n")
         home.createNote(id: "ccc-nbr", content: "## X\nneighbor body\n")
         
-        try home.database().write { database in
-            try database.execute(sql: """
-                INSERT OR IGNORE INTO note_links (src, dst, kind, weight, created_at, last_activated_at)
-                VALUES ('bbb-src', 'ccc-nbr', 'cooccur', 1.0, 1, 1)
-                """)
-        }
+        try home.linkNotes("bbb-src", "ccc-nbr", kind: "cooccur")
     }
     
     private func edges(touching noteId: String) throws -> Int {
