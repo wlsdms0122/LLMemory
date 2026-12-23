@@ -30,7 +30,6 @@ struct CreateNoteHandler: OperationHandling {
     private let composer = NoteComposer()
     private let noteExistence = NoteExistence()
     private let sourceInput = NoteSourceInput()
-    private let bookkeeper = NoteWriteBookkeeper()
     
     private let frontmatter = Frontmatter()
     private let noteIndexer = NoteIndexer()
@@ -147,7 +146,6 @@ struct CreateNoteHandler: OperationHandling {
         reason: op["rationale"] as? String,
         now: now
         ).execute(db)
-        try bookkeeper.seedInitialLinks(db, nid: noteId, tags: doc.tags)
         
         return [
             "status": "ok",

@@ -128,7 +128,7 @@ struct GenomeTests {
     func writeDoorTakesIntegers() {
         // When
         let one = home.apply(["op": "set_gene", "gene": "related.expand_hops", "value": 1])
-        let zero = home.apply(["op": "set_gene", "gene": "rebirth.search_boost", "value": 0])
+        let zero = home.apply(["op": "set_gene", "gene": "related.expand_hops", "value": 0])
 
         // Then
         #expect(one.status == "ok", "unexpected: \(one.error)")
@@ -141,7 +141,7 @@ struct GenomeTests {
             #expect(throws: GenomeWriteError.self) {
                 try GenomeWriter(config: home.config).set(
                 StoreTransaction(database),
-                    geneId: "links.decay_factor", value: 0.8,
+                    geneId: "links.half_life_days", value: 14,
                     cause: "homeostasis:test", requireMutable: true, ts: 1
                 )
             }

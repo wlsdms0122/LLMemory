@@ -75,7 +75,7 @@ llmemory operations describe <op> --home <state-root>   # op 별 field schema + 
 | `query` | 읽기 — search / get / related / neighbors / entity / structure / stats / list / tree / history / lint / enrichment / template |
 | `operations` | 쓰기 — apply / dry-run (atomic transaction) / vocab / describe |
 | `index` | DB 유지보수 — build / verify (integrity/sources/terms) / vector |
-| `consolidate` | 주기 정리 (관심사 분리) — integrate(A 비파괴) / prune(B 시냅스 가지치기) / homeostasis(H 메타가소성 틱) / candidates / report |
+| `consolidate` | 주기 정리 (관심사 분리) — integrate(A 비파괴) / homeostasis(H 메타가소성 틱) / candidates / report |
 | `genome` | 가소성 파라미터 — list(카탈로그·현재값·provenance) / history(변이 이력) / shadow(후보값 offline reranking) |
 
 ## 인출 표면 — 연상 하강 (retrieval descent)
@@ -171,7 +171,7 @@ alias 는 두지 않는다**: 부채를 쌓는 대신 인용을 정본화한다.
 `migrate_note` 를 쓴다.
 
 **분화·승격의 사실 엣지**: `split_note` 는 자식들 사이에 `sibling` 을 자동으로 심는다.
-승격(낱개 → 요지/면)은 `link_lineage` 로 남긴다 — `propose_link`(감쇠하는 연상 제안)와 달리
+승격(낱개 → 요지/면)은 `link_lineage` 로 남긴다 — `propose_link`(안 쓰이면 잊히는 연상 제안)와 달리
 weight 1.0 사실 엣지이고 decay 면제다. 방향은 **`src <kind> dst` 를 문장으로 읽는다** — 하나의
 "새것→옛것" 규약이 아니다: 원본 journal 이 추출된 노트로 `promoted_to` 되고(src=원본), 대체 노트가
 옛것을 `supersedes` 한다(src=새것).
@@ -194,7 +194,6 @@ llmemory operations apply --input '{"ops":[...],"rationale":"..."}' --json --hom
 **주기 정리** (LLM 0) — 관심사별로 분리됨. cadence 가 다르니 따로 호출:
 ```
 llmemory consolidate integrate --home <state-root>   # A: 비파괴 정리·벡터 재생성 (자주, 복구용)
-llmemory consolidate prune --home <state-root>       # B: 시냅스 가지치기 — 학습 엣지 감쇠 (드물게)
 ```
 
 ## 구조화 문서 (document / template / locked)
@@ -321,6 +320,13 @@ wild-type·mutable 여부)은 코드가 SSoT — 종-수준이고 바이너리�
 `genome shadow`(보존창 내 search/related 로그를 현 corpus 에서 후보값으로 A/B 재실행 —
 offline reranking 이지 반사실이 아니다), `query stats` 의 activation 섹션.
 
+## 링크의 무게
+
+사실 링크(인용·계보·형제)는 늘 1 이다. 학습 링크는 **같은 활동 윈도에서 함께 읽힌 노트** 사이에 생기고,
+읽힐수록 세지고, 안 쓰이면 `links.half_life_days` 마다 세기가 절반이 된다. 검색에 같이 뜬 것은
+증거가 아니다. 무게는 물을 때의 시각으로 계산되므로 정리 명령을 몇 번 부르든 같다 — 닫힌 윈도는
+다음 기록되는 조회가 알아서 거둔다.
+
 ## Semantic enrichment (retrieval 의미층)
 
 lexical(BM25)·그래프 위에 *의미층* 을 더한다. 두 갈래 — ① LLM 이 capture 때 심는
@@ -334,8 +340,8 @@ lexical(BM25)·그래프 위에 *의미층* 을 더한다. 두 갈래 — ① LL
 **write 계약** (`operations describe <op>`):
 - `add_retrieval_terms` — alias/cue 텍스트. round-trip + IDF 검증 후 `notes_fts` 의
   `enrich` 컬럼에 색인 (동의어·한글 조사 사각지대를 메움).
-- `propose_link` — LLM 의미 연상 edge (`assoc`). 낮은 weight 로 들어가 decay/strengthen
-  루프가 곧 validator.
+- `propose_link` — LLM 의미 연상 edge (`assoc`). 혼자서는 따라갈 weight 가 안 되고, 두 노트가
+  같이 읽혀야 따라간다. 안 읽히면 잊힌다 — 쓰임이 곧 validator.
 - `purge_enrichment` — provenance 단위 회수.
 
 **상태 관찰**: `query enrichment` — term active/pending/rejected, `assoc` edge,

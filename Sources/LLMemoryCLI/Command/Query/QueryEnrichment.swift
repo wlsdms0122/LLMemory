@@ -87,9 +87,10 @@ struct QueryEnrichment: AsyncParsableCommand {
                                   and indexed into notes_fts.enrich; rejected =
                                   filtered (reason in note_retrieval_terms).
                 assoc edges       LLM-proposed semantic edges: total, active
-                                  (strengthened past the 0.5 traversal floor by
-                                  co-retrieval), dormant (still below it; decay
-                                  will prune if never used).
+                                  (joins a pair that weighs links.neighbor_floor
+                                  or more, so it is followed), dormant (not
+                                  yet; forgotten if the two are never read
+                                  together).
                 vectors           build time, dim, and coverage (notes with a
                                   note_vectors row ÷ total notes).
                 provenance        per-producer assoc-edge disagreement rate

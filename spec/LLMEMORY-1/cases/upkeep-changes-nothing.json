@@ -1,0 +1,53 @@
+{
+  "note": "However often upkeep runs, the weights are what they would have been.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 0,
+      "upkeep": true
+    },
+    {
+      "at": 500,
+      "upkeep": true
+    },
+    {
+      "at": 950,
+      "upkeep": true
+    },
+    {
+      "at": 86400,
+      "upkeep": true
+    },
+    {
+      "at": 172800,
+      "upkeep": true
+    },
+    {
+      "at": 259200,
+      "read": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 259205,
+      "upkeep": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 260101,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0.9946120736246039
+    }
+  ]
+}

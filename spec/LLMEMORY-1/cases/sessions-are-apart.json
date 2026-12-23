@@ -1,0 +1,29 @@
+{
+  "note": "Reads under two session labels are not read together.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a"
+      ],
+      "session": "x"
+    },
+    {
+      "at": 1,
+      "read": [
+        "b"
+      ],
+      "session": "y"
+    }
+  ],
+  "expect": [
+    {
+      "at": 902,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0
+    }
+  ]
+}

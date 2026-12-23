@@ -1,0 +1,27 @@
+{
+  "note": "Reads exactly the gap apart are in one window, which is dated at its last event.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a"
+      ]
+    },
+    {
+      "at": 900,
+      "read": [
+        "b"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 1801,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0.9500585397067751
+    }
+  ]
+}

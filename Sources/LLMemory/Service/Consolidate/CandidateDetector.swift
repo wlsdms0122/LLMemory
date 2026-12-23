@@ -26,6 +26,7 @@ public struct CandidateDetector: Sendable {
     private let noteFile = NoteFile()
     private let vectorMath = VectorMath()
     private let dismissalPolicy = DismissalPolicy()
+    private var links: LinkReader { LinkReader(plasticity: LinkPlasticity(brain.genes)) }
 
     // The closed candidate vocabulary — the compiler owns exhaustiveness;
     // strings exist only at the API boundary.
@@ -194,10 +195,7 @@ public struct CandidateDetector: Sendable {
             }
         }
         
-        let linkRows = try FetchLinkNeighborRowsOperation(
-            nid: noteId,
-            siblingDiscount: brain.genes.double("links.sibling_rank_weight")
-        ).execute(db)
+        let linkRows = try linkNeighbors(db, of: noteId)
         
         if !linkRows.isEmpty {
             let maxWeight = linkRows.map { row in row.value }.max() ?? 1.0
@@ -241,7 +239,11 @@ public struct CandidateDetector: Sendable {
         limit: Int = 20
     ) throws -> [CandidateCluster] {
         let cap = maxSize ?? brain.config.getInt("candidates.cluster.max_size", default: 12)
-        let edges = try FetchClusterEdgesOperation().execute(db)
+        let free = Set(try FetchFreeNoteIdsOperation().execute(db))
+        let links = try links.pairs(db, at: Int(Date().timeIntervalSince1970))
+            .filter { pair in free.contains(pair.first) && free.contains(pair.second) }
+            .map { pair in (pair.first, pair.second) }
+        let edges = links + (try FetchSharedEntityPairsOperation().execute(db))
         
         var parent: [String: String] = [:]
         
@@ -325,10 +327,13 @@ public struct CandidateDetector: Sendable {
         var linked = Set<String>()
         var degree: [String: Int] = [:]
         
-        for pair in try FetchSurfaceLinkPairsOperation().execute(db) {
-            linked.insert(pairKey(pair.src, pair.dst))
-            degree[pair.src, default: 0] += 1
-            degree[pair.dst, default: 0] += 1
+        let fresh = Set(try FetchNoteIdsOperation(stale: false).execute(db))
+        
+        for weighed in try links.links(db, at: Int(Date().timeIntervalSince1970))
+        where fresh.contains(weighed.link.src) && fresh.contains(weighed.link.dst) {
+            linked.insert(pairKey(weighed.link.src, weighed.link.dst))
+            degree[weighed.link.src, default: 0] += 1
+            degree[weighed.link.dst, default: 0] += 1
         }
         
         var meta: [String: CandidateMember] = [:]
@@ -538,6 +543,30 @@ public struct CandidateDetector: Sendable {
     }
     
     // MARK: - Private
+    private func linkNeighbors(_ db: StoreTransaction, of noteId: String) throws -> [NeighborRow] {
+        let weights = try links.pairs(
+            db,
+            touching: [noteId],
+            siblingDiscount: brain.genes.double("links.sibling_rank_weight"),
+            at: Int(Date().timeIntervalSince1970)
+        )
+            .reduce(into: [String: Double]()) { weights, pair in weights[pair.other(than: noteId)] = pair.rankWeight }
+        
+        return Array(
+            try FetchFreshNoteHeadersOperation(noteIds: Array(weights.keys)).execute(db)
+                .map { header in
+                    NeighborRow(
+                        id: header.id,
+                        title: header.title,
+                        summary: header.summary,
+                        value: weights[header.id] ?? 0
+                    )
+                }
+                .sorted { lhs, rhs in lhs.value != rhs.value ? lhs.value > rhs.value : lhs.id < rhs.id }
+                .prefix(30)
+        )
+    }
+    
     private func sectionSketch(_ db: StoreTransaction, nid: String) throws -> [SectionSketch] {
         guard let path = try brain.notePath(db, nid) else {
             return []

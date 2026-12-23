@@ -27,7 +27,6 @@ struct SplitNoteHandler: OperationHandling {
     
     private let frontmatter = Frontmatter()
     private let noteIndexer = NoteIndexer()
-    private let splitRouter = SplitRouter()
     
     
     // MARK: - Initializer
@@ -141,7 +140,7 @@ struct SplitNoteHandler: OperationHandling {
         let keepSrc = (op["remainder"] as? [String: Any])?["keep"] as? Bool ?? false
         
         if !keepSrc {
-            let uncovered = try uncoveredRouteArtifacts(db, fromId: fromId, routing: routing)
+            let uncovered = try uncoveredRouteArtifacts(db, context, fromId: fromId, routing: routing)
             
             if !uncovered.isEmpty {
                 throw SplitConflict(fromId: fromId, unresolved: uncovered)
@@ -167,7 +166,8 @@ struct SplitNoteHandler: OperationHandling {
         let (srcDoc, srcBody) = try frontmatter.parse(
             try String(contentsOf: srcPath, encoding: .utf8)
         )
-        let (outboundEdges, inboundEdges) = try FetchLinkFanOperation(fromId: fromId).execute(db)
+        let plasticity = LinkPlasticity(context.brain.genes)
+        let links = try LinkReader(plasticity: plasticity).links(db, touching: [fromId], at: context.now)
         let routing = parseRouting(op)
         let srcTerms = try FetchRetrievalTermsOperation(status: .active, noteIds: [fromId]).execute(db)
         var written: [URL] = []
@@ -233,7 +233,7 @@ struct SplitNoteHandler: OperationHandling {
             && !remaining.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         
         if keepRemainder && !sourceSurvives {
-            let uncovered = try uncoveredRouteArtifacts(db, fromId: fromId, routing: routing)
+            let uncovered = try uncoveredRouteArtifacts(db, context, fromId: fromId, routing: routing)
             
             if !uncovered.isEmpty {
                 throw SplitConflict(fromId: fromId, unresolved: uncovered)
@@ -262,99 +262,15 @@ struct SplitNoteHandler: OperationHandling {
             )
         }
         
-        let share = Double(max(1, newIds.count))
-        
-        func insertEdge(
-            child: String,
-            other: String,
-            outbound: Bool,
-            _ edge: LinkEdge,
-            weight: Double
-        ) throws {
-            let src = outbound ? child : other
-            let dst = outbound ? other : child
-            
-            try AddLinkOperation(
-                src: src,
-                dst: dst,
-                kind: edge.kind,
-                weight: weight,
-                createdAt: edge.createdAt,
-                lastActivatedAt: edge.lastActivatedAt,
-                provenance: edge.provenance
-            ).execute(db)
-        }
-        
-        func redistribute(_ edges: [LinkEdge], outbound: Bool) throws {
-            for edge in edges where edge.other != fromId {
-                // An edge whose kind this binary does not know redistributes
-                // like a learned one — the reading that neither rebuilds it
-                // from a source it has no reader for nor throws it away.
-                let policy = LinkKind(rawValue: edge.kind)
-                    .map { kind in SplitPolicy(kind) }
-
-                switch policy ?? .autoRedistribute {
-                case .rebuild, .drop:
-                    continue
-                
-                case .route, .routeRevalidate:
-                    if let targets = routing[routingKey(
-                        type: "link",
-                        kind: edge.kind,
-                        neighbor: edge.other,
-                        term: nil
-                    )] {
-                        for noteId in targets {
-                            try insertEdge(
-                                child: noteId,
-                                other: edge.other,
-                                outbound: outbound,
-                                edge,
-                                weight: edge.weight
-                            )
-                        }
-                    } else {
-                        for noteId in newIds {
-                            try insertEdge(
-                                child: noteId,
-                                other: edge.other,
-                                outbound: outbound,
-                                edge,
-                                weight: edge.weight / share
-                            )
-                        }
-                    }
-                
-                case .autoRedistribute:
-                    for noteId in newIds {
-                        try insertEdge(
-                            child: noteId,
-                            other: edge.other,
-                            outbound: outbound,
-                            edge,
-                            weight: edge.weight / share
-                        )
-                    }
-                
-                case .autoCopy:
-                    for noteId in newIds {
-                        try insertEdge(
-                            child: noteId,
-                            other: edge.other,
-                            outbound: outbound,
-                            edge,
-                            weight: edge.weight
-                        )
-                    }
-                }
-            }
-        }
-        
-        try redistribute(outboundEdges, outbound: true)
-        try redistribute(inboundEdges, outbound: false)
-        
-        for noteId in newIds { try NormalizeUndirectedLinksOperation(nodeId: noteId).execute(db) }
-        
+        try divide(
+            db,
+            links,
+            of: fromId,
+            among: sourceSurvives ? newIds + [fromId] : newIds,
+            routing: routing,
+            plasticity: plasticity,
+            now: now
+        )
         try LinkSiblingsOperation(
             ids: sourceSurvives ? newIds + [fromId] : newIds,
             now: now
@@ -434,6 +350,63 @@ struct SplitNoteHandler: OperationHandling {
     }
     
     // MARK: - Private
+    /// Hands the links of the note that was split to the notes that now hold its text. A learned strength is divided
+    /// among them, unless the author said where it goes.
+    private func divide(
+        _ db: StoreTransaction,
+        _ links: [WeighedLink],
+        of fromId: String,
+        among noteIds: [String],
+        routing: [String: [String]],
+        plasticity: LinkPlasticity,
+        now: Int
+    ) throws {
+        let writer = LinkWriter(plasticity: plasticity)
+        let share = 1 / Double(noteIds.count)
+        
+        for weighed in links {
+            let link = weighed.link
+            let isOutbound = link.src == fromId
+            let other = isOutbound ? link.dst : link.src
+            let targets: [String]
+            let givenShare: Double
+            
+            // A kind this build does not know is divided like a learned one, which neither rebuilds it nor loses it.
+            switch LinkKind(rawValue: link.kind).map(SplitPolicy.init) ?? .autoRedistribute {
+            case .rebuild, .drop:
+                continue
+            
+            case .route, .routeRevalidate:
+                let routed = routing[routingKey(type: "link", kind: link.kind, neighbor: other, term: nil)]
+                targets = routed ?? noteIds
+                givenShare = routed == nil ? share : 1
+            
+            case .autoRedistribute:
+                targets = noteIds
+                givenShare = share
+            
+            case .autoCopy:
+                targets = noteIds
+                givenShare = 1
+            }
+            
+            // Taken away first, so what the surviving note keeps is its share and not its share on top of the whole.
+            if weighed.strength != nil {
+                try DeleteLinkOperation(src: link.src, dst: link.dst, kind: link.kind).execute(db)
+            }
+            for noteId in targets {
+                try writer.give(
+                    db,
+                    weighed,
+                    share: givenShare,
+                    src: isOutbound ? noteId : other,
+                    dst: isOutbound ? other : noteId,
+                    at: now
+                )
+            }
+        }
+    }
+    
     private func routingKey(
         type: String,
         kind: String?,
@@ -481,10 +454,13 @@ struct SplitNoteHandler: OperationHandling {
     
     private func uncoveredRouteArtifacts(
         _ db: StoreTransaction,
+        _ context: HandlerContext,
         fromId: String,
         routing: [String: [String]]
     ) throws -> [RouteArtifact] {
-        try splitRouter.artifacts(db, of: fromId).filter { artifact in
+        try SplitRouter(links: LinkReader(plasticity: LinkPlasticity(context.brain.genes)))
+            .artifacts(db, of: fromId, at: context.now)
+            .filter { artifact in
             routing[routeArtifactKey(artifact)] == nil
         }
     }

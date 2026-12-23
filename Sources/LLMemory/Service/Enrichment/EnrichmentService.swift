@@ -31,9 +31,16 @@ public struct EnrichmentService: EnrichmentServiceable {
     
     func status(_ db: StoreTransaction) throws -> EnrichmentStatus {
         let tuning = enrichment
-        let neighborFloor = brain.genes.double("links.neighbor_floor")
-        let assocLinks = try FetchLinksOperation(kind: .assoc).execute(db)
-        let active = assocLinks.count { link in link.weight >= neighborFloor }
+        let plasticity = LinkPlasticity(brain.genes)
+        let links = LinkReader(plasticity: plasticity)
+        let now = Int(Date().timeIntervalSince1970)
+        let assocLinks = try links.links(db, kind: .assoc, at: now).map(\.link)
+        let followed = try links.pairs(db, at: now)
+            .filter { pair in pair.weight >= plasticity.neighborFloor }
+            .reduce(into: [String: Set<String>]()) { followed, pair in
+                followed[pair.first, default: []].insert(pair.second)
+            }
+        let active = assocLinks.count { link in followed[link.src]?.contains(link.dst) ?? false }
         let vectors = try FetchVectorTableInfoOperation().execute(db)
         
         return EnrichmentStatus(
@@ -45,7 +52,7 @@ public struct EnrichmentService: EnrichmentServiceable {
             vectorsDim: vectors.dimension,
             noteCount: try CountNotesOperation(stale: false).execute(db),
             vectorCount: vectors.count,
-            provenanceStats: try DisagreementReviewer(floor: tuning.disagreeFloor).provenanceStats(db),
+            provenanceStats: try DisagreementReviewer(floor: tuning.disagreeFloor).provenanceStats(assocLinks, db),
             reviewFlagged: try FetchFlaggedNoteIdsOperation(flag: DisagreementReviewer.flagKind).execute(db).count,
             modelAlarmRate: tuning.modelAlarmRate
         )

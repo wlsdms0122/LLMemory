@@ -1,0 +1,36 @@
+{
+  "note": "Proposing again renews a proposal and adds nothing.",
+  "events": [
+    {
+      "at": 0,
+      "propose": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 86400,
+      "propose": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 172800,
+      "propose": [
+        "a",
+        "b"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 172800,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0.485
+    }
+  ]
+}

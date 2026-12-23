@@ -232,11 +232,7 @@ struct FragmentationLintTests {
         ])
         
         // Then
-        let weight = try home.read { database in
-            try Double.fetchOne(database, sql: """
-                SELECT weight FROM note_links WHERE src = ? AND dst = ? AND kind = 'promoted_to'
-                """, arguments: ["frag-episode", "frag-principle"])
-        }
+        let weight = try home.linkWeight("frag-episode", "frag-principle", kind: .promotedTo)
         
         #expect(result.status == "ok", "\(result.error)")
         #expect(weight == 1.0, "lineage is a fact — full weight, not a decaying proposal")

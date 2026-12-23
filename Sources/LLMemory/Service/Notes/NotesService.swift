@@ -252,17 +252,33 @@ public struct NotesService: NotesServiceable {
 
     func structure(_ db: StoreTransaction, prefix: String?) throws -> StructureResult {
         let tree = try FetchTreeOperation(prefix: prefix).execute(db)
-        let distribution = try FetchLinkDistributionOperation().execute(db)
+        let links = try LinkReader(plasticity: LinkPlasticity(brain.genes))
+            .links(db, at: Int(Date().timeIntervalSince1970))
         var stats: PrefixStats? = nil
 
         if let prefix {
             stats = try PrefixStatsOperation(prefix: prefix).execute(db)
         }
 
-        return StructureResult(tree: tree, distribution: distribution, prefixStats: stats)
+        return StructureResult(tree: tree, distribution: try distribution(db, of: links), prefixStats: stats)
     }
 
     // MARK: - Private
+    private func distribution(_ db: StoreTransaction, of links: [WeighedLink]) throws -> LinkDistribution {
+        let degrees = links.flatMap { weighed in [weighed.link.src, weighed.link.dst] }
+            .reduce(into: [String: Int]()) { degrees, id in degrees[id, default: 0] += 1 }
+        let top = degrees
+            .sorted { lhs, rhs in lhs.value != rhs.value ? lhs.value > rhs.value : lhs.key < rhs.key }
+            .prefix(5)
+        
+        return LinkDistribution(
+            links,
+            topDegree: try top.map { id, degree in
+                (id: id, title: try FetchNoteHeaderOperation(noteId: id).execute(db)?.title ?? "", degree: degree)
+            }
+        )
+    }
+    
     // The word-budget cut — always lands on a section boundary; a truncation
     // is stated, never silent.
     private func budgetCut(of body: String, budget: Int) -> BudgetCut {

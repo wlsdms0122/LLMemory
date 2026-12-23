@@ -40,14 +40,19 @@ struct Container: Sendable {
         // what they answer rather than by how they answer it.
         let keywords: any KeywordExtracting = FrequencyKeywordExtractor()
         let entities: any EntityHinting = PatternEntityHinter()
-        let retrieval = RetrievalService(storage: storage, brain: brain, keywords: keywords, entities: entities)
+        let retrieval = RetrievalService(
+            storage: storage,
+            brain: brain,
+            keywords: keywords,
+            entities: entities
+        )
         let genome = GenomeService(storage: storage, brain: brain, keywords: keywords, entities: entities)
         let scanner = LintScanner(rules: LintRuleRegistry(), brain: brain)
         let lint = LintService(storage: storage, brain: brain, scanner: scanner)
 
         self.retrieval = retrieval
         self.notes = NotesService(storage: storage, brain: brain, retrieval: retrieval)
-        self.stats = StatsService(storage: storage)
+        self.stats = StatsService(storage: storage, brain: brain)
         self.lint = lint
         self.enrichment = EnrichmentService(storage: storage, brain: brain)
         self.consolidate = ConsolidateService(storage: storage, brain: brain, keywords: keywords)

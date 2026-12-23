@@ -15,8 +15,14 @@ struct IsolatedNoteRule: CorpusDBLintRule {
     // MARK: - Initializer
     // MARK: - Public
     func check(_ db: StoreTransaction, _ tuning: LintTuning) throws -> [LintFinding] {
-        try FetchFragmentationRowsOperation().execute(db)
-            .filter { row in row.linkN == 0 && row.entN == 0 && row.tagN <= 1 }
+        let linked = Set(
+            try LinkReader(plasticity: tuning.plasticity)
+                .links(db, at: Int(Date().timeIntervalSince1970))
+                .flatMap { weighed in [weighed.link.src, weighed.link.dst] }
+        )
+        
+        return try FetchFragmentationRowsOperation().execute(db)
+            .filter { row in !linked.contains(row.nid) && row.entN == 0 && row.tagN <= 1 }
             .map { row in
                 .init("no links, no entities, ≤1 tag — orphan", target: .note(row.nid))
             }

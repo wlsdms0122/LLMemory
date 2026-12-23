@@ -1,0 +1,24 @@
+{
+  "note": "Among n notes each pair gains the read gain over n - 1.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 901,
+      "pair": [
+        "a",
+        "d"
+      ],
+      "weight": 0.6317406810318177
+    }
+  ]
+}

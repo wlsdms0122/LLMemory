@@ -128,7 +128,8 @@ struct MergeNotesHandler: OperationHandling {
                 reason: "merged into \(intoId)",
                 now: now
             ).execute(db)
-            try RedirectLinksForMergeOperation(fromId: fromId, intoId: intoId).execute(db)
+            try LinkWriter(plasticity: LinkPlasticity(context.brain.genes))
+                .redirect(db, from: fromId, into: intoId, at: now)
             try AbsorbNoteArtifactsForMergeOperation(from: fromId, into: intoId).execute(db)
             try DeleteNoteRowOperation(nid: fromId).execute(db)
         }

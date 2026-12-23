@@ -380,14 +380,28 @@ INSERT INTO note_lifecycle_events (note_id, kind, reason, created_at)
   WHERE m.new_id IN (SELECT id FROM notes)
   ORDER BY e.id;
 
--- learned graph (reference/cooccur edges are reprojected too, but weights and
--- activation history live only here — replace wholesale where both ends exist)
-INSERT OR REPLACE INTO note_links (src, dst, kind, weight, created_at, last_activated_at, provenance)
-  SELECT ms.new_id, md.new_id, l.kind, l.weight, l.created_at, l.last_activated_at, l.provenance
+-- links. References are reprojected from the text. A legacy cooccur weight says
+-- the pair was once shown together, which is not evidence, so none is carried:
+-- the first learning pass earns them again from the activity windows below. An
+-- assoc link comes over as the proposal it began as, however far being shown
+-- together had raised it.
+INSERT OR IGNORE INTO note_links (src, dst, kind, strength, strengthened_at, created_at, provenance)
+  SELECT MIN(ms.new_id, md.new_id), MAX(ms.new_id, md.new_id), l.kind,
+         -ln(1 - MIN(l.weight, 0.485)), l.last_activated_at, l.created_at, l.provenance
   FROM old.note_links l
   JOIN old.id_map ms ON ms.old_id = l.src
   JOIN old.id_map md ON md.old_id = l.dst
-  WHERE ms.new_id IN (SELECT id FROM notes) AND md.new_id IN (SELECT id FROM notes);
+  WHERE l.kind = 'assoc'
+    AND ms.new_id IN (SELECT id FROM notes) AND md.new_id IN (SELECT id FROM notes);
+INSERT OR IGNORE INTO note_links (src, dst, kind, created_at, provenance)
+  SELECT CASE WHEN l.kind = 'sibling' THEN MIN(ms.new_id, md.new_id) ELSE ms.new_id END,
+         CASE WHEN l.kind = 'sibling' THEN MAX(ms.new_id, md.new_id) ELSE md.new_id END,
+         l.kind, l.created_at, l.provenance
+  FROM old.note_links l
+  JOIN old.id_map ms ON ms.old_id = l.src
+  JOIN old.id_map md ON md.old_id = l.dst
+  WHERE l.kind NOT IN ('assoc', 'cooccur')
+    AND ms.new_id IN (SELECT id FROM notes) AND md.new_id IN (SELECT id FROM notes);
 
 -- retrieval terms (alias/cue)
 INSERT OR REPLACE INTO note_retrieval_terms
@@ -448,20 +462,52 @@ COMMIT;
 DETACH DATABASE old;
 SQL
 
-# 5. Vectors are accepted-loss (derived) — rebuild, then restate + verify.
+# 4.5. Retrieval events name notes inside their payload. The ones no activity
+#    window has taken up yet are still to be learned from, and under the old ids
+#    they would name nothing.
+python3 - "$DB" "$LEGACY" <<'PY'
+import json, sqlite3, sys
+
+mapping = dict(sqlite3.connect(sys.argv[2]).execute("SELECT old_id, new_id FROM id_map"))
+db = sqlite3.connect(sys.argv[1])
+readdressed = 0
+
+for event_id, payload in list(db.execute("SELECT id, payload FROM events WHERE kind = 'retrieval'")):
+    try:
+        fields = json.loads(payload)
+    except ValueError:
+        continue
+
+    for key in ("hit_ids", "expand_ids"):
+        if isinstance(fields.get(key), list):
+            fields[key] = [mapping.get(note_id, note_id) for note_id in fields[key]]
+
+    if fields.get("anchor") in mapping:
+        fields["anchor"] = mapping[fields["anchor"]]
+
+    after = json.dumps(fields, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+    if after != payload:
+        db.execute("UPDATE events SET payload = ? WHERE id = ?", (after, event_id))
+        readdressed += 1
+
+db.commit()
+print(f"re-addressed the notes named in {readdressed} event(s)")
+PY
+
+# 5. Restate the seeded notes.
 #    `--force` is correct here and only here. The seeded notes carried over from
 #    the legacy corpus predate the `seed: true` mark, so `update` would see them
 #    as authored notes holding a seed address and refuse. They are not: the old
 #    world kept them in a reserved `.innate/` directory nothing else could write
 #    to, so their provenance is known from where they came from. This is the one
 #    moment that fact is still available.
-"$LLMEMORY" index vector --home "$ROOT"
 "$LLMEMORY" update --force --home "$ROOT"
 
 # 6. Prove the carry-over — old/new row counts side by side. A shortfall is
 #    legitimate only for note_id-guarded tables whose notes no longer project.
 echo "carried rows (old -> new):"
-for t in note_usage note_source note_lifecycle_events note_links note_retrieval_terms \
+for t in note_usage note_source note_lifecycle_events note_retrieval_terms \
          entity_index ripple_flags candidate_dismissals corpus_dismissals events \
          activity_windows retrieval_hits genome genome_events tag_vocab tag_aliases; do
   o=$(sqlite3 -bail "$LEGACY" "SELECT COUNT(*) FROM $t")
@@ -469,5 +515,12 @@ for t in note_usage note_source note_lifecycle_events note_links note_retrieval_
   flag=""; [ "$o" != "$n" ] && flag="  <- CHECK"
   printf '  %-24s %6s -> %-6s%s\n' "$t" "$o" "$n" "$flag"
 done
+
+# 7. Learn the links from the carried-over record and build the vectors on them.
+#    Last, because this pass also compacts what step 6 has just counted.
+"$LLMEMORY" consolidate integrate --home "$ROOT"
+
+echo "links (asserted ones carried or reprojected, learned ones earned from the record):"
+sqlite3 -bail "$DB" "SELECT '  ' || kind || '  ' || COUNT(*) FROM note_links GROUP BY kind"
 
 echo "migrated. old DB kept at $LEGACY"

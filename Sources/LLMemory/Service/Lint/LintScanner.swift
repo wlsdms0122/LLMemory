@@ -32,7 +32,7 @@ struct LintScanner: LintScanning {
     // The thresholds this brain judges by. Read from the cache each time
     // rather than held: a scanner outlives the scope it was built in, and a
     // held value would score a later pass against a bar the brain has left.
-    private var tuning: LintTuning { LintTuning(brain.config) }
+    private var tuning: LintTuning { LintTuning(brain) }
 
     // One spelling of the corpus read, so a single-note lint and a full pass
     // score against the same thresholds.

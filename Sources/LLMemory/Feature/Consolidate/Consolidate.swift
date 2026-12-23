@@ -24,9 +24,6 @@ public struct Consolidate {
         try await service.homeostasis()
     }
 
-    public func prune() async throws -> PruneResult {
-        try await service.prune()
-    }
 
     public func report() async throws -> ConsolidateTagReport {
         try await service.report()

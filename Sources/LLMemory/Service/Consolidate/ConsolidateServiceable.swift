@@ -30,7 +30,6 @@ protocol ConsolidateServiceable: Sendable {
 
     func homeostasis() async throws -> HomeostasisReport
 
-    func prune() async throws -> PruneResult
 
     func report() async throws -> ConsolidateTagReport
 }

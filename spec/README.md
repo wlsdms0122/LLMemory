@@ -55,6 +55,6 @@ A spec may be measured. Where its rules can be checked, its cases hold them, and
 
 The cases are the rules written as data. A case has a name, a note saying which rule it measures and how, an input, and what is expected of it: an answer, or a refusal at a stage. One case breaks one rule, and its note says which. A runner reads each case, gives its input to the implementation, and compares what comes back with what is expected. An implementation that pins a version of this specification conforms to it when it passes the cases of every live spec at that version.
 
-The `LLMEMORY` series is measured. A spec's cases are JSON files in `cases/` beside its `SPEC.md`, one case a file, named by the file. A case gives the parameters it changes from their defaults, a sequence of dated events, and the values expected at a time. A number is met when it is within 1e-9 of the one expected.
+The `LLMEMORY` series is measured. A spec's cases are JSON files in `cases/` beside its `SPEC.md`, one case a file, named by the file. A case gives the parameters it changes from their defaults, a sequence of events, and the values expected at a time. An event is what was done to the notes, dated in seconds from the start of the case. A number is met when it is within 1e-9 of the one expected.
 
 LLMemory refuses at one stage: an operation is refused before anything is written, and nothing of it is kept.

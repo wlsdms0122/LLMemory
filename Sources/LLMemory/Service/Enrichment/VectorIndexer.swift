@@ -16,11 +16,13 @@ struct VectorIndexer: Sendable {
     
     /// The ceiling on the factorisation rank. A build takes the lower of this and what the corpus can support.
     private let dimension: Int
+    private let links: LinkReader
     private let vectorMath = VectorMath()
     
     // MARK: - Initializer
-    init(dimension: Int) {
+    init(dimension: Int, plasticity: LinkPlasticity) {
         self.dimension = dimension
+        links = LinkReader(plasticity: plasticity)
     }
     
     // MARK: - Public
@@ -41,7 +43,7 @@ struct VectorIndexer: Sendable {
         }
         
         let rank = min(dimension, noteCount - 1)
-        let ppmi = vectorMath.computePPMI(try affinity(db, noteIds: noteIds), n: noteCount)
+        let ppmi = vectorMath.computePPMI(try affinity(db, noteIds: noteIds, at: now), n: noteCount)
         let projection = try vectorMath.truncatedSVD(ppmi, n: noteCount, k: rank)
         var vectors: [String: [Float]] = [:]
         
@@ -62,16 +64,16 @@ struct VectorIndexer: Sendable {
     
     // MARK: - Private
     /// The symmetric note-by-note matrix, row-major: link weights, with shared tags as the floor.
-    private func affinity(_ db: StoreTransaction, noteIds: [String]) throws -> [Double] {
+    private func affinity(_ db: StoreTransaction, noteIds: [String], at now: Int) throws -> [Double] {
         let noteCount = noteIds.count
         let indexById = Dictionary(uniqueKeysWithValues: noteIds.enumerated().map { index, id in (id, index) })
         var matrix = [Double](repeating: 0, count: noteCount * noteCount)
         
-        for link in try FetchLinksOperation().execute(db) {
-            guard let source = indexById[link.src], let destination = indexById[link.dst] else { continue }
+        for pair in try links.pairs(db, at: now) {
+            guard let source = indexById[pair.first], let destination = indexById[pair.second] else { continue }
             
-            matrix[source * noteCount + destination] += link.weight
-            matrix[destination * noteCount + source] += link.weight
+            matrix[source * noteCount + destination] += pair.weight
+            matrix[destination * noteCount + source] += pair.weight
         }
         
         let tagsByNote = try FetchTagsByNoteOperation(noteIds: noteIds).execute(db)

@@ -1,0 +1,23 @@
+{
+  "note": "A proposal weighs between the proposed initial weight and the neighbor floor, by its confidence.",
+  "events": [
+    {
+      "at": 0,
+      "propose": [
+        "a",
+        "b"
+      ],
+      "confidence": 0.5
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0.4175
+    }
+  ]
+}

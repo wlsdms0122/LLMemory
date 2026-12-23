@@ -1,0 +1,34 @@
+{
+  "note": "Withdrawing a proposal leaves what reading gave.",
+  "events": [
+    {
+      "at": 0,
+      "propose": [
+        "a",
+        "b"
+      ],
+      "provenance": "p"
+    },
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 901,
+      "withdraw": "p"
+    }
+  ],
+  "expect": [
+    {
+      "at": 901,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0.9500585397067751
+    }
+  ]
+}

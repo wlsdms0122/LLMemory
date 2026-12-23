@@ -8,13 +8,22 @@
 /// Lists what a split cannot place by itself, so the author has to route it to a child.
 struct SplitRouter: Sendable {
     // MARK: - Property
+    let links: LinkReader
+    
     // MARK: - Initializer
     // MARK: - Public
-    func artifacts(_ db: StoreTransaction, of noteId: String) throws -> [RouteArtifact] {
-        let (outbound, inbound) = try FetchLinkFanOperation(fromId: noteId).execute(db)
-        let links = (outbound + inbound)
-            .filter { edge in LinkKind(rawValue: edge.kind).map(SplitPolicy.init)?.isRouted ?? false }
-            .map { edge in RouteArtifact(type: "link", kind: edge.kind, neighbor: edge.other, term: nil) }
+    func artifacts(_ db: StoreTransaction, of noteId: String, at now: Int) throws -> [RouteArtifact] {
+        let links = try links.links(db, touching: [noteId], at: now)
+            .map(\.link)
+            .filter { link in LinkKind(rawValue: link.kind).map(SplitPolicy.init)?.isRouted ?? false }
+            .map { link in
+                RouteArtifact(
+                    type: "link",
+                    kind: link.kind,
+                    neighbor: link.src == noteId ? link.dst : link.src,
+                    term: nil
+                )
+            }
         let terms = try FetchRetrievalTermsOperation(status: .active, noteIds: [noteId]).execute(db)
             .map { term in RouteArtifact(type: "term", kind: nil, neighbor: nil, term: term.term) }
         

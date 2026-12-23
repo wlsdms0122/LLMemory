@@ -34,9 +34,9 @@ struct LinkSiblingsOperation: StoreOperation {
 
                 try db.execute(sql: """
                     INSERT OR IGNORE INTO note_links
-                      (src, dst, kind, weight, created_at, last_activated_at)
-                    VALUES (?, ?, ?, ?, ?, ?)
-                    """, arguments: [src, dst, LinkKind.sibling.rawValue, 1.0, now, now])
+                      (src, dst, kind, created_at)
+                    VALUES (?, ?, ?, ?)
+                    """, arguments: [src, dst, LinkKind.sibling.rawValue, now])
             }
         }
     }

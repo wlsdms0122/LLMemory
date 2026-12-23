@@ -134,7 +134,8 @@ struct DismissalsTests {
         
         // When
         let targets = try home.read { database in
-            try SplitRouter().artifacts(StoreTransaction(database), of: "big-6")
+            try SplitRouter(links: LinkReader(plasticity: home.plasticity))
+                .artifacts(StoreTransaction(database), of: "big-6", at: home.now)
         }
         
         // Then

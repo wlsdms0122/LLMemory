@@ -1,0 +1,46 @@
+{
+  "note": "A note that keeps some of its text keeps a share like the others.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "c"
+      ]
+    },
+    {
+      "at": 86400,
+      "split": "a",
+      "into": [
+        "x"
+      ],
+      "keep": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 86400,
+      "pair": [
+        "a",
+        "c"
+      ],
+      "weight": 0.7429759185652285
+    },
+    {
+      "at": 86400,
+      "pair": [
+        "x",
+        "c"
+      ],
+      "weight": 0.7429759185652285
+    },
+    {
+      "at": 86400,
+      "pair": [
+        "a",
+        "x"
+      ],
+      "weight": 1
+    }
+  ]
+}

@@ -53,14 +53,7 @@ struct NoteDeletionTests {
         lifecycle.create("tdl-1")
         lifecycle.create("tdl-2")
         
-        try home.database().write { database in
-            for kind in ["cooccur", "assoc"] {
-                try database.execute(sql: """
-                    INSERT OR REPLACE INTO note_links (src, dst, kind, weight, created_at, last_activated_at)
-                    VALUES (?, ?, ?, 1.0, ?, ?)
-                    """, arguments: ["tdl-1", "tdl-2", kind, home.now, home.now])
-            }
-        }
+        for kind in ["cooccur", "assoc"] { try home.linkNotes("tdl-1", "tdl-2", kind: kind) }
         
         // When
         let result = home.apply(["op": "delete_note", "id": "tdl-2", "reason": "test"])
@@ -75,12 +68,7 @@ struct NoteDeletionTests {
         lifecycle.create("tdb-d1")
         lifecycle.create("tdb-d2")
         
-        try home.database().write { database in
-            try database.execute(sql: """
-                INSERT INTO note_links (src, dst, kind, weight, created_at, last_activated_at)
-                VALUES (?, ?, 'reference', 1.0, ?, ?)
-                """, arguments: ["tdb-d2", "tdb-d1", home.now, home.now])
-        }
+        try home.linkNotes("tdb-d2", "tdb-d1", kind: "reference")
         
         // When
         let withoutForce = home.apply(["op": "delete_note", "id": "tdb-d1", "reason": "test"])

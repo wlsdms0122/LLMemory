@@ -17,6 +17,7 @@ public struct RetrievalService: RetrievalServiceable {
     let brain: BrainContext
     let keywords: any KeywordExtracting
     let entities: any EntityHinting
+    
 
     private let detector: CandidateDetector
 
@@ -142,7 +143,7 @@ public struct RetrievalService: RetrievalServiceable {
             sessionId: sessionId
         )
         let extra = expand > 0
-            ? (try? LinkExpander(minWeight: tuning.neighborFloor, siblingDiscount: tuning.siblingDiscount)
+            ? (try? LinkExpander(plasticity: tuning.plasticity, siblingDiscount: tuning.siblingDiscount)
                 .expand(db, from: rows.map(\.id), limit: expand)) ?? []
             : []
 
@@ -161,8 +162,6 @@ public struct RetrievalService: RetrievalServiceable {
         let record = RetrievalRecord(
             sessionId: sessionId,
             activateIds: hitIds,
-            strengthenPairs: cooccurrencePairs(hitIds),
-            rebirthRanked: searchRanked(brain.genes, rows: rows, extra: extra),
             payload: EventPayload(command: .search, payload)
         )
 
@@ -193,7 +192,6 @@ public struct RetrievalService: RetrievalServiceable {
 
         let record = RetrievalRecord(
             sessionId: sessionId,
-            rebirthRanked: relatedRanked(brain.genes, snapshot: snapshot),
             payload: EventPayload(command: .related, [
                 "text": .string(String(text.prefix(200))),
                 "hit_ids": JSONValue(snapshot.similar.map { note in note.id }),
@@ -233,73 +231,14 @@ public struct RetrievalService: RetrievalServiceable {
 
         return try await storage.write { db in
             try RetrievalRecorder(
-                strengthenStep: brain.genes.double("links.strengthen_step"),
-                rebirthFactor: brain.genes.double("rebirth.default_factor")
+                windows: ActivityWindowDeriver(windowGapSec: ActivationTuning(brain).windowGapSec),
+                learner: LinkLearner(brain)
             )
                 .record(db, record)
         }
     }
 
     // MARK: - Private
-    // Pure derivations of the retrieval side effects — applied later by
-    // RetrievalRecorder on the write path.
-    private func cooccurrencePairs(_ ids: [String]) -> [RetrievalRecord.Pair] {
-        var seen = Set<String>()
-        var unique: [String] = []
-
-        for id in ids where !id.isEmpty && !seen.contains(id) {
-            seen.insert(id)
-            unique.append(id)
-        }
-
-        if unique.count < 2 || unique.count > 8 { return [] }
-
-        var pairs: [RetrievalRecord.Pair] = []
-
-        for left in 0..<unique.count {
-            for right in (left + 1)..<unique.count {
-                pairs.append(RetrievalRecord.Pair(unique[left], unique[right]))
-            }
-        }
-
-        return pairs
-    }
-
-    private func searchRanked(
-        _ genes: Genes,
-        rows: [SearchRow],
-        extra: [ExpandedNote]
-    ) -> [RetrievalRecord.Ranked] {
-        let boost = genes.double("rebirth.search_boost")
-        var ranked: [RetrievalRecord.Ranked] = []
-
-        for (index, row) in rows.enumerated() {
-            ranked.append(RetrievalRecord.Ranked(row.id, 1.0 + boost / Double(index + 1)))
-        }
-
-        let base = rows.count
-
-        for (index, note) in extra.enumerated() {
-            ranked.append(RetrievalRecord.Ranked(note.id, 1.0 + boost / Double(base + index + 1)))
-        }
-
-        return ranked
-    }
-
-    private func relatedRanked(_ genes: Genes, snapshot: FramingSnapshot) -> [RetrievalRecord.Ranked] {
-        let boost = genes.double("rebirth.related_boost")
-        var ranked: [RetrievalRecord.Ranked] = []
-
-        for (index, note) in snapshot.similar.enumerated() {
-            ranked.append(RetrievalRecord.Ranked(note.id, 1.0 + boost / Double(index + 1)))
-        }
-
-        let baseRank = snapshot.similar.count
-
-        for (index, note) in snapshot.linked.enumerated() {
-            ranked.append(RetrievalRecord.Ranked(note.id, 1.0 + boost / Double(baseRank + index + 1)))
-        }
-
-        return ranked
-    }
+    
+    // MARK: - Private
 }

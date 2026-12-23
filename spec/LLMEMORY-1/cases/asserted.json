@@ -1,0 +1,46 @@
+{
+  "note": "An asserted link weighs 1 whatever the time, and the pair with it whatever was learned.",
+  "events": [
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "b"
+      ],
+      "kind": "supersedes"
+    },
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "b"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 1
+    },
+    {
+      "at": 77760000,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 1
+    },
+    {
+      "at": 77760000,
+      "pair": [
+        "b",
+        "a"
+      ],
+      "weight": 1
+    }
+  ]
+}

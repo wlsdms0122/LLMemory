@@ -67,15 +67,17 @@ Its weight is `w(t) = 1 - e^(-S(t))`. A link whose strength is 0 is no link: not
 
 An activity window is a stretch of reads and searches with no gap longer than `activation.window_gap_sec`. Events that carry the same session label are divided into windows among themselves, and so are the events that carry none. It is closed once that gap has passed since its last event, and a closed window is not opened again.
 
-Let R be the distinct notes whose text was read in a closed window, without the notes whose priority is `eager`, and let n be how many there are. When n is at least 2, each pair of notes in R gains
+Let R be the distinct notes opened by id in a closed window, whether read whole, in part or by their contents, that are still notes when the window is taken up and whose priority is not `eager` then. Let n be how many there are. When n is at least 2, each pair of notes in R gains
 
 ```
 g / (n - 1)
 ```
 
-in the strength of its `cooccur` link, dated at the window's last event. The strength at that time is worked out first and the gain is added to it. If the sum is less than s(ε), the strength is 0.
+in the strength of its `cooccur` link, dated at the window's last event. The strength at that time is worked out first and the gain is added to it. If the sum is less than s(ε), the strength is 0. A gain dated before the strength was last set counts for what is left of it at that later time.
 
 Each closed window gives its evidence once, and windows give it in the order of their last events. Gains to one pair with the same date are one gain, their sum. Being shown in an answer without being read is not evidence.
+
+The windows that have closed are taken up whenever a retrieval is recorded and whenever upkeep runs.
 
 **Note.** Each note gains g in all from a window, however many notes were read in it, so one long pass over many notes does not outweigh many short ones. With the defaults, a pair that is the whole of a window can be followed for about fifteen days after it, and a pair among six or more has to be read together again before it can be.
 
@@ -110,7 +112,7 @@ A pair is followed when its weight is at least θ.
 
 - **Renamed or moved:** a note's links go with it.
 - **Merged:** each learned strength of the note merged away is worked out at the time of the merge and added to the strength of the same kind between the surviving note and the same other note. Asserted links go over as they are, except `reference`, which follows the citing text. A link that would join the surviving note to itself is dropped.
-- **Split:** each two of the notes made are joined by `sibling`. No learned link is carried to them.
+- **Split:** the notes that hold the text afterwards are the notes made and the one split, if it keeps some. Each two of them are joined by `sibling`, and each has the `sibling` links the split note had. A learned strength of the split note is worked out at the time of the split and divided equally among them. The caller may instead say which of the notes made an `assoc` link goes to, and then it goes there whole. The other asserted links stay with the split note, and go when it goes.
 - **Deleted:** its links go with it.
 
 A new note has the links its text asserts and no learned link.

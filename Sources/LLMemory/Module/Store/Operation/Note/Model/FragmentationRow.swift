@@ -10,7 +10,6 @@ import Foundation
 struct FragmentationRow {
     // MARK: - Property
     let nid: String
-    let linkN: Int
     let entN: Int
     let tagN: Int
 

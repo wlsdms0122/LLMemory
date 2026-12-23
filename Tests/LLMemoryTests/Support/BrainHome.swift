@@ -90,9 +90,11 @@ extension BrainHome {
     // the same one the service would have passed.
     var retrievalTuning: RetrievalTuning { RetrievalTuning(brain.genes) }
 
+    var plasticity: LinkPlasticity { LinkPlasticity(brain.genes) }
+
     var activationTuning: ActivationTuning { ActivationTuning(brain) }
 
-    var lintTuning: LintTuning { LintTuning(brain.config) }
+    var lintTuning: LintTuning { LintTuning(brain) }
 
     var lintService: LintService { LintService(storage: store, brain: brain, scanner: lintScanner) }
 
@@ -214,12 +216,40 @@ extension BrainHome {
         }
     }
 
-    func linkNotes(_ source: String, _ destination: String, kind: String, weight: Double = 1.0) throws {
+    /// A learned link gets the strength that weighs `weight` at `time`. An asserted one has no weight to give.
+    func linkNotes(
+        _ source: String,
+        _ destination: String,
+        kind: String,
+        weight: Double = 0.9,
+        at time: Int? = nil,
+        provenance: String? = nil
+    ) throws {
+        let isLearned = LinkKind(rawValue: kind)?.isLearned ?? false
+        
         try write { database in
-            try database.execute(sql: """
-                INSERT INTO note_links (src, dst, kind, weight, created_at, last_activated_at)
-                VALUES (?, ?, ?, ?, ?, ?)
-                """, arguments: [source, destination, kind, weight, now, now])
+            try AddLinkOperation(
+                LinkRow(
+                    src: source,
+                    dst: destination,
+                    kind: kind,
+                    strength: isLearned ? plasticity.strength(ofWeight: weight) : nil,
+                    strengthenedAt: isLearned ? time ?? now : nil,
+                    createdAt: time ?? now,
+                    provenance: provenance
+                )
+            )
+                .execute(database)
+        }
+    }
+    
+    /// What a link weighs now, or nil where there is none.
+    func linkWeight(_ first: String, _ second: String, kind: LinkKind) throws -> Double? {
+        try read { database in
+            try LinkReader(plasticity: plasticity)
+                .links(StoreTransaction(database), kind: kind, touching: [first], at: now)
+                .first { weighed in Set([weighed.link.src, weighed.link.dst]) == [first, second] }?
+                .weight
         }
     }
 

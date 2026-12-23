@@ -360,6 +360,7 @@ struct LintTests {
             #expect(result.status == "ok", "failed to create \(noteId): \(result.error)")
         }
         
+        try home.linkNotes("iso-x", "iso-y", kind: "cooccur")
         try home.database().write { database in
             try database.execute(sql: "DELETE FROM entity_index WHERE note_id = 'iso-x'")
         }

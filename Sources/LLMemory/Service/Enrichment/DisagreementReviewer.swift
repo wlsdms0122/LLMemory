@@ -26,7 +26,7 @@ struct DisagreementReviewer: Sendable {
     /// Flags what disagrees and resolves the flags whose disagreement is gone. Without vectors nothing can be measured,
     /// so the flags stay as they are.
     @discardableResult
-    func review(_ db: StoreTransaction, now: Int) throws -> EnrichmentReviewPass {
+    func review(_ links: [LinkRow], _ db: StoreTransaction, now: Int) throws -> EnrichmentReviewPass {
         var pass = EnrichmentReviewPass()
         let vectors = try FetchNoteVectorsOperation().execute(db)
         
@@ -34,7 +34,7 @@ struct DisagreementReviewer: Sendable {
         
         var flagged = Set<String>()
         
-        for link in try FetchLinksOperation(kind: .assoc).execute(db) {
+        for link in links {
             guard let similarity = similarity(of: link, in: vectors), similarity < floor else { continue }
             
             for noteId in [link.src, link.dst] {
@@ -68,8 +68,7 @@ struct DisagreementReviewer: Sendable {
     }
     
     /// How many association edges each producer proposed, and how many of them the vectors disagree with.
-    func provenanceStats(_ db: StoreTransaction) throws -> [EnrichmentStatus.ProvenanceStat] {
-        let links = try FetchLinksOperation(kind: .assoc).execute(db)
+    func provenanceStats(_ links: [LinkRow], _ db: StoreTransaction) throws -> [EnrichmentStatus.ProvenanceStat] {
         
         guard !links.isEmpty else { return [] }
         

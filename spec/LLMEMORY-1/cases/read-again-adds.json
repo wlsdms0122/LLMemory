@@ -1,0 +1,29 @@
+{
+  "note": "A gain is added to what is left at its date.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 259200,
+      "read": [
+        "a",
+        "b"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 260101,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0.9946120736246039
+    }
+  ]
+}
