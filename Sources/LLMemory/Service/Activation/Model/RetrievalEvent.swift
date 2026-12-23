@@ -10,6 +10,7 @@ import Foundation
 /// A retrieval as its event recorded it. A payload that does not parse is no retrieval.
 struct RetrievalEvent {
     // MARK: - Property
+    let id: Int
     let ts: Int
     let sessionId: SessionId?
     
@@ -21,6 +22,8 @@ struct RetrievalEvent {
     var hitIds: [String] { fields["hit_ids"]?.strings ?? [] }
     var expandIds: [String] { fields["expand_ids"]?.strings ?? [] }
     var surfacedIds: [String] { hitIds + expandIds }
+    /// The stems it looked for, when it was asked with a text.
+    var stems: [String] { fields["stems"]?.strings ?? [] }
     
     // MARK: - Initializer
     init?(_ row: EventRow) {
@@ -28,6 +31,7 @@ struct RetrievalEvent {
             return nil
         }
         
+        id = row.id
         ts = row.ts
         sessionId = SessionId(row.sessionId)
         self.fields = fields.compactMapValues { value in value }

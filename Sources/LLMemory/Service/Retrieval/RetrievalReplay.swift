@@ -81,15 +81,25 @@ struct RetrievalReplay {
         _ query: LoggedQuery,
         tuning: RetrievalTuning
     ) throws -> [String] {
+        let searcher = NoteSearcher(keywords: keywords, tuning: tuning)
+        let stemsBefore = try RetrievalLog().stemsAskedBefore(
+            db,
+            stems: searcher.stems(in: query.text),
+            sessionId: query.sessionId,
+            windowSec: tuning.primingWindowSec,
+            at: query.ts,
+            eventId: query.id
+        )
+
         switch query.replay {
         case let .search(tags, limit):
-            return try NoteSearcher(keywords: keywords, tuning: tuning)
-                .search(db, query: query.text, tags: tags, limit: limit, sessionId: query.sessionId)
+            return try searcher
+                .search(db, query: query.text, stemsBefore: stemsBefore, tags: tags, limit: limit)
                 .map(\.id)
 
         case .related:
             let snapshot = try FramingBuilder(keywords: keywords, entities: entities, tuning: tuning)
-                .snapshot(db, text: query.text, sessionId: query.sessionId)
+                .snapshot(db, text: query.text, stemsBefore: stemsBefore)
 
             return snapshot.similar.map(\.id) + snapshot.linked.map(\.id) + snapshot.vectorLinked.map(\.id)
         }

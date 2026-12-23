@@ -20,6 +20,8 @@ struct LoggedQuery {
     }
     
     // MARK: - Property
+    let id: Int
+    let ts: Int
     let replay: Replay
     let text: String
     let sessionId: SessionId?
@@ -47,6 +49,8 @@ struct LoggedQuery {
         
         guard let text, !text.isEmpty else { return nil }
         
+        id = event.id
+        ts = event.ts
         self.text = text
         sessionId = event.sessionId
     }

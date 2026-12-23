@@ -128,28 +128,32 @@ public struct RetrievalService: RetrievalServiceable {
         includeStale: Bool = false,
         excludeTags: [String]? = nil,
         sinceTs: Int? = nil,
-        raw: Bool = false
+        raw: Bool = false,
+        at now: Int = Int(Date().timeIntervalSince1970)
     ) throws -> (rows: [SearchRow], extra: [ExpandedNote], record: RetrievalRecord) {
-        let rows = try NoteSearcher(keywords: keywords, tuning: tuning).search(
+        let searcher = NoteSearcher(keywords: keywords, tuning: tuning)
+        let stems = raw ? [] : searcher.stems(in: query)
+        let rows = try searcher.search(
             db,
             query: query,
             raw: raw,
+            stemsBefore: raw ? [] : try stemsAskedBefore(db, stems: stems, sessionId: sessionId, at: now),
             tags: tags,
             excludeTags: excludeTags ?? [],
             sinceTs: sinceTs,
             includeStale: includeStale,
-            limit: limit,
-            sessionId: sessionId
+            limit: limit
         )
         let extra = expand > 0
             ? (try? LinkExpander(plasticity: tuning.plasticity, siblingDiscount: tuning.siblingDiscount)
-                .expand(db, from: rows.map(\.id), limit: expand)) ?? []
+                .expand(db, from: rows.map(\.id), limit: expand, at: now)) ?? []
             : []
 
         let hitIds = rows.map { row in row.id } + extra.map { note in note.id }
         let trimmedQuery = String(query.prefix(200))
         let payload: [String: JSONValue?] = [
             "query": .string(trimmedQuery),
+            "stems": JSONValue(stems),
             "tags": JSONValue(tags),
             "limit": .integer(limit),
             "include_stale": .bool(includeStale),
@@ -172,10 +176,17 @@ public struct RetrievalService: RetrievalServiceable {
         text: String,
         kind: LinkKind?,
         sessionId: SessionId?,
-        includeBodies: Bool
+        includeBodies: Bool,
+        at now: Int = Int(Date().timeIntervalSince1970)
     ) throws -> (result: RelatedResult, record: RetrievalRecord) {
+        let stems = NoteSearcher(keywords: keywords, tuning: tuning).stems(in: text)
         let snapshot = try FramingBuilder(keywords: keywords, entities: entities, tuning: tuning)
-            .snapshot(db, text: text, kind: kind, sessionId: sessionId)
+            .snapshot(
+                db,
+                text: text,
+                kind: kind,
+                stemsBefore: stemsAskedBefore(db, stems: stems, sessionId: sessionId, at: now)
+            )
 
         var bodies: [String: String] = [:]
 
@@ -193,6 +204,7 @@ public struct RetrievalService: RetrievalServiceable {
             sessionId: sessionId,
             payload: EventPayload(command: .related, [
                 "text": .string(String(text.prefix(200))),
+                "stems": JSONValue(stems),
                 "hit_ids": JSONValue(snapshot.similar.map { note in note.id }),
                 "expand_ids": JSONValue(snapshot.linked.map { note in note.id })
             ])
@@ -235,6 +247,18 @@ public struct RetrievalService: RetrievalServiceable {
     }
 
     // MARK: - Private
-    
-    // MARK: - Private
+    private func stemsAskedBefore(
+        _ db: StoreTransaction,
+        stems: [String],
+        sessionId: SessionId?,
+        at now: Int
+    ) throws -> [String] {
+        try RetrievalLog().stemsAskedBefore(
+            db,
+            stems: stems,
+            sessionId: sessionId,
+            windowSec: tuning.primingWindowSec,
+            at: now
+        )
+    }
 }

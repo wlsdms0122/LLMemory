@@ -25,10 +25,10 @@ struct FramingBuilder: Sendable {
         _ db: StoreTransaction,
         text: String,
         kind: LinkKind? = nil,
-        sessionId: SessionId? = nil
+        stemsBefore: [String] = []
     ) throws -> FramingSnapshot {
         let hints = entities.hints(in: text)
-        let similar = try searcher.search(db, query: text, limit: tuning.similarLimit, sessionId: sessionId)
+        let similar = try searcher.search(db, query: text, stemsBefore: stemsBefore, limit: tuning.similarLimit)
             .map(SimilarNote.init)
         let similarIds = similar.map(\.id)
         var degraded: [String] = []

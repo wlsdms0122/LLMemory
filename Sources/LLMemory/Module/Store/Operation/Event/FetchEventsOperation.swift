@@ -10,9 +10,10 @@ import SQLite
 /// The events of one kind, oldest first. Asking for the `latest` few turns the order around and cuts there.
 struct FetchEventsOperation: StoreReadOperation {
     // MARK: - Property
-    typealias Parameter = (EventKind, Int?, Int?, String?, Int?)
+    typealias Parameter = (EventKind, Int?, Int?, Int?, String?, Int?)
     let kind: EventKind
     let afterId: Int?
+    let beforeId: Int?
     let since: Int?
     let sessionId: String?
     let latest: Int?
@@ -21,12 +22,14 @@ struct FetchEventsOperation: StoreReadOperation {
     init(
         kind: EventKind,
         afterId: Int? = nil,
+        beforeId: Int? = nil,
         since: Int? = nil,
         sessionId: String? = nil,
         latest: Int? = nil
     ) {
         self.kind = kind
         self.afterId = afterId
+        self.beforeId = beforeId
         self.since = since
         self.sessionId = sessionId
         self.latest = latest
@@ -40,6 +43,11 @@ struct FetchEventsOperation: StoreReadOperation {
         if let afterId {
             sql += " AND id > ?"
             arguments.append(afterId)
+        }
+        
+        if let beforeId {
+            sql += " AND id < ?"
+            arguments.append(beforeId)
         }
         
         if let since {
