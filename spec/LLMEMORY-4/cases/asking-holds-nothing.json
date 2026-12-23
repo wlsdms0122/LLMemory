@@ -1,0 +1,31 @@
+{
+  "note": "Asking by name holds nothing back.",
+  "events": [
+    {
+      "at": 0,
+      "govern": "a",
+      "actions": [
+        "create_note"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "governs": "create_note",
+      "governing": [
+        "a"
+      ]
+    },
+    {
+      "at": 1,
+      "session": "x",
+      "take": [
+        "create_note"
+      ],
+      "given": [
+        "a"
+      ]
+    }
+  ]
+}

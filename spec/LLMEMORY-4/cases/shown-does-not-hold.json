@@ -1,0 +1,31 @@
+{
+  "note": "Being shown by a search does not hold a note back.",
+  "events": [
+    {
+      "at": 0,
+      "govern": "a",
+      "actions": [
+        "create_note"
+      ]
+    },
+    {
+      "at": 0,
+      "show": [
+        "a"
+      ],
+      "session": "x"
+    }
+  ],
+  "expect": [
+    {
+      "at": 10,
+      "session": "x",
+      "take": [
+        "create_note"
+      ],
+      "given": [
+        "a"
+      ]
+    }
+  ]
+}

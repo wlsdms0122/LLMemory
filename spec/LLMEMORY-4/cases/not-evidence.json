@@ -1,0 +1,40 @@
+{
+  "note": "Notes given together are not read together, so nothing is learned of them.",
+  "events": [
+    {
+      "at": 0,
+      "govern": "a",
+      "actions": [
+        "create_note"
+      ]
+    },
+    {
+      "at": 0,
+      "govern": "b",
+      "actions": [
+        "create_note"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "session": "x",
+      "take": [
+        "create_note"
+      ],
+      "given": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 1000,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "note": "Each note a split makes names what the split note named, when that keeps no text.",
+  "events": [
+    {
+      "at": 0,
+      "govern": "a",
+      "actions": [
+        "create_note"
+      ]
+    },
+    {
+      "at": 0,
+      "split": "a",
+      "into": [
+        "b",
+        "c"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "take": [
+        "create_note"
+      ],
+      "given": [
+        "b",
+        "c"
+      ]
+    }
+  ]
+}

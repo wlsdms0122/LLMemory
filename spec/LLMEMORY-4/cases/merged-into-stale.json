@@ -1,0 +1,30 @@
+{
+  "note": "A stale note stays stale when another is merged into it, and governs nothing.",
+  "events": [
+    {
+      "at": 0,
+      "govern": "a",
+      "actions": [
+        "create_note"
+      ]
+    },
+    {
+      "at": 0,
+      "stale": "b"
+    },
+    {
+      "at": 0,
+      "merge": "a",
+      "into": "b"
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "take": [
+        "create_note"
+      ],
+      "given": []
+    }
+  ]
+}

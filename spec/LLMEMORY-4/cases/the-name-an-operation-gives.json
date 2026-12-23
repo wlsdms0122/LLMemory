@@ -1,0 +1,23 @@
+{
+  "note": "The action is the name an operation gives, though there is no such operation and it is refused.",
+  "events": [
+    {
+      "at": 0,
+      "govern": "a",
+      "actions": [
+        "commit"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "take": [
+        "commit"
+      ],
+      "given": [
+        "a"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "note": "How long a note is held back is the window gap.",
+  "parameters": {
+    "activation.window_gap_sec": 60
+  },
+  "events": [
+    {
+      "at": 0,
+      "govern": "a",
+      "actions": [
+        "create_note"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "session": "x",
+      "take": [
+        "create_note"
+      ],
+      "given": [
+        "a"
+      ]
+    },
+    {
+      "at": 60,
+      "session": "x",
+      "take": [
+        "create_note"
+      ],
+      "given": []
+    },
+    {
+      "at": 61,
+      "session": "x",
+      "take": [
+        "create_note"
+      ],
+      "given": [
+        "a"
+      ]
+    }
+  ]
+}

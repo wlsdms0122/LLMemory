@@ -1,0 +1,42 @@
+{
+  "note": "Being held back does not put off when the note comes again.",
+  "events": [
+    {
+      "at": 0,
+      "govern": "a",
+      "actions": [
+        "create_note"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "session": "x",
+      "take": [
+        "create_note"
+      ],
+      "given": [
+        "a"
+      ]
+    },
+    {
+      "at": 600,
+      "session": "x",
+      "take": [
+        "create_note"
+      ],
+      "given": []
+    },
+    {
+      "at": 901,
+      "session": "x",
+      "take": [
+        "create_note"
+      ],
+      "given": [
+        "a"
+      ]
+    }
+  ]
+}

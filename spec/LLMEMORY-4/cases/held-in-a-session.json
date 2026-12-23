@@ -1,0 +1,41 @@
+{
+  "note": "A note given to a session is not given to it again a moment later, for the same action or another.",
+  "events": [
+    {
+      "at": 0,
+      "govern": "a",
+      "actions": [
+        "create_note",
+        "patch_section"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "session": "x",
+      "take": [
+        "create_note"
+      ],
+      "given": [
+        "a"
+      ]
+    },
+    {
+      "at": 10,
+      "session": "x",
+      "take": [
+        "create_note"
+      ],
+      "given": []
+    },
+    {
+      "at": 20,
+      "session": "x",
+      "take": [
+        "patch_section"
+      ],
+      "given": []
+    }
+  ]
+}
