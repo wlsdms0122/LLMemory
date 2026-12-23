@@ -1,0 +1,41 @@
+{
+  "note": "What passed before a change of the half-life was under the one before it.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a"
+      ]
+    },
+    {
+      "at": 604800,
+      "parameters": {
+        "links.half_life_days": 14
+      }
+    }
+  ],
+  "expect": [
+    {
+      "at": 604800,
+      "costs": [
+        {
+          "note": "a",
+          "words_per_day": 0.42083935962568103,
+          "words_per_opening": 17.0,
+          "share": 1.0
+        }
+      ]
+    },
+    {
+      "at": 1814400,
+      "costs": [
+        {
+          "note": "a",
+          "words_per_day": 0.21041967981284052,
+          "words_per_opening": 17.0,
+          "share": 1.0
+        }
+      ]
+    }
+  ]
+}

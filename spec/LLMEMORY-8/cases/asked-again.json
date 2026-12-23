@@ -1,0 +1,90 @@
+{
+  "note": "Asking what notes cost changes nothing of it.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a"
+      ]
+    },
+    {
+      "at": 0,
+      "read": [
+        "b"
+      ],
+      "sections": [
+        "## A"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 1,
+      "costs": [
+        {
+          "note": "a",
+          "words_per_day": 1.6833555092471126,
+          "words_per_opening": 17.0,
+          "share": 0.7391304347826086
+        },
+        {
+          "note": "b",
+          "words_per_day": 0.5941254738519222,
+          "words_per_opening": 6.0,
+          "share": 0.2608695652173913
+        }
+      ]
+    },
+    {
+      "at": 1,
+      "costs": [
+        {
+          "note": "a",
+          "words_per_day": 1.6833555092471126,
+          "words_per_opening": 17.0,
+          "share": 0.7391304347826086
+        },
+        {
+          "note": "b",
+          "words_per_day": 0.5941254738519222,
+          "words_per_opening": 6.0,
+          "share": 0.2608695652173913
+        }
+      ]
+    },
+    {
+      "at": 86400,
+      "costs": [
+        {
+          "note": "a",
+          "words_per_day": 1.5246566674665913,
+          "words_per_opening": 17.0,
+          "share": 0.7391304347826088
+        },
+        {
+          "note": "b",
+          "words_per_day": 0.5381141179293852,
+          "words_per_opening": 6.0,
+          "share": 0.26086956521739135
+        }
+      ]
+    },
+    {
+      "at": 172800,
+      "costs": [
+        {
+          "note": "a",
+          "words_per_day": 1.3809176236022378,
+          "words_per_opening": 17.0,
+          "share": 0.7391304347826086
+        },
+        {
+          "note": "b",
+          "words_per_day": 0.4873826906831428,
+          "words_per_opening": 6.000000000000001,
+          "share": 0.2608695652173913
+        }
+      ]
+    }
+  ]
+}

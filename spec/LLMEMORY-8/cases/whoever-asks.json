@@ -1,0 +1,44 @@
+{
+  "note": "The openings of every session are counted together.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a"
+      ],
+      "session": "s"
+    },
+    {
+      "at": 1,
+      "read": [
+        "a"
+      ],
+      "session": "t"
+    },
+    {
+      "at": 2,
+      "read": [
+        "b"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 2,
+      "costs": [
+        {
+          "note": "a",
+          "words_per_day": 3.3667090892408256,
+          "words_per_opening": 17.0,
+          "share": 0.6666662846410313
+        },
+        {
+          "note": "b",
+          "words_per_day": 1.6833574385027241,
+          "words_per_opening": 17.0,
+          "share": 0.3333337153589688
+        }
+      ]
+    }
+  ]
+}

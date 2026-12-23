@@ -1,0 +1,28 @@
+{
+  "note": "Two parts asked for together are one opening.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a"
+      ],
+      "sections": [
+        "## A",
+        "## C"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "costs": [
+        {
+          "note": "a",
+          "words_per_day": 1.0892312837370568,
+          "words_per_opening": 11.0,
+          "share": 1.0
+        }
+      ]
+    }
+  ]
+}

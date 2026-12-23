@@ -1,0 +1,31 @@
+{
+  "note": "A note that is shown and not opened gives nothing.",
+  "events": [
+    {
+      "at": 0,
+      "show": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 1,
+      "read": [
+        "b"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 1,
+      "costs": [
+        {
+          "note": "b",
+          "words_per_day": 1.6833574385027241,
+          "words_per_opening": 17.0,
+          "share": 1.0
+        }
+      ]
+    }
+  ]
+}

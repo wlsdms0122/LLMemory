@@ -1,0 +1,50 @@
+{
+  "note": "What was given is divided equally among the notes made, however long each is.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a"
+      ]
+    },
+    {
+      "at": 0,
+      "read": [
+        "c"
+      ]
+    },
+    {
+      "at": 86400,
+      "split": "a",
+      "into": [
+        "x",
+        "y"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 86400,
+      "costs": [
+        {
+          "note": "c",
+          "words_per_day": 1.5246566674665913,
+          "words_per_opening": 17.0,
+          "share": 0.5
+        },
+        {
+          "note": "x",
+          "words_per_day": 0.7623283337332957,
+          "words_per_opening": 17.0,
+          "share": 0.25
+        },
+        {
+          "note": "y",
+          "words_per_day": 0.7623283337332957,
+          "words_per_opening": 17.0,
+          "share": 0.25
+        }
+      ]
+    }
+  ]
+}

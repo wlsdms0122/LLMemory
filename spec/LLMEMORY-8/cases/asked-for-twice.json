@@ -1,0 +1,32 @@
+{
+  "note": "A note asked for twice in one retrieval is opened once and gives the words of both.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "a",
+        "b"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "costs": [
+        {
+          "note": "a",
+          "words_per_day": 3.3667148770054482,
+          "words_per_opening": 34.0,
+          "share": 0.6666666666666666
+        },
+        {
+          "note": "b",
+          "words_per_day": 1.6833574385027241,
+          "words_per_opening": 17.0,
+          "share": 0.3333333333333333
+        }
+      ]
+    }
+  ]
+}

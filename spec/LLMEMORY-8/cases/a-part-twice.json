@@ -1,0 +1,28 @@
+{
+  "note": "A part asked for twice is given twice.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a"
+      ],
+      "sections": [
+        "## A",
+        "## A"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "costs": [
+        {
+          "note": "a",
+          "words_per_day": 1.1882523095313346,
+          "words_per_opening": 12.0,
+          "share": 1.0
+        }
+      ]
+    }
+  ]
+}

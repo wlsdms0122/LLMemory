@@ -1,0 +1,50 @@
+{
+  "note": "A change of a note's text leaves what was given as it was, and the next opening gives the new text.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a"
+      ]
+    },
+    {
+      "at": 1,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: a\nsummary: s\ntags: [tech]\n---\n## A\nnew\n"
+    },
+    {
+      "at": 1,
+      "reading": true
+    },
+    {
+      "at": 2,
+      "read": [
+        "a"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 1,
+      "costs": [
+        {
+          "note": "a",
+          "words_per_day": 1.6833555092471126,
+          "words_per_opening": 17.0,
+          "share": 1.0
+        }
+      ]
+    },
+    {
+      "at": 2,
+      "costs": [
+        {
+          "note": "a",
+          "words_per_day": 1.9804166573765463,
+          "words_per_opening": 9.99999197746319,
+          "share": 1.0
+        }
+      ]
+    }
+  ]
+}

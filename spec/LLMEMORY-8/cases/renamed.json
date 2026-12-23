@@ -1,0 +1,47 @@
+{
+  "note": "What a note cost goes with it to its new id.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a"
+      ]
+    },
+    {
+      "at": 0,
+      "read": [
+        "b"
+      ]
+    },
+    {
+      "at": 86400,
+      "rename": "a",
+      "into": "z"
+    },
+    {
+      "at": 86400,
+      "read": [
+        "z"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 86400,
+      "costs": [
+        {
+          "note": "z",
+          "words_per_day": 3.2080141059693155,
+          "words_per_opening": 17.0,
+          "share": 0.6778443419254168
+        },
+        {
+          "note": "b",
+          "words_per_day": 1.5246566674665913,
+          "words_per_opening": 17.0,
+          "share": 0.3221556580745832
+        }
+      ]
+    }
+  ]
+}

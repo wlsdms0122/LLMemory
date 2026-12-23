@@ -1,0 +1,50 @@
+{
+  "note": "What was given of a note that is merged is added to what was given of the other.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a"
+      ]
+    },
+    {
+      "at": 86400,
+      "read": [
+        "b"
+      ],
+      "sections": [
+        "## A"
+      ]
+    },
+    {
+      "at": 172800,
+      "merge": "a",
+      "into": "b"
+    },
+    {
+      "at": 172800,
+      "read": [
+        "c"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 172800,
+      "costs": [
+        {
+          "note": "b",
+          "words_per_day": 1.919031741531623,
+          "words_per_opening": 11.227914463008574,
+          "share": 0.5327108331791419
+        },
+        {
+          "note": "c",
+          "words_per_day": 1.6833574385027241,
+          "words_per_opening": 17.0,
+          "share": 0.4672891668208581
+        }
+      ]
+    }
+  ]
+}
