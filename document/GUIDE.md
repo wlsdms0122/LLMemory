@@ -172,7 +172,7 @@ llmemory query tree --prefix journal --home <state-root>   # 그 아래 한 단�
 **커스텀 frontmatter 필드.** frontmatter 는 일급 필드(title/summary/tags/…) 외에
 아무 키나 실을 수 있고, 그 값은 `note_extra` 로 투영돼 `--field` 로 질의된다.
 `create_note`·`set_frontmatter` 둘 다 op 스키마에 없는 키를 그대로 노트의 필드로 받는다
-(스칼라 1줄, `set_frontmatter` 에서 값이 `null` 이면 삭제). 파일이 언제나 SSoT 다 —
+(한 줄 문자열, 숫자도 문자열로 준다. `set_frontmatter` 에서 값이 `null` 이면 삭제). 파일이 언제나 SSoT 다 —
 지식만 옮긴 뇌에서도 이 값은 파일과 함께 따라온다.
 
 **손으로 고친 파일은 줄 단위로 읽힌다.** `index build` 는 파일을 거절하지 않는다. 꼴이 틀린 줄(`tags: a, b`,
