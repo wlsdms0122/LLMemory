@@ -14,7 +14,7 @@ struct IndexBuild: AsyncParsableCommand {
         // MARK: - Property
         let count: Int
         let changed: Int
-        let orphans: Int
+        let away: Int
         let errors: [String]
         let vectors: Int?
         
@@ -107,14 +107,14 @@ struct IndexBuild: AsyncParsableCommand {
             or folder cannot be read, nothing changes. Markdown-
             derived layers (tags/FTS/reference links/entity mapping) are recomputed;
             DB-only learned/authored state (retrieval terms, cooccur/assoc edges,
-            meta, flags, lifecycle, hit_count/last_retrieved) is preserved.
+            flags, lifecycle, hit_count/last_retrieved) is preserved. A note whose
+            file is gone is away: nothing shows it, and that state waits under its id
+            until the file is back. delete_note is what ends it.
             
             --rebuild recomputes every note row from scratch (markdown is the
             SSoT), then re-derives note_vectors (the graph-derived layer) so the
-            DB is left complete. DB-only learned/authored state (retrieval terms,
-            cooccur/assoc edges, meta, flags, lifecycle, hit_count) is NOT lost —
-            it is snapshot before the cascade and restored after, for the ids that
-            come back. Use it after bulk hand-edits or schema-level resyncs.
+            DB is left complete. DB-only state stays as it does without --rebuild.
+            Use it after bulk hand-edits or schema-level resyncs.
             --path syncs only the given file(s) — single-note sync, for when a
             note was hand-edited. --path and --rebuild are mutually exclusive.
             Paths are relative to the working directory or absolute.
@@ -196,7 +196,7 @@ struct IndexBuild: AsyncParsableCommand {
         let output = BuildOutput(
             count: result.count,
             changed: result.changed,
-            orphans: result.orphans,
+            away: result.away,
             errors: result.errors,
             vectors: vectors
         )
@@ -205,7 +205,7 @@ struct IndexBuild: AsyncParsableCommand {
             let vectorNote = output.vectors.map { count in ", vectors=\(count)" } ?? ""
             
             return [
-                .text("built: \(output.count) notes (changed=\(output.changed), orphans=\(output.orphans))\(vectorNote)")
+                .text("built: \(output.count) notes (changed=\(output.changed), away=\(output.away))\(vectorNote)")
             ]
         }
         
