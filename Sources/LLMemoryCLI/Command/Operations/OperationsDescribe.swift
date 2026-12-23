@@ -11,11 +11,18 @@ import LLMemory
 
 struct OperationsDescribe: AsyncParsableCommand {
     struct Output: Encodable {
+        enum CodingKeys: String, CodingKey {
+            case name, summary, fields, example
+            case governedBy = "governed_by"
+        }
+        
         // MARK: - Property
         let name: String
         let summary: String
         let fields: [OperationField]
         let example: String
+        /// Absent when there is none.
+        let governedBy: [GoverningNote]?
         
         // MARK: - Initializer
         // MARK: - Public
@@ -31,6 +38,10 @@ struct OperationsDescribe: AsyncParsableCommand {
             an apply-ready payload. Use --json for machine-readable output;
             in that mode `example` is the bare op (wrap as
             {"ops":[<example>]} before passing to `apply`).
+            
+            Notes whose `governs` names the op come along as `governed_by`,
+            once per session in a while. Read the ones that bear on what you
+            are about to write.
             
             EXAMPLES
                 llmemory operations describe patch_section --home brain
@@ -60,11 +71,13 @@ struct OperationsDescribe: AsyncParsableCommand {
             throw ExitCode(1)
         }
         
+        let governedBy = try await brain.operations.remind(of: op, sessionId: global.session)
         let output = Output(
             name: op,
             summary: schema.summary,
             fields: schema.fields,
-            example: schema.example
+            example: schema.example,
+            governedBy: governedBy.isEmpty ? nil : governedBy
         )
         
         CommandOutput().render(output, json: format.json) { output in
@@ -102,7 +115,7 @@ struct OperationsDescribe: AsyncParsableCommand {
             lines.append("Apply payload:")
             lines.append("  {\"ops\":[\(output.example)],\"rationale\":\"...\"}")
             
-            return [.text(lines.joined(separator: "\n"))]
+            return [.text(lines.joined(separator: "\n"))] + GoverningNoteBlocks().blocks(of: output.governedBy ?? [])
         }
     }
     

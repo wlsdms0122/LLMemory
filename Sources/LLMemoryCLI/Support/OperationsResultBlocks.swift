@@ -32,7 +32,7 @@ struct OperationsResultBlocks {
             )
         }
         
-        return blocks
+        return blocks + GoverningNoteBlocks().blocks(of: result.governedBy)
     }
     
     func blocks(of result: OperationsDryRunResult) -> [PlainBlock] {
@@ -49,7 +49,7 @@ struct OperationsResultBlocks {
             blocks.append(.text("rejected_index: \(rejectedIndex)"))
         }
         
-        return blocks
+        return blocks + GoverningNoteBlocks().blocks(of: result.governedBy)
     }
     
     // MARK: - Private
