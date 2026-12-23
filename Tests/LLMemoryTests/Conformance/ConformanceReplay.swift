@@ -64,7 +64,7 @@ struct ConformanceReplay {
         let now = Self.start + event.at
         
         if let id = event.stale {
-            try database.execute(sql: "UPDATE notes SET stale = 1 WHERE id = ?", arguments: [id])
+            try apply(["op": "invalidate", "id": id, "reason": "case"], event, db, at: now)
         }
         if let ids = event.read, event.recorded != false { try record(.get, ids, event, db, at: now) }
         if let ids = event.show, event.recorded != false { try record(.search, ids, event, db, at: now) }
