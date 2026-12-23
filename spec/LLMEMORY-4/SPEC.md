@@ -1,6 +1,6 @@
 # LLMEMORY-4: Notes that govern an action
 
-Status: draft
+Status: accepted
 
 ## Summary
 
