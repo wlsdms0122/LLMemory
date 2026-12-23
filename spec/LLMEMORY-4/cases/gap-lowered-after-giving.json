@@ -1,0 +1,40 @@
+{
+  "note": "The gap is what it is when the request is made. Lowered since the giving, it holds back for less.",
+  "events": [
+    {
+      "at": 0,
+      "govern": "a",
+      "actions": [
+        "create_note"
+      ]
+    },
+    {
+      "at": 10,
+      "parameters": {
+        "activation.window_gap_sec": 60
+      }
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "session": "x",
+      "take": [
+        "create_note"
+      ],
+      "given": [
+        "a"
+      ]
+    },
+    {
+      "at": 100,
+      "session": "x",
+      "take": [
+        "create_note"
+      ],
+      "given": [
+        "a"
+      ]
+    }
+  ]
+}

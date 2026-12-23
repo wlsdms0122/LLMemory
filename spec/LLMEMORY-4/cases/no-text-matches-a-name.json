@@ -1,0 +1,29 @@
+{
+  "note": "What a note names is no part of its text, so a text does not match it by the name.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nx\n",
+      "governs": [
+        "deploy"
+      ]
+    }
+  ],
+  "events": [],
+  "expect": [
+    {
+      "at": 0,
+      "governs": "deploy",
+      "governing": [
+        "a"
+      ]
+    },
+    {
+      "at": 0,
+      "text": "deploy",
+      "matches": []
+    }
+  ]
+}

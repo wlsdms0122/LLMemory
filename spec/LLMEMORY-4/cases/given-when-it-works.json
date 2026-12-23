@@ -1,0 +1,27 @@
+{
+  "note": "An operation that is carried out is given the notes too, and the session has them afterwards.",
+  "events": [
+    {
+      "at": 0,
+      "govern": "a",
+      "actions": [
+        "set_frontmatter",
+        "create_note"
+      ],
+      "session": "x",
+      "given": [
+        "a"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 10,
+      "session": "x",
+      "take": [
+        "create_note"
+      ],
+      "given": []
+    }
+  ]
+}

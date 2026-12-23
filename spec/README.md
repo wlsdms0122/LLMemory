@@ -49,7 +49,7 @@ Links come first ([LLMEMORY-1](LLMEMORY-1/SPEC.md)), since what comes to mind is
 
 A spec may be measured. Where its rules can be checked, its cases hold them, and whether the work conforms is a fact a run prints and never a judgement. Where they cannot be checked, the review judges the spec by its text alone.
 
-**must / must not** are requirements. **refuses** means the implementation raises an error naming what was wrong and produces nothing else: no partial result, no best guess.
+**must / must not** are requirements. **refuses** means the implementation raises an error naming what was wrong and produces nothing else of what was asked: no partial result, no best guess. What comes beside an answer without being asked for ([LLMEMORY-4](LLMEMORY-4/SPEC.md)) comes beside a refusal too.
 
 **Note.** A paragraph opening with **Note.** is not a requirement. It says what a rule is for, what an implementation is likely to get wrong, or what the rule would cost written another way. It may give the evidence a rule rests on, with the conditions it was gathered under. Removing every one of them removes nothing the work is held to, and no case measures one.
 
@@ -84,7 +84,7 @@ An event and an expectation have `at`, the seconds from the start of the case. A
 | `parameters` | the parameters are set |
 | `upkeep` | upkeep runs |
 
-An event with `refused` true is one that must be refused, and changes nothing. An expectation is one of these:
+An event with `refused` true is one that must be refused, and changes nothing. An event that changes notes is an operation, and may have `session`, the label it carries, and `given`, the notes given with its answer. The operation is `set_frontmatter` for `govern`, `eager` and `lazy`, `migrate_note` for `rename`, `merge_notes` for `merge`, `split_note` for `split`, `delete_note` for `delete`, and `invalidate` for `stale`. An expectation is one of these:
 
 | Asked | Answer |
 |---|---|
@@ -93,9 +93,9 @@ An event with `refused` true is one that must be refused, and changes nothing. A
 | `text`, and `limit` when given | `matches`: the notes the text matches. `limit` is 10 when not given |
 | `related` | `matches` and `answer`: what the text is related to |
 | `take`, with `session` when given | `given`: the notes given when operations of these names are applied under the label. Each operation gives its name alone, so all are refused. What is given here counts as given for the expectations after it |
-| `governs` | `governing`: the notes that govern the action, asked for by its name |
+| `governs` | `governing`: the notes that govern the action, asked for by its name, or `refused` true when the question must be refused |
 | `linked`, with `limit` and `count` | `matches` and `answer`: a search for the text that asks for `limit` matches and `count` linked notes beside them |
 
 A number is met when it is within 1e-9 of the one expected.
 
-LLMemory refuses at one stage: an operation is refused before anything is written, and nothing of it is kept.
+LLMemory refuses at one stage: an operation is refused before anything is written, and nothing of what it asked for is kept.

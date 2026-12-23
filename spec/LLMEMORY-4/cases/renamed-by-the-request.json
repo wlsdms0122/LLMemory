@@ -1,0 +1,31 @@
+{
+  "note": "A note the request renames is given under its new id.",
+  "events": [
+    {
+      "at": 0,
+      "govern": "a",
+      "actions": [
+        "migrate_note"
+      ]
+    },
+    {
+      "at": 5,
+      "rename": "a",
+      "into": "z",
+      "given": [
+        "z"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 10,
+      "take": [
+        "migrate_note"
+      ],
+      "given": [
+        "z"
+      ]
+    }
+  ]
+}

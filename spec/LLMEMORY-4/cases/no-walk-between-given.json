@@ -1,0 +1,40 @@
+{
+  "note": "Notes that name one action and were given together are not reached from each other.",
+  "events": [
+    {
+      "at": 0,
+      "govern": "a",
+      "actions": [
+        "create_note"
+      ]
+    },
+    {
+      "at": 0,
+      "govern": "b",
+      "actions": [
+        "create_note"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "session": "x",
+      "take": [
+        "create_note"
+      ],
+      "given": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 1000,
+      "from": [
+        "a"
+      ],
+      "hops": 1,
+      "answer": []
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "note": "A note the request marks stale is not given.",
+  "events": [
+    {
+      "at": 0,
+      "govern": "a",
+      "actions": [
+        "invalidate"
+      ]
+    },
+    {
+      "at": 5,
+      "stale": "a",
+      "given": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 10,
+      "take": [
+        "create_note"
+      ],
+      "given": []
+    }
+  ]
+}

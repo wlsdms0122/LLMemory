@@ -4,7 +4,7 @@ What [LLMEMORY-4](../SPEC.md) says of its rules, proven from them. Times are who
 
 ## 1. There is one answer
 
-Which notes govern an action is fixed by the notes, and which are held back by what was opened and given before under the label. Both are sets. No two notes have one id, so the order by id is total, and a set in a total order is one list. ∎
+Which notes govern an action is fixed by the notes, and which are held back by the ids that were opened and given before under the label, and when. Both are sets. No two notes have one id, so the order by id is total, and a set in a total order is one list. ∎
 
 ## 2. A session is given a note at most once in any G seconds and a second
 
@@ -16,11 +16,11 @@ It is also not put off for ever. A request that holds a note back is no giving, 
 
 ## 3. No action is left without the note it had
 
-Let N(n) be what a note n names. Suppose some note that is not stale names an action. After an operation some such note still does, unless the operation deletes the note, marks it stale, sets its `governs`, or merges it into a stale note. By the operation:
+Let N(n) be what a note n names. Two things are taken from elsewhere: a split makes at least two notes ([LLMEMORY-1](../../LLMEMORY-1/SPEC.md#notes-that-change)), and a note that is made is not stale, which is a rule here. Suppose some note that is not stale names an action. After an operation some such note still does, unless the operation deletes the note, marks it stale, sets its `governs`, or merges it into a stale note. By the operation:
 
 - **A rename** gives x the N(a) of a, and x is as stale as a was.
 - **A merge** gives b the union of N(b) and N(a). If b is not stale, what a or b named is named by b, which is not stale. If b is stale, b named nothing that counts, and what a named is lost to a stale note, which is the exception.
-- **A split** leaves a with N(a) when a keeps some text, and otherwise gives N(a) to each note it makes. A split makes at least two, and a note newly made is not stale.
+- **A split** leaves a with N(a) when a keeps some text, and otherwise gives N(a) to each note it makes. There are at least two of them, and none is stale.
 - **Any other operation** leaves N as it was. ∎
 
 A merge and a split can add: merging a stale note into one that is not, or splitting a stale note away, makes what it named govern again. Its text now stands in a note its author did not mark, so this is what the author said.

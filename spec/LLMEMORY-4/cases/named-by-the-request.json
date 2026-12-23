@@ -1,0 +1,29 @@
+{
+  "note": "What the request itself sets counts.",
+  "events": [
+    {
+      "at": 5,
+      "govern": "a",
+      "actions": []
+    },
+    {
+      "at": 6,
+      "govern": "a",
+      "actions": [
+        "set_frontmatter"
+      ],
+      "given": [
+        "a"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 10,
+      "take": [
+        "create_note"
+      ],
+      "given": []
+    }
+  ]
+}
