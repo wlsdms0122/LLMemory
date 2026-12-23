@@ -91,6 +91,7 @@ struct RippleTests {
         try home.database().write { database in
             
             for noteId in ["tmp-ripple-a", "tmp-ripple-b", "tmp-ripple-c"] {
+                try database.execute(sql: "INSERT INTO note_identities (id) VALUES (?)", arguments: [noteId])
                 try database.execute(sql: """
                     INSERT INTO notes (id, title, summary, priority)
                     VALUES (?, ?, '', 'lazy')

@@ -189,6 +189,7 @@ struct ConformanceCase: Decodable, Sendable, CustomTestStringConvertible {
                 .flatMap { ids in ids }
         }
         let made = Set(events.filter { event in event.refused != true && (event.split != nil || event.rename != nil) }.flatMap { event in event.into?.ids ?? [] })
+            .filter { id in !events.contains { event in event.remove == "cortex/\(id).md" } }
         
         // A case that writes its notes whole has no others.
         guard notes == nil else { return [] }

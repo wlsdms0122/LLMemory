@@ -58,6 +58,29 @@ struct UpkeepIndependenceTests {
         #expect(alone == kept)
     }
     
+    @Test("a note that was away for a while has the links it would have had", arguments: UInt64(1) ... 12)
+    func beingAwayChangesNothing(seed: UInt64) async throws {
+        // Given
+        var random = Random(seed: seed)
+        let before = [["at": 0, "read": ["away", "n0", "n1"]], ["at": 1_000, "read": ["away", "n2"]], ["at": 2_000, "propose": ["away", "n3"]],
+                      ["at": 3_000, "assert": ["away", "n4"], "kind": "supersedes"]] as [[String: Any]]
+        // Short enough that what was learned before is not all forgotten by its end.
+        let meanwhile = record(using: &random).prefix(12).map { event in event.merging(["at": event["at"] as! Int + 5_000]) { _, at in at } }
+        let end = meanwhile.compactMap { event in event["at"] as? Int }.max()! + 7_201
+        let content = "---\ntitle: away\npriority: lazy\ntags: [tech]\nsummary: away\n---\n\nwords\n"
+        let gone: [[String: Any]] = [["at": 4_000, "remove": "cortex/away.md"], ["at": 4_000, "reading": true]]
+        let readings = (0 ..< 5).map { _ in ["at": Int.random(in: 5_000 ..< end, using: &random), "reading": true] as [String: Any] }
+        let back: [[String: Any]] = [["at": end, "write": "cortex/away.md", "content": content], ["at": end, "reading": true]]
+        
+        // When
+        let stayed = try await links(after: before + meanwhile + back, at: end)
+        let returned = try await links(after: before + gone + meanwhile + readings + back, at: end)
+        
+        // Then
+        #expect(stayed.contains { link in link.contains("away") && !link.contains("supersedes") }, "\(stayed)")
+        #expect(stayed == returned)
+    }
+    
     // MARK: - Private
     /// Reads and changes whose times fall on both sides of the window gap, with gains near the forget floor.
     private func record(using random: inout Random) -> [[String: Any]] {

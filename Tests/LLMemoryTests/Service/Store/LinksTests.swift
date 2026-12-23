@@ -109,7 +109,7 @@ struct LinksTests {
         
         // When
         try home.database().write { database in
-            try database.execute(sql: "DELETE FROM notes WHERE id = 'temp-a'")
+            try database.execute(sql: "DELETE FROM note_identities WHERE id = 'temp-a'")
         }
         
         // Then

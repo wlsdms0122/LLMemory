@@ -43,7 +43,7 @@ struct IndexOrphanPopulationInvariantTests {
             try Int.fetchOne(database, sql: "SELECT COUNT(*) FROM note_usage WHERE note_id='opx'")
         }
         
-        #expect(result.orphans == 0)
+        #expect(result.away == 0)
         #expect(result.faults.map(\.fault.line) == [3])
         #expect(title == "kept")
         #expect(usage == 1)
@@ -128,7 +128,7 @@ struct IndexOrphanPopulationInvariantTests {
         
         // Then
         #expect(result.count == 1)
-        #expect(result.orphans == 0)
+        #expect(result.away == 0)
     }
     
     // Moving a file *is* re-addressing it — the location is the id, so there is
@@ -170,7 +170,7 @@ struct IndexOrphanPopulationInvariantTests {
             try Int.fetchOne(database, sql: "SELECT COUNT(*) FROM notes WHERE id='gone'") ?? -1
         }
         
-        #expect(result.orphans == 1)
+        #expect(result.away == 1)
         #expect(rows == 0, "a true orphan — file removed — must still be deleted")
     }
     
