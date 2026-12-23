@@ -1,0 +1,54 @@
+{
+  "note": "One who asks by name is given every note, though a session was given it a moment ago.",
+  "events": [
+    {
+      "at": 0,
+      "govern": "a",
+      "actions": [
+        "create_note"
+      ]
+    },
+    {
+      "at": 0,
+      "govern": "b",
+      "actions": [
+        "create_note"
+      ]
+    },
+    {
+      "at": 0,
+      "read": [
+        "b"
+      ],
+      "session": "x"
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "session": "x",
+      "take": [
+        "create_note"
+      ],
+      "given": [
+        "a"
+      ]
+    },
+    {
+      "at": 1,
+      "governs": "create_note",
+      "governing": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 2,
+      "governs": "create_note",
+      "governing": [
+        "a",
+        "b"
+      ]
+    }
+  ]
+}

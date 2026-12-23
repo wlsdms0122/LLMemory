@@ -1,0 +1,39 @@
+{
+  "note": "A dot is no part of a name. The operation is refused, and the list stays.",
+  "events": [
+    {
+      "at": 0,
+      "govern": "a",
+      "actions": [
+        "create_note"
+      ]
+    },
+    {
+      "at": 0,
+      "govern": "a",
+      "actions": [
+        "patch_section",
+        "git.push"
+      ],
+      "refused": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "take": [
+        "create_note"
+      ],
+      "given": [
+        "a"
+      ]
+    },
+    {
+      "at": 0,
+      "take": [
+        "patch_section"
+      ],
+      "given": []
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "note": "Giving a note does not keep an activity window open, so what was opened before and after it is not read together.",
+  "events": [
+    {
+      "at": 0,
+      "govern": "g",
+      "actions": [
+        "create_note"
+      ]
+    },
+    {
+      "at": 0,
+      "read": [
+        "a"
+      ],
+      "session": "x"
+    },
+    {
+      "at": 1400,
+      "read": [
+        "b"
+      ],
+      "session": "x"
+    }
+  ],
+  "expect": [
+    {
+      "at": 700,
+      "session": "x",
+      "take": [
+        "create_note"
+      ],
+      "given": [
+        "g"
+      ]
+    },
+    {
+      "at": 3000,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0
+    }
+  ]
+}

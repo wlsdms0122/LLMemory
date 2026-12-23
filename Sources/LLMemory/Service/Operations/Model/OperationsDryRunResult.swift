@@ -13,6 +13,7 @@ public struct OperationsDryRunResult: Encodable, Sendable {
         case opCount = "op_count"
         case error
         case rejectedIndex = "rejected_index"
+        case governedBy = "governed_by"
     }
     
     // MARK: - Property
@@ -20,6 +21,8 @@ public struct OperationsDryRunResult: Encodable, Sendable {
     public let opCount: Int?
     public let error: String?
     public let rejectedIndex: Int?
+    /// The notes about what was asked for, given without having been asked for.
+    public internal(set) var governedBy: [GoverningNote] = []
     
     // MARK: - Initializer
     // MARK: - Public
@@ -33,6 +36,8 @@ public struct OperationsDryRunResult: Encodable, Sendable {
         if let error { try container.encode(error, forKey: .error) }
         
         if let rejectedIndex { try container.encode(rejectedIndex, forKey: .rejectedIndex) }
+        
+        if !governedBy.isEmpty { try container.encode(governedBy, forKey: .governedBy) }
     }
     
     // MARK: - Private

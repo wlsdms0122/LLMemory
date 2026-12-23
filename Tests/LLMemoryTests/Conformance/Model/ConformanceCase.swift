@@ -36,6 +36,9 @@ struct ConformanceCase: Decodable, Sendable, CustomTestStringConvertible {
         let upkeep: Bool?
         let stale: String?
         let rename: String?
+        let govern: String?
+        let actions: [String]?
+        let given: [String]?
         let parameters: [String: Double]?
         
         // MARK: - Initializer
@@ -51,6 +54,7 @@ struct ConformanceCase: Decodable, Sendable, CustomTestStringConvertible {
         let summary: String
         let text: String
         let terms: [String]?
+        let governs: [String]?
         
         // MARK: - Initializer
         // MARK: - Public
@@ -73,7 +77,7 @@ struct ConformanceCase: Decodable, Sendable, CustomTestStringConvertible {
         // MARK: - Private
     }
     
-    /// A pair and what it weighs, a walk and what it finds, or a text and what it matches.
+    /// A pair and what it weighs, a walk and what it finds, a text and what it matches, or actions and what governs them.
     struct Expectation: Decodable, Sendable {
         struct Found: Decodable, Sendable {
             // MARK: - Property
@@ -99,6 +103,12 @@ struct ConformanceCase: Decodable, Sendable, CustomTestStringConvertible {
         let linked: String?
         let count: Int?
         let matches: [String]?
+        let session: String?
+        let take: [String]?
+        let given: [String]?
+        let governs: String?
+        let governing: [String]?
+        let refused: Bool?
         
         // MARK: - Initializer
         // MARK: - Public
@@ -118,7 +128,7 @@ struct ConformanceCase: Decodable, Sendable, CustomTestStringConvertible {
     var noteIds: Set<String> {
         let named = events.flatMap { event in
             [event.read, event.show, event.propose, event.assert, event.merge.map { id in [id] }, event.split.map { id in [id] }, event.rename.map { id in [id] },
-             event.delete.map { id in [id] }, event.stale.map { id in [id] }, event.eager.map { id in [id] }, event.lazy.map { id in [id] }, event.give.map { give in Array(give.keys) }]
+             event.delete.map { id in [id] }, event.stale.map { id in [id] }, event.eager.map { id in [id] }, event.lazy.map { id in [id] }, event.govern.map { id in [id] }, event.give.map { give in Array(give.keys) }]
                 .compactMap { ids in ids }
                 .flatMap { ids in ids }
         }

@@ -1,0 +1,41 @@
+{
+  "note": "A stale note governs nothing, for a request or for one who asks.",
+  "events": [
+    {
+      "at": 0,
+      "govern": "a",
+      "actions": [
+        "create_note"
+      ]
+    },
+    {
+      "at": 0,
+      "govern": "b",
+      "actions": [
+        "create_note"
+      ]
+    },
+    {
+      "at": 0,
+      "stale": "a"
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "take": [
+        "create_note"
+      ],
+      "given": [
+        "b"
+      ]
+    },
+    {
+      "at": 0,
+      "governs": "create_note",
+      "governing": [
+        "b"
+      ]
+    }
+  ]
+}

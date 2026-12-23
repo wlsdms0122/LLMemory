@@ -12,6 +12,7 @@ enum NotesError: Error, CustomStringConvertible {
     case notALiveNote(path: String, reason: String)
     case unknownIds([String])
     case invalidPriority(String)
+    case invalidAction(String)
     case trashUnreadable(nid: String, files: [String], matched: Bool)
     
     var description: String {
@@ -27,6 +28,9 @@ enum NotesError: Error, CustomStringConvertible {
         
         case .invalidPriority(let priority):
             return "invalid priority: \(priority)"
+        
+        case .invalidAction(let action):
+            return "invalid action name: '\(action)' (a letter a-z, then letters, digits and _)"
         
         case .trashUnreadable(let nid, let files, let matched):
             let why = matched

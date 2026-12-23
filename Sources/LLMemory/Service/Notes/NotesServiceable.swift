@@ -45,6 +45,7 @@ protocol NotesServiceable: Sendable {
         priority: String?,
         tags: [String],
         fields: [NoteFieldFilter],
+        actions: [String],
         stale: Bool,
         sourceStale: Bool,
         limit: Int?

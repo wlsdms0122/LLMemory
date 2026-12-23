@@ -1,0 +1,41 @@
+{
+  "note": "Notes the session has not had are given beside one that is held back.",
+  "events": [
+    {
+      "at": 0,
+      "govern": "a",
+      "actions": [
+        "create_note"
+      ]
+    },
+    {
+      "at": 5,
+      "govern": "b",
+      "actions": [
+        "create_note"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "session": "x",
+      "take": [
+        "create_note"
+      ],
+      "given": [
+        "a"
+      ]
+    },
+    {
+      "at": 10,
+      "session": "x",
+      "take": [
+        "create_note"
+      ],
+      "given": [
+        "b"
+      ]
+    }
+  ]
+}

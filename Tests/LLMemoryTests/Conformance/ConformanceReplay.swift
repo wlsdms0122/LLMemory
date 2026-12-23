@@ -34,9 +34,12 @@ struct ConformanceReplay {
         for note in sut.notes ?? [] {
             #expect(home.createNote(id: note.id, title: note.title, summary: note.summary, content: note.text).status == "ok")
             
-            guard let terms = note.terms else { continue }
-            
-            #expect(home.apply(["op": "add_retrieval_terms", "id": note.id, "kind": "cue", "terms": terms]).status == "ok")
+            if let actions = note.governs {
+                #expect(home.apply(["op": "set_frontmatter", "id": note.id, "fields": ["governs": actions]]).status == "ok")
+            }
+            if let terms = note.terms {
+                #expect(home.apply(["op": "add_retrieval_terms", "id": note.id, "kind": "cue", "terms": terms]).status == "ok")
+            }
         }
         try home.write { database in try database.execute(sql: "DELETE FROM events") }
         
@@ -64,7 +67,7 @@ struct ConformanceReplay {
         let now = Self.start + event.at
         
         if let id = event.stale {
-            try database.execute(sql: "UPDATE notes SET stale = 1 WHERE id = ?", arguments: [id])
+            try apply(["op": "invalidate", "id": id, "reason": "case"], event, db, at: now)
         }
         if let ids = event.read, event.recorded != false { try record(.get, ids, event, db, at: now) }
         if let ids = event.show, event.recorded != false { try record(.search, ids, event, db, at: now) }
@@ -128,6 +131,9 @@ struct ConformanceReplay {
             
             try apply(["op": "set_frontmatter", "id": id, "fields": ["priority": priority]], event, db, at: now)
         }
+        if let id = event.govern {
+            try apply(["op": "set_frontmatter", "id": id, "fields": ["governs": event.actions ?? []]], event, db, at: now)
+        }
         for (gene, value) in event.parameters ?? [:] {
             try apply(["op": "set_gene", "gene": gene, "value": value], event, db, at: now)
         }
@@ -140,9 +146,12 @@ struct ConformanceReplay {
         _ db: StoreTransaction,
         at now: Int
     ) throws {
-        let result = home.operationsEngine.apply(db, ["ops": [operation], "rationale": "case"], at: now)
+        let result = home.operationsEngine.apply(db, ["ops": [operation], "rationale": "case"], sessionId: SessionId(event.session), at: now)
         
         #expect((result.status == "ok") != (event.refused == true), "\(operation["op"] ?? ""): \(result.error ?? "ok")")
+        
+        if let given = event.given { #expect(result.governedBy.map(\.id) == given) }
+        
         try home.brain.loadCommitted(db)
     }
     

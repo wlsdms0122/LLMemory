@@ -61,6 +61,10 @@ struct NoteIndexer: Sendable {
             throw NotesError.invalidPriority(priority)
         }
         
+        for action in document.governs where ActionName(action) == nil {
+            throw NotesError.invalidAction(action)
+        }
+        
         let attributes = try FileManager.default.attributesOfItem(atPath: file.path)
         let editedAt = Int((attributes[.modificationDate] as? Date)?.timeIntervalSince1970 ?? 0)
         
@@ -84,6 +88,7 @@ struct NoteIndexer: Sendable {
         try sourceBaseline.follow(db, noteId: noteId, paths: document.source)
         try ReplaceNoteTagsOperation(noteId: noteId, tags: document.tags, now: now).execute(db)
         try ReplaceNoteExtraOperation(noteId: noteId, extra: document.extra).execute(db)
+        try ReplaceNoteActionsOperation(noteId: noteId, actions: document.governs).execute(db)
         try ReconcileNoteEntitiesOperation(entities: document.entities ?? [], noteId: noteId, now: now).execute(db)
         try indexText(db, noteId: noteId, title: document.title, summary: document.summary, body: body)
         try RefreshReferenceLinksOperation(

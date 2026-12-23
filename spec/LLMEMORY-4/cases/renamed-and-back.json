@@ -1,0 +1,46 @@
+{
+  "note": "Only the id is looked at, so a note given, renamed and renamed back is held back.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nx\n",
+      "governs": [
+        "create_note"
+      ]
+    }
+  ],
+  "events": [
+    {
+      "at": 5,
+      "rename": "a",
+      "into": "z"
+    },
+    {
+      "at": 10,
+      "rename": "z",
+      "into": "a"
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "session": "x",
+      "take": [
+        "create_note"
+      ],
+      "given": [
+        "a"
+      ]
+    },
+    {
+      "at": 20,
+      "session": "x",
+      "take": [
+        "create_note"
+      ],
+      "given": []
+    }
+  ]
+}

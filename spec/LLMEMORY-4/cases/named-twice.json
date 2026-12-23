@@ -1,0 +1,31 @@
+{
+  "note": "A name given twice counts once.",
+  "events": [
+    {
+      "at": 0,
+      "govern": "a",
+      "actions": [
+        "create_note",
+        "create_note"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "take": [
+        "create_note"
+      ],
+      "given": [
+        "a"
+      ]
+    },
+    {
+      "at": 0,
+      "governs": "create_note",
+      "governing": [
+        "a"
+      ]
+    }
+  ]
+}

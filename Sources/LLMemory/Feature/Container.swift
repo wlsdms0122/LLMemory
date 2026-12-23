@@ -62,7 +62,8 @@ struct Container: Sendable {
         self.genome = genome
         self.operations = OperationsService(
             storage: storage,
-            engine: OperationsEngine(lint: scanner, keywords: keywords, brain: brain)
+            engine: OperationsEngine(lint: scanner, keywords: keywords, brain: brain),
+            reminder: ActionReminder(brain)
         )
     }
 

@@ -118,6 +118,7 @@ struct IndexVerifier: Sendable {
                 return verifyFields(fields, note: note)
                     + verifyTags(fields, note: note, indexed: projection.tagsByNote[id] ?? [])
                     + verifyExtra(fields, note: note, indexed: projection.extraByNote[id] ?? [:])
+                    + verifyActions(fields, note: note, indexed: projection.actionsByNote[id] ?? [])
                     + verifyHash(text, note: note)
             }
     }
@@ -166,6 +167,14 @@ struct IndexVerifier: Sendable {
             }
         
         return ["L2\textra-mismatch\t\(note.id)\t\(detail.joined(separator: ", "))"]
+    }
+    
+    private func verifyActions(_ fields: FrontmatterDocument, note: IndexedNote, indexed: Set<String>) -> [String] {
+        let declared = Set(fields.governs)
+        
+        guard declared != indexed else { return [] }
+        
+        return ["L2\taction-mismatch\t\(note.id)\tfile=\(declared.sorted()) db=\(indexed.sorted())"]
     }
     
     private func verifyHash(_ text: String, note: IndexedNote) -> [String] {

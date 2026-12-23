@@ -1,0 +1,41 @@
+{
+  "note": "A request takes the action of each of its operations. A note that governs one of them is given, and once.",
+  "events": [
+    {
+      "at": 0,
+      "govern": "a",
+      "actions": [
+        "create_note",
+        "patch_section"
+      ]
+    },
+    {
+      "at": 0,
+      "govern": "b",
+      "actions": [
+        "patch_section"
+      ]
+    },
+    {
+      "at": 0,
+      "govern": "c",
+      "actions": [
+        "delete_note"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "take": [
+        "create_note",
+        "patch_section",
+        "patch_section"
+      ],
+      "given": [
+        "a",
+        "b"
+      ]
+    }
+  ]
+}

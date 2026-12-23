@@ -1,0 +1,39 @@
+{
+  "note": "A name has at least one letter. The operation is refused, and the list stays.",
+  "events": [
+    {
+      "at": 0,
+      "govern": "a",
+      "actions": [
+        "create_note"
+      ]
+    },
+    {
+      "at": 0,
+      "govern": "a",
+      "actions": [
+        "patch_section",
+        ""
+      ],
+      "refused": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "take": [
+        "create_note"
+      ],
+      "given": [
+        "a"
+      ]
+    },
+    {
+      "at": 0,
+      "take": [
+        "patch_section"
+      ],
+      "given": []
+    }
+  ]
+}

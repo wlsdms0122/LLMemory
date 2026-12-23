@@ -13,7 +13,7 @@ struct Frontmatter: Sendable {
     // exists so a near-miss ('summry') can be told apart from an intended one.
     static let knownFields: [String] = [
         "title", "priority", "summary", "tags", "entities",
-        "promoted_from", "source", "template", "seed", "locked", "stale",
+        "promoted_from", "governs", "source", "template", "seed", "locked", "stale",
         "invalidated_at", "invalidated_reason", "trashed_at", "trashed_reason"
     ]
 
@@ -74,7 +74,7 @@ struct Frontmatter: Sendable {
             case "summary":
                 doc.summary = value
             
-            case "tags", "entities", "promoted_from":
+            case "tags", "entities", "promoted_from", "governs":
                 guard value.hasPrefix("["), value.hasSuffix("]") else {
                     throw FrontmatterError.malformedList(key: key, value: value)
                 }
@@ -87,6 +87,9 @@ struct Frontmatter: Sendable {
                 
                 case "entities":
                     doc.entities = items
+                
+                case "governs":
+                    doc.governs = items
                 
                 default:
                     doc.promotedFrom = items
@@ -153,6 +156,10 @@ struct Frontmatter: Sendable {
         
         if let promotedFrom = doc.promotedFrom, !promotedFrom.isEmpty {
             lines.append("promoted_from: [" + promotedFrom.joined(separator: ", ") + "]")
+        }
+        
+        if !doc.governs.isEmpty {
+            lines.append("governs: [" + doc.governs.joined(separator: ", ") + "]")
         }
         
         if !doc.source.isEmpty {

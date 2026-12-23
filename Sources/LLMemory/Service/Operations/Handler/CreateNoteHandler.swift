@@ -20,6 +20,7 @@ struct CreateNoteHandler: OperationHandling {
             .optional("priority", "'eager' | 'lazy' (default 'lazy'); eager has cap"),
             .optional("source", "string or list of source refs. Local absolute paths are drift-tracked (source_stale); URLs/dates/relative refs are kept as provenance only."),
             .optional("entities", "string list of named entities"),
+            .optional("governs", "string list of the actions this note is about (op names, or names your callers use); the note is given when one of them is taken"),
             .optional("template", "id of a template note this note follows (structured document). body must conform to the template frame; empty content is scaffolded"),
             .optional("locked", "bool. true → human-only: subsequent operations mutation is refused, file is edited directly"),
             .optional("rationale", "lifecycle event reason recorded on creation")
@@ -79,7 +80,7 @@ struct CreateNoteHandler: OperationHandling {
         do {
             var probe = FrontmatterDocument()
             
-            try composer.mergeFields(&probe, schema.undeclaredFields(in: op))
+            try composer.mergeFields(&probe, noteFields(of: op))
         } catch {
             return "\(error)"
         }
@@ -136,7 +137,7 @@ struct CreateNoteHandler: OperationHandling {
         
         if !entities.isEmpty { doc.entities = entities }
         
-        try composer.mergeFields(&doc, schema.undeclaredFields(in: op))
+        try composer.mergeFields(&doc, noteFields(of: op))
         try (frontmatter.dump(doc) + body).write(to: path, atomically: true, encoding: .utf8)
         
         try noteIndexer.reindex(db, context.brain, file: path)
@@ -168,4 +169,9 @@ struct CreateNoteHandler: OperationHandling {
     }
     
     // MARK: - Private
+    /// What the note keeps of the operation in its front matter as given.
+    private func noteFields(of op: [String: Any]) -> [String: Any] {
+        op.filter { entry in entry.key == "governs" }
+            .merging(schema.undeclaredFields(in: op)) { governs, _ in governs }
+    }
 }

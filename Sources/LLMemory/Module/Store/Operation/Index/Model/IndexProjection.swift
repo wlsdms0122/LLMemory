@@ -12,6 +12,7 @@ struct IndexProjection: Sendable {
     // MARK: - Property
     let tagsByNote: [String: Set<String>]
     let extraByNote: [String: [String: String]]
+    let actionsByNote: [String: Set<String>]
     let ftsIds: Set<String>
     /// The notes whose title row is in the full-text index, not only their sections.
     let ftsHeadIds: Set<String>

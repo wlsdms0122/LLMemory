@@ -48,6 +48,7 @@ struct QueryList: AsyncParsableCommand {
                 llmemory query list --stale --tag persona --home brain
                 llmemory query list --tag skill --json --home brain
                 llmemory query list --tag journal --field affect=high --home brain
+                llmemory query list --governs create_note --home brain
             """
     )
     
@@ -62,6 +63,9 @@ struct QueryList: AsyncParsableCommand {
     
     @Option(name: .long, help: "Match a custom frontmatter field: 'key' (present) or 'key=value'. Repeatable.")
     var field: [String] = []
+    
+    @Option(name: .long, help: "Match notes that govern an action, by its name. Stale notes govern none. Repeatable.")
+    var governs: [String] = []
     
     @Flag(name: .long, help: "Match content-stale notes (stale = 1).")
     var stale: Bool = false
@@ -84,6 +88,7 @@ struct QueryList: AsyncParsableCommand {
             priority: priority,
             tags: tag,
             fields: try field.map { spec in try Self.parseField(spec) },
+            actions: governs,
             stale: stale,
             sourceStale: sourceStale,
             limit: limit

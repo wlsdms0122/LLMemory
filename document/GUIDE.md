@@ -175,6 +175,22 @@ llmemory query tree --prefix journal --home <state-root>   # 그 아래 한 단�
 (스칼라 1줄, `set_frontmatter` 에서 값이 `null` 이면 삭제). 파일이 언제나 SSoT 다 —
 지식만 옮긴 뇌에서도 이 값은 파일과 함께 따라온다.
 
+**행위가 불러오는 노트.** 노트는 `governs` 에 자기가 다스리는 행위의 이름을 적는다. 그 행위를 하려는 순간,
+찾지 않았어도 답 옆에 `governed_by` 로 그 노트의 id 와 title, summary 가 따라온다. 쓰는 법을 다룬 노트는
+글을 쓸 때 필요한데, 그때 손에 든 글은 그 노트의 낱말이 아니라서 검색으로는 떠오르지 않기 때문이다.
+
+```
+llmemory operations apply --input '{"ops":[{"op":"set_frontmatter","id":"<노트>","fields":{"governs":["create_note","patch_section"]}}],"rationale":"..."}' --home <state-root>
+```
+
+- op 이름은 `operations describe <op>`, `dry-run`, `apply`(거절돼도)가 스스로 묻는다. describe 로 제대로 걸렸는지 본다.
+- 이름은 소문자로 시작하고 소문자, 숫자, `_` 만 쓴다. op 이 아닌 이름(`commit`, `deploy`)도 적을 수 있고, 그 일을
+  하는 쪽이 `query list --governs commit` 으로 묻는다. 꼴이 틀린 이름(`create-note`)은 적을 때도 물을 때도 거절한다.
+- 같은 세션이 최근 15분(`activation.window_gap_sec`) 안에 열었거나 받은 노트는 다시 안 준다. 세션은
+  `--session-id` 나 `MEMORY_SESSION_ID` 로 알린다. 없으면 매번 준다.
+- 합치면 `governs` 도 합쳐지고, 쪼개면 남은 본문이 있는 원본이 갖거나 새 노트가 모두 갖는다. stale 노트는 안 온다.
+- 직접 거는 것이라 저절로 늘거나 줄지 않는다. 하나의 행위에 많이 걸수록 덜 읽힌다.
+
 **재주소화는 인용을 데리고 간다.** `migrate_note` 로 id 를 바꾸면 그 id 를 인용하던 모든
 노트의 본문이 새 id 로 다시 쓰인다 — 두 표기(`` `id` ``·`[[id]]`) 모두. **옛 id 를 이어주는
 alias 는 두지 않는다**: 부채를 쌓는 대신 인용을 정본화한다. 그래서 brain *밖*에 적힌 옛 id

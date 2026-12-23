@@ -26,6 +26,9 @@ protocol OperationsServiceable: Sendable {
         sessionId: SessionId?
     ) async -> OperationsDryRunResult
     
+    /// Gives the notes that govern any of the actions, less those the session was given or opened a moment ago.
+    func remind(of actions: [String], sessionId: SessionId?) async throws -> [GoverningNote]
+    
     func operationNames() -> [String]
     
     func operationSchema(_ name: String) -> OperationSchema?

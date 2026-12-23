@@ -40,6 +40,8 @@ struct FrontmatterDocument: Equatable, Encodable, Sendable {
     var tags: [String] = []
     var entities: [String]? = nil
     var promotedFrom: [String]? = nil
+    /// The actions the note is about, by name.
+    var governs: [String] = []
     var source: [String] = []
     var template: String? = nil
     // Provenance, not classification: this note was planted from a seed the
@@ -70,6 +72,8 @@ struct FrontmatterDocument: Equatable, Encodable, Sendable {
         if let promotedFrom {
             try container.encode(promotedFrom, forKey: .init("promoted_from"))
         }
+        
+        if !governs.isEmpty { try container.encode(governs, forKey: .init("governs")) }
         
         if !source.isEmpty { try container.encode(source, forKey: .init("source")) }
         

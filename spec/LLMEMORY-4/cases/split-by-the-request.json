@@ -1,0 +1,33 @@
+{
+  "note": "The notes a request makes are given when they govern it.",
+  "events": [
+    {
+      "at": 0,
+      "govern": "a",
+      "actions": [
+        "split_note"
+      ]
+    },
+    {
+      "at": 5,
+      "split": "a",
+      "into": [
+        "b",
+        "c"
+      ],
+      "given": [
+        "b",
+        "c"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 10,
+      "take": [
+        "create_note"
+      ],
+      "given": []
+    }
+  ]
+}

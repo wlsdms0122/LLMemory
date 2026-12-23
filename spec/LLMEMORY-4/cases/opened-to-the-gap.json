@@ -1,0 +1,39 @@
+{
+  "note": "A note opened exactly the gap ago is held back, and not a second later.",
+  "events": [
+    {
+      "at": 0,
+      "govern": "a",
+      "actions": [
+        "create_note"
+      ]
+    },
+    {
+      "at": 0,
+      "read": [
+        "a"
+      ],
+      "session": "x"
+    }
+  ],
+  "expect": [
+    {
+      "at": 900,
+      "session": "x",
+      "take": [
+        "create_note"
+      ],
+      "given": []
+    },
+    {
+      "at": 901,
+      "session": "x",
+      "take": [
+        "create_note"
+      ],
+      "given": [
+        "a"
+      ]
+    }
+  ]
+}

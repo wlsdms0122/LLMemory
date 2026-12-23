@@ -1,0 +1,27 @@
+{
+  "note": "What the request itself takes off does not count.",
+  "events": [
+    {
+      "at": 0,
+      "govern": "a",
+      "actions": [
+        "set_frontmatter"
+      ]
+    },
+    {
+      "at": 5,
+      "govern": "a",
+      "actions": [],
+      "given": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 10,
+      "take": [
+        "create_note"
+      ],
+      "given": []
+    }
+  ]
+}

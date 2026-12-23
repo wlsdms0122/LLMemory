@@ -1,0 +1,37 @@
+{
+  "note": "A note is given for an action it names, and not for another.",
+  "events": [
+    {
+      "at": 0,
+      "govern": "a",
+      "actions": [
+        "create_note"
+      ]
+    },
+    {
+      "at": 0,
+      "govern": "b",
+      "actions": [
+        "patch_section"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "take": [
+        "create_note"
+      ],
+      "given": [
+        "a"
+      ]
+    },
+    {
+      "at": 0,
+      "take": [
+        "delete_note"
+      ],
+      "given": []
+    }
+  ]
+}
