@@ -18,9 +18,6 @@ public struct RetrievalService: RetrievalServiceable {
     let keywords: any KeywordExtracting
     let entities: any EntityHinting
     let recordsUse: Bool
-    
-
-    private let detector: CandidateDetector
 
     // How far this brain's genes say retrieval reaches. Named in one place;
     // the operations take the numbers.
@@ -36,7 +33,6 @@ public struct RetrievalService: RetrievalServiceable {
     ) {
         self.storage = storage
         self.brain = brain
-        self.detector = CandidateDetector(brain: brain)
         self.keywords = keywords
         self.entities = entities
         self.recordsUse = recordsUse
@@ -211,7 +207,8 @@ public struct RetrievalService: RetrievalServiceable {
         k: Int,
         sessionId: SessionId? = nil
     ) throws -> (scores: [NeighborScore], record: RetrievalRecord?) {
-        let scores = try detector.neighbors(db, noteId: id, k: k)
+        let scores = try NeighborFinder(keywords: keywords, tuning: tuning, layout: brain.layout)
+            .neighbors(db, of: id, limit: k)
         let record: RetrievalRecord? = scores.isEmpty ? nil : .init(
             sessionId: sessionId,
             payload: EventPayload(command: .neighbors, [

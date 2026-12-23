@@ -49,7 +49,7 @@ public struct ConsolidateService: ConsolidateServiceable {
     init(storage: any StoreAccessible, brain: BrainContext, keywords: any KeywordExtracting) {
         self.storage = storage
         self.brain = brain
-        self.detector = CandidateDetector(brain: brain)
+        self.detector = CandidateDetector(brain: brain, keywords: keywords)
         self.keywords = keywords
     }
 
