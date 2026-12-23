@@ -106,7 +106,7 @@ struct LiveNoteGateInvariantTests {
         }
         
         // When
-        let walked = Set(try home.layout.scanNotes().map(home.layout.canonicalPath))
+        let walked = Set(try home.layout.scanNotes().map { found in home.layout.canonicalPath(found.file) })
         let enumerator = fileManager.enumerator(at: cortex, includingPropertiesForKeys: [.isRegularFileKey])!
         
         // Then

@@ -33,11 +33,25 @@ struct NoteFileConformanceTests {
         let replay = ConformanceReplay(home: home)
         
         // When & Then
-        try replay.run(sut) { expectation, database, _ in
+        try replay.run(sut) { expectation, database, now in
             if expectation.known == true {
                 #expect(try FetchNoteIdsOperation().execute(database).sorted() == expectation.notes)
             } else if let id = expectation.note {
                 try check(try known(id, database), says: expectation, inOrder: false)
+            } else if let pair = expectation.pair {
+                let weight = try LinkReader(plasticity: home.plasticity)
+                    .pairs(database, touching: [pair[0]], at: now)
+                    .first { weight in weight.other(than: pair[0]) == pair[1] }?
+                    .weight ?? 0
+                
+                #expect(abs(weight - (try #require(expectation.weight))) < 1e-9)
+            } else if let action = expectation.governs {
+                #expect(try home.notesService.list(database, .init(actions: [action])).map(\.id) == expectation.governing)
+            } else if let text = expectation.text {
+                let found = try NoteSearcher(keywords: FrequencyKeywordExtractor(), tuning: home.retrievalTuning)
+                    .search(database, query: text, limit: 10)
+                
+                #expect(found.map(\.id) == expectation.matches)
             } else if let id = expectation.open {
                 let opened = try home.notesService.get(database, ids: [id], sessionId: nil).found.first
                 
@@ -61,11 +75,19 @@ struct NoteFileConformanceTests {
     ) throws {
         for (key, value) in try #require(expectation.says) {
             if !inOrder, let names = value?.strings {
-                #expect(fields[key]?.strings?.sorted() == names.sorted(), "\(key)")
+                #expect(try bytes(fields[key]?.strings?.sorted()) == bytes(names.sorted()), "\(key)")
             } else {
-                #expect(fields[key] == value, "\(key)")
+                #expect(try bytes(fields[key]) == bytes(value), "\(key)")
             }
         }
+    }
+    
+    /// Two strings of one canonical form are equal to Swift, and are not one text.
+    private func bytes(_ value: some Encodable) throws -> Data {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        
+        return try encoder.encode(value)
     }
     
     /// What a file says, without what a note says that has no such field.

@@ -154,7 +154,12 @@ struct ConformanceReplay {
             ?? Data(try #require(event.content).utf8)
         
         try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try contents.write(to: file)
+        
+        // Foundation decomposes a name that is not ASCII, and a case is about the file that has the name it writes.
+        let handle = try #require(fopen("\(file.deletingLastPathComponent().path)/\(path.split(separator: "/").last ?? "")", "w"))
+        defer { fclose(handle) }
+        
+        #expect(contents.withUnsafeBytes { bytes in fwrite(bytes.baseAddress, 1, bytes.count, handle) } == contents.count)
     }
     
     private func read(
@@ -189,7 +194,7 @@ struct ConformanceReplay {
         
         #expect(isRefused == (event.refused == true))
         #expect(faults.map { fault in ConformanceCase.Fault(path: fault.path, line: fault.fault.line) } == event.faults ?? [])
-        #expect(strays == event.strays ?? [])
+        #expect(strays.map { path in Array(path.utf8) } == (event.strays ?? []).map { path in Array(path.utf8) })
     }
     
     /// Changes a note the way every caller does.
