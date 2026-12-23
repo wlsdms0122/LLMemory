@@ -1,6 +1,6 @@
-# What follows from LLMEMORY-6
+# Proof
 
-What [LLMEMORY-6](../SPEC.md) says of its rules, proven from them. Arithmetic is exact except in 6. The notes, their links at the time asked and the parameters are given.
+What [the spec](../SPEC.md) says of its rules, proven from them. Arithmetic is exact except in 6. The notes, their links at the time asked and the parameters are given.
 
 ## 1. There is one answer, and asking for more only adds to its end
 

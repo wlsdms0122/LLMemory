@@ -1,6 +1,6 @@
-# Where LLMEMORY-2 comes from
+# Background
 
-What is known of human memory that [LLMEMORY-2](../SPEC.md) is modeled on, and where it parts from it. Nothing here is a rule or shows that a rule is right. That the order chooses well rests on the measurements in the spec's [Notes](../SPEC.md#notes).
+What is known of human memory that [the spec](../SPEC.md) is modeled on, and where it parts from it. Nothing here is a rule or shows that a rule is right. That the order chooses well rests on the measurements in the spec's [Notes](../SPEC.md#notes).
 
 ## What it is like
 

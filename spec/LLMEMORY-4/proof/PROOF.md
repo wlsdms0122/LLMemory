@@ -1,6 +1,6 @@
-# What follows from LLMEMORY-4
+# Proof
 
-What [LLMEMORY-4](../SPEC.md) says of its rules, proven from them. Times are whole seconds, and requests that carry one label are taken one after another.
+What [the spec](../SPEC.md) says of its rules, proven from them. Times are whole seconds, and requests that carry one label are taken one after another.
 
 ## 1. There is one answer
 

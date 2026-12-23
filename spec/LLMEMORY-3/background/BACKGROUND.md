@@ -1,6 +1,6 @@
-# Where LLMEMORY-3 comes from
+# Background
 
-What is known of human memory that [LLMEMORY-3](../SPEC.md) is like, and where it parts from it. Nothing here is a rule or shows that a rule is right. BM25 comes from the search of documents and not from the study of memory, stems come from how Korean is written, and that they choose well rests on the measurements in the spec's [Notes](../SPEC.md#notes).
+What is known of human memory that [the spec](../SPEC.md) is like, and where it parts from it. Nothing here is a rule or shows that a rule is right. BM25 comes from the search of documents and not from the study of memory, stems come from how Korean is written, and that they choose well rests on the measurements in the spec's [Notes](../SPEC.md#notes).
 
 ## What it is like
 

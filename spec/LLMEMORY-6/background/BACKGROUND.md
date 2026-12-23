@@ -1,6 +1,6 @@
-# Where LLMEMORY-6 comes from
+# Background
 
-What is known of human memory that [LLMEMORY-6](../SPEC.md) is like, and where it parts from it. Nothing here is a rule or shows that a rule is right. That the sum chooses well rests on the measurements in the spec's [Notes](../SPEC.md#notes), which also say that counting the three parts alike is a choice.
+What is known of human memory that [the spec](../SPEC.md) is like, and where it parts from it. Nothing here is a rule or shows that a rule is right. That the sum chooses well rests on the measurements in the spec's [Notes](../SPEC.md#notes), which also say that counting the three parts alike is a choice.
 
 ## What it is like
 

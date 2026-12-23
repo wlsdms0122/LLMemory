@@ -1,6 +1,6 @@
-# Where LLMEMORY-1 comes from
+# Background
 
-What is known of human memory that [LLMEMORY-1](../SPEC.md) is modeled on, and where it parts from it. Nothing here is a rule or shows that a rule is right. That the weights choose well rests on the measurements in the spec's [Notes](../SPEC.md#notes), and the shape of the decay on its [proof](../proof/PROOF.md#2-only-an-exponential-will-do).
+What is known of human memory that [the spec](../SPEC.md) is modeled on, and where it parts from it. Nothing here is a rule or shows that a rule is right. That the weights choose well rests on the measurements in the spec's [Notes](../SPEC.md#notes), and the shape of the decay on its [proof](../proof/PROOF.md#2-only-an-exponential-will-do).
 
 ## What it is like
 

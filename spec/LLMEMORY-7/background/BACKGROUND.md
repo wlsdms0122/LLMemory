@@ -1,6 +1,6 @@
-# Where LLMEMORY-7 comes from
+# Background
 
-What is known of human memory, and of evidence, that [LLMEMORY-7](../SPEC.md) is modeled on, and where it parts from it. Nothing here is a rule or shows that a rule is right. That the query before counts a quarter, and that it helps at all, rests on the measurements in the spec's [Notes](../SPEC.md#notes).
+What is known of human memory, and of evidence, that [the spec](../SPEC.md) is modeled on, and where it parts from it. Nothing here is a rule or shows that a rule is right. That the query before counts a quarter, and that it helps at all, rests on the measurements in the spec's [Notes](../SPEC.md#notes).
 
 ## What it is like
 

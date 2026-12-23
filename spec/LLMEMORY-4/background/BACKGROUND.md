@@ -1,6 +1,6 @@
-# Where LLMEMORY-4 comes from
+# Background
 
-What is known of human memory that [LLMEMORY-4](../SPEC.md) is modeled on, and where it parts from it. Nothing here is a rule or shows that a rule is right. Whether a note given this way changes what is done has not been measured, as the spec's [Notes](../SPEC.md#notes) say.
+What is known of human memory that [the spec](../SPEC.md) is modeled on, and where it parts from it. Nothing here is a rule or shows that a rule is right. Whether a note given this way changes what is done has not been measured, as the spec's [Notes](../SPEC.md#notes) say.
 
 ## What it is like
 
