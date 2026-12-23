@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import SQLite
 import Storage
 
 // A brain's store, as the services above it use one.
@@ -35,39 +34,12 @@ public extension StoreAccessible {
     // would have held — so it goes through `run` rather than reaching for a
     // transaction itself.
     @discardableResult
-    func write<T: Sendable>(_ body: @escaping @Sendable (Database) throws -> T) async throws -> T {
+    func write<T: Sendable>(_ body: @escaping @Sendable (StoreTransaction) throws -> T) async throws -> T {
         try await run(Perform(body))
     }
 
     @discardableResult
-    func read<T: Sendable>(_ body: @escaping @Sendable (Database) throws -> T) async throws -> T {
+    func read<T: Sendable>(_ body: @escaping @Sendable (StoreTransaction) throws -> T) async throws -> T {
         try await run(Perform(readOnly: true, body))
-    }
-}
-
-// An operation whose work is a closure rather than a type.
-//
-// Naming a type per query bundle is what makes the vocabulary reusable, and
-// most work earns it. A body that only orchestrates other operations for one
-// caller does not — there is nothing to reuse, and a type per call site would
-// be a name that exists to be spelled once.
-public struct Perform<Result: Sendable>: StoreOperation {
-    // MARK: - Property
-    public typealias Parameter = @Sendable (Database) throws -> Result
-
-    public let readOnly: Bool
-
-    private let body: @Sendable (Database) throws -> Result
-
-    // MARK: - Initializer
-    public init(readOnly: Bool = false, _ body: @escaping @Sendable (Database) throws -> Result) {
-        self.readOnly = readOnly
-        self.body = body
-    }
-
-    // MARK: - Public
-    @discardableResult
-    public func execute(_ db: Database) throws -> Result {
-        try body(db)
     }
 }

@@ -14,7 +14,7 @@ protocol IndexServiceable: Sendable {
 
     func reindex(filePaths: [String]) async throws -> [Indexer.ReindexOutcome]
 
-    func check(level: Indexer.IntegrityLevel) async throws -> (ok: Bool, msgs: [String])
+    func check(level: IntegrityLevel) async throws -> (ok: Bool, msgs: [String])
 
     func buildVectors() async throws -> VectorBuildResult
 

@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import SQLite
 
 struct CreateNoteHandler: OperationHandling {
     // MARK: - Property
@@ -40,7 +39,7 @@ struct CreateNoteHandler: OperationHandling {
     func validate(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> String? {
         let hasTemplate = (op["template"] as? String).map { value in !value.isEmpty } ?? false
         
@@ -103,7 +102,7 @@ struct CreateNoteHandler: OperationHandling {
     func write(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> [String: Any] {
         let now = context.now
         let noteId = op["id"] as! String
@@ -164,7 +163,7 @@ struct CreateNoteHandler: OperationHandling {
     func touches(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> [URL] {
         (op["id"] as? String).map { id in [context.brain.layout.file(forId: id)] } ?? []
     }

@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import SQLite
 
 // The two questions that compare the database against the files it projects.
 //
@@ -21,7 +20,7 @@ struct CorpusReconciler {
     // MARK: - Public
     // Every catalogued note still has a readable file behind it (L1).
     func checkFilesPresent(
-        _ db: Database,
+        _ db: StoreTransaction,
         _ brain: BrainContext
     ) throws -> (checked: Int, issues: [String]) {
         let ids = try FetchAllNoteIdsOperation().execute(db)
@@ -48,7 +47,7 @@ struct CorpusReconciler {
     // whose file cannot be read is reported rather than dropped — an empty
     // search result is not the way to learn a note became unreadable.
     func reconcileSearchIndex(
-        _ db: Database,
+        _ db: StoreTransaction,
         _ brain: BrainContext
     ) throws -> (orphansPruned: Int, refilled: Int, unreadable: [String]) {
         let noteIds = Set(try FetchAllNoteIdsOperation().execute(db))

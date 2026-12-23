@@ -92,7 +92,7 @@ struct DismissalsTests {
         #expect(!(try splitCandidateIds().contains("big-4")))
         
         // When
-        _ = try indexer.buildLocked(home.database(), home.brain, rebuild: true)
+        _ = try indexer.buildLocked(home.connection(), home.brain, rebuild: true)
         
         // Then
         let survived = try home.read { database in

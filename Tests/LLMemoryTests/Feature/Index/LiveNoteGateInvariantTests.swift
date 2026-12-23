@@ -50,7 +50,7 @@ struct LiveNoteGateInvariantTests {
 
         // When
         let outcomes = try home.write { db in
-            try indexer.reindexFiles(db, home.brain, filePaths: [trashed.path])
+            try indexer.reindexFiles(StoreTransaction(db), home.brain, filePaths: [trashed.path])
         }
         let failed = outcomes.contains { outcome in
             if case .failure = outcome.result { return true }

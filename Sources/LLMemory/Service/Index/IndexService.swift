@@ -19,6 +19,7 @@ public struct IndexService: IndexServiceable {
     let keywords: any KeywordExtracting
 
     private let indexer = Indexer()
+    private let verifier = IndexVerifier()
 
     // The enrichment keys and defaults have one owner; this resolves them
     // from this brain each time they are needed.
@@ -63,9 +64,9 @@ public struct IndexService: IndexServiceable {
     }
 
     public func check(
-        level: Indexer.IntegrityLevel
+        level: IntegrityLevel
     ) async throws -> (ok: Bool, msgs: [String]) {
-        try await storage.read { db in try indexer.check(db, brain, rawLevel: level.rawValue) }
+        try await storage.read { db in try verifier.verify(db, brain, level: level) }
     }
 
     public func buildVectors() async throws -> VectorBuildResult {

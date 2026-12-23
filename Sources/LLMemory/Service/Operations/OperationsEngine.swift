@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import SQLite
 
 public struct OperationsEngine: Sendable {
     // MARK: - Property
@@ -66,7 +65,7 @@ public struct OperationsEngine: Sendable {
     // Runs inside the caller's write scope — OperationsService provides the
     // cross-process write lock via `storage.write`.
     public func apply(
-        _ db: Database,
+        _ db: StoreTransaction,
         _ payload: [String: Any],
         sessionId: SessionId? = nil
     ) -> OperationsResult {
@@ -119,7 +118,7 @@ public struct OperationsEngine: Sendable {
     // The gated apply sequence — validate, snapshot, savepointed op run,
     // post-checks, and the capture event that records the outcome.
     private func applySequence(
-        _ db: Database,
+        _ db: StoreTransaction,
         opsRaw: [[String: Any]],
         sessionId: SessionId?,
         rationale: String
@@ -320,7 +319,7 @@ public struct OperationsEngine: Sendable {
         )
 }
     
-    public func dryRun(_ db: Database, _ payload: [String: Any], sessionId: SessionId? = nil) -> OperationsDryRunResult {
+    public func dryRun(_ db: StoreTransaction, _ payload: [String: Any], sessionId: SessionId? = nil) -> OperationsDryRunResult {
         guard let opsRaw = payload["ops"] as? [[String: Any]], !opsRaw.isEmpty else {
             return OperationsDryRunResult(
                 status: "rejected",
@@ -449,7 +448,7 @@ public struct OperationsEngine: Sendable {
     
     private func validate(
         _ ops: [[String: Any]],
-        db: Database,
+        db: StoreTransaction,
         sessionId: SessionId? = nil,
         now: Int = Int(Date().timeIntervalSince1970)
     ) throws -> (String, Int?)? {
@@ -509,7 +508,7 @@ public struct OperationsEngine: Sendable {
         name: String,
         handler: any OperationHandling,
         context: HandlerContext,
-        db: Database
+        db: StoreTransaction
     ) throws -> String? {
         if name != "create_note", !context.lockedInFlightIds.isEmpty {
             for noteId in handler.schema.mentionedNoteIds(in: op)
@@ -534,7 +533,7 @@ public struct OperationsEngine: Sendable {
     private func affectedPaths(
         _ ops: [[String: Any]],
         context: HandlerContext,
-        db: Database
+        db: StoreTransaction
     ) throws -> [URL] {
         var seen = Set<String>()
         var paths: [URL] = []
@@ -616,7 +615,7 @@ public struct OperationsEngine: Sendable {
         return nil
     }
     
-    private func checkTemplateFrames(affected: [URL], db: Database) -> String? {
+    private func checkTemplateFrames(affected: [URL], db: StoreTransaction) -> String? {
         var toCheck: [URL] = []
         var seen = Set<String>()
         
@@ -684,7 +683,7 @@ public struct OperationsEngine: Sendable {
         return nil
     }
     
-    private func checkEagerCap(db: Database, before: Int) -> String? {
+    private func checkEagerCap(db: StoreTransaction, before: Int) -> String? {
         let cap = brain.config.getInt("eager.max_count", default: 20)
         let after = (try? CountEagerNotesOperation().execute(db)) ?? 0
         
@@ -695,7 +694,7 @@ public struct OperationsEngine: Sendable {
         return nil
     }
     
-    private func dispatchApply(_ op: [String: Any], context: HandlerContext, db: Database) throws -> OperationOutcome {
+    private func dispatchApply(_ op: [String: Any], context: HandlerContext, db: StoreTransaction) throws -> OperationOutcome {
         let name = op["op"] as! String
         let handler = registry[name]!
         let raw = try handler.write(op, context, db)

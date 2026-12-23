@@ -111,7 +111,7 @@ struct CutTotalOrderInvariantTests {
         
         // When
         try home.database().write { database in
-            try bookkeeper.seedInitialLinks(database, nid: "sd-new", tags: ["shared"])
+            try bookkeeper.seedInitialLinks(StoreTransaction(database), nid: "sd-new", tags: ["shared"])
         }
         
         // Then

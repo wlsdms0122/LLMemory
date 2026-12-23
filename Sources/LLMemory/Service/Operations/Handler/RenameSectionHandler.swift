@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import SQLite
 
 struct RenameSectionHandler: OperationHandling {
     // MARK: - Property
@@ -32,7 +31,7 @@ struct RenameSectionHandler: OperationHandling {
     func validate(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> String? {
         let noteId = op["id"] as? String ?? ""
         
@@ -52,7 +51,7 @@ struct RenameSectionHandler: OperationHandling {
     func write(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> [String: Any] {
         let noteId = op["id"] as! String
         
@@ -87,7 +86,7 @@ struct RenameSectionHandler: OperationHandling {
     func touches(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> [URL] {
         guard let noteId = op["id"] as? String,
             let path = try context.brain.notePath(db, noteId)

@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import SQLite
 
 struct FragmentUnlinkedRule: CorpusDBLintRule {
     // MARK: - Property
@@ -17,7 +16,7 @@ struct FragmentUnlinkedRule: CorpusDBLintRule {
     
     // MARK: - Initializer
     // MARK: - Public
-    func check(_ db: Database, _ tuning: LintTuning) throws -> [LintFinding] {
+    func check(_ db: StoreTransaction, _ tuning: LintTuning) throws -> [LintFinding] {
         var findings: [LintFinding] = []
         
         for family in try families.families(db, minFamily: tuning.fragmentMinFamily) {

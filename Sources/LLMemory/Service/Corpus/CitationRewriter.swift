@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import SQLite
 
 // Re-addressing is renaming, and a rename that leaves the corpus pointing at
 // the old name is a rename that manufactures dangling references. There is no
@@ -23,7 +22,7 @@ struct CitationRewriter {
     // unreadable citer fails the whole re-addressing instead.
     @discardableResult
     func rewrite(
-        _ db: Database,
+        _ db: StoreTransaction,
         _ brain: BrainContext,
         from: String,
         to: String

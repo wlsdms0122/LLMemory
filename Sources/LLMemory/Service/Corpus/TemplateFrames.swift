@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import SQLite
 
 // The heading frame a template note declares.
 //
@@ -25,7 +24,7 @@ struct TemplateFrames {
     // read throws — a template silently treated as frameless would let every
     // note that follows it drift unreported.
     func frame(
-        _ db: Database,
+        _ db: StoreTransaction,
         _ brain: BrainContext,
         templateId: String
     ) throws -> [TemplateFrameNode]? {

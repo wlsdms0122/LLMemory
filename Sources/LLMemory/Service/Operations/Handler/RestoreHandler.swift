@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import SQLite
 
 struct RestoreHandler: OperationHandling {
     // MARK: - Property
@@ -28,7 +27,7 @@ struct RestoreHandler: OperationHandling {
     func validate(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> String? {
         let noteId = op["id"] as? String ?? ""
         if try noteExistence.isTaken(noteId, context: context, db: db) {
@@ -47,7 +46,7 @@ struct RestoreHandler: OperationHandling {
     func write(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> [String: Any] {
         let noteId = op["id"] as! String
         let now = context.now
@@ -99,7 +98,7 @@ struct RestoreHandler: OperationHandling {
     func touches(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> [URL] {
         let noteId = op["id"] as? String ?? ""
         

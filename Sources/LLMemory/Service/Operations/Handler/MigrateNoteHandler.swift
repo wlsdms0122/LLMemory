@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import SQLite
 
 struct MigrateNoteHandler: OperationHandling {
     // MARK: - Property
@@ -30,7 +29,7 @@ struct MigrateNoteHandler: OperationHandling {
     func validate(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> String? {
         let noteId = op["id"] as? String ?? ""
         
@@ -58,7 +57,7 @@ struct MigrateNoteHandler: OperationHandling {
     func write(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> [String: Any] {
         let targetId = op["id"] as! String
         let newId = (op["new_id"] as? String) ?? targetId
@@ -138,7 +137,7 @@ struct MigrateNoteHandler: OperationHandling {
     func touches(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> [URL] {
         var paths: [URL] = []
         

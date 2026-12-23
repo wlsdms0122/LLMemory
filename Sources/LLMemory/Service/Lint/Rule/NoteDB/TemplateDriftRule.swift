@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import SQLite
 
 struct TemplateDriftRule: NoteDBLintRule {
     // MARK: - Property
@@ -19,7 +18,7 @@ struct TemplateDriftRule: NoteDBLintRule {
     
     // MARK: - Initializer
     // MARK: - Public
-    func check(_ db: Database, _ brain: BrainContext, note: NoteLintInput) throws -> [LintFinding] {
+    func check(_ db: StoreTransaction, _ brain: BrainContext, note: NoteLintInput) throws -> [LintFinding] {
         guard let templateId = note.doc.template, !templateId.isEmpty else { return [] }
         
         guard let frame = try frames.frame(db, brain, templateId: templateId) else {

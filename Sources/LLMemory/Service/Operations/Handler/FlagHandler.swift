@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import SQLite
 
 struct FlagHandler: OperationHandling {
     // MARK: - Property
@@ -27,7 +26,7 @@ struct FlagHandler: OperationHandling {
     func validate(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> String? {
         let kind = op["kind"] as? String ?? ""
         
@@ -39,7 +38,7 @@ struct FlagHandler: OperationHandling {
     func write(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> [String: Any] {
         let now = context.now
         

@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import SQLite
 
 // The bookkeeping that follows a write — the lifecycle event that says what
 // happened, and the links a new note starts life with. Separated from the
@@ -17,7 +16,7 @@ struct NoteWriteBookkeeper {
     // MARK: - Initializer
     // MARK: - Public
     func recordEdit(
-        _ db: Database,
+        _ db: StoreTransaction,
         nid: String,
         opLabel: String,
         now: Int
@@ -25,7 +24,7 @@ struct NoteWriteBookkeeper {
         try RecordNoteLifecycleEventOperation(nid: nid, kind: "edited", reason: opLabel, now: now).execute(db)
     }
     
-    func seedInitialLinks(_ db: Database, nid: String, tags: [String]) throws {
+    func seedInitialLinks(_ db: StoreTransaction, nid: String, tags: [String]) throws {
         try SeedInitialLinksOperation(nid: nid, tags: tags).execute(db)
     }
     

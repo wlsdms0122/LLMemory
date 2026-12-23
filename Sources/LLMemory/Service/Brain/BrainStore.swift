@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import SQLite
 import Storage
 
 // The store the rest of the package holds: a database, the fence around the
@@ -29,7 +28,7 @@ public final class BrainStore: StoreAccessible {
     private static let lockFile = ".write.lock"
 
     let driver: SQLiteStorage
-    private let db: DB<Database>
+    private let db: DB<SQLiteStorage.Transaction>
     private let lock: FileLock
 
     // What the owner of this store does once committed state has changed. The
@@ -41,7 +40,7 @@ public final class BrainStore: StoreAccessible {
     // MARK: - Initializer
     private init(
         driver: SQLiteStorage,
-        db: DB<Database>,
+        db: DB<SQLiteStorage.Transaction>,
         lock: FileLock,
         didCommit: @escaping @Sendable (any StoreAccessible) async -> Void
     ) {
@@ -73,11 +72,11 @@ public final class BrainStore: StoreAccessible {
     // The body is handed a connection because what it does spans transactions:
     // planting notes and building the index each open their own, and they have
     // to land on the far side of the migration and the near side of the fence.
-    public func bootstrap<T>(_ body: (Connection) throws -> T) async throws -> T {
+    public func bootstrap<T>(_ body: (StoreConnection) throws -> T) async throws -> T {
         try await lock.exclusive {
             try driver.migrateSchema()
 
-            let result = try body(try driver.connect())
+            let result = try body(StoreConnection(try driver.connect()))
 
             await didCommit(self)
 

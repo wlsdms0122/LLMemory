@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import SQLite
 
 // The one window where init/update touch the corpus: after the migration,
 // before the index is rebuilt. It hands the tiers above the two things
@@ -18,19 +17,19 @@ import SQLite
 // move, and only this side knows the second half exists.
 public struct BootstrapScope {
     // MARK: - Property
-    private let queue: Connection
+    private let connection: StoreConnection
     private let context: BrainContext
 
 
     // MARK: - Initializer
-    init(queue: Connection, context: BrainContext) {
-        self.queue = queue
+    init(connection: StoreConnection, context: BrainContext) {
+        self.connection = connection
         self.context = context
     }
 
     // MARK: - Public
     public func seededNoteIds() throws -> [String] {
-        try queue.read { database in
+        try connection.read { database in
             try FetchSeededNoteIdsOperation().execute(database)
         }
     }
@@ -48,7 +47,7 @@ public struct BootstrapScope {
         trashReason: String,
         now: Int
     ) throws -> URL? {
-        try queue.write { database in
+        try connection.write { database in
             try RemoveNoteRowsOperation(nid: id, flagReason: flagReason, now: now)
                 .execute(database)
         }

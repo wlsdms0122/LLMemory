@@ -76,14 +76,14 @@ public final class Session {
     public func bootstrap(
         beforeIndexing: (BootstrapScope) throws -> Void = { _ in }
     ) async throws -> Indexer.BuildResult {
-        try await store.bootstrap { queue in
+        try await store.bootstrap { connection in
             // Opening may have warmed against a database that was not there
             // yet — re-warm before anything below reads the caches.
-            try queue.read { db in try context.loadCommitted(db) }
+            try connection.read { db in try context.loadCommitted(db) }
 
-            try beforeIndexing(BootstrapScope(queue: queue, context: context))
+            try beforeIndexing(BootstrapScope(connection: connection, context: context))
 
-            return try indexer.buildLocked(queue, context, rebuild: false)
+            return try indexer.buildLocked(connection, context, rebuild: false)
         }
     }
 

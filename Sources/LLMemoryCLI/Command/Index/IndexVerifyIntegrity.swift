@@ -48,7 +48,7 @@ struct IndexVerifyIntegrity: AsyncParsableCommand {
     @OptionGroup var format: OutputFormat
     
     @Option(name: .long, help: "Highest level to run (0..4, default 1).")
-    var level: Indexer.IntegrityLevel = .l1
+    var level: IntegrityLevel = .l1
     
     // MARK: - Initializer
     // MARK: - Public

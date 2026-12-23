@@ -35,14 +35,23 @@ extension BrainHome {
         try storage.connect()
     }
 
+    // What the lifecycle scopes take, where a test drives one of them directly.
+    func connection() throws -> StoreConnection {
+        StoreConnection(try database())
+    }
+
     func read<T>(_ body: (Database) throws -> T) throws -> T {
         try database().read(body)
     }
 
     // The production shape — a read scope handed in, never hand-assembled
     // at the call site. Raw `read` stays for SQL probes.
-    func readScope<T>(_ body: (Database) throws -> T) throws -> T {
-        try database().read { db in try body(db) }
+    func readScope<T>(_ body: (StoreTransaction) throws -> T) throws -> T {
+        try connection().read(body)
+    }
+
+    func verify(level: IntegrityLevel) throws -> (ok: Bool, msgs: [String]) {
+        try readScope { db in try IndexVerifier().verify(db, brain, level: level) }
     }
 
     // No fence around it: a fixture owns its own temporary brain, so there is
@@ -57,7 +66,7 @@ extension BrainHome {
         try database().write { database in
             let result = try body(database)
 
-            try brain.loadCommitted(database)
+            try brain.loadCommitted(StoreTransaction(database))
 
             return result
         }

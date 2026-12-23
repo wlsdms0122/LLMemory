@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import SQLite
 
 struct SetGeneHandler: OperationHandling {
     // MARK: - Property
@@ -29,7 +28,7 @@ struct SetGeneHandler: OperationHandling {
     func validate(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> String? {
         let id = op["gene"] as? String ?? ""
         var value: Double?
@@ -46,7 +45,7 @@ struct SetGeneHandler: OperationHandling {
     func write(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> [String: Any] {
         let now = context.now
         let writer = GenomeWriter(config: context.brain.config)

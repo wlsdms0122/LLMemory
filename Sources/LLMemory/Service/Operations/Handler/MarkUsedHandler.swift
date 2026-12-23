@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import SQLite
 
 struct MarkUsedHandler: OperationHandling {
     // MARK: - Property
@@ -29,7 +28,7 @@ struct MarkUsedHandler: OperationHandling {
     func validate(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> String? {
         guard let raw = op["ids"] as? [Any], !raw.isEmpty else {
             return "ids must be a non-empty array of note ids"
@@ -56,7 +55,7 @@ struct MarkUsedHandler: OperationHandling {
     func write(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> [String: Any] {
         let ids = (op["ids"] as! [Any]).compactMap { value in value as? String }
         

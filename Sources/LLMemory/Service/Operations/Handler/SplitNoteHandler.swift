@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import SQLite
 
 struct SplitNoteHandler: OperationHandling {
     // MARK: - Property
@@ -34,7 +33,7 @@ struct SplitNoteHandler: OperationHandling {
     func validate(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> String? {
         let fromId = op["from_id"] as? String ?? ""
         
@@ -153,7 +152,7 @@ struct SplitNoteHandler: OperationHandling {
     func write(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> [String: Any] {
         let fromId = op["from_id"] as! String
         
@@ -413,7 +412,7 @@ struct SplitNoteHandler: OperationHandling {
     func touches(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> [URL] {
         var paths: [URL] = []
         
@@ -479,7 +478,7 @@ struct SplitNoteHandler: OperationHandling {
     }
     
     private func uncoveredRouteArtifacts(
-        _ db: Database,
+        _ db: StoreTransaction,
         fromId: String,
         routing: [String: [String]]
     ) throws -> [RouteArtifact] {

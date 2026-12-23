@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import SQLite
 
 // Note-domain service — body reads (whole, sections, budget, toc, frame),
 // enumeration, history, and structure. Body reads
@@ -137,7 +136,7 @@ public struct NotesService: NotesServiceable {
     // sessionId is required on purpose — a caller that forgets it loses the
     // event's session attribution silently, so the omission must not compile.
     func get(
-        _ db: Database,
+        _ db: StoreTransaction,
         ids: [String],
         sessionId: SessionId?
     ) throws -> (found: [NoteView], missing: [String], record: RetrievalRecord?) {
@@ -180,7 +179,7 @@ public struct NotesService: NotesServiceable {
     }
 
     func getSections(
-        _ db: Database,
+        _ db: StoreTransaction,
         id: String,
         sections: [String],
         sessionId: SessionId?
@@ -204,7 +203,7 @@ public struct NotesService: NotesServiceable {
     }
 
     func getBudget(
-        _ db: Database,
+        _ db: StoreTransaction,
         id: String,
         budget: Int,
         sessionId: SessionId?
@@ -219,7 +218,7 @@ public struct NotesService: NotesServiceable {
     }
 
     func toc(
-        _ db: Database,
+        _ db: StoreTransaction,
         id: String,
         sessionId: SessionId?
     ) throws -> (note: NoteView, entries: [TocEntry], record: RetrievalRecord?) {
@@ -238,7 +237,7 @@ public struct NotesService: NotesServiceable {
     }
 
     func template(
-        _ db: Database,
+        _ db: StoreTransaction,
         id: String,
         sessionId: SessionId?
     ) throws -> (note: NoteView, frame: [TemplateFrameNode], record: RetrievalRecord?) {
@@ -251,7 +250,7 @@ public struct NotesService: NotesServiceable {
         return (note, template.parseFrame(note.body), record)
     }
 
-    func structure(_ db: Database, prefix: String?) throws -> StructureResult {
+    func structure(_ db: StoreTransaction, prefix: String?) throws -> StructureResult {
         let tree = try FetchTreeOperation(prefix: prefix).execute(db)
         let distribution = try FetchLinkDistributionOperation().execute(db)
         var stats: PrefixStats? = nil

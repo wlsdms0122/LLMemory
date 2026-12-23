@@ -45,7 +45,7 @@ struct IndexBuildDedupInvariantTests {
         try FileManager.default.copyItem(at: original, to: copyURL)
         
         // When
-        let result = try indexer.buildLocked(home.database(), home.brain, rebuild: false)
+        let result = try indexer.buildLocked(home.connection(), home.brain, rebuild: false)
         
         // Then
         let ids = try home.read { database in
@@ -69,7 +69,7 @@ struct IndexBuildDedupInvariantTests {
         _ = try home.database().write { database in
             try indexer.reconcile(
                 home.brain,
-                database,
+                StoreTransaction(database),
                 pending: [source, destination],
                 scannedRels: [source.rel, destination.rel],
                 rebuild: true,
@@ -104,7 +104,7 @@ struct IndexBuildDedupInvariantTests {
             .write(to: file, atomically: true, encoding: .utf8)
         try fileManager.setAttributes([.modificationDate: frozen as Any], ofItemAtPath: file.path)
         
-        let result = try indexer.buildLocked(home.database(), home.brain, rebuild: false)
+        let result = try indexer.buildLocked(home.connection(), home.brain, rebuild: false)
         
         // Then
         let indexedRows = try home.read { database in
@@ -133,7 +133,7 @@ struct IndexBuildDedupInvariantTests {
             .write(to: file, atomically: true, encoding: .utf8)
         try fileManager.setAttributes([.modificationDate: frozen as Any], ofItemAtPath: file.path)
         
-        let (passed, messages) = try indexer.check(home.database(), home.brain, level: .l2)
+        let (passed, messages) = try home.verify(level: .l2)
         
         // Then
         #expect(!passed)

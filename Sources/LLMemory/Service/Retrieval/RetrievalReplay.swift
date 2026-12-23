@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import SQLite
 
 // Re-runs the logged retrieval queries under two sets of numbers and reports
 // where the two rankings part.
@@ -41,7 +40,7 @@ struct RetrievalReplay {
 
     // MARK: - Public
     func run(
-        _ db: Database,
+        _ db: StoreTransaction,
         limit: Int,
         sampleDivergences: Int
     ) throws -> RetrievalReplayResult {
@@ -78,7 +77,7 @@ struct RetrievalReplay {
 
     // MARK: - Private
     private func rank(
-        _ db: Database,
+        _ db: StoreTransaction,
         _ query: FetchLoggedRetrievalQueriesOperation.LoggedQuery,
         tuning: RetrievalTuning
     ) throws -> [String] {

@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import SQLite
 
 // Drift checking for the files a note was written from.
 //
@@ -25,7 +24,7 @@ struct SourceVerifier {
     // What the note declares as its sources, or nothing when the brain has no
     // such note. Throws NoteUnreadable for a note whose file cannot be parsed.
     func declaredPaths(
-        _ db: Database,
+        _ db: StoreTransaction,
         _ brain: BrainContext,
         noteId: String
     ) throws -> [String] {
@@ -38,7 +37,7 @@ struct SourceVerifier {
     // reported rather than skipped — the corpus is the authority, so losing
     // access to it is the finding.
     func verifyAll(
-        _ db: Database,
+        _ db: StoreTransaction,
         _ brain: BrainContext,
         now: Int? = nil
     ) throws -> SourceVerifyResult {

@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import SQLite
 
 // The inspector core — runs the rule catalog over a scope, suppresses the
 // findings a person has reviewed and kept, and sorts what is left so the same
@@ -73,7 +72,7 @@ struct LintScanner: LintScanning {
     // The inspector core — runs the rule catalog, suppresses habituated
     // findings, and sorts for stable output.
     func scan(
-        _ db: Database,
+        _ db: StoreTransaction,
         id: String?,
         code: String?,
         severity: String?,
@@ -113,11 +112,11 @@ struct LintScanner: LintScanning {
         return issues
     }
     
-    func lintNote(_ db: Database, nid: String) throws -> [LintIssue] {
+    func lintNote(_ db: StoreTransaction, nid: String) throws -> [LintIssue] {
         checked(try lintNote(db, nid: nid, index: corpusIndexOperation.execute(db)))
     }
     
-    func lintAll(_ db: Database) throws -> [LintIssue] {
+    func lintAll(_ db: StoreTransaction) throws -> [LintIssue] {
         let index = try corpusIndexOperation.execute(db)
         var issues: [LintIssue] = []
         
@@ -154,7 +153,7 @@ struct LintScanner: LintScanning {
         return LintIssue(severity, code, finding.message, target, key: finding.key)
     }
     
-    func suppressDismissed(_ db: Database, _ issues: [LintIssue]) throws -> [LintIssue] {
+    func suppressDismissed(_ db: StoreTransaction, _ issues: [LintIssue]) throws -> [LintIssue] {
         let dismissals = try FetchLintDismissalsOperation().execute(db)
         
         if dismissals.isEmpty { return issues }
@@ -251,7 +250,7 @@ struct LintScanner: LintScanning {
     }
     
     private func lintNote(
-        _ db: Database,
+        _ db: StoreTransaction,
         nid: String,
         index: LintCorpusIndex
     ) throws -> [LintIssue] {

@@ -94,7 +94,7 @@ struct UnreadableNoteGateInvariantTests {
         _ = try corrupt(id: "il1-bad", body: "garbage, no frontmatter\n")
         
         // When
-        let issues = try home.read { database in try CorpusReconciler().checkFilesPresent(database, home.brain).issues }
+        let issues = try home.read { database in try CorpusReconciler().checkFilesPresent(StoreTransaction(database), home.brain).issues }
         
         // Then
         #expect(issues.contains { issue in issue.contains("il1-bad") && issue.contains("unreadable") },
@@ -114,7 +114,7 @@ struct UnreadableNoteGateInvariantTests {
         let output = try home.write { database -> (orphansPruned: Int, refilled: Int, unreadable: [String]) in
             try database.execute(sql: "DELETE FROM notes_fts WHERE id IN ('fts-ok','fts-bad')")
 
-            return try CorpusReconciler().reconcileSearchIndex(database, home.brain)
+            return try CorpusReconciler().reconcileSearchIndex(StoreTransaction(database), home.brain)
         }
         
         // Then

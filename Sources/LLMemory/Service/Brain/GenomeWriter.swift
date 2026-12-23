@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import SQLite
 
 /// The one way a gene value changes: the catalog decides whether the value is admissible, and the row and its
 /// provenance event are written.
@@ -24,7 +23,7 @@ struct GenomeWriter: Sendable {
     // MARK: - Public
     @discardableResult
     func set(
-        _ db: Database,
+        _ db: StoreTransaction,
         geneId: String,
         value: Double,
         cause: String,
@@ -54,7 +53,7 @@ struct GenomeWriter: Sendable {
     /// Drops this brain's value so the gene answers as its wild type again, and returns what it was.
     @discardableResult
     func reset(
-        _ db: Database,
+        _ db: StoreTransaction,
         geneId: String,
         cause: String,
         ts: Int
@@ -82,7 +81,7 @@ struct GenomeWriter: Sendable {
     }
     
     // The row rather than the cache: the caller may have written the gene earlier in this same transaction.
-    private func committed(_ db: Database, gene: Genes.Gene) throws -> Double {
+    private func committed(_ db: StoreTransaction, gene: Genes.Gene) throws -> Double {
         try FetchGeneValueOperation(geneId: gene.id).execute(db)
             ?? config.double(gene.id)
             ?? gene.wildType

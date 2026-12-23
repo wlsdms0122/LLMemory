@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import SQLite
 
 // Retrieval-domain service — the associative surfaces (search, related,
 // neighbors, entity) and the side-effect record they derive. Reads run in a
@@ -120,7 +119,7 @@ public struct RetrievalService: RetrievalServiceable {
 
     // MARK: - Internal
     func search(
-        _ db: Database,
+        _ db: StoreTransaction,
         query: String,
         tags: [String] = [],
         limit: Int = 5,
@@ -178,7 +177,7 @@ public struct RetrievalService: RetrievalServiceable {
     }
 
     func related(
-        _ db: Database,
+        _ db: StoreTransaction,
         text: String,
         kind: LinkKind?,
         sessionId: SessionId?,
@@ -224,7 +223,7 @@ public struct RetrievalService: RetrievalServiceable {
     }
 
     func neighbors(
-        _ db: Database,
+        _ db: StoreTransaction,
         id: String,
         k: Int,
         sessionId: SessionId? = nil

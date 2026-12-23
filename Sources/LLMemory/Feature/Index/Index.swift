@@ -63,7 +63,7 @@ public struct Index {
         try await service.reindex(filePaths: filePaths)
     }
 
-    public func check(level: Indexer.IntegrityLevel = .l1) async throws -> (ok: Bool, msgs: [String]) {
+    public func check(level: IntegrityLevel = .l1) async throws -> (ok: Bool, msgs: [String]) {
         try await service.check(level: level)
     }
 

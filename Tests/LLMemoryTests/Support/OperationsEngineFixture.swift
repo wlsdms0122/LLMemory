@@ -40,7 +40,7 @@ extension OperationsEngine {
                 )
             }
 
-            return try storage.connect().write { db in
+            return try StoreConnection(try storage.connect()).write { db in
                 let result = engine.apply(db, decoded, sessionId: sessionId)
 
                 try brain.loadCommitted(db)
@@ -81,7 +81,7 @@ extension OperationsEngine {
                 )
             }
 
-            return try storage.connect().read { db in
+            return try StoreConnection(try storage.connect()).read { db in
                 engine.dryRun(db, decoded)
             }
         } catch {

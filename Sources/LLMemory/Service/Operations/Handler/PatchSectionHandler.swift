@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import SQLite
 
 struct PatchSectionHandler: OperationHandling {
     // MARK: - Property
@@ -34,7 +33,7 @@ struct PatchSectionHandler: OperationHandling {
     func validate(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> String? {
         let action = op["action"] as? String ?? ""
         
@@ -94,7 +93,7 @@ struct PatchSectionHandler: OperationHandling {
     func write(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> [String: Any] {
         let noteId = op["id"] as! String
         
@@ -145,7 +144,7 @@ struct PatchSectionHandler: OperationHandling {
     func touches(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> [URL] {
         guard let noteId = op["id"] as? String,
             let path = try context.brain.notePath(db, noteId)

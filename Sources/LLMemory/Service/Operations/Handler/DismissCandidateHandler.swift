@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import SQLite
 
 struct DismissCandidateHandler: OperationHandling {
     // MARK: - Property
@@ -40,7 +39,7 @@ struct DismissCandidateHandler: OperationHandling {
     func validate(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> String? {
         let kind = op["kind"] as? String ?? ""
         let hasId = !((op["id"] as? String) ?? "").isEmpty
@@ -111,7 +110,7 @@ struct DismissCandidateHandler: OperationHandling {
     func write(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> [String: Any] {
         let now = context.now
         let target: LintTarget = ((op["target"] as? String)

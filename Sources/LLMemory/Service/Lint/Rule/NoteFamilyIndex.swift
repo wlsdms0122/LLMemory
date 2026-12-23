@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import SQLite
 
 // Reads fragment families out of the corpus. Family membership is decided by
 // the connected components of the `sibling` edges first — those are a fact the
@@ -18,7 +17,7 @@ struct NoteFamilyIndex {
     // MARK: - Property
     // MARK: - Initializer
     // MARK: - Public
-    func families(_ db: Database, minFamily: Int) throws -> [NoteFamily] {
+    func families(_ db: StoreTransaction, minFamily: Int) throws -> [NoteFamily] {
         let graph = try FetchFamilyGraphOperation().execute(db)
         let allIds = Set(graph.notes)
         var adjacency: [String: [String]] = [:]
@@ -106,7 +105,7 @@ struct NoteFamilyIndex {
         }
     }
     
-    func unlinkedMembers(_ db: Database, _ family: NoteFamily) throws -> [String] {
+    func unlinkedMembers(_ db: StoreTransaction, _ family: NoteFamily) throws -> [String] {
         let inFamily = Set(family.members).union(family.stem.map { stem in [stem] } ?? [])
         var unlinked: [String] = []
         

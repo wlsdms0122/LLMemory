@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import SQLite
 
 struct IsolatedNoteRule: CorpusDBLintRule {
     // MARK: - Property
@@ -15,7 +14,7 @@ struct IsolatedNoteRule: CorpusDBLintRule {
     
     // MARK: - Initializer
     // MARK: - Public
-    func check(_ db: Database, _ tuning: LintTuning) throws -> [LintFinding] {
+    func check(_ db: StoreTransaction, _ tuning: LintTuning) throws -> [LintFinding] {
         try FetchFragmentationRowsOperation().execute(db)
             .filter { row in row.linkN == 0 && row.entN == 0 && row.tagN <= 1 }
             .map { row in

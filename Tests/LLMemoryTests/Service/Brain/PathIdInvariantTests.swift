@@ -72,7 +72,7 @@ struct PathIdInvariantTests {
         #expect(home.layout.id(ofFile: proper) == "a.b.c")
         #expect(home.layout.id(ofFile: dotted) == nil, "two files resolved to one address")
 
-        let result = try indexer.buildLocked(home.database(), home.brain, rebuild: false)
+        let result = try indexer.buildLocked(home.connection(), home.brain, rebuild: false)
         let ids = try home.read { database in
             try String.fetchAll(database, sql: "SELECT id FROM notes ORDER BY id")
         }
@@ -112,7 +112,7 @@ struct PathIdInvariantTests {
         #expect(FileManager.default.fileExists(atPath: parent.path))
         #expect(FileManager.default.fileExists(atPath: child.path))
 
-        let (ok, messages) = try indexer.check(home.database(), home.brain, level: .l2)
+        let (ok, messages) = try home.verify(level: .l2)
 
         #expect(ok, "\(messages)")
     }

@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import SQLite
 @testable import LLMemory
 
 // The well-behaved counterpart to CollidingCorpusRule — two findings with distinct identities, so the
@@ -18,7 +17,7 @@ struct DistinctCorpusRule: CorpusDBLintRule {
     
     // MARK: - Initializer
     // MARK: - Public
-    func check(_ db: Database, _ tuning: LintTuning) throws -> [LintFinding] {
+    func check(_ db: StoreTransaction, _ tuning: LintTuning) throws -> [LintFinding] {
         [
             .init("one", target: .corpus("tag-pair:a|b"), key: "pair:a|b"),
             .init("two", target: .corpus("tag-pair:c|d"), key: "pair:c|d")

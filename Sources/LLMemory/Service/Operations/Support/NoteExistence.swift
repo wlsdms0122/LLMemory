@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import SQLite
 
 // Whether an id names a note, counting the ones this batch is about to create.
 // A batch is one transaction, so an op may refer to a note an earlier op in the
@@ -20,7 +19,7 @@ struct NoteExistence {
     // this batch. Asking `state.ids` alone is the shape that let `migrate_note`
     // move a note onto an id another op had just created, with no file and no
     // row left to say the second note ever existed.
-    func isTaken(_ nid: String, context: HandlerContext, db: Database) throws -> Bool {
+    func isTaken(_ nid: String, context: HandlerContext, db: StoreTransaction) throws -> Bool {
         if context.inFlightIds.contains(nid) { return true }
 
         return try NoteExistsOperation(nid: nid).execute(db)
@@ -29,7 +28,7 @@ struct NoteExistence {
     func rejectionForUnknown(
         _ nid: String,
         context: HandlerContext,
-        db: Database
+        db: StoreTransaction
     ) throws -> String? {
         if context.inFlightIds.contains(nid) { return nil }
         if try NoteExistsOperation(nid: nid).execute(db) { return nil }

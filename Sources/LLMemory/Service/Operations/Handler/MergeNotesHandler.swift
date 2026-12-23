@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import SQLite
 
 struct MergeNotesHandler: OperationHandling {
     // MARK: - Property
@@ -36,7 +35,7 @@ struct MergeNotesHandler: OperationHandling {
     func validate(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> String? {
         let intoId = op["into_id"] as? String ?? ""
         
@@ -72,7 +71,7 @@ struct MergeNotesHandler: OperationHandling {
     func write(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> [String: Any] {
         let intoId = op["into_id"] as! String
         let fromIds = (op["from_ids"] as? [Any])?.compactMap { id in id as? String } ?? []
@@ -156,7 +155,7 @@ struct MergeNotesHandler: OperationHandling {
     func touches(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> [URL] {
         var paths: [URL] = []
         

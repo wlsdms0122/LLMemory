@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import SQLite
 
 // Consolidation-domain service — the periodic hygiene passes.
 public struct ConsolidateService: ConsolidateServiceable {
@@ -76,7 +75,7 @@ public struct ConsolidateService: ConsolidateServiceable {
     // The detector dispatch — one batch per requested kind; the closed enum
     // makes the switch exhaustive, so a new kind cannot be forgotten here.
     func candidateBatches(
-        _ db: Database,
+        _ db: StoreTransaction,
         kinds: [CandidateDetector.Kind],
         limit: Int
     ) throws -> [String: CandidateBatch] {
@@ -162,7 +161,7 @@ public struct ConsolidateService: ConsolidateServiceable {
 
     // B: synaptic pruning — decays the learned edges and cuts those below
     // the floor. Rare by design; structure loss is the point.
-    func prune(_ db: Database) throws -> PruneResult {
+    func prune(_ db: StoreTransaction) throws -> PruneResult {
         let now = Int(Date().timeIntervalSince1970)
         let decay = try DecayAndPruneLinksOperation(
             factor: brain.genes.double("links.decay_factor"),
@@ -184,7 +183,7 @@ public struct ConsolidateService: ConsolidateServiceable {
 
     // A: non-destructive integration — succession, retention compaction,
     // hygiene prunes, term validation, disagreement review, vector rebuild.
-    func integrate(_ db: Database) throws -> IntegrateResult {
+    func integrate(_ db: StoreTransaction) throws -> IntegrateResult {
         let now = Int(Date().timeIntervalSince1970)
         let retentionSec = brain.config.getInt("events.retention_days", default: 30) * 24 * 60 * 60
 
@@ -300,7 +299,7 @@ public struct ConsolidateService: ConsolidateServiceable {
     // The deterministic metaplasticity tick — reacts only to measured waste
     // (expand hits that never land), one step, within bounds, wild-type as
     // the ceiling. Windows are consumed exactly once via the watermark.
-    func homeostasisTick(_ db: Database, now: Int) throws -> HomeostasisReport {
+    func homeostasisTick(_ db: StoreTransaction, now: Int) throws -> HomeostasisReport {
         let watermark = Int(
             try FetchConfigValueOperation(key: homeostasisWatermarkKey, default: "0").execute(db)
         ) ?? 0
