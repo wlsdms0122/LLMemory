@@ -37,12 +37,13 @@ public struct CandidateDetector: Sendable {
         case missingEdge = "missing_edge"
         case nearDuplicate = "near_duplicate"
         case split
+        case costly
         case reconsolidate
         case ripple
         case enrichReview = "enrich_review"
 
         public static let retrieval: [Kind] = [.clusters, .missingEdge, .nearDuplicate]
-        public static let structural: [Kind] = [.split, .reconsolidate, .ripple, .enrichReview]
+        public static let structural: [Kind] = [.split, .costly, .reconsolidate, .ripple, .enrichReview]
     }
 
     // MARK: - Property
@@ -105,6 +106,56 @@ public struct CandidateDetector: Sendable {
             )
             
             if candidates.count >= limit { break }
+        }
+        
+        return candidates
+    }
+    
+    /// The notes whose reading costs the most, the costliest first.
+    func costlyCandidates(
+        _ db: StoreTransaction,
+        limit: Int = 20,
+        at now: Int = Int(Date().timeIntervalSince1970)
+    ) throws -> [CostlyCandidate] {
+        let ledger = ReadingLedger(brain)
+        let costs = try ledger.costs(db, at: now)
+        let total = costs.reduce(0) { sum, cost in sum + cost.words }
+        let shapes = try FetchNoteShapesOperation().execute(db)
+            .reduce(into: [String: NoteShape]()) { shapes, shape in shapes[shape.id] = shape }
+        let dismissals = try FetchNoteDismissalsOperation(kindPattern: Kind.costly.rawValue).execute(db)
+            .reduce(into: [String: Dismissal]()) { dismissals, dismissal in dismissals[dismissal.subject] = dismissal }
+        let generation = try FetchCandidateGenerationOperation().execute(db)
+        var candidates: [CostlyCandidate] = []
+        
+        for cost in costs where cost.words > 0 {
+            guard candidates.count < limit else { break }
+            guard let shape = shapes[cost.noteId] else { continue }
+            
+            let verdict = dismissalPolicy.gate(
+                dismissals[cost.noteId],
+                config: brain.config,
+                currentWords: shape.wordCount,
+                currentSections: shape.sectionCount,
+                globalGeneration: generation
+            )
+            
+            guard verdict.surface else { continue }
+            
+            let share = cost.words / total
+            let base = "\(Int((share * 100).rounded()))% of the words given back"
+            
+            candidates.append(
+                CostlyCandidate(
+                    id: cost.noteId,
+                    title: shape.title,
+                    wordCount: shape.wordCount,
+                    sectionCount: shape.sectionCount,
+                    wordsPerDay: ledger.decay.dailyRate(keeping: cost.words),
+                    wordsPerOpening: cost.wordsPerOpening,
+                    share: share,
+                    reason: verdict.annotation.map { note in "\(base) · 재부상: \(note)" } ?? base
+                )
+            )
         }
         
         return candidates

@@ -144,6 +144,7 @@ struct MergeNotesHandler: OperationHandling {
             ).execute(db)
             try LinkWriter(plasticity: LinkPlasticity(context.brain.genes))
                 .redirect(db, from: fromId, into: intoId, at: now)
+            try ReadingLedger(context.brain).redirect(db, from: fromId, into: intoId, at: now)
             try AbsorbNoteArtifactsForMergeOperation(from: fromId, into: intoId).execute(db)
             try DeleteNoteIdentityOperation(nid: fromId).execute(db)
         }

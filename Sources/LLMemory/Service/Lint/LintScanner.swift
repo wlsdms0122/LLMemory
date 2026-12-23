@@ -34,15 +34,6 @@ struct LintScanner: LintScanning {
     // held value would score a later pass against a bar the brain has left.
     private var tuning: LintTuning { LintTuning(brain) }
 
-    // One spelling of the corpus read, so a single-note lint and a full pass
-    // score against the same thresholds.
-    private var corpusIndexOperation: FetchLintCorpusIndexOperation {
-        FetchLintCorpusIndexOperation(
-            oversizedWords: tuning.oversizedWords,
-            growthMinDatedSections: tuning.growthMinDatedSections
-        )
-    }
-    
     // MARK: - Initializer
     init(rules: LintRuleRegistry, brain: BrainContext) {
         self.rules = rules
@@ -113,11 +104,11 @@ struct LintScanner: LintScanning {
     }
     
     func lintNote(_ db: StoreTransaction, nid: String) throws -> [LintIssue] {
-        checked(try lintNote(db, nid: nid, index: corpusIndexOperation.execute(db)))
+        checked(try lintNote(db, nid: nid, index: corpusIndex(db)))
     }
     
     func lintAll(_ db: StoreTransaction) throws -> [LintIssue] {
-        let index = try corpusIndexOperation.execute(db)
+        let index = try corpusIndex(db)
         var issues: [LintIssue] = []
         
         for nid in index.ids.sorted() {
@@ -241,6 +232,18 @@ struct LintScanner: LintScanning {
     }
     
     // MARK: - Private
+    /// One spelling of the corpus read, so a single-note lint and a full pass score against the same thresholds.
+    private func corpusIndex(_ db: StoreTransaction) throws -> LintCorpusIndex {
+        let costs = try ReadingLedger(brain).costs(db, at: Int(Date().timeIntervalSince1970))
+        
+        return try FetchLintCorpusIndexOperation(
+            oversizedWords: tuning.oversizedWords,
+            growthMinDatedSections: tuning.growthMinDatedSections,
+            wordsPerOpening: Dictionary(uniqueKeysWithValues: costs.map { cost in (cost.noteId, cost.wordsPerOpening) })
+        )
+            .execute(db)
+    }
+    
     private func lintNote(
         _ db: StoreTransaction,
         nid: String,

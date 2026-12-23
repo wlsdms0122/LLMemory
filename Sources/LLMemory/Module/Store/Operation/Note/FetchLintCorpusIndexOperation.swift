@@ -12,14 +12,16 @@ import SQLite
 // as a defect is LintService's rule catalog; these only fetch.
 struct FetchLintCorpusIndexOperation: StoreReadOperation {
     // MARK: - Property
-    typealias Parameter = (Int, Int)
+    typealias Parameter = (Int, Int, [String: Double])
     let oversizedWords: Int
     let growthMinDatedSections: Int
+    let wordsPerOpening: [String: Double]
 
     // MARK: - Initializer
-    init(oversizedWords: Int, growthMinDatedSections: Int) {
+    init(oversizedWords: Int, growthMinDatedSections: Int, wordsPerOpening: [String: Double]) {
         self.oversizedWords = oversizedWords
         self.growthMinDatedSections = growthMinDatedSections
+        self.wordsPerOpening = wordsPerOpening
     }
 
     // MARK: - Public
@@ -34,7 +36,8 @@ struct FetchLintCorpusIndexOperation: StoreReadOperation {
             ids: Set(try String.fetchAll(db, sql: "SELECT id FROM notes")),
             tagAliases: aliases,
             oversizedWords: oversizedWords,
-            growthMinDatedSections: growthMinDatedSections
+            growthMinDatedSections: growthMinDatedSections,
+            wordsPerOpening: wordsPerOpening
         )
     }
 

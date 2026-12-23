@@ -149,6 +149,93 @@ public struct NotesService: NotesServiceable {
         ids: [String],
         sessionId: SessionId?
     ) throws -> (found: [NoteView], missing: [String], record: RetrievalRecord?) {
+        let (found, missing) = try open(db, ids: ids)
+        let givenWords = Dictionary(
+            found.map { note in (note.id, sectionEdit.wordCount(note.body)) },
+            uniquingKeysWith: +
+        )
+        
+        return (found, missing, record(of: found, givenWords: givenWords, sessionId: sessionId))
+    }
+
+    func getSections(
+        _ db: StoreTransaction,
+        id: String,
+        sections: [String],
+        sessionId: SessionId?
+    ) throws -> (note: NoteView, slices: [SectionSlice], record: RetrievalRecord?) {
+        let note = try open(db, id: id)
+
+        var slices: [SectionSlice] = []
+
+        for raw in sections {
+            let path = try sectionEdit.parsePath(raw)
+            let text = try sectionEdit.subtreeText(note.body, path: path)
+
+            slices.append(SectionSlice(path: path.display(), text: text))
+        }
+
+        let givenWords = slices.reduce(0) { sum, slice in sum + sectionEdit.wordCount(slice.text) }
+        
+        return (note, slices, record(of: [note], givenWords: [note.id: givenWords], sessionId: sessionId))
+    }
+
+    func getBudget(
+        _ db: StoreTransaction,
+        id: String,
+        budget: Int,
+        sessionId: SessionId?
+    ) throws -> (note: NoteView, record: RetrievalRecord?, cut: BudgetCut) {
+        let note = try open(db, id: id)
+
+        let cut = budgetCut(of: note.body, budget: budget)
+        
+        return (note, record(of: [note], givenWords: [note.id: cut.shownWords], sessionId: sessionId), cut)
+    }
+
+    func toc(
+        _ db: StoreTransaction,
+        id: String,
+        sessionId: SessionId?
+    ) throws -> (note: NoteView, entries: [TocEntry], record: RetrievalRecord?) {
+        let note = try open(db, id: id)
+
+        let (_, rows) = sectionEdit.sectionRows(note.body)
+        let entries = rows.map { row in
+            TocEntry(path: row.path, words: sectionEdit.wordCount(row.text))
+        }
+
+        return (note, entries, record(of: [note], sessionId: sessionId))
+    }
+
+    func template(
+        _ db: StoreTransaction,
+        id: String,
+        sessionId: SessionId?
+    ) throws -> (note: NoteView, frame: [TemplateFrameNode], record: RetrievalRecord?) {
+        let note = try open(db, id: id)
+
+        return (note, template.parseFrame(note.body), record(of: [note], sessionId: sessionId))
+    }
+
+    func structure(_ db: StoreTransaction, prefix: String?) throws -> StructureResult {
+        let tree = try FetchTreeOperation(prefix: prefix).execute(db)
+        let links = try LinkReader(plasticity: LinkPlasticity(brain.genes))
+            .links(db, at: Int(Date().timeIntervalSince1970))
+        var stats: PrefixStats? = nil
+
+        if let prefix {
+            stats = try PrefixStatsOperation(prefix: prefix).execute(db)
+        }
+
+        return StructureResult(tree: tree, distribution: try distribution(db, of: links), prefixStats: stats)
+    }
+
+    // MARK: - Private
+    private func open(
+        _ db: StoreTransaction,
+        ids: [String]
+    ) throws -> (found: [NoteView], missing: [String]) {
         let byId = try FetchNoteCatalogOperation(ids: ids).execute(db)
         var found: [NoteView] = []
         var missing: [String] = []
@@ -175,102 +262,32 @@ public struct NotesService: NotesServiceable {
             )
         }
 
-        let record: RetrievalRecord? = found.isEmpty ? nil : .init(
+        return (found, missing)
+    }
+    
+    private func open(_ db: StoreTransaction, id: String) throws -> NoteView {
+        let (found, missing) = try open(db, ids: [id])
+        
+        guard let note = found.first else { throw NotesError.unknownIds(missing) }
+        
+        return note
+    }
+    
+    /// What opening these notes leaves behind. `givenWords` is empty where the answer holds none of their text.
+    private func record(
+        of notes: [NoteView],
+        givenWords: [String: Int] = [:],
+        sessionId: SessionId?
+    ) -> RetrievalRecord? {
+        guard !notes.isEmpty else { return nil }
+        
+        return RetrievalRecord(
             sessionId: sessionId,
-            payload: EventPayload(command: .get, [
-                "hit_ids": JSONValue(found.map { note in note.id })
-            ])
+            payload: EventPayload(command: .get, ["hit_ids": JSONValue(notes.map { note in note.id })]),
+            givenWords: givenWords
         )
-
-        return (found, missing, record)
     }
-
-    func getSections(
-        _ db: StoreTransaction,
-        id: String,
-        sections: [String],
-        sessionId: SessionId?
-    ) throws -> (note: NoteView, slices: [SectionSlice], record: RetrievalRecord?) {
-        let (found, missing, record) = try get(db, ids: [id], sessionId: sessionId)
-
-        guard let note = found.first else {
-            throw NotesError.unknownIds(missing)
-        }
-
-        var slices: [SectionSlice] = []
-
-        for raw in sections {
-            let path = try sectionEdit.parsePath(raw)
-            let text = try sectionEdit.subtreeText(note.body, path: path)
-
-            slices.append(SectionSlice(path: path.display(), text: text))
-        }
-
-        return (note, slices, record)
-    }
-
-    func getBudget(
-        _ db: StoreTransaction,
-        id: String,
-        budget: Int,
-        sessionId: SessionId?
-    ) throws -> (note: NoteView, record: RetrievalRecord?, cut: BudgetCut) {
-        let (found, missing, record) = try get(db, ids: [id], sessionId: sessionId)
-
-        guard let note = found.first else {
-            throw NotesError.unknownIds(missing)
-        }
-
-        return (note, record, budgetCut(of: note.body, budget: budget))
-    }
-
-    func toc(
-        _ db: StoreTransaction,
-        id: String,
-        sessionId: SessionId?
-    ) throws -> (note: NoteView, entries: [TocEntry], record: RetrievalRecord?) {
-        let (found, missing, record) = try get(db, ids: [id], sessionId: sessionId)
-
-        guard let note = found.first else {
-            throw NotesError.unknownIds(missing)
-        }
-
-        let (_, rows) = sectionEdit.sectionRows(note.body)
-        let entries = rows.map { row in
-            TocEntry(path: row.path, words: sectionEdit.wordCount(row.text))
-        }
-
-        return (note, entries, record)
-    }
-
-    func template(
-        _ db: StoreTransaction,
-        id: String,
-        sessionId: SessionId?
-    ) throws -> (note: NoteView, frame: [TemplateFrameNode], record: RetrievalRecord?) {
-        let (found, missing, record) = try get(db, ids: [id], sessionId: sessionId)
-
-        guard let note = found.first else {
-            throw NotesError.unknownIds(missing)
-        }
-
-        return (note, template.parseFrame(note.body), record)
-    }
-
-    func structure(_ db: StoreTransaction, prefix: String?) throws -> StructureResult {
-        let tree = try FetchTreeOperation(prefix: prefix).execute(db)
-        let links = try LinkReader(plasticity: LinkPlasticity(brain.genes))
-            .links(db, at: Int(Date().timeIntervalSince1970))
-        var stats: PrefixStats? = nil
-
-        if let prefix {
-            stats = try PrefixStatsOperation(prefix: prefix).execute(db)
-        }
-
-        return StructureResult(tree: tree, distribution: try distribution(db, of: links), prefixStats: stats)
-    }
-
-    // MARK: - Private
+    
     private func distribution(_ db: StoreTransaction, of links: [WeighedLink]) throws -> LinkDistribution {
         let degrees = links.flatMap { weighed in [weighed.link.src, weighed.link.dst] }
             .reduce(into: [String: Int]()) { degrees, id in degrees[id, default: 0] += 1 }

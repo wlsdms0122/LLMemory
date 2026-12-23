@@ -17,6 +17,8 @@ struct LintCorpusIndex {
     // last note of a run against a different bar than the first.
     let oversizedWords: Int
     let growthMinDatedSections: Int
+    /// How many words an opening of a note gave back, on average. A note not opened is not here.
+    let wordsPerOpening: [String: Double]
     
     // MARK: - Initializer
     // MARK: - Public
