@@ -1,0 +1,43 @@
+{
+  "note": "A note made under the id of one that is away is another, and has cost nothing.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a"
+      ]
+    },
+    {
+      "at": 0,
+      "read": [
+        "b"
+      ]
+    },
+    {
+      "at": 1,
+      "remove": "cortex/a.md"
+    },
+    {
+      "at": 1,
+      "reading": true
+    },
+    {
+      "at": 2,
+      "rename": "b",
+      "into": "a"
+    }
+  ],
+  "expect": [
+    {
+      "at": 2,
+      "costs": [
+        {
+          "note": "a",
+          "words_per_day": 1.6833535799937127,
+          "words_per_opening": 17.0,
+          "share": 1.0
+        }
+      ]
+    }
+  ]
+}

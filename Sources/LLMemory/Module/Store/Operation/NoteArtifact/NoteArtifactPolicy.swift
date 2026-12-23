@@ -18,7 +18,7 @@ public struct NoteArtifactPolicy: Sendable {
     // MARK: - Property
     static let identityTables = [
         "note_retrieval_terms", "ripple_flags", "note_usage",
-        "candidate_dismissals", "note_source"
+        "candidate_dismissals", "note_source", "note_reading_costs"
     ]
     static let historyTables = ["note_lifecycle_events"]
     
@@ -34,6 +34,7 @@ public struct NoteArtifactPolicy: Sendable {
         "note_lifecycle_events": .preserved,
         "note_usage": .preserved,
         "note_source": .preserved,
+        "note_reading_costs": .preserved,
         "note_vectors": .acceptedLoss,
         "candidate_dismissals": .preserved
     ]

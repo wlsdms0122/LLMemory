@@ -43,7 +43,7 @@ A draft makes the changes it needs in accepted specs beside it, before it is rev
 
 LLMemory as it stands is every accepted spec that no accepted spec supersedes, the live set. Which specs those are is worked out from the heads and never written down. The specification is kept the way spec-series keeps one, and its tools check and write what this page decides without judgement.
 
-Links come first ([LLMEMORY-1](LLMEMORY-1/SPEC.md)), since what comes to mind is worked out over them. Then what several notes lead to over their links ([LLMEMORY-2](LLMEMORY-2/SPEC.md)), and which notes a text starts from ([LLMEMORY-3](LLMEMORY-3/SPEC.md)). What comes to mind without being asked for, by what is being done, is next ([LLMEMORY-4](LLMEMORY-4/SPEC.md)). All of them begin from what a note says, and how a file says it follows ([LLMEMORY-5](LLMEMORY-5/SPEC.md)). Then which notes are near one note, by its words, its entities and its links together ([LLMEMORY-6](LLMEMORY-6/SPEC.md)). What a session asked just before has a part in what its next text brings to mind ([LLMEMORY-7](LLMEMORY-7/SPEC.md)).
+Links come first ([LLMEMORY-1](LLMEMORY-1/SPEC.md)), since what comes to mind is worked out over them. Then what several notes lead to over their links ([LLMEMORY-2](LLMEMORY-2/SPEC.md)), and which notes a text starts from ([LLMEMORY-3](LLMEMORY-3/SPEC.md)). What comes to mind without being asked for, by what is being done, is next ([LLMEMORY-4](LLMEMORY-4/SPEC.md)). All of them begin from what a note says, and how a file says it follows ([LLMEMORY-5](LLMEMORY-5/SPEC.md)). Then which notes are near one note, by its words, its entities and its links together ([LLMEMORY-6](LLMEMORY-6/SPEC.md)). What a session asked just before has a part in what its next text brings to mind ([LLMEMORY-7](LLMEMORY-7/SPEC.md)). Last, what the notes that were opened gave back to be read says which of them cost the most ([LLMEMORY-8](LLMEMORY-8/SPEC.md)).
 
 ## Conformance
 
@@ -71,7 +71,7 @@ An event and an expectation have `at`, the seconds from the start of the case. A
 
 | Event | What is done |
 |---|---|
-| `read`, `show` | the notes are opened by id, or shown in the answer to a search, under the label `session` when it is given. With `recorded` false the caller asks for it not to be recorded |
+| `read`, `show` | the notes are opened by id, or shown in the answer to a search, under the label `session` when it is given. With `recorded` false the caller asks for it not to be recorded. A `read` opens the notes whole, or its one note by the parts that `sections` lists, by as many words as `budget`, by its contents when `contents` is true, or by its frame as a template when `frame` is |
 | `ask`, `relate` | the text is searched for, or asked for what it is related to, under the label `session` when it is given. With `recorded` false the caller asks for it not to be recorded |
 | `propose` | a proposal for the pair, with `confidence` and `provenance` when given |
 | `withdraw` | the proposals of this provenance are withdrawn |
@@ -104,6 +104,8 @@ An event with `refused` true is one that must be refused, and changes no note, l
 | `open` | `says`: what the note says when it is opened, its text under `text`, or `refused` true when there is no such note |
 | `near`, and `limit` and `session` when given | `neighbors`: the notes near this one, each with its `score`, or `refused` true when the question must be refused. `limit` is 10 when not given |
 | `linked`, with `limit` and `count`, and `session` when given | `matches` and `answer`: a search for the text that asks for `limit` matches and `count` linked notes beside them |
+| nothing but `limit`, when given | `costs`: the costliest notes in order, each with its `words_per_day`, its `words_per_opening` and its `share`. `limit` is 20 when not given |
+| nothing at all | `oversized`: every note that is oversized, by id |
 
 An expectation that asks about a text or a note asks under the label `session` when it is given, and is not recorded.
 

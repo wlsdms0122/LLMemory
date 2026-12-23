@@ -93,7 +93,7 @@ struct AbsorbNoteArtifactsForMergeOperation: StoreOperation {
         
         let alreadyMerged = [
             "note_usage", "note_retrieval_terms", "ripple_flags",
-            "candidate_dismissals", "note_source"
+            "candidate_dismissals", "note_source", "note_reading_costs"
         ]
         
         for table in NoteArtifactPolicy.identityTables where !alreadyMerged.contains(table) {

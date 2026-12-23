@@ -1,0 +1,35 @@
+{
+  "note": "A note never opened has what was given of the one merged into it.",
+  "events": [
+    {
+      "at": 0,
+      "show": [
+        "b"
+      ]
+    },
+    {
+      "at": 0,
+      "read": [
+        "a"
+      ]
+    },
+    {
+      "at": 86400,
+      "merge": "a",
+      "into": "b"
+    }
+  ],
+  "expect": [
+    {
+      "at": 86400,
+      "costs": [
+        {
+          "note": "b",
+          "words_per_day": 1.5246566674665913,
+          "words_per_opening": 17.0,
+          "share": 1.0
+        }
+      ]
+    }
+  ]
+}

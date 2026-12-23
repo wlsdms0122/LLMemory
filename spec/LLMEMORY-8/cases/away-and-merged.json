@@ -1,0 +1,43 @@
+{
+  "note": "A note that is away and merged gives what it had to the other.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a"
+      ]
+    },
+    {
+      "at": 0,
+      "read": [
+        "b"
+      ]
+    },
+    {
+      "at": 1,
+      "remove": "cortex/a.md"
+    },
+    {
+      "at": 1,
+      "reading": true
+    },
+    {
+      "at": 86400,
+      "merge": "a",
+      "into": "b"
+    }
+  ],
+  "expect": [
+    {
+      "at": 86400,
+      "costs": [
+        {
+          "note": "b",
+          "words_per_day": 3.0493133349331827,
+          "words_per_opening": 17.0,
+          "share": 1.0
+        }
+      ]
+    }
+  ]
+}

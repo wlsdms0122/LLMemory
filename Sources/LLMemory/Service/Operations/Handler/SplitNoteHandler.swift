@@ -242,6 +242,10 @@ struct SplitNoteHandler: OperationHandling {
             newIds.append(childId)
         }
         
+        // Before the note goes, since what it cost goes with it.
+        try ReadingLedger(context.brain)
+            .divide(db, of: fromId, among: sourceSurvives ? newIds + [fromId] : newIds, at: now)
+        
         if sourceSurvives {
             try (frontmatter.dump(srcDoc) + remaining).write(
                 to: srcPath,

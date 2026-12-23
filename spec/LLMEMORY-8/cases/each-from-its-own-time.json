@@ -1,0 +1,45 @@
+{
+  "note": "Each opening fades from when it was.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a"
+      ]
+    },
+    {
+      "at": 259200,
+      "read": [
+        "b"
+      ]
+    },
+    {
+      "at": 432000,
+      "read": [
+        "a"
+      ],
+      "sections": [
+        "## A"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 777600,
+      "costs": [
+        {
+          "note": "a",
+          "words_per_day": 1.0902760648746355,
+          "words_per_opening": 10.165608362280487,
+          "share": 0.5398569592882646
+        },
+        {
+          "note": "b",
+          "words_per_day": 0.9292886478078336,
+          "words_per_opening": 16.999999999999996,
+          "share": 0.46014304071173545
+        }
+      ]
+    }
+  ]
+}

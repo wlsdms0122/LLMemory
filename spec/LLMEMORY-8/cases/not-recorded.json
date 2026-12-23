@@ -1,0 +1,31 @@
+{
+  "note": "An opening that its caller asks not to be recorded is not counted.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a"
+      ],
+      "recorded": false
+    },
+    {
+      "at": 0,
+      "read": [
+        "b"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "costs": [
+        {
+          "note": "b",
+          "words_per_day": 1.6833574385027241,
+          "words_per_opening": 17.0,
+          "share": 1.0
+        }
+      ]
+    }
+  ]
+}

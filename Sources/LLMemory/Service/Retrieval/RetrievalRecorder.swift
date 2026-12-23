@@ -12,6 +12,7 @@ import Foundation
 struct RetrievalRecorder: Sendable {
     // MARK: - Property
     let learner: LinkLearner
+    let ledger: ReadingLedger
     
     // MARK: - Initializer
     // MARK: - Public
@@ -38,6 +39,12 @@ struct RetrievalRecorder: Sendable {
                 ts: now
             )
                 .execute(db)
+        }
+        
+        attempt("reading cost") {
+            try db.savepoint {
+                for (noteId, words) in record.givenWords { try ledger.add(db, noteId, words: words, at: now) }
+            }.get()
         }
         
         attempt("learn") {

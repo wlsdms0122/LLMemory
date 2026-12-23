@@ -16,16 +16,20 @@ public struct RetrievalRecord: Sendable {
     public let sessionId: SessionId?
     public let activateIds: [String]
     let payload: EventPayload
+    /// How many words the answer gave of each note it opened.
+    let givenWords: [String: Int]
 
     // MARK: - Initializer
     init(
         sessionId: SessionId?,
         activateIds: [String] = [],
-        payload: EventPayload
+        payload: EventPayload,
+        givenWords: [String: Int] = [:]
     ) {
         self.sessionId = sessionId
         self.activateIds = activateIds
         self.payload = payload
+        self.givenWords = givenWords
     }
 
     // MARK: - Public

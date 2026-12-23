@@ -9,6 +9,7 @@ import Foundation
 
 public enum CandidateBatch: Sendable {
     case split([SplitCandidate])
+    case costly([CostlyCandidate])
     case flagged([FlaggedCandidate])
     case clusters([CandidateCluster])
     case missingEdge([MissingEdge])
@@ -17,6 +18,9 @@ public enum CandidateBatch: Sendable {
     public var count: Int {
         switch self {
         case .split(let items):
+            return items.count
+        
+        case .costly(let items):
             return items.count
         
         case .flagged(let items):

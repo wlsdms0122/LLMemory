@@ -242,7 +242,7 @@ public struct RetrievalService: RetrievalServiceable {
         guard recordsUse, let record else { return [] }
 
         return try await storage.write { db in
-            try RetrievalRecorder(learner: LinkLearner(brain)).record(db, record)
+            try RetrievalRecorder(learner: LinkLearner(brain), ledger: ReadingLedger(brain)).record(db, record)
         }
     }
 

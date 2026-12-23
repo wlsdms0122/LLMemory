@@ -1,0 +1,43 @@
+{
+  "note": "A note made under the id of a deleted one has cost nothing.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a"
+      ]
+    },
+    {
+      "at": 0,
+      "read": [
+        "b"
+      ]
+    },
+    {
+      "at": 1,
+      "delete": "a"
+    },
+    {
+      "at": 2,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: a\nsummary: s\ntags: [tech]\n---\n## A\nnew\n"
+    },
+    {
+      "at": 2,
+      "reading": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 2,
+      "costs": [
+        {
+          "note": "b",
+          "words_per_day": 1.6833535799937127,
+          "words_per_opening": 17.0,
+          "share": 1.0
+        }
+      ]
+    }
+  ]
+}

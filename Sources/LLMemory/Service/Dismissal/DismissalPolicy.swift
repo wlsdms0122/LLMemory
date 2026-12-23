@@ -9,7 +9,7 @@ import Foundation
 
 struct DismissalPolicy: Sendable {
     // MARK: - Property
-    static let dismissibleKinds: Set<String> = ["split"]
+    static let dismissibleKinds: Set<String> = ["split", "costly"]
     
     // MARK: - Initializer
     // MARK: - Public

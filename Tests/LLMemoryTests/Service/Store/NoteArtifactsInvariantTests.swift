@@ -126,6 +126,7 @@ struct NoteArtifactsInvariantTests {
         
         try home.write { db in
             try db.execute(sql: "INSERT INTO ripple_flags (note_id, flag, created_at, last_flagged_at) VALUES ('rt-a','reconsolidate',1,1)")
+            try ReadingLedger(home.brain).add(StoreTransaction(db), "rt-a", words: 5, at: 1)
         }
         try home.linkNotes("rt-a", "rt-b", kind: "cooccur")
         try home.linkNotes("rt-a", "rt-b", kind: "assoc")

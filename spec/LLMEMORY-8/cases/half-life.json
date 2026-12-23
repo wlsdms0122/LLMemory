@@ -1,0 +1,27 @@
+{
+  "note": "The half-life is the one a link has.",
+  "parameters": {
+    "links.half_life_days": 2
+  },
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 345600,
+      "costs": [
+        {
+          "note": "a",
+          "words_per_day": 1.4729377586898837,
+          "words_per_opening": 17.0,
+          "share": 1.0
+        }
+      ]
+    }
+  ]
+}

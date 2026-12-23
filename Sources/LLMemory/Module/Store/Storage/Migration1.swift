@@ -78,6 +78,13 @@ CREATE TABLE IF NOT EXISTS note_usage (
   last_retrieved_at INTEGER NOT NULL DEFAULT 0,
   created_at INTEGER NOT NULL DEFAULT 0
 );
+-- note_reading_costs = 노트를 열 때 돌려준 단어 수와 연 횟수. set_at 시각의 값이고 시간에 따라 줄어든다.
+CREATE TABLE IF NOT EXISTS note_reading_costs (
+  note_id  TEXT PRIMARY KEY REFERENCES note_identities(id) ON DELETE CASCADE,
+  words    REAL NOT NULL,
+  openings REAL NOT NULL,
+  set_at   INTEGER NOT NULL
+);
 -- note_source = 외부 source 파일 binding 의 drift 상태. sparse (source: 있는 노트만).
 -- 관측 row 는 "무엇을"(decl_hash: 정규화된 checkable 선언 집합의 해시) "어떤 상태로"
 -- (source_hash: 내용 지문) 봤는지를 함께 든다 — 선언 변경(투영이 따라감)과 내용

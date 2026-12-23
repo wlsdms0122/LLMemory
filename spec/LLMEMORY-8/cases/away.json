@@ -1,0 +1,38 @@
+{
+  "note": "A note that is away is not among them, and no share counts it.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a"
+      ]
+    },
+    {
+      "at": 0,
+      "read": [
+        "b"
+      ]
+    },
+    {
+      "at": 1,
+      "remove": "cortex/a.md"
+    },
+    {
+      "at": 1,
+      "reading": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 1,
+      "costs": [
+        {
+          "note": "b",
+          "words_per_day": 1.6833555092471126,
+          "words_per_opening": 17.0,
+          "share": 1.0
+        }
+      ]
+    }
+  ]
+}

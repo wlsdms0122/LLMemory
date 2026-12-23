@@ -87,6 +87,9 @@ public struct ConsolidateService: ConsolidateServiceable {
             case .split:
                 batches[kind.rawValue] = .split(try detector.splitCandidates(db, limit: limit))
 
+            case .costly:
+                batches[kind.rawValue] = .costly(try detector.costlyCandidates(db, limit: limit))
+
             case .reconsolidate:
                 batches[kind.rawValue] = .flagged(try detector.reconsolidateCandidates(db, limit: limit))
 

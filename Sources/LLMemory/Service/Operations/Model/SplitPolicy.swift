@@ -27,6 +27,7 @@ enum SplitPolicy: Sendable {
         "note_retrieval_terms": .routeRevalidate,
         "ripple_flags": .drop,
         "note_usage": .drop,
+        "note_reading_costs": .autoRedistribute,
         "candidate_dismissals": .drop,
         "note_lifecycle_events": .drop
     ]

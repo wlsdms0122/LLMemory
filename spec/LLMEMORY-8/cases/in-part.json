@@ -1,0 +1,27 @@
+{
+  "note": "A part gives its own words, its heading among them.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a"
+      ],
+      "sections": [
+        "## B"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "costs": [
+        {
+          "note": "a",
+          "words_per_day": 0.5941261547656673,
+          "words_per_opening": 6.0,
+          "share": 1.0
+        }
+      ]
+    }
+  ]
+}

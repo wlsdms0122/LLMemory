@@ -1,0 +1,32 @@
+{
+  "note": "What parts two words is every character that Unicode calls white space, and no other.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "a",
+      "summary": "s",
+      "text": "## A\none two\u000bthreefour five　six​seven\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "costs": [
+        {
+          "note": "a",
+          "words_per_day": 0.7921682063542231,
+          "words_per_opening": 8.0,
+          "share": 1.0
+        }
+      ]
+    }
+  ]
+}
