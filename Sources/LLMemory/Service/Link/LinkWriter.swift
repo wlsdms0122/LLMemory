@@ -100,7 +100,8 @@ struct LinkWriter: Sendable {
         try DeleteNoteLinksOperation(noteId: noteId).execute(db)
     }
     
-    /// Writes a link between other notes with a share of this one's strength. What an asserted link says is not divided.
+    /// Writes a link between other notes with a share of this one's strength. What an asserted link says is not divided,
+    /// and two proposals become the stronger of them, as when one is made again.
     func give(
         _ db: StoreTransaction,
         _ weighed: WeighedLink,
@@ -132,9 +133,18 @@ struct LinkWriter: Sendable {
         
         let current = try FetchLinksOperation(kind: kind, noteIds: [source]).execute(db)
             .first { row in row.src == source && row.dst == destination }
+        
+        if kind == .assoc, let current, let time = current.strengthenedAt,
+            plasticity.remaining(of: current.strength ?? 0, after: now - time) >= strength * share {
+            return
+        }
+        if kind == .assoc {
+            try DeleteLinkOperation(src: source, dst: destination, kind: kind.rawValue).execute(db)
+        }
+        
         try reinforce(
             db,
-            current,
+            kind == .assoc ? nil : current,
             src: source,
             dst: destination,
             kind: kind,
@@ -144,7 +154,30 @@ struct LinkWriter: Sendable {
         )
     }
     
-    /// Removes what is stored of forgotten links, which no answer can tell.
+    /// Works every learned strength out at `now` and stores it as set then, so that what has passed keeps the half-life
+    /// and the forget floor it passed under when they are about to change.
+    func settle(_ db: StoreTransaction, at now: Int) throws {
+        _ = try removeForgotten(db, at: now)
+        
+        for link in try FetchLinksOperation().execute(db) {
+            guard let strength = link.strength, let time = link.strengthenedAt, time < now else { continue }
+            
+            try UpsertLinkOperation(
+                LinkRow(
+                    src: link.src,
+                    dst: link.dst,
+                    kind: link.kind,
+                    strength: plasticity.remaining(of: strength, after: now - time),
+                    strengthenedAt: now,
+                    createdAt: link.createdAt,
+                    provenance: link.provenance
+                )
+            )
+                .execute(db)
+        }
+    }
+    
+    /// Removes what is stored of the links forgotten at `now`. No evidence dated before it may still come.
     func removeForgotten(_ db: StoreTransaction, at now: Int) throws -> Int {
         let forgotten = try FetchLinksOperation().execute(db).filter { link in
             guard let strength = link.strength, let strengthenedAt = link.strengthenedAt else { return false }

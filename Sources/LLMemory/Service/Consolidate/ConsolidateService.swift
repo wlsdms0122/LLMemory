@@ -162,9 +162,10 @@ public struct ConsolidateService: ConsolidateServiceable {
         let now = Int(Date().timeIntervalSince1970)
         let retentionSec = brain.config.getInt("events.retention_days", default: 30) * 24 * 60 * 60
 
-        try ActivityWindowDeriver(windowGapSec: ActivationTuning(brain).windowGapSec).derive(db)
-        try LinkLearner(brain).learn(db, now: now)
-        let linksPruned = try LinkWriter(plasticity: plasticity).removeForgotten(db, at: now)
+        let learner = LinkLearner(brain)
+        
+        try learner.learn(db, now: now)
+        let linksPruned = try learner.removeForgotten(db, now: now)
 
         let eventsCompacted = try CompactOldEventsOperation(now: now, retentionSec: retentionSec).execute(db).compacted
         let tagSummary = try FetchTagReportOperation().execute(db)

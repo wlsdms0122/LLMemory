@@ -148,6 +148,8 @@ public struct Indexer: Sendable {
     ) throws -> [ReindexOutcome] {
         var outcomes: [ReindexOutcome] = []
 
+        try LinkLearner(brain).learn(db, now: Int(Date().timeIntervalSince1970))
+
         for filePath in filePaths {
             var path = URL(fileURLWithPath: (filePath as NSString).expandingTildeInPath)
 
@@ -204,6 +206,8 @@ public struct Indexer: Sendable {
         now: Int,
         fileErrors: [String] = []
     ) throws -> BuildResult {
+        try LinkLearner(brain).learn(db, now: now)
+
         if rebuild {
             try SnapshotArtifactsForRebuildOperation().execute(db)
             try ClearIndexOperation().execute(db)

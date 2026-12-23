@@ -28,6 +28,8 @@ struct ConformanceCase: Decodable, Sendable, CustomTestStringConvertible {
         let keep: Bool?
         let upkeep: Bool?
         let stale: String?
+        let rename: String?
+        let parameters: [String: Double]?
         
         // MARK: - Initializer
         // MARK: - Public
@@ -88,11 +90,11 @@ struct ConformanceCase: Decodable, Sendable, CustomTestStringConvertible {
     /// Every note the case names.
     var noteIds: Set<String> {
         let named = events.flatMap { event in
-            [event.read, event.show, event.propose, event.assert, event.merge.map { id in [id] }, event.split.map { id in [id] }]
+            [event.read, event.show, event.propose, event.assert, event.merge.map { id in [id] }, event.split.map { id in [id] }, event.rename.map { id in [id] }]
                 .compactMap { ids in ids }
                 .flatMap { ids in ids }
         }
-        let made = Set(events.filter { event in event.split != nil }.flatMap { event in event.into?.ids ?? [] })
+        let made = Set(events.filter { event in event.split != nil || event.rename != nil }.flatMap { event in event.into?.ids ?? [] })
         
         return Set(named + expect.flatMap { expectation in (expectation.pair ?? []) + (expectation.from ?? []) }).subtracting(made)
     }

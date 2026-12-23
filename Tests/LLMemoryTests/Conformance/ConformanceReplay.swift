@@ -13,7 +13,8 @@ import Testing
 /// Does to a brain what a case says was done, and stops at each time the case expects something.
 struct ConformanceReplay {
     // MARK: - Property
-    private static let start = 1_700_000_000
+    /// Later than any time the setup runs at, so that what the setup takes up is before the case.
+    private static let start = 2_000_000_000
     
     let home: MemoryHome
     
@@ -58,7 +59,6 @@ struct ConformanceReplay {
     private func perform(_ event: ConformanceCase.Event, _ database: Database) throws {
         let db = StoreTransaction(database)
         let now = Self.start + event.at
-        let context = HandlerContext(sessionId: nil, now: now, brain: home.brain)
         let writer = LinkWriter(plasticity: home.plasticity)
         
         if let id = event.stale {
@@ -90,34 +90,49 @@ struct ConformanceReplay {
                 .execute(db)
         }
         if let id = event.merge {
-            try takeUp(db, at: now)
-            _ = try MergeNotesHandler().write(
+            try apply(
                 [
+                    "op": "merge_notes",
                     "into_id": event.into?.ids.first ?? "",
                     "from_ids": [id],
                     "merged_content": "## A\nmerged\n",
                     "summary": "merged",
                     "tags": ["tech"]
                 ],
-                context,
-                db
+                db,
+                at: now
             )
         }
         if let id = event.split {
-            try takeUp(db, at: now)
-            let sections = event.keep == true ? [["## A"]] : [["## A"], ["## B", "## C"]]
-            _ = try SplitNoteHandler().write(
+            let sections = event.keep == true ? [["## A"], ["## B"]] : [["## A"], ["## B", "## C"]]
+            
+            try apply(
                 [
+                    "op": "split_note",
                     "from_id": id,
                     "into": zip(event.into?.ids ?? [], sections).map { child, sections in
                         ["id": child, "title": child, "summary": child, "tags": ["tech"], "sections": sections]
                     },
                     "remainder": ["keep": event.keep ?? false]
                 ],
-                context,
-                db
+                db,
+                at: now
             )
         }
+        if let id = event.rename {
+            try apply(["op": "migrate_note", "id": id, "new_id": event.into?.ids.first ?? ""], db, at: now)
+        }
+        for (gene, value) in event.parameters ?? [:] {
+            try apply(["op": "set_gene", "gene": gene, "value": value], db, at: now)
+        }
+    }
+    
+    /// Changes a note the way every caller does.
+    private func apply(_ operation: [String: Any], _ db: StoreTransaction, at now: Int) throws {
+        let result = home.operationsEngine.apply(db, ["ops": [operation], "rationale": "case"], at: now)
+        
+        #expect(result.status == "ok", "\(operation["op"] ?? ""): \(result.error ?? "")")
+        try home.brain.loadCommitted(db)
     }
     
     private func record(
@@ -137,8 +152,9 @@ struct ConformanceReplay {
     }
     
     private func takeUp(_ db: StoreTransaction, at now: Int) throws {
-        try ActivityWindowDeriver(windowGapSec: home.activationTuning.windowGapSec).derive(db)
-        try LinkLearner(home.brain).learn(db, now: now)
-        _ = try LinkWriter(plasticity: home.plasticity).removeForgotten(db, at: now)
+        let learner = LinkLearner(home.brain)
+        
+        try learner.learn(db, now: now)
+        _ = try learner.removeForgotten(db, now: now)
     }
 }

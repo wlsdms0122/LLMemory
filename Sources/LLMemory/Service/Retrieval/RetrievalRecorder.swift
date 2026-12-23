@@ -11,7 +11,6 @@ import Foundation
 /// attempts, and the ones that failed come back by name.
 struct RetrievalRecorder: Sendable {
     // MARK: - Property
-    let windows: ActivityWindowDeriver
     let learner: LinkLearner
     
     // MARK: - Initializer
@@ -39,8 +38,7 @@ struct RetrievalRecorder: Sendable {
         }
         
         attempt("learn") {
-            try windows.derive(db)
-            try learner.learn(db, now: now)
+            try db.savepoint { try learner.learn(db, now: now) }.get()
         }
         
         return degraded

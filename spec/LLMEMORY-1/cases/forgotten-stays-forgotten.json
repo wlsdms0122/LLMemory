@@ -1,0 +1,28 @@
+{
+  "note": "A longer half-life brings back nothing that was forgotten.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 3550207,
+      "parameters": {
+        "links.half_life_days": 90
+      }
+    }
+  ],
+  "expect": [
+    {
+      "at": 3550207,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0
+    }
+  ]
+}
