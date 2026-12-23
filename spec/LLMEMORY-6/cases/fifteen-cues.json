@@ -1,0 +1,90 @@
+{
+  "note": "A note is looked for by its first fifteen cues, the most often first. The title comes before the text.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "cueax cueax",
+      "summary": "s",
+      "text": "## A\ncuebx cuecx cuedx cueex cuefx cuegx cuehx cueix cuejx cuekx cuelx cuemx cuenx cueox cuepx cuebx cuecx cuedx cueex cuefx cuegx cuehx cueix cuejx cuekx cuelx cuemx cuenx cueox\n"
+    },
+    {
+      "id": "b",
+      "title": "t",
+      "summary": "s",
+      "text": "## B\ncueox\n"
+    },
+    {
+      "id": "c",
+      "title": "t",
+      "summary": "s",
+      "text": "## C\ncuepx\n"
+    },
+    {
+      "id": "z0",
+      "title": "t",
+      "summary": "s",
+      "text": "## Z\nwordz0\n"
+    },
+    {
+      "id": "z1",
+      "title": "t",
+      "summary": "s",
+      "text": "## Z\nwordz1\n"
+    },
+    {
+      "id": "z2",
+      "title": "t",
+      "summary": "s",
+      "text": "## Z\nwordz2\n"
+    },
+    {
+      "id": "z3",
+      "title": "t",
+      "summary": "s",
+      "text": "## Z\nwordz3\n"
+    },
+    {
+      "id": "z4",
+      "title": "t",
+      "summary": "s",
+      "text": "## Z\nwordz4\n"
+    },
+    {
+      "id": "z5",
+      "title": "t",
+      "summary": "s",
+      "text": "## Z\nwordz5\n"
+    },
+    {
+      "id": "z6",
+      "title": "t",
+      "summary": "s",
+      "text": "## Z\nwordz6\n"
+    },
+    {
+      "id": "z7",
+      "title": "t",
+      "summary": "s",
+      "text": "## Z\nwordz7\n"
+    },
+    {
+      "id": "z8",
+      "title": "t",
+      "summary": "s",
+      "text": "## Z\nwordz8\n"
+    }
+  ],
+  "events": [],
+  "expect": [
+    {
+      "at": 0,
+      "near": "a",
+      "neighbors": [
+        {
+          "note": "b",
+          "score": 1.0
+        }
+      ]
+    }
+  ]
+}

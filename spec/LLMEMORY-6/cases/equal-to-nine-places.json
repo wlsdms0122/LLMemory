@@ -1,0 +1,576 @@
+{
+  "note": "Scores that are equal but for the last bits of their sums are equal.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\ngraph\n",
+      "entities": [
+        "E0"
+      ]
+    },
+    {
+      "id": "m00",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\ngraph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph \n"
+    },
+    {
+      "id": "m01",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\ngraph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph x \n"
+    },
+    {
+      "id": "m02",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\ngraph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph x x \n"
+    },
+    {
+      "id": "m03",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\ngraph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph x x x \n"
+    },
+    {
+      "id": "m04",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\ngraph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph x x x x \n"
+    },
+    {
+      "id": "m05",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\ngraph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph x x x x x \n"
+    },
+    {
+      "id": "m06",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\ngraph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph x x x x x x \n"
+    },
+    {
+      "id": "m07",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\ngraph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph x x x x x x x \n"
+    },
+    {
+      "id": "m08",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\ngraph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph x x x x x x x x \n"
+    },
+    {
+      "id": "m09",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\ngraph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph x x x x x x x x x \n"
+    },
+    {
+      "id": "m10",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\ngraph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph x x x x x x x x x x \n"
+    },
+    {
+      "id": "m11",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\ngraph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph x x x x x x x x x x x \n"
+    },
+    {
+      "id": "m12",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\ngraph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph x x x x x x x x x x x x \n"
+    },
+    {
+      "id": "m13",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\ngraph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph x x x x x x x x x x x x x \n"
+    },
+    {
+      "id": "m14",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\ngraph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph x x x x x x x x x x x x x x \n"
+    },
+    {
+      "id": "m15",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\ngraph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph x x x x x x x x x x x x x x x \n"
+    },
+    {
+      "id": "m16",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\ngraph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph x x x x x x x x x x x x x x x x \n"
+    },
+    {
+      "id": "m17",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\ngraph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph x x x x x x x x x x x x x x x x x \n"
+    },
+    {
+      "id": "m18",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\ngraph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph x x x x x x x x x x x x x x x x x x \n"
+    },
+    {
+      "id": "m19",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\ngraph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph x x x x x x x x x x x x x x x x x x x \n"
+    },
+    {
+      "id": "m20",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\ngraph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph x x x x x x x x x x x x x x x x x x x x \n"
+    },
+    {
+      "id": "b",
+      "title": "t",
+      "summary": "s",
+      "text": "## B\ngraph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph x x x x x x x x x x x x x x x x x x x x x \n"
+    },
+    {
+      "id": "m22",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\ngraph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph x x x x x x x x x x x x x x x x x x x x x x \n"
+    },
+    {
+      "id": "m23",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\ngraph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph x x x x x x x x x x x x x x x x x x x x x x x \n"
+    },
+    {
+      "id": "zz",
+      "title": "t",
+      "summary": "s",
+      "text": "## Z\ngraph graph graph graph graph graph graph graph graph graph graph graph graph graph graph graph x x x x x x x x x x x x x x x x x x x x x x x x \n",
+      "entities": [
+        "E0",
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+        "E5",
+        "E6",
+        "E7",
+        "E8",
+        "E9"
+      ]
+    },
+    {
+      "id": "m25",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\ngraph graph graph graph graph graph graph graph graph graph graph graph graph graph graph x x x x x x x x x x x x x x x x x x x x x x x x x \n"
+    },
+    {
+      "id": "m26",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\ngraph graph graph graph graph graph graph graph graph graph graph graph graph graph x x x x x x x x x x x x x x x x x x x x x x x x x x \n"
+    },
+    {
+      "id": "m27",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\ngraph graph graph graph graph graph graph graph graph graph graph graph graph x x x x x x x x x x x x x x x x x x x x x x x x x x x \n"
+    },
+    {
+      "id": "m28",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\ngraph graph graph graph graph graph graph graph graph graph graph graph x x x x x x x x x x x x x x x x x x x x x x x x x x x x \n"
+    },
+    {
+      "id": "m29",
+      "title": "t",
+      "summary": "s",
+      "text": "## M\ngraph graph graph graph graph graph graph graph graph graph graph x x x x x x x x x x x x x x x x x x x x x x x x x x x x x \n"
+    },
+    {
+      "id": "y00",
+      "title": "t",
+      "summary": "s",
+      "text": "## Y\nwordy00\n"
+    },
+    {
+      "id": "y01",
+      "title": "t",
+      "summary": "s",
+      "text": "## Y\nwordy01\n"
+    },
+    {
+      "id": "y02",
+      "title": "t",
+      "summary": "s",
+      "text": "## Y\nwordy02\n"
+    },
+    {
+      "id": "y03",
+      "title": "t",
+      "summary": "s",
+      "text": "## Y\nwordy03\n"
+    },
+    {
+      "id": "y04",
+      "title": "t",
+      "summary": "s",
+      "text": "## Y\nwordy04\n"
+    },
+    {
+      "id": "y05",
+      "title": "t",
+      "summary": "s",
+      "text": "## Y\nwordy05\n"
+    },
+    {
+      "id": "y06",
+      "title": "t",
+      "summary": "s",
+      "text": "## Y\nwordy06\n"
+    },
+    {
+      "id": "y07",
+      "title": "t",
+      "summary": "s",
+      "text": "## Y\nwordy07\n"
+    },
+    {
+      "id": "y08",
+      "title": "t",
+      "summary": "s",
+      "text": "## Y\nwordy08\n"
+    },
+    {
+      "id": "y09",
+      "title": "t",
+      "summary": "s",
+      "text": "## Y\nwordy09\n"
+    },
+    {
+      "id": "y10",
+      "title": "t",
+      "summary": "s",
+      "text": "## Y\nwordy10\n"
+    },
+    {
+      "id": "y11",
+      "title": "t",
+      "summary": "s",
+      "text": "## Y\nwordy11\n"
+    },
+    {
+      "id": "y12",
+      "title": "t",
+      "summary": "s",
+      "text": "## Y\nwordy12\n"
+    },
+    {
+      "id": "y13",
+      "title": "t",
+      "summary": "s",
+      "text": "## Y\nwordy13\n"
+    },
+    {
+      "id": "y14",
+      "title": "t",
+      "summary": "s",
+      "text": "## Y\nwordy14\n"
+    },
+    {
+      "id": "y15",
+      "title": "t",
+      "summary": "s",
+      "text": "## Y\nwordy15\n"
+    },
+    {
+      "id": "y16",
+      "title": "t",
+      "summary": "s",
+      "text": "## Y\nwordy16\n"
+    },
+    {
+      "id": "y17",
+      "title": "t",
+      "summary": "s",
+      "text": "## Y\nwordy17\n"
+    },
+    {
+      "id": "y18",
+      "title": "t",
+      "summary": "s",
+      "text": "## Y\nwordy18\n"
+    },
+    {
+      "id": "y19",
+      "title": "t",
+      "summary": "s",
+      "text": "## Y\nwordy19\n"
+    },
+    {
+      "id": "y20",
+      "title": "t",
+      "summary": "s",
+      "text": "## Y\nwordy20\n"
+    },
+    {
+      "id": "y21",
+      "title": "t",
+      "summary": "s",
+      "text": "## Y\nwordy21\n"
+    },
+    {
+      "id": "y22",
+      "title": "t",
+      "summary": "s",
+      "text": "## Y\nwordy22\n"
+    },
+    {
+      "id": "y23",
+      "title": "t",
+      "summary": "s",
+      "text": "## Y\nwordy23\n"
+    },
+    {
+      "id": "y24",
+      "title": "t",
+      "summary": "s",
+      "text": "## Y\nwordy24\n"
+    },
+    {
+      "id": "y25",
+      "title": "t",
+      "summary": "s",
+      "text": "## Y\nwordy25\n"
+    },
+    {
+      "id": "y26",
+      "title": "t",
+      "summary": "s",
+      "text": "## Y\nwordy26\n"
+    },
+    {
+      "id": "y27",
+      "title": "t",
+      "summary": "s",
+      "text": "## Y\nwordy27\n"
+    },
+    {
+      "id": "y28",
+      "title": "t",
+      "summary": "s",
+      "text": "## Y\nwordy28\n"
+    },
+    {
+      "id": "y29",
+      "title": "t",
+      "summary": "s",
+      "text": "## Y\nwordy29\n"
+    },
+    {
+      "id": "y30",
+      "title": "t",
+      "summary": "s",
+      "text": "## Y\nwordy30\n"
+    },
+    {
+      "id": "y31",
+      "title": "t",
+      "summary": "s",
+      "text": "## Y\nwordy31\n"
+    },
+    {
+      "id": "y32",
+      "title": "t",
+      "summary": "s",
+      "text": "## Y\nwordy32\n"
+    },
+    {
+      "id": "y33",
+      "title": "t",
+      "summary": "s",
+      "text": "## Y\nwordy33\n"
+    },
+    {
+      "id": "y34",
+      "title": "t",
+      "summary": "s",
+      "text": "## Y\nwordy34\n"
+    },
+    {
+      "id": "y35",
+      "title": "t",
+      "summary": "s",
+      "text": "## Y\nwordy35\n"
+    },
+    {
+      "id": "y36",
+      "title": "t",
+      "summary": "s",
+      "text": "## Y\nwordy36\n"
+    },
+    {
+      "id": "y37",
+      "title": "t",
+      "summary": "s",
+      "text": "## Y\nwordy37\n"
+    },
+    {
+      "id": "y38",
+      "title": "t",
+      "summary": "s",
+      "text": "## Y\nwordy38\n"
+    },
+    {
+      "id": "y39",
+      "title": "t",
+      "summary": "s",
+      "text": "## Y\nwordy39\n"
+    }
+  ],
+  "events": [],
+  "expect": [
+    {
+      "at": 0,
+      "near": "a",
+      "limit": 30,
+      "neighbors": [
+        {
+          "note": "m00",
+          "score": 1.0
+        },
+        {
+          "note": "m01",
+          "score": 0.966666667
+        },
+        {
+          "note": "m02",
+          "score": 0.933333333
+        },
+        {
+          "note": "m03",
+          "score": 0.9
+        },
+        {
+          "note": "m04",
+          "score": 0.866666667
+        },
+        {
+          "note": "m05",
+          "score": 0.833333333
+        },
+        {
+          "note": "m06",
+          "score": 0.8
+        },
+        {
+          "note": "m07",
+          "score": 0.766666667
+        },
+        {
+          "note": "m08",
+          "score": 0.733333333
+        },
+        {
+          "note": "m09",
+          "score": 0.7
+        },
+        {
+          "note": "m10",
+          "score": 0.666666667
+        },
+        {
+          "note": "m11",
+          "score": 0.633333333
+        },
+        {
+          "note": "m12",
+          "score": 0.6
+        },
+        {
+          "note": "m13",
+          "score": 0.566666667
+        },
+        {
+          "note": "m14",
+          "score": 0.533333333
+        },
+        {
+          "note": "m15",
+          "score": 0.5
+        },
+        {
+          "note": "m16",
+          "score": 0.466666667
+        },
+        {
+          "note": "m17",
+          "score": 0.433333333
+        },
+        {
+          "note": "m18",
+          "score": 0.4
+        },
+        {
+          "note": "m19",
+          "score": 0.366666667
+        },
+        {
+          "note": "m20",
+          "score": 0.333333333
+        },
+        {
+          "note": "b",
+          "score": 0.3
+        },
+        {
+          "note": "zz",
+          "score": 0.3
+        },
+        {
+          "note": "m22",
+          "score": 0.266666667
+        },
+        {
+          "note": "m23",
+          "score": 0.233333333
+        },
+        {
+          "note": "m25",
+          "score": 0.166666667
+        },
+        {
+          "note": "m26",
+          "score": 0.133333333
+        },
+        {
+          "note": "m27",
+          "score": 0.1
+        },
+        {
+          "note": "m28",
+          "score": 0.066666667
+        },
+        {
+          "note": "m29",
+          "score": 0.033333333
+        }
+      ]
+    }
+  ]
+}

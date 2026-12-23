@@ -43,7 +43,7 @@ A draft makes the changes it needs in accepted specs beside it, before it is rev
 
 LLMemory as it stands is every accepted spec that no accepted spec supersedes, the live set. Which specs those are is worked out from the heads and never written down. The specification is kept the way spec-series keeps one, and its tools check and write what this page decides without judgement.
 
-Links come first ([LLMEMORY-1](LLMEMORY-1/SPEC.md)), since what comes to mind is worked out over them. Then what several notes lead to over their links ([LLMEMORY-2](LLMEMORY-2/SPEC.md)), and which notes a text starts from ([LLMEMORY-3](LLMEMORY-3/SPEC.md)). What comes to mind without being asked for, by what is being done, is next ([LLMEMORY-4](LLMEMORY-4/SPEC.md)). All of them begin from what a note says, and how a file says it is last ([LLMEMORY-5](LLMEMORY-5/SPEC.md)).
+Links come first ([LLMEMORY-1](LLMEMORY-1/SPEC.md)), since what comes to mind is worked out over them. Then what several notes lead to over their links ([LLMEMORY-2](LLMEMORY-2/SPEC.md)), and which notes a text starts from ([LLMEMORY-3](LLMEMORY-3/SPEC.md)). What comes to mind without being asked for, by what is being done, is next ([LLMEMORY-4](LLMEMORY-4/SPEC.md)). All of them begin from what a note says, and how a file says it follows ([LLMEMORY-5](LLMEMORY-5/SPEC.md)). Last is which notes are near one note, by its words, its entities and its links together ([LLMEMORY-6](LLMEMORY-6/SPEC.md)).
 
 ## Conformance
 
@@ -63,7 +63,7 @@ The `LLMEMORY` series is measured. A spec's cases are JSON files in `cases/` bes
 |---|---|
 | `note` | which rule it measures, and how |
 | `parameters` | the parameters it changes from their defaults before anything happens |
-| `notes` | the notes there are, each with `id`, `title`, `summary` and `text`, and with `tags`, `terms`, its cues, and `governs`, the actions it names, when it has any. Without this field there is a note for each id the case names, and none cites another |
+| `notes` | the notes there are, each with `id`, `title`, `summary` and `text`, and with `tags`, `terms`, its cues, `entities`, and `governs`, the actions it names, when it has any. Without this field there is a note for each id the case names, and none cites another |
 | `events` | what is done, in order |
 | `expect` | what is asked, and the answer |
 
@@ -101,6 +101,7 @@ An event with `refused` true is one that must be refused, and changes no note, l
 | `known`, always true | `notes`: the ids of all the notes there are |
 | `note` | `says`: what the note is known to say, for each key given, `null` being that it says nothing there. Names of a list may be in any order |
 | `open` | `says`: what the note says when it is opened, its text under `text`, or `refused` true when there is no such note |
+| `near`, and `limit` when given | `neighbors`: the notes near this one, each with its `score`, or `refused` true when the question must be refused. `limit` is 10 when not given |
 | `linked`, with `limit` and `count` | `matches` and `answer`: a search for the text that asks for `limit` matches and `count` linked notes beside them |
 
 A number is met when it is within 1e-9 of the one expected.

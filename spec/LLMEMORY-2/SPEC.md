@@ -82,6 +82,7 @@ An answer of at most n notes is the first n in this order. Each is given with it
 
 - [LLMEMORY-1](../LLMEMORY-1/SPEC.md) gives the kinds of link, the weight of a pair and the floor at which it is followed. The weight of a pair does not change here: siblings weigh 1, and count for less only in an order.
 - [LLMEMORY-3](../LLMEMORY-3/SPEC.md) gives the notes a text matches and their order, where a walk for a text starts.
+- [LLMEMORY-6](../LLMEMORY-6/SPEC.md) counts a pair as it is counted here when it answers which notes are near one note.
 
 ## Alternatives considered
 
@@ -102,7 +103,5 @@ An answer of at most n notes is the first n in this order. Each is given with it
 **Note.** On that record 634 of the 637 queries found ten notes at distance 1, so a greater H would have changed at most three answers. It matters where links are few, and in a walk held to one kind.
 
 **Note.** With H at 0 a query for what a text is related to finds no linked note. What the parameters are, and what may change them, is not decided here.
-
-**Note.** What a note's neighbors are is answered by the words and entities the notes share as well as by links, and is not decided here.
 
 **Note.** How many notes to start from is a choice and was not compared. A search that asks for more matches starts from more notes, so its linked notes may change with that number.
