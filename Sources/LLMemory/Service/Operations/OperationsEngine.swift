@@ -288,12 +288,9 @@ public struct OperationsEngine: Sendable {
             // rolls back whole. The pass name rides the result; the error
             // detail rides the trace event.
             if case .failure(let error)? =
-                try? db.savepoint({ try ValidatePendingTermsOperation(
-                    noteIds: touched,
-                    keywords: keywords,
-                    roundtripTopK: enrichment.roundtripTopK,
-                    idfDFCeiling: enrichment.idfDFCeiling
-                ).execute(db) }) {
+                try? db.savepoint({
+                    try TermValidator(keywords: keywords, tuning: enrichment).validate(db, noteIds: touched)
+                }) {
                 degradedPasses.append("term_validation")
                 
                 try? RecordEventOperation(

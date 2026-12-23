@@ -216,25 +216,21 @@ public struct ConsolidateService: ConsolidateServiceable {
         var staleRejected = 0
         var reviewPass = EnrichmentReviewPass()
 
-        switch try db.savepoint({ try ValidatePendingTermsOperation(
-            noteIds: nil,
-            keywords: keywords,
-            roundtripTopK: enrichment.roundtripTopK,
-            idfDFCeiling: enrichment.idfDFCeiling
-        ).execute(db) }) {
+        let termValidator = TermValidator(keywords: keywords, tuning: enrichment)
+
+        switch try db.savepoint({ try termValidator.validate(db) }) {
         case .success(let pass): validationPass = pass
         case .failure(let error): degrade("term_validation", error)
         }
 
-        switch try db.savepoint({ try RejectStalePendingTermsOperation().execute(db) }) {
+        switch try db.savepoint({ try termValidator.rejectStale(db) }) {
         case .success(let rejected): staleRejected = rejected
         case .failure(let error): degrade("stale_rejection", error)
         }
 
-        switch try db.savepoint({ try FlagEnrichmentDisagreementsOperation(
-            now: now,
-            disagreeFloor: enrichment.disagreeFloor
-        ).execute(db) }) {
+        let reviewer = DisagreementReviewer(floor: enrichment.disagreeFloor)
+
+        switch try db.savepoint({ try reviewer.review(db, now: now) }) {
         case .success(let pass): reviewPass = pass
         case .failure(let error): degrade("enrich_review", error)
         }
@@ -245,7 +241,7 @@ public struct ConsolidateService: ConsolidateServiceable {
         let decay: (decayed: Int, pruned: Int) = (0, 0)
         var vectorBuild: VectorBuildResult?
 
-        switch try db.savepoint({ try BuildVectorsOperation(dimension: brain.config.getInt("vectors.dim", default: 48)).execute(db) }) {
+        switch try db.savepoint({ try VectorIndexer(dimension: enrichment.vectorDimension).build(db) }) {
         case .success(let build): vectorBuild = build
         case .failure(let error): degrade("vector_build", error)
         }

@@ -24,10 +24,7 @@ struct SyncNoteEnrichOperation: StoreOperation {
 
         let enrich = try FetchNoteEnrichTextOperation(noteId: noteId).execute(db)
 
-        try db.execute(
-            sql: "UPDATE notes_fts SET enrich = ? WHERE id = ? AND section = ''",
-            arguments: [enrich, noteId]
-        )
+        try SetNoteFTSEnrichOperation(noteId: noteId, enrich: enrich).execute(db)
     }
 
     // MARK: - Private

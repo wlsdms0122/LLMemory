@@ -9,14 +9,23 @@ import SQLite
 
 struct CountNotesOperation: StoreReadOperation {
     // MARK: - Property
-    typealias Parameter = Never
+    typealias Parameter = Bool?
+    let stale: Bool?
     
     // MARK: - Initializer
-    init() { }
+    init(stale: Bool? = nil) {
+        self.stale = stale
+    }
     
     // MARK: - Public
     func execute(_ db: Database) throws -> Int {
-        try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM notes") ?? 0
+        let condition = switch stale {
+        case .none: ""
+        case .some(true): " WHERE \(Policy.stale(""))"
+        case .some(false): " WHERE \(Policy.fresh(""))"
+        }
+        
+        return try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM notes\(condition)") ?? 0
     }
     
     // MARK: - Private

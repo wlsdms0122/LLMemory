@@ -167,7 +167,7 @@ struct SplitNoteHandler: OperationHandling {
         )
         let (outboundEdges, inboundEdges) = try FetchLinkFanOperation(fromId: fromId).execute(db)
         let routing = parseRouting(op)
-        let srcTerms = try FetchActiveTermRowsOperation(noteId: fromId).execute(db)
+        let srcTerms = try FetchRetrievalTermsOperation(status: .active, noteIds: [fromId]).execute(db)
         var written: [URL] = []
         var newIds: [String] = []
         let now = context.now

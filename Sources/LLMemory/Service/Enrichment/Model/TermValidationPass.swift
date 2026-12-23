@@ -7,8 +7,6 @@
 
 import Foundation
 
-// note_retrieval_terms validation operations — the round-trip and IDF
-// gates that keep weak-model enrichment from polluting the index.
 public struct TermValidationPass: Sendable {
     // MARK: - Property
     public var activated: Int = 0

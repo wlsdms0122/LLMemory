@@ -23,7 +23,7 @@ struct CorpusReconciler {
         _ db: StoreTransaction,
         _ brain: BrainContext
     ) throws -> (checked: Int, issues: [String]) {
-        let ids = try FetchAllNoteIdsOperation().execute(db)
+        let ids = try FetchNoteIdsOperation().execute(db)
         let issues = try ids.compactMap { id -> String? in
             let file = brain.layout.file(forId: id)
             let relative = brain.layout.relativeFile(forId: id)
@@ -50,7 +50,7 @@ struct CorpusReconciler {
         _ db: StoreTransaction,
         _ brain: BrainContext
     ) throws -> (orphansPruned: Int, refilled: Int, unreadable: [String]) {
-        let noteIds = Set(try FetchAllNoteIdsOperation().execute(db))
+        let noteIds = Set(try FetchNoteIdsOperation().execute(db))
         let ftsIds = Set(try FetchIndexedNoteIdsOperation().execute(db))
         let orphans = ftsIds.subtracting(noteIds)
 

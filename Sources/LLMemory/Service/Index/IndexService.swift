@@ -70,9 +70,7 @@ public struct IndexService: IndexServiceable {
     }
 
     public func buildVectors() async throws -> VectorBuildResult {
-        try await storage.run(
-            BuildVectorsOperation(dimension: brain.config.getInt("vectors.dim", default: 48))
-        )
+        try await storage.write { db in try VectorIndexer(dimension: enrichment.vectorDimension).build(db) }
     }
 
     public func verifySources() async throws -> SourceVerifyResult {
@@ -82,14 +80,19 @@ public struct IndexService: IndexServiceable {
     public func validateTerms(
         rejectStale: Bool
     ) async throws -> ValidateTermsResult {
-        try await storage.run(
-            ValidateTermsOperation(
-                rejectStale: rejectStale,
-                keywords: keywords,
-                roundtripTopK: enrichment.roundtripTopK,
-                idfDFCeiling: enrichment.idfDFCeiling
+        try await storage.write { db in
+            let validator = TermValidator(keywords: keywords, tuning: enrichment)
+            let pass = try validator.validate(db)
+            let staleRejected = rejectStale ? try validator.rejectStale(db) : 0
+            
+            return ValidateTermsResult(
+                activated: pass.activated,
+                rejected: pass.rejected,
+                stillPending: pass.stillPending,
+                staleRejected: staleRejected,
+                rejectBreakdown: pass.rejectBreakdown
             )
-        )
+        }
     }
 
     // MARK: - Private

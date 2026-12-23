@@ -7,9 +7,6 @@
 
 import Foundation
 
-// note_vectors operations — building the PPMI+SVD projection from the
-// link graph and expanding by cosine neighborhood. The numerics live in
-// VectorMath.
 public struct VectorBuildResult: Sendable {
     // MARK: - Property
     public let noteCount: Int

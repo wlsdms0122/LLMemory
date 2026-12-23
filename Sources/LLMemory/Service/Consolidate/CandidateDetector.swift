@@ -120,7 +120,7 @@ public struct CandidateDetector: Sendable {
         _ db: StoreTransaction,
         limit: Int = 20
     ) throws -> [FlaggedCandidate] {
-        try flagged(db, flag: EnrichmentReview.flagKind, limit: limit)
+        try flagged(db, flag: DisagreementReviewer.flagKind, limit: limit)
     }
     
     func neighbors(_ db: StoreTransaction, noteId: String, k: Int = 10) throws -> [NeighborScore] {

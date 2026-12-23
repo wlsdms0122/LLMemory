@@ -24,7 +24,7 @@ struct VectorExpander: Sendable {
         
         guard let centroid = centroid(noteIds.compactMap { id in vectors[id] }) else { return [] }
         
-        let excluded = excludedIds.union(noteIds).union(try FetchStaleNoteIdsOperation().execute(db))
+        let excluded = excludedIds.union(noteIds).union(try FetchNoteIdsOperation(stale: true).execute(db))
         
         var scored: [(id: String, score: Double)] = []
         

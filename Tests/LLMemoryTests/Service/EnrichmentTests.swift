@@ -843,7 +843,7 @@ struct EnrichmentTests {
         #expect(status == "pending")
         
         let writeQueue = try home.storage.connect()
-        let rejected = try writeQueue.write { db in try RejectStalePendingTermsOperation(maxAgeSec: 0).execute(db) }
+        let rejected = try writeQueue.write { db in try TermValidator(keywords: FrequencyKeywordExtractor(), tuning: EnrichmentTuning(home.config)).rejectStale(StoreTransaction(db), maxAgeSec: 0) }
         
         #expect(rejected >= 1)
     }
