@@ -1,0 +1,40 @@
+{
+  "note": "Between equals that the same starting note leads to, the id decides.",
+  "events": [
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "d"
+      ],
+      "kind": "reference"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "c"
+      ],
+      "kind": "reference"
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "from": [
+        "a"
+      ],
+      "hops": 1,
+      "answer": [
+        {
+          "note": "c",
+          "activation": 1.0
+        },
+        {
+          "note": "d",
+          "activation": 1.0
+        }
+      ]
+    }
+  ]
+}

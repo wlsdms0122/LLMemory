@@ -1,0 +1,35 @@
+{
+  "note": "Siblings that have been read together count for what they learned when that is more.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "b"
+      ],
+      "kind": "sibling"
+    }
+  ],
+  "expect": [
+    {
+      "at": 901,
+      "from": [
+        "a"
+      ],
+      "hops": 1,
+      "answer": [
+        {
+          "note": "b",
+          "activation": 0.9500585397067751
+        }
+      ]
+    }
+  ]
+}

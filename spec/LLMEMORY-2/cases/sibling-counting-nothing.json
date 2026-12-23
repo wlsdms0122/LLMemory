@@ -1,0 +1,43 @@
+{
+  "note": "A sibling that counts for nothing is still found, last.",
+  "parameters": {
+    "links.sibling_rank_weight": 0
+  },
+  "events": [
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "b"
+      ],
+      "kind": "sibling"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "c"
+      ],
+      "kind": "reference"
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "from": [
+        "a"
+      ],
+      "hops": 1,
+      "answer": [
+        {
+          "note": "c",
+          "activation": 1.0
+        },
+        {
+          "note": "b",
+          "activation": 0.0
+        }
+      ]
+    }
+  ]
+}

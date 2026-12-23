@@ -8,7 +8,7 @@
 import Foundation
 import Testing
 
-/// A case of LLMEMORY-1, as its file writes it. Times are seconds from the start of the case.
+/// A case of a spec, as its file writes it. Times are seconds from the start of the case.
 struct ConformanceCase: Decodable, Sendable, CustomTestStringConvertible {
     struct Event: Decodable, Sendable {
         // MARK: - Property
@@ -27,6 +27,7 @@ struct ConformanceCase: Decodable, Sendable, CustomTestStringConvertible {
         let into: Into?
         let keep: Bool?
         let upkeep: Bool?
+        let stale: String?
         
         // MARK: - Initializer
         // MARK: - Public
@@ -49,11 +50,27 @@ struct ConformanceCase: Decodable, Sendable, CustomTestStringConvertible {
         // MARK: - Private
     }
     
+    /// A pair and what it weighs, or a walk and what it finds.
     struct Expectation: Decodable, Sendable {
+        struct Found: Decodable, Sendable {
+            // MARK: - Property
+            let note: String
+            let activation: Double
+            
+            // MARK: - Initializer
+            // MARK: - Public
+            // MARK: - Private
+        }
+        
         // MARK: - Property
         let at: Int
-        let pair: [String]
-        let weight: Double
+        let pair: [String]?
+        let weight: Double?
+        let from: [String]?
+        let hops: Int?
+        let limit: Int?
+        let kind: String?
+        let answer: [Found]?
         
         // MARK: - Initializer
         // MARK: - Public
@@ -77,10 +94,20 @@ struct ConformanceCase: Decodable, Sendable, CustomTestStringConvertible {
         }
         let made = Set(events.filter { event in event.split != nil }.flatMap { event in event.into?.ids ?? [] })
         
-        return Set(named + expect.flatMap(\.pair)).subtracting(made)
+        return Set(named + expect.flatMap { expectation in (expectation.pair ?? []) + (expectation.from ?? []) }).subtracting(made)
     }
     
     // MARK: - Initializer
     // MARK: - Public
+    static func all(of spec: String) -> [ConformanceCase] {
+        let folder = PackageSource().file("spec/\(spec)/cases")
+        let files = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
+        
+        return files
+            .filter { file in file.pathExtension == "json" }
+            .sorted { lhs, rhs in lhs.path < rhs.path }
+            .map { file in try! JSONDecoder().decode(ConformanceCase.self, from: Data(contentsOf: file)) }
+    }
+    
     // MARK: - Private
 }

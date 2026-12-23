@@ -1,0 +1,30 @@
+{
+  "note": "Proposals from two starting notes do not make a note found.",
+  "events": [
+    {
+      "at": 0,
+      "propose": [
+        "a",
+        "c"
+      ]
+    },
+    {
+      "at": 0,
+      "propose": [
+        "b",
+        "c"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "from": [
+        "a",
+        "b"
+      ],
+      "hops": 1,
+      "answer": []
+    }
+  ]
+}

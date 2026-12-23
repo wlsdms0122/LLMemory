@@ -1,0 +1,36 @@
+{
+  "note": "At distance 1 nothing farther is found.",
+  "events": [
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "b"
+      ],
+      "kind": "reference"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "b",
+        "c"
+      ],
+      "kind": "reference"
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "from": [
+        "a"
+      ],
+      "hops": 1,
+      "answer": [
+        {
+          "note": "b",
+          "activation": 1.0
+        }
+      ]
+    }
+  ]
+}

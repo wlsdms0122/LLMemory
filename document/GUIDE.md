@@ -191,6 +191,10 @@ weight 1.0 사실 엣지이고 decay 면제다. 방향은 **`src <kind> dst` 를
 (`links.sibling_rank_weight`, 기본 0.3). N-clique 의 구성원마다 N-1개 만점 엣지가 생겨 형제가
 연상을 도배하고 요지를 밀어내기 때문 — 사실은 남기고 확성기만 뺏는다.
 
+**`linked` 의 순서**: related 의 `linked` 와 `search --expand` 는 매치된 노트 여럿에서 링크를 따라간다.
+가까운 것이 먼저고, 같은 거리면 `activation` 이 큰 것이 먼저다. `activation` 은 그 노트로 이어 준
+링크를 모두 더한 값이라, 매치된 노트 셋이 함께 인용하는 노트는 3, 하나만 인용하는 노트는 1 이다.
+
 ```
 llmemory operations apply --input '{"ops":[{"op":"link_lineage","src":"<원본 회차>","dst":"<추출된 원리>","kind":"promoted_to","reason":"..."}],"rationale":"..."}' --home <state-root>
 ```

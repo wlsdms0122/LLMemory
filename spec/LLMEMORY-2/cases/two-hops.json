@@ -1,0 +1,40 @@
+{
+  "note": "At distance 2 the notes that the found notes lead to are found too.",
+  "events": [
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "b"
+      ],
+      "kind": "reference"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "b",
+        "c"
+      ],
+      "kind": "reference"
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "from": [
+        "a"
+      ],
+      "hops": 2,
+      "answer": [
+        {
+          "note": "b",
+          "activation": 1.0
+        },
+        {
+          "note": "c",
+          "activation": 1.0
+        }
+      ]
+    }
+  ]
+}

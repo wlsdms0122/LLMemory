@@ -1,0 +1,23 @@
+{
+  "note": "At distance 0 no linked note is found.",
+  "events": [
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "b"
+      ],
+      "kind": "reference"
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "from": [
+        "a"
+      ],
+      "hops": 0,
+      "answer": []
+    }
+  ]
+}

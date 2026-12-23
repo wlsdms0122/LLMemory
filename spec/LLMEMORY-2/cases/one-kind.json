@@ -1,0 +1,83 @@
+{
+  "note": "A walk held to one kind weighs a pair by the links of that kind alone.",
+  "events": [
+    {
+      "at": 0,
+      "propose": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "c"
+      ],
+      "kind": "reference"
+    }
+  ],
+  "expect": [
+    {
+      "at": 901,
+      "from": [
+        "a"
+      ],
+      "hops": 1,
+      "answer": [
+        {
+          "note": "c",
+          "activation": 1.0
+        },
+        {
+          "note": "b",
+          "activation": 0.9742625269622399
+        }
+      ]
+    },
+    {
+      "at": 901,
+      "from": [
+        "a"
+      ],
+      "hops": 1,
+      "kind": "cooccur",
+      "answer": [
+        {
+          "note": "b",
+          "activation": 0.9500585397067751
+        }
+      ]
+    },
+    {
+      "at": 901,
+      "from": [
+        "a"
+      ],
+      "hops": 1,
+      "kind": "assoc",
+      "answer": []
+    },
+    {
+      "at": 901,
+      "from": [
+        "a"
+      ],
+      "hops": 1,
+      "kind": "reference",
+      "answer": [
+        {
+          "note": "c",
+          "activation": 1.0
+        }
+      ]
+    }
+  ]
+}

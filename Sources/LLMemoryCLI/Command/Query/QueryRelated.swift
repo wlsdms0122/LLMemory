@@ -72,17 +72,11 @@ struct QueryRelated: AsyncParsableCommand {
     }
     
     struct LinkedRow: Encodable {
-        enum CodingKeys: String, CodingKey {
-            case id, title, summary, weight, path
-            case rankWeight = "rank_weight"
-        }
-        
         // MARK: - Property
         let id, title: String
         let summary: String?
-        let weight: Double
+        let activation: Double
         let path: String?
-        let rankWeight: Double?
         
         // MARK: - Initializer
         // MARK: - Public
@@ -225,9 +219,8 @@ struct QueryRelated: AsyncParsableCommand {
                     id: note.id,
                     title: note.title,
                     summary: note.summary,
-                    weight: note.weight,
-                    path: full ? NoteAddress.relativeFile(forId: note.id) : nil,
-                    rankWeight: full ? note.rankWeight : nil
+                    activation: note.activation,
+                    path: full ? NoteAddress.relativeFile(forId: note.id) : nil
                 )
             },
             vectorLinked: snapshot.vectorLinked.map { note in
@@ -330,29 +323,26 @@ struct QueryRelated: AsyncParsableCommand {
                             output.linked.map { row in
                                 [
                                     row.id,
-                                    String(format: "%.2f", row.weight),
-                                    row.rankWeight.map { weight in
-                                        String(format: "%.2f", weight)
-                                    } ?? "",
+                                    String(format: "%.2f", row.activation),
                                     row.title,
                                     row.path ?? "",
                                     row.summary ?? ""
                                 ]
                             },
                             headers: [
-                                "id", "weight", "rank_w", "title", "path", "summary"
+                                "id", "activation", "title", "path", "summary"
                             ]
                         )
                         : .table(
                             output.linked.map { row in
                                 [
                                     row.id,
-                                    String(format: "%.2f", row.weight),
+                                    String(format: "%.2f", row.activation),
                                     row.title,
                                     row.summary ?? ""
                                 ]
                             },
-                            headers: ["id", "weight", "title", "summary"]
+                            headers: ["id", "activation", "title", "summary"]
                         )
                 )
             }

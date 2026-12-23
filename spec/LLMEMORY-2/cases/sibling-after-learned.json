@@ -1,0 +1,39 @@
+{
+  "note": "A sibling is found, and counts for less than a learned link that weighs more than siblings count for.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "c"
+      ]
+    },
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "b"
+      ],
+      "kind": "sibling"
+    }
+  ],
+  "expect": [
+    {
+      "at": 901,
+      "from": [
+        "a"
+      ],
+      "hops": 1,
+      "answer": [
+        {
+          "note": "c",
+          "activation": 0.9500585397067751
+        },
+        {
+          "note": "b",
+          "activation": 0.3
+        }
+      ]
+    }
+  ]
+}
