@@ -19,6 +19,7 @@ let package = Package(
         .package(url: "https://github.com/wlsdms0122/Storage", branch: "develop")
     ],
     targets: [
+        .target(name: "SQLite"),
         .target(
             name: "LLMemory",
             dependencies: [
@@ -38,6 +39,7 @@ let package = Package(
                 .product(name: "ArgumentParser", package: "swift-argument-parser")
             ]
         ),
+        .testTarget(name: "SQLiteTests", dependencies: ["SQLite"]),
         .testTarget(
             name: "LLMemoryTests",
             dependencies: [
