@@ -95,7 +95,7 @@ An activity window is a stretch of events with no silence longer than G between 
 | Retrieval | Opens notes |
 |---|---|
 | a search, what a text is related to, what a note's neighbors are | none. The notes of the answer are shown |
-| reading notes by id | those of the notes given that are there, whether whole, in part or by their contents |
+| reading notes by id | those of the notes given that [there are to open](../LLMEMORY-5/SPEC.md#when-files-are-read), whether whole, in part or by their contents |
 
 Events that carry the same session label are divided into windows among themselves, and so are the events that carry none. A retrieval that its caller asks not to be recorded is not an event, and nothing is kept of it. Nor is a reading by id that opens no note. A window is closed once more than G has passed since its last event, and a closed window is not opened again. When G is changed, a window that is closed stays so, and one that is open goes on under the new G.
 
@@ -156,7 +156,7 @@ An operation is refused when a note it names is not there, when an id it gives i
 |---|---|
 | rename or move a to x | x is another note |
 | merge a into b | a is b |
-| split a into n notes | n is less than 2, one of them is a note, a among them, two have one id, an `assoc` link is given to a note that the split does not make, or an `assoc` link is left to nobody as told below |
+| split a into n notes | n is less than 2, one of them is a note, a among them, two have one id, an `assoc` link is given to a note that the split does not make, or an `assoc` link is left to nobody as told below, or a retrieval term as told in [LLMEMORY-3](../LLMEMORY-3/SPEC.md#notes-that-change) |
 | delete a | an asserted link leads to a, or a `sibling` link joins it to another, and the caller does not insist |
 
 What it does is

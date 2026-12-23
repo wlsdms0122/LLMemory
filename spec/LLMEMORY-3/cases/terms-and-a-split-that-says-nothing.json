@@ -1,0 +1,40 @@
+{
+  "note": "A split that leaves nothing of a note is refused while nothing is said of a retrieval term it has.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nx\n## B\ny\n## C\nz\n",
+      "terms": [
+        "graph"
+      ]
+    },
+    {
+      "id": "b",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nx\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 1,
+      "split": "a",
+      "into": [
+        "x",
+        "y"
+      ],
+      "refused": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 1,
+      "text": "graph",
+      "matches": [
+        "a"
+      ]
+    }
+  ]
+}

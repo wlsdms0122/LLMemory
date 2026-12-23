@@ -85,11 +85,13 @@ A note that is [away](../LLMEMORY-1/SPEC.md#notes-that-are-away) is no note: it 
 |---|---|
 | a note is made | it has none |
 | rename or move a to x | they go with it |
-| merge a into b | b has its own and those of a. One that both had is one |
-| split a into n notes | they stay with a when it keeps some of its text. Otherwise the caller says of each to which of the notes made it goes, or to none, and it is accepted for them anew. The split is refused while nothing is said of one |
+| merge a into b | b has its own and those of a. One of the same kind and words that both had is one |
+| split a into n notes | they stay with a when it keeps some of its text. Otherwise the caller says of each to which of the notes made it goes, or to none, and it is a term of theirs once it is accepted for them. The split is refused while nothing is said of one |
 | delete a | they go |
 
 **Note.** A term was accepted for one text. After a merge that text is part of b's. After a split LLMemory cannot tell which part it was about.
+
+**Note.** How a term is accepted is not decided here. A case has no form for saying where a term goes in a split, so an implementation holds that by a test of its own.
 
 ## Interactions
 

@@ -121,7 +121,7 @@ A reading is refused, and changes nothing, when `cortex/` is not a folder that i
 
 A caller may ask for a reading of some files by their paths. Each is a reading by itself of that one file, and is refused when nothing is at the path, when it is no note's place, or when it cannot be read.
 
-Opening a note that is known reads its file and gives what it says then. Nothing else knows of it until the next reading. When the file is gone there is no such note to open, as there is none when a file is there that was not read yet, and when it cannot be read the opening is refused.
+Opening a note that is known reads its file and gives what it says then. Nothing else knows of it until the next reading. When the file is gone there is no such note to open, as there is none when a file is there that was not read yet, and when it cannot be read the opening is refused, with that of every note asked for beside it.
 
 ### What an operation writes
 
@@ -138,7 +138,7 @@ An operation goes by the notes as they are known: which there are, and which cit
 - it would end a note that is away, and a file is at its place that was not read yet
 - it would make a note below a link to a folder, where no reading comes
 
-An operation that writes no file, such as a proposal of a link, is held to the first of these alone. A note whose file is gone can still be deleted, or merged into another, before the next reading and after it.
+An operation that neither writes a file nor ends a note, such as a proposal of a link, is held to the first of these alone. A note whose file is gone can still be deleted, or merged into another, before the next reading and after it.
 
 When it writes a note's file, the file is
 
