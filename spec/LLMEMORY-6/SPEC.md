@@ -8,15 +8,15 @@ Whoever has a note open can ask which notes are nearest to it. This spec decides
 
 ## Motivation
 
-[LLMEMORY-3](../LLMEMORY-3/SPEC.md) finds notes from a text, and [LLMEMORY-2](../LLMEMORY-2/SPEC.md) finds what notes lead to over their links. Neither answers what is near one note. A note nobody has linked yet is reached only by its words, and a note that says the same thing in other words only by its links. The two orders are over different notes and in different units, and only LLMemory has both, so joining them is its to do.
+[LLMEMORY-3](../LLMEMORY-3/SPEC.md) finds notes from a text, and [LLMEMORY-2](../LLMEMORY-2/SPEC.md) finds what notes lead to over their links. Neither answers what is near one note. A note nobody has linked yet is reached by its words, and a note that says the same thing in other words by its links. A note about the same person or product may share neither: the word that names it is one among hundreds in a long note, and its writer has said in the front matter that it matters. These are over different notes and in different units, and only LLMemory has them all, so joining them is its to do.
 
-How they are joined decides what a link says. Suppose what a link counts for is divided by the greatest that any link of the note counts for. A note whose only link is one that is nearly forgotten then has a neighbor that counts as much as a citation would. As the strongest link of a note fades, everything else it is linked to rises, though nothing about those has changed.
+How they are joined decides what a link says. Suppose what a link counts for is divided by the greatest that any link of the note counts for. A note whose only link is one that is nearly forgotten then has a neighbor that counts as much as a citation would. And as the strongest link of a note fades, the notes it was split with rise beside it, though nothing about those has changed.
 
 ## Rules
 
 ### What is asked
 
-The question names a note, a, and how many neighbors to give, a whole number not less than 0, and 10 when it is not said. It is refused when there is no such note or the number is not one. The note may be stale.
+The question names a note, a, and how many neighbors to give, a whole number not less than 0, and 10 when it is not said. It is refused when there is no such note, and when the number is not of that form. The note may be stale.
 
 ### What two notes share
 
@@ -44,9 +44,9 @@ rounded to the nearest number of nine decimal places, a half going up. Neighbors
 
 **Note.** A note that shares words with a and nothing else never comes before one that a citation joins to a, unless it is the best match, the two are equal and its id comes first ([proof](proof/PROOF.md#4-words-alone-do-not-pass-a-citation)).
 
-**Note.** What a link counts for here depends on that pair alone, so a neighbor's score does not change when another link of a is made, strengthened or forgotten, and nothing rises by being left unused ([proof](proof/PROOF.md#3-a-link-says-nothing-of-another-note)).
+**Note.** What a link counts for here depends on that pair alone. While no text changes, a neighbor's score does not change when another link of a is made, strengthened or forgotten, and nothing rises by being left unused ([proof](proof/PROOF.md#3-a-link-says-nothing-of-another-note)).
 
-**Note.** A proposal alone is never followed, so nothing becomes a neighbor by a proposal alone.
+**Note.** While the parameters stand, [a proposal alone is never followed](../LLMEMORY-1/proof/PROOF.md#5-a-proposal-alone-is-never-followed), so nothing becomes a neighbor by a proposal alone.
 
 ## Interactions
 
@@ -59,9 +59,10 @@ rounded to the nearest number of nine decimal places, a half going up. Neighbors
 
 - **Dividing by the strongest link of the note.** It makes the strongest link of every note count 1, whatever it weighs.
 - **Counting a link that is under the floor for its weight.** A proposal alone would then make a neighbor on its caller's word, which LLMEMORY-1 keeps from happening everywhere else.
-- **Dividing a place by how many notes match, and not by 30.** Where fewer than 30 match, one more note that matches worse than all of them would raise every other.
+- **Dividing a place by how many notes match, and not by 30.** Where fewer than 30 match, one more note that matches worse than all of them would raise every other but the best.
 - **The score of the match in place of the place.** It has no greatest value, so it needs a number to divide by, such as the score of the best match. Measured, it found a few more of the most read notes and no more of the others.
-- **Looking for every word of the note.** Measured, stems found a few more of the most read notes, and neither stems nor whole words found more of the others. It takes a second rule for what of a text is looked for, and more than nine times as long to answer.
+- **Looking for every word of the note.** Measured as in the Notes, every stem found 33% where the first 15 cues found 29%, and every whole word 31%. Most of that is the forty most read notes. Of the others whole words found 1.4 in 100 more and stems 0.4, and of those that the opened note does not name both found fewer, none of it by more than the comparison could tell. It takes more than twenty times as long to answer, and a second rule for what of a text is looked for.
+- **The first 30 cues.** They found about 1.5 in 100 more, with and without the most read notes, which is just more than the comparison can tell, and no more of the notes that the opened note does not name. A note then would be looked for otherwise than the same text given by a user.
 - **Links first, then words,** or a fixed number of places for each. Neither did better.
 
 ## Notes
@@ -72,6 +73,6 @@ rounded to the nearest number of nine decimal places, a half going up. Neighbors
 
 **Note.** Entities changed little on that record. Of 737 notes 84 named any.
 
-**Note.** That the session changes nothing is held by no case, since a case cannot say what a session has been reading when it asks.
+**Note.** That the session changes nothing is held by no case, since a case cannot say what a session has been reading when it asks. A case writes whole numbers alone, so that a number of neighbors which is not whole is refused is held by a test of its own.
 
 **Note.** Which notes are proposed for merging is worked out over these neighbors, and is not decided here.

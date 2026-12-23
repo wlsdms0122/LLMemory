@@ -16,7 +16,7 @@ L(n) is a function of the links between a and n alone. T and E read no links, th
 
 Time alone therefore raises nothing. While no window closes and nothing is proposed or changed, each learned strength does not grow ([LLMEMORY-1](../../LLMEMORY-1/SPEC.md#learned-links)), so no L(n) does, and no S(n).
 
-Dividing by the greatest c among a's links does neither. Let a have links that count c₁ > c₂ > 0. The second then counts c₂ / c₁. When the first is forgotten it counts 1, so it rises by time alone. And a note with one link has a neighbor that counts 1 for every c₁ > 0. ∎
+Dividing by the greatest c among a's links does neither. Let a have a learned link that counts c₁ and a sibling that counts d, with c₁ > d > 0. The sibling then counts d / c₁, and 1 once the learned link is forgotten, so it rises by time alone. And a note with one link has a neighbor that counts 1 for every c₁ > 0. ∎
 
 ## 4. Words alone do not pass a citation
 
@@ -26,7 +26,7 @@ It is not so of a sibling or of a learned link, which count less than 1. At the 
 
 ## 5. A note that matches worse changes no better one
 
-T(n) depends on j alone, which is how many notes other than a come before n. A note that comes after n in the match is not counted in j. A note that comes before it takes 1 / 30 from it, or what was left. If a place were divided by the number m of notes that match, for m under 30, then T(n) = 1 - j / m would grow with every note added after n. ∎
+T(n) depends on j alone, which is how many notes other than a come before n. A note that comes after n in the match is not counted in j. A note that comes before it takes 1 / 30 from it, or what was left. If a place were divided by the number m of notes that match, for m under 30, then T(n) = 1 - j / m would grow with every note added after n, for every n but the best. ∎
 
 This is of the order of the match. A new note also changes how rare each word is, and by that can change the order itself.
 
