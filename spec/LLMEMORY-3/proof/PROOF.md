@@ -38,4 +38,4 @@ This is of exact arithmetic. In double precision a score is off by a few times 2
 
 ## What is not proven
 
-That the tokenizer's tables and the text's categories take the same characters for letters is so for every script the tables know, and is not proven for characters newer than they are. That the first notes are the ones wanted is measured, and the spec's Notes say how. That endings are mostly of one or two syllables is a fact about Korean and not about these rules, and 1 says only what follows for those that are. How many other words share a beginning is a fact about the notes.
+That the tokenizer's tables and the text's categories take the same characters for letters was found by asking SQLite 3.47.1 about every letter and number of Unicode 15, but for the 21 of 1, and is not proven. That the first notes are the ones wanted is measured, and the spec's Notes say how. That endings are mostly of one or two syllables is a fact about Korean and not about these rules, and 1 says only what follows for those that are. How many other words share a beginning is a fact about the notes.

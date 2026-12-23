@@ -1,0 +1,53 @@
+{
+  "note": "A proposal goes whole to each of the notes named, and the split note keeps none of it.",
+  "events": [
+    {
+      "at": 0,
+      "propose": [
+        "a",
+        "c"
+      ]
+    },
+    {
+      "at": 0,
+      "split": "a",
+      "into": [
+        "x",
+        "y"
+      ],
+      "keep": true,
+      "give": {
+        "c": [
+          "x",
+          "y"
+        ]
+      }
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "pair": [
+        "x",
+        "c"
+      ],
+      "weight": 0.485
+    },
+    {
+      "at": 0,
+      "pair": [
+        "y",
+        "c"
+      ],
+      "weight": 0.485
+    },
+    {
+      "at": 0,
+      "pair": [
+        "a",
+        "c"
+      ],
+      "weight": 0.0
+    }
+  ]
+}

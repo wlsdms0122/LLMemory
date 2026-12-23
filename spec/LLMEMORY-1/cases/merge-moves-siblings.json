@@ -1,0 +1,28 @@
+{
+  "note": "A sibling link goes over in a merge.",
+  "events": [
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "s"
+      ],
+      "kind": "sibling"
+    },
+    {
+      "at": 1,
+      "merge": "a",
+      "into": "b"
+    }
+  ],
+  "expect": [
+    {
+      "at": 1,
+      "pair": [
+        "b",
+        "s"
+      ],
+      "weight": 1.0
+    }
+  ]
+}

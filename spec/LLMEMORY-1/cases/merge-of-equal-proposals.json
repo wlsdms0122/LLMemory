@@ -1,0 +1,40 @@
+{
+  "note": "Of two equal proposals merged the provenance of the surviving note's stands.",
+  "events": [
+    {
+      "at": 0,
+      "propose": [
+        "a",
+        "c"
+      ],
+      "provenance": "p"
+    },
+    {
+      "at": 0,
+      "propose": [
+        "b",
+        "c"
+      ],
+      "provenance": "q"
+    },
+    {
+      "at": 1,
+      "merge": "a",
+      "into": "b"
+    },
+    {
+      "at": 1,
+      "withdraw": "p"
+    }
+  ],
+  "expect": [
+    {
+      "at": 1,
+      "pair": [
+        "b",
+        "c"
+      ],
+      "weight": 0.4849996083306427
+    }
+  ]
+}

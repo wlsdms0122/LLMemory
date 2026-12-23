@@ -18,7 +18,7 @@ Suppose a word is met only by the very same word. Korean writes a particle or an
 
 A query is given as a text, or as an expression of the index's own language when its caller says so. This spec is about texts.
 
-A word of a text is a letter or a number and then the longest run, of at least one character, of letters, marks and numbers after it. Those are the general categories L, M and N of Unicode. It is taken in lower case. Then the words in this table are left out:
+A word of a text is a letter or a number and then the longest run, of at least one character, of letters, marks and numbers after it. Those are the general categories L, M and N of Unicode 15, and a character that a later Unicode adds may be taken either way. A character is a code point, and a text is taken as it is written, without composing or decomposing it. A word is taken in lower case. Then the words in this table are left out:
 
 | | |
 |---|---|
@@ -51,14 +51,14 @@ These are given, beside [what a note has](../LLMEMORY-1/SPEC.md#what-a-note-has)
 | Of a note | What it is |
 |---|---|
 | title, summary | what its front matter says of it, one line each |
-| retrieval terms | words and questions it is to be found by that are not in its text, each accepted for it before |
+| retrieval terms | what it is to be found by beside its own words, each accepted for it before: an `alias`, another name for what it is about, or a `cue`, a question it answers |
 | headings | the lines of its text that are one to six `#`, white space and then a title, outside fenced code |
 
-Each note is searched as several entries: one that holds its title, its summary, its whole text and its retrieval terms, and one for each heading that holds the text from that line to the next heading, of whatever level. An entry's words are what the `unicode61` tokenizer of SQLite's FTS5 makes of it with `remove_diacritics 2`. A stem is made into words the same way. A stem of one word occurs in an entry at every word that starts with it. A stem of several occurs where the entry has those words one after another in its title, its summary, its text or its terms, the last of them starting with the stem's last. A stem of none occurs nowhere. The terms are one after another in the entry, by their kind and then by code point.
+Each note is searched as several entries: one that holds its title, its summary, its whole text and its retrieval terms, and one for each heading that holds the text from that line to the next heading, of whatever level. An entry's words are what the `unicode61` tokenizer of SQLite's FTS5 makes of it with `remove_diacritics 2`. A stem is made into words the same way. A stem of one word occurs in an entry at every word that starts with it. A stem of several occurs where the entry has those words one after another in its title, its summary, its text or its terms, the last of them starting with the stem's last. A stem of none occurs nowhere. The terms are one after another in the entry, the aliases and then the cues, each kind by code point.
 
 **Note.** The tokenizer's words are the longest runs of letters and numbers, in one case and without diacritics, by the tables of Unicode 6.1. It takes a character those tables do not know, such as a recent emoji, for a letter. It parts a word at some marks, which is the only way a stem is made into several.
 
-A note matches a text when it is not stale and a stem occurs in one of its entries.
+A note matches a text when it is not stale and a stem occurs in one of its entries. A caller may ask that stale notes match too, or that only notes with some tags, or without some, do. That changes which notes match and no score.
 
 ### The order of the match
 
@@ -71,9 +71,9 @@ idf(p)   = ln((N - n + 0.5) / (n + 0.5)), or 0.000001 where that is not greater 
 
 where f is how often p occurs in e, |e| is how many words e has, avg is the mean of |e| over every entry, N is how many entries there are, and n is in how many of them p occurs. Entries of stale notes are counted in N, n and avg.
 
-A note scores what its best entry scores, rounded to nine decimal places. The notes that match are ordered by the greater score, and between equals by the id that comes first by code point. An answer of at most k notes is the first k.
+A note scores what its best entry scores, rounded to the nearest number of nine decimal places, a half going up. The notes that match are ordered by the greater score, and between equals by the id that comes first by code point. An answer of at most k notes is the first k, where k is a whole number not less than 0. Asking for fewer is refused.
 
-A query may be put in another order by what its session has been reading, which is not decided here.
+An answer may be made from another order, which what the session has been reading gives. That order is not decided here.
 
 **Note.** A stem is met by at least as many entries as the word it was cut from, so its idf is not greater while there are under a million entries ([proof](proof/PROOF.md#4-a-stems-idf-is-not-greater-than-its-cues)). A stem that many words start with says little and is counted for little.
 
@@ -99,6 +99,6 @@ A query may be put in another order by what its session has been reading, which 
 
 **Note.** An ending of three syllables or more leaves part of itself on the stem: `저장소에서는` is cut to `저장소에` and does not meet `저장소를`. And words that are not forms of one another can share a beginning: `데이터` looks for `데이`, which `데이트` starts with. The measure counts what both cost.
 
-**Note.** In double precision the same terms added in another order can give sums that differ in the last bits, and which do depends on the machine. Rounding makes them equal, but for a pair whose score lies within those bits of where the rounding turns, about one equal pair in a hundred thousand. An implementation that works the score out exactly has none.
+**Note.** In double precision the same terms added in another order can give sums that differ in the last bits, and which do depends on the machine. Rounding makes them equal, but for a pair whose score lies within those bits of where the rounding turns, about one equal pair in a hundred thousand. An implementation that works the score out exactly has none. The cost is to texts whose every stem is in half the entries or more. They are scored by the least idf, which leaves about three digits before the ninth place, so near scores among them come out equal and the id decides.
 
 **Note.** Which entry of a note is shown as the one that matched is not decided here.

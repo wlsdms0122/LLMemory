@@ -1,0 +1,34 @@
+{
+  "note": "Seven `#`, and a `#` with no white space after it, start no section.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nedge edge blue\n####### edge blue\n"
+    },
+    {
+      "id": "b",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nblue one\n#red\nwalk walk\n"
+    },
+    {
+      "id": "d",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nblue one red red red\n"
+    }
+  ],
+  "events": [],
+  "expect": [
+    {
+      "at": 0,
+      "text": "walk edge",
+      "matches": [
+        "a",
+        "b"
+      ]
+    }
+  ]
+}

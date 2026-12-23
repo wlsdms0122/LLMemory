@@ -78,11 +78,11 @@ S(t) = S₀ · 2^(-(t - t₀) / h)      while that is at least s(ε)
 S(t) = 0                           from the moment it is less
 ```
 
-Its weight is `w(t) = 1 - e^(-S(t))`. A link whose strength is 0 is no link, and nothing shows it. What is stored of it may be removed once its strength was already 0 at G before now, and removing it then changes no answer.
+Its weight is `w(t) = 1 - e^(-S(t))`. A link whose strength is 0 is no link, and nothing shows it. What is stored of it may be removed once every window closed by now has given its evidence and the strength was already 0 at G before now. Removing it then changes no answer.
 
 **Note.** The weight is at least 0 and always less than 1, so nothing learned weighs as much as something asserted, except by rounding: at the default gain, once a pair has been the whole of thirteen windows within a few hours. More strength always weighs more.
 
-When a parameter is changed, every strength is worked out at the time of the change by what the parameters were, and from then on by what they are.
+A strength is set by a gain, by a proposal, and by a merge or a split that gives the pair something. A change of any parameter sets them all: each is worked out at the time of the change by what the parameters were, which is 0 for one that is forgotten, and from then on by what they are.
 
 **Note.** The strength at a time is the same whether it was worked out once or many times on the way, and, the forget floor aside, what is left of one piece of evidence does not depend on what other evidence there is. An exponential is the only continuous decay that does both ([proof](proof/PROOF.md#2-only-an-exponential-will-do)).
 
@@ -148,6 +148,17 @@ A pair is followed when its weight is at least θ.
 
 ### Notes that change
 
+An operation is refused when a note it names is not there, when an id it gives is not of the form of an id, and by this table:
+
+| Operation | Refused when |
+|---|---|
+| rename or move a to x | x is another note |
+| merge a into b | a is b |
+| split a into n notes | n is less than 2, one of them is a note other than a, two have one id, an `assoc` link is given to a note that the split does not make, or an `assoc` link is left to nobody as told below |
+| delete a | an asserted link leads to a, or a `sibling` link joins it to another, and the caller does not insist |
+
+What it does is
+
 | Operation | The notes | `cooccur` | `assoc` | `reference` | `sibling` | other asserted links |
 |---|---|---|---|---|---|---|
 | rename or move a to x | a is x from then on, and every text that cites a is rewritten to cite x | go with it | go with it | stand | go with it | go with it |
@@ -157,7 +168,7 @@ A pair is followed when its weight is at least θ.
 
 A link that would join a note to itself is dropped.
 
-In a split the caller may say of an `assoc` link which of the notes made it goes to. It goes to each of them whole, or to none if none is named. One of which nothing is said is divided like a `cooccur` link when a keeps some of its text. When a does not, the split is refused, and the refusal names the links.
+In a split the caller may say of an `assoc` link which of the notes made it goes to. It goes to each of them whole, or to none if none is named. One of which nothing is said is divided like a `cooccur` link when a keeps some of its text. Each keeps the provenance it had. When a does not, the split is refused, and the refusal names the links.
 
 A new note has the links its text asserts and no learned link.
 
@@ -179,5 +190,7 @@ This is the first spec, so there is nothing yet for it to meet.
 **Note.** That these rules choose well is measured and not proven. They were compared on one agent's record of use, ten weeks of it, by predicting the next note read in a window from the links learned before the window, among ten candidates. Links learned from being shown together did no better than asserted links alone. The rules here did better, also on the reads left after the forty most read notes were taken out, where they found about a quarter more. On those reads the gain went away when strengths did not decay. Half-lives from three days to fourteen, and gains from 2 to 4, did about as well as each other, so the defaults are a choice within a range and not an optimum. The record came from a brain whose answers were made by other rules, which favours those rules.
 
 **Note.** Forgetting has a cost that repeats. A pair that is only ever read among sixty notes or more, in one window at a time, gains less than the forget floor each time and is never linked, though without that floor reading it among sixty twice a day would come to weigh 0.65 ([proof](proof/PROOF.md#8-what-the-forget-floor-costs)).
+
+**Note.** Four things here have no case, since a case has no event for them: reading a note in part or by its contents opens it as reading it whole does, a reading of the notes from their files takes up what closed before it, a new note has no learned link, and an answer counts what closed before it though nothing took it up. An implementation holds these by tests of its own. So it does that an unrecorded retrieval leaves nothing, of which the case not-recorded holds only what follows for the weights.
 
 **Note.** A new note has no learned link until it has been read beside another. Until then only its words, its tags and its citations lead to it.

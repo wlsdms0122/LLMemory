@@ -63,7 +63,7 @@ The `LLMEMORY` series is measured. A spec's cases are JSON files in `cases/` bes
 |---|---|
 | `note` | which rule it measures, and how |
 | `parameters` | the parameters it changes from their defaults before anything happens |
-| `notes` | the notes there are, each with `id`, `title`, `summary`, `text`, and `terms` when it has any. Without this field there is a note for each id the case names, and none cites another |
+| `notes` | the notes there are, each with `id`, `title`, `summary`, `text`, and `terms`, its cues, when it has any. Without this field there is a note for each id the case names, and none cites another |
 | `events` | what is done, in order |
 | `expect` | what is asked, and the answer |
 
@@ -74,11 +74,12 @@ An event and an expectation have `at`, the seconds from the start of the case. A
 | `read`, `show` | the notes are opened by id, or shown in the answer to a search, under the label `session` when it is given. With `recorded` false the caller asks for it not to be recorded |
 | `propose` | a proposal for the pair, with `confidence` and `provenance` when given |
 | `withdraw` | the proposals of this provenance are withdrawn |
-| `assert` | a link of `kind` is made from the first note to the second. A `reference` is made by the first note's text |
+| `assert` | a link of `kind` is made from the first note to the second. A `reference` is made by the first note's text, and a `sibling` is put there as a split would have left it |
 | `rename` | the note is renamed to `into` |
 | `merge` | the note is merged into `into`, whose text then cites nothing |
 | `split` | the note is split into the notes of `into`, and keeps some of its text when `keep` is true. `give` says to which of them its `assoc` link with another note goes |
-| `delete`, `stale`, `eager`, `lazy` | the note is deleted, marked stale, or given the priority |
+| `delete` | the note is deleted, and the caller insists when `insist` is true |
+| `stale`, `eager`, `lazy` | the note is marked stale, or given the priority |
 | `parameters` | the parameters are set |
 | `upkeep` | upkeep runs |
 

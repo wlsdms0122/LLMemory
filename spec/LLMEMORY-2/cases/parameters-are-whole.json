@@ -1,0 +1,29 @@
+{
+  "note": "A distance or a number of notes that is not a whole number is refused.",
+  "events": [
+    {
+      "at": 0,
+      "parameters": {
+        "related.expand_hops": 1.5
+      },
+      "refused": true
+    },
+    {
+      "at": 0,
+      "parameters": {
+        "related.similar_limit": 2.5
+      },
+      "refused": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "from": [
+        "a"
+      ],
+      "hops": 1,
+      "answer": []
+    }
+  ]
+}

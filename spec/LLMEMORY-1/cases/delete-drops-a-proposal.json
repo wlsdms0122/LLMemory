@@ -1,0 +1,26 @@
+{
+  "note": "A proposal goes when either of its notes is deleted.",
+  "events": [
+    {
+      "at": 0,
+      "propose": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 1,
+      "delete": "a"
+    }
+  ],
+  "expect": [
+    {
+      "at": 1,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0.0
+    }
+  ]
+}

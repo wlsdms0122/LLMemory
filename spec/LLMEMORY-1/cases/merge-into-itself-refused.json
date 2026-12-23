@@ -1,0 +1,21 @@
+{
+  "note": "A note is not merged into itself.",
+  "events": [
+    {
+      "at": 0,
+      "merge": "a",
+      "into": "a",
+      "refused": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "note": "An id in backticks cites its note when it has three characters or more before its first `.` and starts with a letter.",
+  "notes": [
+    {
+      "id": "m",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\n`abc` `abc.d` `ab` `ab.cde` `1abc`\n"
+    },
+    {
+      "id": "abc",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nx\n"
+    },
+    {
+      "id": "abc.d",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nx\n"
+    },
+    {
+      "id": "ab",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nx\n"
+    },
+    {
+      "id": "ab.cde",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nx\n"
+    },
+    {
+      "id": "1abc",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nx\n"
+    }
+  ],
+  "events": [],
+  "expect": [
+    {
+      "at": 0,
+      "pair": [
+        "m",
+        "abc"
+      ],
+      "weight": 1.0
+    },
+    {
+      "at": 0,
+      "pair": [
+        "m",
+        "abc.d"
+      ],
+      "weight": 1.0
+    },
+    {
+      "at": 0,
+      "pair": [
+        "m",
+        "ab"
+      ],
+      "weight": 0.0
+    },
+    {
+      "at": 0,
+      "pair": [
+        "m",
+        "ab.cde"
+      ],
+      "weight": 0.0
+    },
+    {
+      "at": 0,
+      "pair": [
+        "m",
+        "1abc"
+      ],
+      "weight": 0.0
+    }
+  ]
+}

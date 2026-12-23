@@ -1,0 +1,41 @@
+{
+  "note": "A proposal the caller gives to none of the notes made goes to none.",
+  "events": [
+    {
+      "at": 0,
+      "propose": [
+        "a",
+        "c"
+      ]
+    },
+    {
+      "at": 0,
+      "split": "a",
+      "into": [
+        "x",
+        "y"
+      ],
+      "give": {
+        "c": []
+      }
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "pair": [
+        "x",
+        "c"
+      ],
+      "weight": 0.0
+    },
+    {
+      "at": 0,
+      "pair": [
+        "y",
+        "c"
+      ],
+      "weight": 0.0
+    }
+  ]
+}

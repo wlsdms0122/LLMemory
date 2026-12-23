@@ -1,0 +1,28 @@
+{
+  "note": "A text that cited the note merged away cites no note.",
+  "events": [
+    {
+      "at": 0,
+      "assert": [
+        "c",
+        "a"
+      ],
+      "kind": "reference"
+    },
+    {
+      "at": 1,
+      "merge": "a",
+      "into": "b"
+    }
+  ],
+  "expect": [
+    {
+      "at": 1,
+      "pair": [
+        "c",
+        "b"
+      ],
+      "weight": 0.0
+    }
+  ]
+}

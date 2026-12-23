@@ -32,12 +32,12 @@ A walk follows links from a list of notes, the starting notes, each named once.
 
 | Query | Starting notes | Distance |
 |---|---|---|
-| what a text is related to | the first M notes the text [matches](../LLMEMORY-3/SPEC.md#the-order-of-the-match), in the order of the answer that gives them | H |
+| what a text is related to | the M notes the text [matches](../LLMEMORY-3/SPEC.md#the-order-of-the-match) that it is answered with, in the order they are given | H |
 | a search asked for linked notes beside its matches | the notes the search answers with, in its order | 1 |
 
-What a text is related to is answered with the starting notes and, beside them, the first 10 notes of the walk. A search is asked for a number of its own.
+The notes given are the first of the match, unless the session's reading has put others before them. What a text is related to is answered with the starting notes and, beside them, the first 10 notes of the walk. A search is asked for a number of its own, which is a whole number not less than 0, and is refused otherwise.
 
-A walk may be held to one kind of link. It is then worked out as if the links of that kind were the only ones.
+What a text is related to may be asked with the walk held to one kind of link. It is then worked out as if the links of that kind were the only ones.
 
 ### What a pair counts for
 
@@ -102,5 +102,7 @@ An answer of at most n notes is the first n in this order. Each is given with it
 **Note.** On that record 634 of the 637 queries found ten notes at distance 1, so a greater H would have changed at most three answers. It matters where links are few, and in a walk held to one kind.
 
 **Note.** With H at 0 a query for what a text is related to finds no linked note. What the parameters are, and what may change them, is not decided here.
+
+**Note.** What a note's neighbors are is answered by the words and entities the notes share as well as by links, and is not decided here.
 
 **Note.** How many notes to start from is a choice and was not compared. A search that asks for more matches starts from more notes, so its linked notes may change with that number.

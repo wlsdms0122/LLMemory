@@ -11,8 +11,8 @@
     {
       "at": 1000,
       "assert": [
-        "c",
-        "a"
+        "a",
+        "c"
       ],
       "kind": "supersedes"
     },

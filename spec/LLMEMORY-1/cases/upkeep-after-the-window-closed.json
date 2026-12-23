@@ -1,0 +1,33 @@
+{
+  "note": "A window that has closed gives its evidence before upkeep removes what is forgotten. The link was there at the date of the gain and has weighed nothing for a whole gap when upkeep runs. Removed first, the pair weighs 0.95006.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 3550205,
+      "read": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 3551200,
+      "upkeep": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 3551200,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0.9525375195131625
+    }
+  ]
+}
