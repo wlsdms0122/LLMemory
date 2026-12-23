@@ -26,6 +26,12 @@ struct ConformanceCase: Decodable, Sendable, CustomTestStringConvertible {
         let split: String?
         let into: Into?
         let keep: Bool?
+        let give: [String: [String]]?
+        let delete: String?
+        let eager: String?
+        let lazy: String?
+        let recorded: Bool?
+        let refused: Bool?
         let upkeep: Bool?
         let stale: String?
         let rename: String?
@@ -88,6 +94,9 @@ struct ConformanceCase: Decodable, Sendable, CustomTestStringConvertible {
         let kind: String?
         let answer: [Found]?
         let text: String?
+        let related: String?
+        let linked: String?
+        let count: Int?
         let matches: [String]?
         
         // MARK: - Initializer
@@ -107,11 +116,15 @@ struct ConformanceCase: Decodable, Sendable, CustomTestStringConvertible {
     /// Every note the case names.
     var noteIds: Set<String> {
         let named = events.flatMap { event in
-            [event.read, event.show, event.propose, event.assert, event.merge.map { id in [id] }, event.split.map { id in [id] }, event.rename.map { id in [id] }]
+            [event.read, event.show, event.propose, event.assert, event.merge.map { id in [id] }, event.split.map { id in [id] }, event.rename.map { id in [id] },
+             event.delete.map { id in [id] }, event.stale.map { id in [id] }, event.eager.map { id in [id] }, event.lazy.map { id in [id] }, event.give.map { give in Array(give.keys) }]
                 .compactMap { ids in ids }
                 .flatMap { ids in ids }
         }
         let made = Set(events.filter { event in event.split != nil || event.rename != nil }.flatMap { event in event.into?.ids ?? [] })
+        
+        // A case that writes its notes whole has no others.
+        guard notes == nil else { return [] }
         
         return Set(named + expect.flatMap { expectation in (expectation.pair ?? []) + (expectation.from ?? []) }).subtracting(made)
     }

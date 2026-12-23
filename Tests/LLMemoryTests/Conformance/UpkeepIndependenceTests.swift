@@ -93,6 +93,9 @@ struct UpkeepIndependenceTests {
             case 5:
                 event["show"] = picked
                 
+            case 6:
+                event["parameters"] = ["activation.window_gap_sec": [60, 500, 900, 2_000, 7_200].randomElement(using: &random)!]
+                
             default:
                 event["read"] = picked
                 event["session"] = ["x", "y"].randomElement(using: &random)!

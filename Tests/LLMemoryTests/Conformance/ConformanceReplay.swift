@@ -29,11 +29,7 @@ struct ConformanceReplay {
             #expect(home.apply(["op": "set_gene", "gene": gene, "value": value]).status == "ok")
         }
         for id in sut.noteIds.sorted() {
-            home.createNote(
-                id: id,
-                content: "## A\nfirst part of \(id)\n## B\nsecond part of \(id)\n## C\nrest of \(id)\n",
-                fields: id == "eager" ? ["priority": "eager"] : [:]
-            )
+            home.createNote(id: id, content: "## A\nfirst part of \(id)\n## B\nsecond part of \(id)\n## C\nrest of \(id)\n")
         }
         for note in sut.notes ?? [] {
             #expect(home.createNote(id: note.id, title: note.title, summary: note.summary, content: note.text).status == "ok")
@@ -66,35 +62,25 @@ struct ConformanceReplay {
     private func perform(_ event: ConformanceCase.Event, _ database: Database) throws {
         let db = StoreTransaction(database)
         let now = Self.start + event.at
-        let writer = LinkWriter(plasticity: home.plasticity)
         
         if let id = event.stale {
             try database.execute(sql: "UPDATE notes SET stale = 1 WHERE id = ?", arguments: [id])
         }
-        if let ids = event.read { try record(.get, ids, event, db, at: now) }
-        if let ids = event.show { try record(.search, ids, event, db, at: now) }
+        if let ids = event.read, event.recorded != false { try record(.get, ids, event, db, at: now) }
+        if let ids = event.show, event.recorded != false { try record(.search, ids, event, db, at: now) }
         if event.upkeep == true { try takeUp(db, at: now) }
         if let pair = event.propose {
-            _ = try writer.propose(
-                db,
-                src: pair[0],
-                dst: pair[1],
-                confidence: event.confidence ?? 1,
-                provenance: event.provenance,
-                at: now
-            )
+            var operation: [String: Any] = ["op": "propose_link", "src": pair[0], "dst": pair[1], "kind": "assoc"]
+            operation["confidence"] = event.confidence
+            operation["provenance"] = event.provenance
+            
+            try apply(operation, event, db, at: now)
         }
         if let provenance = event.withdraw {
-            _ = try PurgeEnrichmentProvenanceOperation(provenance: provenance, now: now).execute(db)
+            try apply(["op": "purge_enrichment", "provenance": provenance], event, db, at: now)
         }
         if let pair = event.assert {
-            try InsertLineageLinkOperation(
-                src: pair[0],
-                dst: pair[1],
-                kind: try #require(LinkKind(rawValue: event.kind ?? "")),
-                now: now
-            )
-                .execute(db)
+            try assert(pair, try #require(LinkKind(rawValue: event.kind ?? "")), event, db, at: now)
         }
         if let id = event.merge {
             try apply(
@@ -106,6 +92,7 @@ struct ConformanceReplay {
                     "summary": "merged",
                     "tags": ["tech"]
                 ],
+                event,
                 db,
                 at: now
             )
@@ -120,26 +107,71 @@ struct ConformanceReplay {
                     "into": zip(event.into?.ids ?? [], sections).map { child, sections in
                         ["id": child, "title": child, "summary": child, "tags": ["tech"], "sections": sections]
                     },
-                    "remainder": ["keep": event.keep ?? false]
+                    "remainder": ["keep": event.keep ?? false],
+                    "routing": (event.give ?? [:]).map { other, targets in
+                        ["type": "link", "kind": "assoc", "neighbor": other, "to": targets] as [String: Any]
+                    }
                 ],
+                event,
                 db,
                 at: now
             )
         }
         if let id = event.rename {
-            try apply(["op": "migrate_note", "id": id, "new_id": event.into?.ids.first ?? ""], db, at: now)
+            try apply(["op": "migrate_note", "id": id, "new_id": event.into?.ids.first ?? ""], event, db, at: now)
+        }
+        if let id = event.delete {
+            try apply(["op": "delete_note", "id": id, "reason": "case", "force": true], event, db, at: now)
+        }
+        for (id, priority) in [(event.eager, "eager"), (event.lazy, "lazy")] {
+            guard let id else { continue }
+            
+            try apply(["op": "set_frontmatter", "id": id, "fields": ["priority": priority]], event, db, at: now)
         }
         for (gene, value) in event.parameters ?? [:] {
-            try apply(["op": "set_gene", "gene": gene, "value": value], db, at: now)
+            try apply(["op": "set_gene", "gene": gene, "value": value], event, db, at: now)
         }
     }
     
     /// Changes a note the way every caller does.
-    private func apply(_ operation: [String: Any], _ db: StoreTransaction, at now: Int) throws {
+    private func apply(
+        _ operation: [String: Any],
+        _ event: ConformanceCase.Event,
+        _ db: StoreTransaction,
+        at now: Int
+    ) throws {
         let result = home.operationsEngine.apply(db, ["ops": [operation], "rationale": "case"], at: now)
         
-        #expect(result.status == "ok", "\(operation["op"] ?? ""): \(result.error ?? "")")
+        #expect((result.status == "ok") != (event.refused == true), "\(operation["op"] ?? ""): \(result.error ?? "ok")")
         try home.brain.loadCommitted(db)
+    }
+    
+    /// Asserts a link by what makes one of its kind. Siblings come of a split, so they are written as one leaves them.
+    private func assert(
+        _ pair: [String],
+        _ kind: LinkKind,
+        _ event: ConformanceCase.Event,
+        _ db: StoreTransaction,
+        at now: Int
+    ) throws {
+        if kind == .sibling {
+            return try InsertLineageLinkOperation(src: pair[0], dst: pair[1], kind: kind, now: now).execute(db)
+        }
+        guard kind == .reference else {
+            return try apply(
+                ["op": "link_lineage", "src": pair[0], "dst": pair[1], "kind": kind.rawValue],
+                event,
+                db,
+                at: now
+            )
+        }
+        
+        try apply(
+            ["op": "patch_section", "id": pair[0], "section": "## A", "action": "append", "content": "[[\(pair[1])]]"],
+            event,
+            db,
+            at: now
+        )
     }
     
     private func record(
