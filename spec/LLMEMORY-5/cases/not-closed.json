@@ -1,0 +1,32 @@
+{
+  "note": "A first line that opens front matter which nothing closes is a fault, and all of the file is text.",
+  "notes": [],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: T\nwords\n"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [
+        [
+          "cortex/a.md",
+          1
+        ]
+      ],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "open": "a",
+      "says": {
+        "title": null,
+        "text": "---\ntitle: T\nwords\n"
+      }
+    }
+  ]
+}

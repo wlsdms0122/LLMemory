@@ -1,0 +1,55 @@
+{
+  "note": "A file as an operation writes it says each of its fields.",
+  "notes": [],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: T: the first\npriority: eager\ntags: [x, y]\nsummary: S\nentities: [e f]\npromoted_from: [p.q]\ngoverns: [commit]\nsource: [\"/a/b.swift\", \"note, of 2026\"]\ntemplate: t.u\nseed: true\nlocked: true\nstale: true\ninvalidated_at: 5\ninvalidated_reason: r\ntrashed_at: 9223372036854775807\ntrashed_reason: q\naffect: high\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "open": "a",
+      "says": {
+        "title": "T: the first",
+        "priority": "eager",
+        "tags": [
+          "x",
+          "y"
+        ],
+        "summary": "S",
+        "entities": [
+          "e f"
+        ],
+        "promoted_from": [
+          "p.q"
+        ],
+        "governs": [
+          "commit"
+        ],
+        "source": [
+          "/a/b.swift",
+          "note, of 2026"
+        ],
+        "template": "t.u",
+        "seed": true,
+        "locked": true,
+        "stale": true,
+        "invalidated_at": 5,
+        "invalidated_reason": "r",
+        "trashed_at": 9223372036854775807,
+        "trashed_reason": "q",
+        "affect": "high",
+        "text": "words\n"
+      }
+    }
+  ]
+}

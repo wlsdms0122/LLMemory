@@ -1,0 +1,28 @@
+{
+  "note": "A note whose stale is false is not stale.",
+  "notes": [],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/a.md",
+      "content": "---\nstale: false\nseed: false\nlocked: false\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "open": "a",
+      "says": {
+        "stale": null,
+        "seed": null,
+        "locked": null
+      }
+    }
+  ]
+}

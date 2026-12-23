@@ -1,0 +1,32 @@
+{
+  "note": "A time is a whole number in digits, from 1.",
+  "notes": [],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/a.md",
+      "content": "---\ninvalidated_at: 007\ntrashed_at: 0\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [
+        [
+          "cortex/a.md",
+          3
+        ]
+      ],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "open": "a",
+      "says": {
+        "invalidated_at": 7,
+        "trashed_at": null
+      }
+    }
+  ]
+}

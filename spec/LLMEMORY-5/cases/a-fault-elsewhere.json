@@ -1,0 +1,51 @@
+{
+  "note": "A fault in one note stops no operation on another.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n"
+    },
+    {
+      "id": "b",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/b.md",
+      "content": "---\nx\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [
+        [
+          "cortex/b.md",
+          2
+        ]
+      ],
+      "strays": []
+    },
+    {
+      "at": 0,
+      "set": "a",
+      "fields": {
+        "title": "other"
+      }
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "note": "a",
+      "says": {
+        "title": "other"
+      }
+    }
+  ]
+}

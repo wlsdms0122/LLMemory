@@ -1,0 +1,48 @@
+{
+  "note": "What is not in brackets is no list.",
+  "notes": [],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: T\ntags: a, b\nentities: a\npromoted_from: [a\ngoverns: a]\nsummary: S\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [
+        [
+          "cortex/a.md",
+          3
+        ],
+        [
+          "cortex/a.md",
+          4
+        ],
+        [
+          "cortex/a.md",
+          5
+        ],
+        [
+          "cortex/a.md",
+          6
+        ]
+      ],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "open": "a",
+      "says": {
+        "title": "T",
+        "tags": null,
+        "entities": null,
+        "promoted_from": null,
+        "governs": null,
+        "summary": "S"
+      }
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "note": "One bracket is not two.",
+  "notes": [],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/a.md",
+      "content": "---\ntags: [\nentities: ]\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [
+        [
+          "cortex/a.md",
+          2
+        ],
+        [
+          "cortex/a.md",
+          3
+        ]
+      ],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "open": "a",
+      "says": {
+        "tags": null,
+        "entities": null
+      }
+    }
+  ]
+}

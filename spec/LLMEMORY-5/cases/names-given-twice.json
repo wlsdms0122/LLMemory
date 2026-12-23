@@ -1,0 +1,30 @@
+{
+  "note": "A name given twice counts once, where it was first.",
+  "notes": [],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/a.md",
+      "content": "---\ntags: [b, a, b, A]\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "open": "a",
+      "says": {
+        "tags": [
+          "b",
+          "a",
+          "A"
+        ]
+      }
+    }
+  ]
+}

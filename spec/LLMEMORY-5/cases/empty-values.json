@@ -1,0 +1,33 @@
+{
+  "note": "A field with an empty value says nothing, and is no fault.",
+  "notes": [],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/a.md",
+      "content": "---\ntitle:\nsummary: \ntags:\t\npriority:\nstale:\ngoverns: \ninvalidated_at:\nsource:\ntemplate:\nid:\nown:\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "open": "a",
+      "says": {
+        "title": null,
+        "tags": null,
+        "priority": null,
+        "stale": null,
+        "governs": null,
+        "source": null,
+        "own": null,
+        "text": "words\n"
+      }
+    }
+  ]
+}

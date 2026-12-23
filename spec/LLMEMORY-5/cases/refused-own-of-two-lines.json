@@ -1,0 +1,44 @@
+{
+  "note": "An operation that gives what no file could say is refused, and nothing changes.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n",
+      "tags": [
+        "o"
+      ]
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "set": "a",
+      "fields": {
+        "own": "x\ny"
+      },
+      "refused": true
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "note": "a",
+      "says": {
+        "title": "T",
+        "summary": "S",
+        "locked": null,
+        "tags": [
+          "o"
+        ]
+      }
+    }
+  ]
+}

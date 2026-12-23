@@ -1,0 +1,29 @@
+{
+  "note": "A file without front matter is a note that says its text, and has no fault.",
+  "notes": [],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/a.md",
+      "content": "plain words\n---\nmore\n"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "open": "a",
+      "says": {
+        "title": null,
+        "summary": null,
+        "tags": null,
+        "text": "plain words\n---\nmore\n"
+      }
+    }
+  ]
+}

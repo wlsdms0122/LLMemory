@@ -36,7 +36,7 @@ item  = *space [ action ] *space
 space = a tab, or a character of the Unicode category Zs
 ```
 
-A line of the front matter that begins with `governs:` is the field, and the last such line is the one that counts. An operation gives the field as a list of texts, each an action. A name given twice counts once. A note without the field, or whose list is empty, names none.
+It is read as [any field of a file](../LLMEMORY-5/SPEC.md#what-a-file-holds) is. An operation gives the field as a list of texts, each an action. A name given twice counts once. A note without the field, or whose list is empty, names none.
 
 A note governs an action when it names the action and is not [stale](../LLMEMORY-1/SPEC.md#what-a-note-has).
 
@@ -47,10 +47,8 @@ What is of another form is refused, a bare name in place of a list among it:
 | Given by | Refused |
 |---|---|
 | an operation | the operation, as any other that is not of its form |
-| the note's file, when the notes are read from their files | the reading of that note, by the note's id |
+| the note's file | the line, as [a fault](../LLMEMORY-5/SPEC.md#what-is-not-of-its-form). The note then names none |
 | one who [asks by name](#asking-by-name) | the question |
-
-What notes there are and what each says is given to the rules here, as it is to those of [LLMEMORY-1](../LLMEMORY-1/SPEC.md#what-a-note-has). What stands of a note after its file was refused is part of that, and is one question whatever the file was refused for.
 
 ### Actions a request takes
 
@@ -131,7 +129,7 @@ A merge does this whether or not a is stale, and leaves b as stale as it was. A 
 
 **Note.** Some things here have no case, since a case has no form for them. An implementation holds these by tests of its own:
 
-- the field as a file writes it, and that a file or an operation with another form is refused
+- that an operation with another form is refused
 - what an operation that makes a note gives it to name
 - that a dry run and a description give the same notes in the same way, and that a description of an operation there is not gives none
 - that a request whose operations cannot be told apart, or that has none, takes no action

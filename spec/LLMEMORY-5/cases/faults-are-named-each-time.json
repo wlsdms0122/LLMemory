@@ -1,0 +1,59 @@
+{
+  "note": "A fault is named at each reading, whether or not the file changed.",
+  "notes": [],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: T\nx\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [
+        [
+          "cortex/a.md",
+          3
+        ]
+      ],
+      "strays": []
+    },
+    {
+      "at": 1,
+      "reading": true,
+      "faults": [
+        [
+          "cortex/a.md",
+          3
+        ]
+      ],
+      "strays": []
+    },
+    {
+      "at": 0,
+      "write": "cortex/b.md",
+      "content": "---\ntitle: T\n---\n\nwords\n"
+    },
+    {
+      "at": 2,
+      "reading": true,
+      "faults": [
+        [
+          "cortex/a.md",
+          3
+        ]
+      ],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 2,
+      "notes": [
+        "a",
+        "b"
+      ],
+      "known": true
+    }
+  ]
+}

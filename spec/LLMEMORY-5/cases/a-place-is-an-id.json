@@ -1,0 +1,45 @@
+{
+  "note": "A file's path is its note's id, and names no other.",
+  "notes": [],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/a/b/c.md",
+      "content": "---\ntitle: T\nsummary: S\ntags: [x, y]\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: T\nsummary: S\ntags: [x, y]\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "write": "cortex/a/b.md",
+      "content": "---\ntitle: T\nsummary: S\ntags: [x, y]\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "notes": [
+        "a",
+        "a.b",
+        "a.b.c"
+      ],
+      "known": true
+    },
+    {
+      "at": 0,
+      "open": "a.b.c",
+      "says": {
+        "title": "T"
+      }
+    }
+  ]
+}

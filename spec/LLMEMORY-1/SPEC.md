@@ -20,13 +20,13 @@ The second is what time does. Suppose a link is weakened by a fixed factor each 
 
 ### What a note has
 
-These are given to every rule here. What makes them so is a user's, or another spec's.
+These are given to every rule here. What makes them so is a user's, or another spec's. How a file says them is told in [LLMEMORY-5](../LLMEMORY-5/SPEC.md).
 
 | Of a note | What it is |
 |---|---|
 | id | its name, which no other note has: one or more parts joined by `.`, each a letter `a` to `z` or a digit and then any number of those and `-` |
-| text | what its file says after its front matter, in Markdown |
-| priority | `eager`, for a note read whatever the work is, or `lazy`. It is `lazy` when its front matter gives none |
+| text | [what its file holds after its front matter](../LLMEMORY-5/SPEC.md#what-a-file-holds), in Markdown |
+| priority | `eager`, for a note read whatever the work is, or `lazy` |
 | stale | whether its user has marked it as no longer holding. Nothing here marks it, and a note that another supersedes is not stale for that |
 | citations | the notes whose ids its text writes as `[[id]]`, or as `` `id` `` when the id is of three characters or more before its first `.` and starts with a letter. The note itself is not one |
 
