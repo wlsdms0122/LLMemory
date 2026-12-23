@@ -1,6 +1,6 @@
 # LLMEMORY-8: What reading a note costs
 
-Status: draft
+Status: accepted
 
 ## Summary
 
