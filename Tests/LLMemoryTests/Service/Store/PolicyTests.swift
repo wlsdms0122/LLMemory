@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 @Suite("Policy Tests")
@@ -18,7 +18,7 @@ struct PolicyTests {
     @Test("surface and notSurface partition the corpus — every note is on exactly one side")
     func surfaceAndNotSurfacePartitionAllNotes() throws {
         // Given — an in-memory table is enough: the subject is the SQL the atoms emit, not the brain.
-        let queue = try DatabaseQueue()
+        let queue = try Connection()
         
         try queue.write { database in
             try database.execute(sql: """

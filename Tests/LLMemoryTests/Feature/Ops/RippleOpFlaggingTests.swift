@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // When a note changes shape, the notes that cite it by name are now wrong and have to be told. A

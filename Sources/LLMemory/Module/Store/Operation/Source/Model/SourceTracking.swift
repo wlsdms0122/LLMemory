@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // What note_source holds for one note: the fingerprint of the files it was
 // written from, and whether they have drifted since. What the note declares

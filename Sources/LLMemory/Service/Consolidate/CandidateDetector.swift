@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import GRDB
 
 // The restructuring detector — what counts as a candidate (split shapes,
 // stale flags, clusters, missing edges, near-duplicates) is decided here,
@@ -57,12 +56,13 @@ public struct CandidateDetector: Sendable {
     }
 
     // MARK: - Public
-    func splitCandidates(_ db: Database, limit: Int = 20) throws -> [SplitCandidate] {
+    func splitCandidates(_ db: StoreTransaction, limit: Int = 20) throws -> [SplitCandidate] {
         let minWords = brain.config.getInt("split.min_words", default: 400)
         let minSections = brain.config.getInt("split.min_sections", default: 4)
         let minTagDiversity = brain.config.getInt("split.min_tag_diversity", default: 3)
         let rows = try FetchSplitShapeRowsOperation(minWords: minWords, minSections: minSections).execute(db)
-        let dismissals = try FetchDismissalsByNoteOperation(kind: "split").execute(db)
+        let dismissals = try FetchNoteDismissalsOperation(kindPattern: "split").execute(db)
+            .reduce(into: [String: Dismissal]()) { dismissals, dismissal in dismissals[dismissal.subject] = dismissal }
         let generation = try FetchCandidateGenerationOperation().execute(db)
         var candidates: [SplitCandidate] = []
         
@@ -107,24 +107,24 @@ public struct CandidateDetector: Sendable {
     }
     
     func reconsolidateCandidates(
-        _ db: Database,
+        _ db: StoreTransaction,
         limit: Int = 20
     ) throws -> [FlaggedCandidate] {
         try flagged(db, flag: "reconsolidate", limit: limit)
     }
     
-    func rippleCandidates(_ db: Database, limit: Int = 20) throws -> [FlaggedCandidate] {
+    func rippleCandidates(_ db: StoreTransaction, limit: Int = 20) throws -> [FlaggedCandidate] {
         try flagged(db, flag: "stale_ref", limit: limit)
     }
     
     func enrichReviewCandidates(
-        _ db: Database,
+        _ db: StoreTransaction,
         limit: Int = 20
     ) throws -> [FlaggedCandidate] {
-        try flagged(db, flag: EnrichmentReview.flagKind, limit: limit)
+        try flagged(db, flag: DisagreementReviewer.flagKind, limit: limit)
     }
     
-    func neighbors(_ db: Database, noteId: String, k: Int = 10) throws -> [NeighborScore] {
+    func neighbors(_ db: StoreTransaction, noteId: String, k: Int = 10) throws -> [NeighborScore] {
         guard let title = try FetchNoteAnchorOperation(nid: noteId).execute(db) else {
             throw NotesError.unknownIds([noteId])
         }
@@ -138,7 +138,7 @@ public struct CandidateDetector: Sendable {
     // existence gate above; a caller that already holds the body hands the
     // derived tokens, and nothing re-reads a file or keeps its text alive.
     private func neighbors(
-        _ db: Database,
+        _ db: StoreTransaction,
         noteId: String,
         tokens: Set<String>,
         k: Int
@@ -235,7 +235,7 @@ public struct CandidateDetector: Sendable {
     }
     
     func clusters(
-        _ db: Database,
+        _ db: StoreTransaction,
         minSize: Int = 2,
         maxSize: Int? = nil,
         limit: Int = 20
@@ -314,7 +314,7 @@ public struct CandidateDetector: Sendable {
     }
     
     func missingEdges(
-        _ db: Database,
+        _ db: StoreTransaction,
         limit: Int = 20,
         perNote: Int = 3,
         vecCos: Double? = nil,
@@ -444,7 +444,7 @@ public struct CandidateDetector: Sendable {
     }
     
     func nearDuplicates(
-        _ db: Database,
+        _ db: StoreTransaction,
         minFts: Double = 0.85,
         minJaccard: Double = 0.6,
         minContainment: Double = 0.85,
@@ -538,7 +538,7 @@ public struct CandidateDetector: Sendable {
     }
     
     // MARK: - Private
-    private func sectionSketch(_ db: Database, nid: String) throws -> [SectionSketch] {
+    private func sectionSketch(_ db: StoreTransaction, nid: String) throws -> [SectionSketch] {
         guard let path = try brain.notePath(db, nid) else {
             return []
         }
@@ -564,7 +564,7 @@ public struct CandidateDetector: Sendable {
     }
     
     private func flagged(
-        _ db: Database,
+        _ db: StoreTransaction,
         flag: String,
         limit: Int
     ) throws -> [FlaggedCandidate] {
@@ -584,7 +584,7 @@ public struct CandidateDetector: Sendable {
     }
     
     private func clusterEdges(
-        _ db: Database,
+        _ db: StoreTransaction,
         memberIds: [String]
     ) throws -> [CandidateCluster.Edge] {
         if memberIds.count < 2 { return [] }
@@ -652,7 +652,7 @@ public struct CandidateDetector: Sendable {
     }
     
     private func bm25Neighbors(
-        _ db: Database,
+        _ db: StoreTransaction,
         noteId: String,
         limit: Int,
         maxBm25: Double

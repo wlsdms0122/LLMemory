@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import GRDB
 
 // Tags are the only classification a note has, so one tag means one way in.
 // A note that is otherwise connected but carries a single label is reachable
@@ -18,7 +17,7 @@ struct SingleTagRule: CorpusDBLintRule {
     
     // MARK: - Initializer
     // MARK: - Public
-    func check(_ db: Database, _ tuning: LintTuning) throws -> [LintFinding] {
+    func check(_ db: StoreTransaction, _ tuning: LintTuning) throws -> [LintFinding] {
         try FetchFragmentationRowsOperation().execute(db)
             .filter { row in
                 !(row.linkN == 0 && row.entN == 0 && row.tagN <= 1) && row.tagN <= 1

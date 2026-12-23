@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import GRDB
 
 // Builds what a new or edited note is made of: the body a create_note lands
 // (scaffolded from its template frame when it declares one), and the custom
@@ -23,7 +22,7 @@ struct NoteComposer {
     // MARK: - Public
     func composeCreateBody(
         _ op: [String: Any],
-        _ db: Database,
+        _ db: StoreTransaction,
         _ brain: BrainContext
     ) throws -> String {
         let raw = op["content"] as? String ?? ""

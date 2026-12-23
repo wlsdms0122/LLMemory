@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // `run` is the one path an operation reaches the database through, so what it
@@ -27,11 +27,8 @@ struct OpenRoutingTests {
         // its own descriptor. That is what makes the fence contend rather than
         // nest.
         rival = try await BrainStore.open(
-            GRDBStorage(
-                databaseURL: home.layout.db,
-                migrations: Session.migrations
-            ),
-            dataDirectory: home.layout.dataDirectory
+            SQLiteStorage(databaseURL: home.layout.db),
+            layout: home.layout
         )
     }
 
@@ -74,7 +71,7 @@ struct OpenRoutingTests {
         let landed = Gate()
         let writer = Task.detached {
             try await self.rival.run(
-                RecordEventOperation(kind: .consolidation, payload: EventPayload([:]), ts: self.home.now)
+                RecordEventOperation(kind: .consolidation, payload: "{}", ts: self.home.now)
             )
 
             landed.open()

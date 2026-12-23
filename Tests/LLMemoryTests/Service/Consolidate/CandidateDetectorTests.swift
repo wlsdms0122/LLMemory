@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // Candidate surfaces propose work to do. A note that is off the surface — stale, or deliberately

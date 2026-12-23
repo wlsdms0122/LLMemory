@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import GRDB
 
 // Drift checking for the files a note was written from.
 //
@@ -19,13 +18,14 @@ struct SourceVerifier {
     // MARK: - Property
     private let noteFile = NoteFile()
     private let fingerprint = SourceFingerprint()
+    private let baseline = SourceBaseline()
 
     // MARK: - Initializer
     // MARK: - Public
     // What the note declares as its sources, or nothing when the brain has no
     // such note. Throws NoteUnreadable for a note whose file cannot be parsed.
     func declaredPaths(
-        _ db: Database,
+        _ db: StoreTransaction,
         _ brain: BrainContext,
         noteId: String
     ) throws -> [String] {
@@ -38,11 +38,9 @@ struct SourceVerifier {
     // reported rather than skipped — the corpus is the authority, so losing
     // access to it is the finding.
     func verifyAll(
-        _ db: Database,
-        _ brain: BrainContext,
-        now: Int? = nil
+        _ db: StoreTransaction,
+        _ brain: BrainContext
     ) throws -> SourceVerifyResult {
-        let timestamp = now ?? Int(Date().timeIntervalSince1970)
         let tracked = try FetchSourceTrackingOperation().execute(db)
         var result = SourceVerifyResult(
             total: tracked.count,
@@ -73,7 +71,7 @@ struct SourceVerifier {
             }
 
             if fingerprint.computeDeclHash(declared) != tracking.declHash {
-                try RebaseNoteSourceOperation(noteId: noteId, paths: declared, now: timestamp).execute(db)
+                try baseline.rebase(db, noteId: noteId, paths: declared)
                 result.rechecked += 1
 
                 if tracking.stale { result.recovered += 1 }

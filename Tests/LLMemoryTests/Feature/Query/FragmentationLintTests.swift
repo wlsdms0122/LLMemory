@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // Splitting knowledge only helps if the pieces stay reachable. These rules watch for the two ways it
@@ -270,7 +270,7 @@ struct FragmentationLintTests {
         #expect(try siblingEdgeCount() == 1)
         
         // When
-        _ = try indexer.buildLocked(home.database(), home.brain, rebuild: true)
+        _ = try indexer.buildLocked(home.connection(), home.brain, rebuild: true)
         
         // Then
         #expect(try siblingEdgeCount() == 1, "a rebuild must not erase sibling edges")

@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import GRDB
 
 struct MigrateNoteHandler: OperationHandling {
     // MARK: - Property
@@ -22,6 +21,7 @@ struct MigrateNoteHandler: OperationHandling {
     private let noteExistence = NoteExistence()
     
     private let frontmatter = Frontmatter()
+    private let noteIndexer = NoteIndexer()
     
     private let citationRewriter = CitationRewriter()
     
@@ -30,7 +30,7 @@ struct MigrateNoteHandler: OperationHandling {
     func validate(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> String? {
         let noteId = op["id"] as? String ?? ""
         
@@ -58,7 +58,7 @@ struct MigrateNoteHandler: OperationHandling {
     func write(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> [String: Any] {
         let targetId = op["id"] as! String
         let newId = (op["new_id"] as? String) ?? targetId
@@ -89,7 +89,7 @@ struct MigrateNoteHandler: OperationHandling {
             ? try FetchNoteEntityHitsOperation(noteId: targetId).execute(db)
             : []
         
-        try ReindexNoteFileOperation(noteId: try context.brain.requireNoteId(of: newPath), path: newPath).execute(db)
+        try noteIndexer.reindex(db, context.brain, file: newPath)
         
         var rewritten: [String] = []
         
@@ -110,7 +110,7 @@ struct MigrateNoteHandler: OperationHandling {
             rewritten = try citationRewriter.rewrite(db, context.brain, from: targetId, to: newId)
         }
         
-        try StampNoteLifecycleOperation(nid: newId, file: context.brain.layout.file(forId: newId), now: now, isNew: false).execute(db)
+        try StampNoteLifecycleOperation(noteId: newId, now: now, isNew: false).execute(db)
         
         let citations = rewritten.isEmpty
             ? ""
@@ -138,7 +138,7 @@ struct MigrateNoteHandler: OperationHandling {
     func touches(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> [URL] {
         var paths: [URL] = []
         

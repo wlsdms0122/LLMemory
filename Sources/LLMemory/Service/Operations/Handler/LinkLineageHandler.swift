@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import GRDB
 
 struct LinkLineageHandler: OperationHandling {
     // MARK: - Property
@@ -33,7 +32,7 @@ struct LinkLineageHandler: OperationHandling {
     func validate(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> String? {
         let rawKind = op["kind"] as? String ?? ""
         let lineage = LinkKind.rawValues { kind in kind.isLineage }
@@ -57,7 +56,7 @@ struct LinkLineageHandler: OperationHandling {
     func write(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> [String: Any] {
         let now = context.now
         let src = op["src"] as! String

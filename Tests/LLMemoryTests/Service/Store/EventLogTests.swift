@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // The event log is written by one side and read by another, and the two only
@@ -29,15 +29,13 @@ struct EventLogTests {
         try home.write { database in
             try RecordEventOperation(
                 kind: .retrieval,
-                payload: EventPayload(command: .search, ["query": "quokka", "hit_ids": JSONValue(["n1"])]),
+                payload: EventPayload(command: .search, ["query": "quokka", "hit_ids": JSONValue(["n1"])]).json,
                 ts: 1_000
             )
                 .execute(database)
         }
 
-        let logged = try home.read { database in
-            try FetchLoggedRetrievalQueriesOperation(limit: 10).execute(database)
-        }
+        let logged = try home.readScope { db in try RetrievalLog().queries(db, limit: 10) }
 
         #expect(logged.count == 1)
         #expect(logged.first?.text == "quokka")
@@ -53,9 +51,7 @@ struct EventLogTests {
             )
         }
 
-        let logged = try home.read { database in
-            try FetchLoggedRetrievalQueriesOperation(limit: 10).execute(database)
-        }
+        let logged = try home.readScope { db in try RetrievalLog().queries(db, limit: 10) }
 
         #expect(logged.isEmpty)
     }
@@ -66,21 +62,19 @@ struct EventLogTests {
             try RecordEventOperation(
                 kind: .retrieval,
                 payload: EventPayload(
-                    command: .search, ["query": "a", "tags": JSONValue(["swift"]), "limit": 3]),
+                    command: .search, ["query": "a", "tags": JSONValue(["swift"]), "limit": 3]).json,
                 ts: 1_000
             )
                 .execute(database)
             try RecordEventOperation(
                 kind: .retrieval,
-                payload: EventPayload(command: .related, ["text": "b"]),
+                payload: EventPayload(command: .related, ["text": "b"]).json,
                 ts: 1_001
             )
                 .execute(database)
         }
 
-        let logged = try home.read { database in
-            try FetchLoggedRetrievalQueriesOperation(limit: 10).execute(database)
-        }
+        let logged = try home.readScope { db in try RetrievalLog().queries(db, limit: 10) }
         let replays = logged.map { query in query.replay }
 
         #expect(replays.count == 2)

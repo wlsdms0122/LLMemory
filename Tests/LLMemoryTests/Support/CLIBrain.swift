@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // A state root built the way a user builds one — `llmemory init` plus `operations apply`, through the real
@@ -62,7 +62,7 @@ final class CLIBrain {
     // ripple flags, projected columns — have no read surface of their own, and a
     // test that cannot see them can only assert what was printed.
     func rows(_ sql: String) throws -> [String] {
-        try DatabaseQueue(path: file("data/memory.db").path).read { database in
+        try Connection(path: file("data/memory.db").path).read { database in
             try String.fetchAll(database, sql: sql)
         }
     }

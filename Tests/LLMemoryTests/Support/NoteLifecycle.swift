@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // Reads the catalog rows that tag lifecycle work moves around, and creates the notes those

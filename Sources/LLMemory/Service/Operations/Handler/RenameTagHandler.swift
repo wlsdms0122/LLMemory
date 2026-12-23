@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import GRDB
 
 struct RenameTagHandler: OperationHandling {
     // MARK: - Property
@@ -21,13 +20,14 @@ struct RenameTagHandler: OperationHandling {
     )
     
     private let frontmatter = Frontmatter()
+    private let noteIndexer = NoteIndexer()
     
     // MARK: - Initializer
     // MARK: - Public
     func validate(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> String? {
         let fromTag = op["from_tag"] as! String
         let toTag = op["to_tag"] as! String
@@ -60,7 +60,7 @@ struct RenameTagHandler: OperationHandling {
     func write(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> [String: Any] {
         let fromTag = op["from_tag"] as! String
         let toTag = op["to_tag"] as! String
@@ -112,7 +112,7 @@ struct RenameTagHandler: OperationHandling {
         for noteId in affectedIds {
             guard let path = try context.brain.notePath(db, noteId) else { continue }
             
-            try ReindexNoteFileOperation(noteId: try context.brain.requireNoteId(of: path), path: path).execute(db)
+            try noteIndexer.reindex(db, context.brain, file: path)
         }
         
         if addAlias {
@@ -130,7 +130,7 @@ struct RenameTagHandler: OperationHandling {
     func touches(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> [URL] {
         let ids = try FetchNotesWithTagOperation(tag: op["from_tag"] as! String).execute(db)
         

@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import GRDB
 import Storage
 
 // The store the rest of the package holds: a database, the fence around the
@@ -22,45 +21,49 @@ import Storage
 // The database knows nothing of the fence and the fence nothing of the
 // database. Putting them together is this type's whole job, and it is the
 // reason no caller has to remember to take the second one.
-public final class BrainStore: GRDBStorable {
+public final class BrainStore: StoreAccessible {
     // MARK: - Property
     // Beside the catalogue rather than being it: a lock on the database file
     // would be a lock SQLite also wants.
     private static let lockFile = ".write.lock"
 
-    let driver: GRDBStorage
-    private let db: DB<Database>
+    let driver: SQLiteStorage
+    private let db: DB<SQLiteStorage.Transaction>
     private let lock: FileLock
+    private let brainRoot: String
 
     // What the owner of this store does once committed state has changed. The
     // store does not know what a brain is — it knows when the answer to "what
     // is committed" moved, and says so; whoever caches those answers decides
     // what that costs them.
-    private let didCommit: @Sendable (any GRDBStorable) async -> Void
+    private let didCommit: @Sendable (any StoreAccessible) async -> Void
 
     // MARK: - Initializer
     private init(
-        driver: GRDBStorage,
-        db: DB<Database>,
+        driver: SQLiteStorage,
+        db: DB<SQLiteStorage.Transaction>,
         lock: FileLock,
-        didCommit: @escaping @Sendable (any GRDBStorable) async -> Void
+        brainRoot: String,
+        didCommit: @escaping @Sendable (any StoreAccessible) async -> Void
     ) {
         self.driver = driver
         self.db = db
         self.lock = lock
+        self.brainRoot = brainRoot
         self.didCommit = didCommit
     }
 
     // MARK: - Public
-    public static func open(
-        _ driver: GRDBStorage,
-        dataDirectory: URL,
-        didCommit: @escaping @Sendable (any GRDBStorable) async -> Void = { _ in }
+    static func open(
+        _ driver: SQLiteStorage,
+        layout: BrainLayout,
+        didCommit: @escaping @Sendable (any StoreAccessible) async -> Void = { _ in }
     ) async throws -> BrainStore {
         BrainStore(
             driver: driver,
             db: try await DB.connect(driver),
-            lock: FileLock(url: dataDirectory.appendingPathComponent(Self.lockFile)),
+            lock: FileLock(url: layout.dataDirectory.appendingPathComponent(Self.lockFile)),
+            brainRoot: layout.brainRoot.path,
             didCommit: didCommit
         )
     }
@@ -73,25 +76,33 @@ public final class BrainStore: GRDBStorable {
     // The body is handed a connection because what it does spans transactions:
     // planting notes and building the index each open their own, and they have
     // to land on the far side of the migration and the near side of the fence.
-    public func bootstrap<T>(_ body: (any DatabaseWriter) throws -> T) async throws -> T {
-        try await lock.exclusive {
-            try driver.migrateSchema()
+    public func bootstrap<T>(_ body: (StoreConnection) throws -> T) async throws -> T {
+        do {
+            return try await lock.exclusive {
+                try driver.migrateSchema()
 
-            let result = try body(try driver.connect())
+                let result = try body(StoreConnection(try driver.connect()))
 
-            await didCommit(self)
+                await didCommit(self)
 
-            return result
+                return result
+            }
+        } catch let error as DBError {
+            throw BrainStoreError(error, brainRoot: brainRoot)
         }
     }
 
     @discardableResult
-    public func run<T: GRDBOperation>(_ operation: T) async throws -> T.Result {
-        guard !operation.readOnly else {
-            return try await db.run(operation)
-        }
+    public func run<T: StoreOperation>(_ operation: T) async throws -> T.Result {
+        do {
+            guard !operation.readOnly else {
+                return try await db.run(operation)
+            }
 
-        return try await exclusive { try await self.db.run(operation) }
+            return try await exclusive { try await self.db.run(operation) }
+        } catch let error as DBError {
+            throw BrainStoreError(error, brainRoot: brainRoot)
+        }
     }
 
     // The announcement is made in here, after the body and before the fence

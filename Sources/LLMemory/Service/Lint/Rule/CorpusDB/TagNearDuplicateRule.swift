@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import GRDB
 
 struct TagNearDuplicateRule: CorpusDBLintRule {
     // MARK: - Property
@@ -17,7 +16,7 @@ struct TagNearDuplicateRule: CorpusDBLintRule {
     
     // MARK: - Initializer
     // MARK: - Public
-    func check(_ db: Database, _ tuning: LintTuning) throws -> [LintFinding] {
+    func check(_ db: StoreTransaction, _ tuning: LintTuning) throws -> [LintFinding] {
         let counts = try FetchTagUsageOperation().execute(db)
         var findings: [LintFinding] = []
         

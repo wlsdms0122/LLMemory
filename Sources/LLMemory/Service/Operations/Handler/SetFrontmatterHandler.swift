@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import GRDB
 
 struct SetFrontmatterHandler: OperationHandling {
     // MARK: - Property
@@ -24,6 +23,7 @@ struct SetFrontmatterHandler: OperationHandling {
     private let bookkeeper = NoteWriteBookkeeper()
     
     private let frontmatter = Frontmatter()
+    private let noteIndexer = NoteIndexer()
     
     private let noteFile = NoteFile()
     
@@ -32,7 +32,7 @@ struct SetFrontmatterHandler: OperationHandling {
     func validate(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> String? {
         let noteId = op["id"] as? String ?? ""
         
@@ -74,7 +74,7 @@ struct SetFrontmatterHandler: OperationHandling {
     func write(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> [String: Any] {
         let noteId = op["id"] as! String
         
@@ -90,11 +90,11 @@ struct SetFrontmatterHandler: OperationHandling {
         
         try composer.mergeFields(&doc, fields)
         try (frontmatter.dump(doc) + body).write(to: path, atomically: true, encoding: .utf8)
-        try ReindexNoteFileOperation(noteId: try context.brain.requireNoteId(of: path), path: path).execute(db)
+        try noteIndexer.reindex(db, context.brain, file: path)
         
         let now = context.now
         
-        try StampNoteLifecycleOperation(nid: noteId, file: context.brain.layout.file(forId: noteId), now: now, isNew: false).execute(db)
+        try StampNoteLifecycleOperation(noteId: noteId, now: now, isNew: false).execute(db)
         
         let keys = fields.keys.sorted().joined(separator: ",")
         
@@ -111,7 +111,7 @@ struct SetFrontmatterHandler: OperationHandling {
     func touches(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> [URL] {
         guard let noteId = op["id"] as? String,
             let path = try context.brain.notePath(db, noteId)

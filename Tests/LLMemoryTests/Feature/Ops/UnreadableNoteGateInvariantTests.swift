@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // A note whose file cannot be parsed is not the same as a note that is not there. Treating the two
@@ -94,7 +94,7 @@ struct UnreadableNoteGateInvariantTests {
         _ = try corrupt(id: "il1-bad", body: "garbage, no frontmatter\n")
         
         // When
-        let issues = try home.read { database in try CorpusReconciler().checkFilesPresent(database, home.brain).issues }
+        let issues = try home.read { database in try CorpusReconciler().checkFilesPresent(StoreTransaction(database), home.brain).issues }
         
         // Then
         #expect(issues.contains { issue in issue.contains("il1-bad") && issue.contains("unreadable") },
@@ -114,7 +114,7 @@ struct UnreadableNoteGateInvariantTests {
         let output = try home.write { database -> (orphansPruned: Int, refilled: Int, unreadable: [String]) in
             try database.execute(sql: "DELETE FROM notes_fts WHERE id IN ('fts-ok','fts-bad')")
 
-            return try CorpusReconciler().reconcileSearchIndex(database, home.brain)
+            return try CorpusReconciler().reconcileSearchIndex(StoreTransaction(database), home.brain)
         }
         
         // Then
@@ -196,8 +196,8 @@ struct UnreadableNoteGateInvariantTests {
         #expect(home.operationsEngine.checkSectionInvariants(home.layout, affected: [absent], backups: [(absent, nil)]) == nil)
     }
     
-    @Test("the lifecycle stamp refuses to record a shape it could not measure")
-    func stampRefusesToRecordAShapeItCouldNotMeasure() throws {
+    @Test("reindexing refuses to record a shape it could not measure")
+    func reindexRefusesToRecordAShapeItCouldNotMeasure() throws {
         // Given
         home.createNote(id: "st-note", content: "## A\nx\n## B\ny\n")
         
@@ -208,11 +208,11 @@ struct UnreadableNoteGateInvariantTests {
         let file = try corrupt(id: "st-note", body: "garbage\n")
         
         // Then — unreadable, then absent: neither may be recorded as a measurement.
-        #expect(throws: (any Error).self) { try stampLifecycle(of: "st-note") }
+        #expect(throws: (any Error).self) { try home.reindexFile(at: file) }
         
         try FileManager.default.removeItem(at: file)
         
-        #expect(throws: (any Error).self) { try stampLifecycle(of: "st-note") }
+        #expect(throws: (any Error).self) { try home.reindexFile(at: file) }
         #expect(try wordCount(of: "st-note") == before,
             "the shape was overwritten with a zero it never measured")
     }
@@ -305,12 +305,6 @@ struct UnreadableNoteGateInvariantTests {
             "summary": "summary", "tags": ["flow"], "template": templateId,
             "content": "# A\nx\n# B\ny\n"
         ]).status == "ok")
-    }
-    
-    private func stampLifecycle(of noteId: String) throws {
-        try home.write { database in
-            try StampNoteLifecycleOperation(nid: noteId, file: home.brain.layout.file(forId: noteId), now: 1, isNew: false).execute(database)
-        }
     }
     
     private func wordCount(of noteId: String) throws -> Int? {

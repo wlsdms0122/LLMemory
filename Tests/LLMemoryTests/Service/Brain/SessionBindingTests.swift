@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 @Suite("SessionBinding Tests", .serialized)
@@ -76,17 +76,17 @@ struct SessionBindingTests {
     @Test("a storage caches its connection — reconnecting yields the same queue")
     func storageCachesTheConnection() throws {
         // Given
-        let before = try home.storage.connect() as? DatabaseQueue
+        let before = try home.storage.connect()
 
         // When
-        let after = try home.storage.connect() as? DatabaseQueue
+        let after = try home.storage.connect()
 
         // Then
         #expect(before != nil && before === after, "connect must reuse the cached connection")
     }
 
     // MARK: - Private
-    // The probes stay in synchronous functions on purpose. GRDB offers an
+    // The probes stay in synchronous functions on purpose. The connection offers an
     // async `write`/`read` too, and an async test body picks that one.
     private func writeProbe(_ value: String, through home: any BrainHome) throws {
         try home.storage.connect().write { database in
@@ -104,7 +104,7 @@ struct SessionBindingTests {
     }
 
     private func readProbeFromFile(at url: URL) throws -> String? {
-        try DatabaseQueue(path: url.path).read { database in
+        try Connection(path: url.path).read { database in
             try String.fetchOne(database, sql: "SELECT value FROM meta WHERE key = 'binding-probe'")
         }
     }

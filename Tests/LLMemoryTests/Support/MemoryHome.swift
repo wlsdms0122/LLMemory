@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // One brain in a temporary directory, torn down with the test. Nothing is
@@ -29,7 +29,7 @@ final class MemoryHome: BrainHome, @unchecked Sendable {
     // The window init/update plant inside, so a test can exercise seeding the way
     // the commands do rather than a shape only tests can produce.
     func bootstrapScope() throws -> BootstrapScope {
-        BootstrapScope(queue: try session.store.driver.connect(), context: session.context)
+        BootstrapScope(connection: StoreConnection(try session.store.driver.connect()), context: session.context)
     }
 
     // MARK: - Initializer

@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // The session prior is contextual reinstatement: what a session has been touching lately
@@ -33,9 +33,8 @@ struct TagPriorTests {
         try recordRetrieval(session: "s1", hits: ["tp-a", "tp-b"])
 
         // When
-        let prior = try home.read { database in
-            try ComputeTagPriorOperation(sessionId: SessionId("s1")!, windowSec: 3600, now: now)
-                .execute(database)
+        let prior = try home.readScope { db in
+            try TagPrior(db, sessionId: SessionId("s1")!, windowSec: 3600, now: now).weights
         }
 
         // Then — a tag on every hit is a full 1.0 however many tags it shares a note with,
@@ -53,9 +52,8 @@ struct TagPriorTests {
         try recordRetrieval(session: "other", hits: ["tp-c"])
 
         // When
-        let prior = try home.read { database in
-            try ComputeTagPriorOperation(sessionId: SessionId("mine")!, windowSec: 3600, now: now)
-                .execute(database)
+        let prior = try home.readScope { db in
+            try TagPrior(db, sessionId: SessionId("mine")!, windowSec: 3600, now: now).weights
         }
 
         // Then

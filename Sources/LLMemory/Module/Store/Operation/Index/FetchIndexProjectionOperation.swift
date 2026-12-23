@@ -1,0 +1,40 @@
+//
+//  FetchIndexProjectionOperation.swift
+//  LLMemory
+//
+//  Created by JSilver on 12/23/26.
+//
+
+import SQLite
+
+struct FetchIndexProjectionOperation: StoreReadOperation {
+    // MARK: - Property
+    typealias Parameter = Never
+    
+    // MARK: - Initializer
+    init() { }
+    
+    // MARK: - Public
+    func execute(_ db: Database) throws -> IndexProjection {
+        let tagsByNote = try Row.fetchAll(db, sql: "SELECT note_id, tag FROM tags")
+            .reduce(into: [String: Set<String>]()) { tags, row in
+                tags[row["note_id"], default: []].insert(row["tag"])
+            }
+        let extraByNote = try Row.fetchAll(db, sql: "SELECT note_id, key, value FROM note_extra")
+            .reduce(into: [String: [String: String]]()) { extra, row in
+                extra[row["note_id"], default: [:]][row["key"]] = row["value"]
+            }
+        let links = try Row.fetchAll(db, sql: "SELECT src, dst, kind FROM note_links")
+            .map { row in IndexedLink(src: row["src"], dst: row["dst"], kind: row["kind"]) }
+        
+        return IndexProjection(
+            tagsByNote: tagsByNote,
+            extraByNote: extraByNote,
+            ftsIds: Set(try String.fetchAll(db, sql: "SELECT DISTINCT id FROM notes_fts")),
+            ftsHeadIds: Set(try String.fetchAll(db, sql: "SELECT id FROM notes_fts WHERE section = ''")),
+            links: links
+        )
+    }
+    
+    // MARK: - Private
+}

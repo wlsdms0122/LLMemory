@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 @Suite("EnrichmentReview Tests", .serialized)
@@ -16,6 +16,10 @@ struct EnrichmentReviewTests {
     private let home: MemoryHome
     
     private var detector: CandidateDetector { CandidateDetector(brain: home.brain) }
+    private var reviewer: DisagreementReviewer {
+        DisagreementReviewer(floor: EnrichmentTuning(home.config).disagreeFloor)
+    }
+    private var service: EnrichmentService { EnrichmentService(storage: home.session.store, brain: home.brain) }
 
     // MARK: - Initializer
     init() async throws {
@@ -55,11 +59,7 @@ struct EnrichmentReviewTests {
         
         // When
         let queue = try home.storage.connect()
-        let status = try queue.read { db in try EnrichmentStatusOperation(
-                neighborFloor: home.genes.double("links.neighbor_floor"),
-                disagreeFloor: EnrichmentTuning(home.config).disagreeFloor,
-                modelAlarmRate: EnrichmentTuning(home.config).modelAlarmRate
-            ).execute(db) }
+        let status = try queue.read { db in try service.status(StoreTransaction(db)) }
         
         // Then
         #expect(status.assocTotal == 1)
@@ -89,13 +89,13 @@ struct EnrichmentReviewTests {
             "op": "propose_link", "src": "rev-alpha0", "dst": "rev-beta0",
             "provenance": "noisy:model"
         ]])
-        _ = try home.database().write { db in try BuildVectorsOperation(dimension: home.config.getInt("vectors.dim", default: 48)).execute(db) }
+        _ = try home.database().write { db in try VectorIndexer(dimension: EnrichmentTuning(home.config).vectorDimension).build(StoreTransaction(db)) }
         
         let now = home.now
         let queue = try home.storage.connect()
 
         // When
-        let flagged = try queue.write { db in try FlagEnrichmentDisagreementsOperation(now: now, disagreeFloor: EnrichmentTuning(home.config).disagreeFloor).execute(db).flagged }
+        let flagged = try queue.write { db in try reviewer.review(StoreTransaction(db), now: now).flagged }
         
         // Then
         #expect(flagged >= 0)
@@ -128,7 +128,7 @@ struct EnrichmentReviewTests {
         
         // When
         let queue = try home.storage.connect()
-        let stats = try queue.read { db in try FetchProvenanceStatsOperation(disagreeFloor: EnrichmentTuning(home.config).disagreeFloor).execute(db) }
+        let stats = try queue.read { db in try reviewer.provenanceStats(StoreTransaction(db)) }
         let modelX = stats.first { entry in entry.provenance == "modelX" }
         
         // Then
@@ -146,14 +146,10 @@ struct EnrichmentReviewTests {
         // Then
         #expect(home.apply([["op": "invalidate", "id": "cov-arch", "reason": "test"]]).status == "ok")
         
-        _ = try home.database().write { db in try BuildVectorsOperation(dimension: home.config.getInt("vectors.dim", default: 48)).execute(db) }
+        _ = try home.database().write { db in try VectorIndexer(dimension: EnrichmentTuning(home.config).vectorDimension).build(StoreTransaction(db)) }
         
         let queue = try home.storage.connect()
-        let status = try queue.read { db in try EnrichmentStatusOperation(
-                neighborFloor: home.genes.double("links.neighbor_floor"),
-                disagreeFloor: EnrichmentTuning(home.config).disagreeFloor,
-                modelAlarmRate: EnrichmentTuning(home.config).modelAlarmRate
-            ).execute(db) }
+        let status = try queue.read { db in try service.status(StoreTransaction(db)) }
         
         #expect(status.vectorCount == 2, "only surface notes get a vector row")
         #expect(status.noteCount == 2, "denominator must count the surface population, not off-surface notes")
@@ -176,7 +172,7 @@ struct EnrichmentReviewTests {
             try Self.putVector(db, id: "rev-h1", vector: [1, 0])
             try Self.putVector(db, id: "rev-h2", vector: [0, 1])
             
-            _ = try FlagEnrichmentDisagreementsOperation(now: now, disagreeFloor: EnrichmentTuning(home.config).disagreeFloor).execute(db)
+            _ = try reviewer.review(StoreTransaction(db), now: now)
         }
         
         // When
@@ -188,7 +184,7 @@ struct EnrichmentReviewTests {
         try queue.write { db in
             try Self.putVector(db, id: "rev-h2", vector: [1, 0])
             
-            _ = try FlagEnrichmentDisagreementsOperation(now: now + 1, disagreeFloor: EnrichmentTuning(home.config).disagreeFloor).execute(db)
+            _ = try reviewer.review(StoreTransaction(db), now: now + 1)
         }
         
         let (openAfter, events) = try queue.read { db in
@@ -218,7 +214,7 @@ struct EnrichmentReviewTests {
             try Self.putVector(db, id: "rev-e1", vector: [1, 0])
             try Self.putVector(db, id: "rev-e2", vector: [0, 1])
             
-            _ = try FlagEnrichmentDisagreementsOperation(now: now, disagreeFloor: EnrichmentTuning(home.config).disagreeFloor).execute(db)
+            _ = try reviewer.review(StoreTransaction(db), now: now)
         }
         
         // When
@@ -231,7 +227,7 @@ struct EnrichmentReviewTests {
             try db.execute(sql: "DELETE FROM note_links WHERE kind = ?",
                 arguments: [LinkKind.assoc.rawValue])
             
-            _ = try FlagEnrichmentDisagreementsOperation(now: now + 1, disagreeFloor: EnrichmentTuning(home.config).disagreeFloor).execute(db)
+            _ = try reviewer.review(StoreTransaction(db), now: now + 1)
         }
         
         let openAfter = try queue.read { db in try Self.unresolvedReviewFlags(db) }
@@ -254,13 +250,13 @@ struct EnrichmentReviewTests {
             try Self.putVector(db, id: "rev-k1", vector: [1, 0])
             try Self.putVector(db, id: "rev-k2", vector: [0, 1])
             
-            _ = try FlagEnrichmentDisagreementsOperation(now: now, disagreeFloor: EnrichmentTuning(home.config).disagreeFloor).execute(db)
+            _ = try reviewer.review(StoreTransaction(db), now: now)
         }
         
         try queue.write { db in
             try db.execute(sql: "DELETE FROM note_vectors")
             
-            _ = try FlagEnrichmentDisagreementsOperation(now: now + 1, disagreeFloor: EnrichmentTuning(home.config).disagreeFloor).execute(db)
+            _ = try reviewer.review(StoreTransaction(db), now: now + 1)
         }
         
         // When
@@ -286,11 +282,11 @@ struct EnrichmentReviewTests {
             try Self.putVector(db, id: "rev-j1", vector: [1, 0])
             try Self.putVector(db, id: "rev-j2", vector: [0, 1])
             
-            _ = try FlagEnrichmentDisagreementsOperation(now: now, disagreeFloor: EnrichmentTuning(home.config).disagreeFloor).execute(db)
+            _ = try reviewer.review(StoreTransaction(db), now: now)
         }
         
         // When
-        let candidates = try queue.read { db in try detector.enrichReviewCandidates(db) }
+        let candidates = try queue.read { db in try detector.enrichReviewCandidates(StoreTransaction(db)) }
         
         // Then
         #expect(Set(candidates.map { candidate in candidate.id }) == ["rev-j1", "rev-j2"])
@@ -312,7 +308,7 @@ struct EnrichmentReviewTests {
         #expect(openAfterResolve == 1, "only rev-j1 closes — rev-j2 must stay open")
         
         try queue.write { db in
-            _ = try FlagEnrichmentDisagreementsOperation(now: now + 1, disagreeFloor: EnrichmentTuning(home.config).disagreeFloor).execute(db)
+            _ = try reviewer.review(StoreTransaction(db), now: now + 1)
         }
         
         let openAfterReflag = try queue.read { db in try Self.unresolvedReviewFlags(db) }
@@ -354,7 +350,7 @@ struct EnrichmentReviewTests {
         let queue = try home.storage.connect()
 
         // When
-        let flagged = try queue.write { db in try FlagEnrichmentDisagreementsOperation(now: now, disagreeFloor: EnrichmentTuning(home.config).disagreeFloor).execute(db).flagged }
+        let flagged = try queue.write { db in try reviewer.review(StoreTransaction(db), now: now).flagged }
         
         // Then
         #expect(flagged == 0)

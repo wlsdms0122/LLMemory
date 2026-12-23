@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import GRDB
 
 // The two questions that compare the database against the files it projects.
 //
@@ -16,15 +15,16 @@ import GRDB
 struct CorpusReconciler {
     // MARK: - Property
     private let noteFile = NoteFile()
+    private let noteIndexer = NoteIndexer()
 
     // MARK: - Initializer
     // MARK: - Public
     // Every catalogued note still has a readable file behind it (L1).
     func checkFilesPresent(
-        _ db: Database,
+        _ db: StoreTransaction,
         _ brain: BrainContext
     ) throws -> (checked: Int, issues: [String]) {
-        let ids = try FetchAllNoteIdsOperation().execute(db)
+        let ids = try FetchNoteIdsOperation().execute(db)
         let issues = try ids.compactMap { id -> String? in
             let file = brain.layout.file(forId: id)
             let relative = brain.layout.relativeFile(forId: id)
@@ -48,10 +48,10 @@ struct CorpusReconciler {
     // whose file cannot be read is reported rather than dropped — an empty
     // search result is not the way to learn a note became unreadable.
     func reconcileSearchIndex(
-        _ db: Database,
+        _ db: StoreTransaction,
         _ brain: BrainContext
     ) throws -> (orphansPruned: Int, refilled: Int, unreadable: [String]) {
-        let noteIds = Set(try FetchAllNoteIdsOperation().execute(db))
+        let noteIds = Set(try FetchNoteIdsOperation().execute(db))
         let ftsIds = Set(try FetchIndexedNoteIdsOperation().execute(db))
         let orphans = ftsIds.subtracting(noteIds)
 
@@ -81,12 +81,13 @@ struct CorpusReconciler {
                 continue
             }
 
-            try ReindexNoteFTSOperation(
+            try noteIndexer.indexText(
+                db,
                 noteId: noteId,
                 title: header.title,
                 summary: header.summary ?? "",
                 body: body
-            ).execute(db)
+            )
             refilled += 1
         }
 

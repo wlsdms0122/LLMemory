@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // Edges come in two families. A learned edge is a statistic that strengthens and decays; a fact edge
@@ -153,7 +153,13 @@ struct LinksTests {
         }
         
         // When
-        let expanded = try home.database().read { db in try ExpandLinksOperation(noteIds: ["exp-hub"], limit: 3, minWeight: home.retrievalTuning.neighborFloor, siblingDiscount: home.retrievalTuning.siblingDiscount).execute(db) }.map(\.id)
+        let expanded = try home.database().read { db in
+            try LinkExpander(
+                minWeight: home.retrievalTuning.neighborFloor,
+                siblingDiscount: home.retrievalTuning.siblingDiscount
+            )
+                .expand(StoreTransaction(db), from: ["exp-hub"], limit: 3)
+        }.map(\.id)
         
         // Then
         #expect(expanded == ["exp-n1", "exp-n2", "exp-n3"], "a tie must cut by id ascending — got \(expanded)")
@@ -168,7 +174,13 @@ struct LinksTests {
         try home.linkNotes("sib-assoc", "sib-hub", kind: "cooccur", weight: 0.6)
         
         // When
-        let expanded = try home.database().read { db in try ExpandLinksOperation(noteIds: ["sib-hub"], limit: 3, minWeight: home.retrievalTuning.neighborFloor, siblingDiscount: home.retrievalTuning.siblingDiscount).execute(db) }.map(\.id)
+        let expanded = try home.database().read { db in
+            try LinkExpander(
+                minWeight: home.retrievalTuning.neighborFloor,
+                siblingDiscount: home.retrievalTuning.siblingDiscount
+            )
+                .expand(StoreTransaction(db), from: ["sib-hub"], limit: 3)
+        }.map(\.id)
         
         // Then
         #expect(expanded.first == "sib-assoc",

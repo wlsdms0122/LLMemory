@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct FetchNotesWithTagOperation: GRDBReadOperation {
+struct FetchNotesWithTagOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = String
     let tag: String

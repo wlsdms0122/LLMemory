@@ -11,7 +11,7 @@ import Foundation
 // assoc edges, vectors, provenance noise).
 public struct EnrichmentService: EnrichmentServiceable {
     // MARK: - Property
-    let storage: any GRDBStorable
+    let storage: any StoreAccessible
     let brain: BrainContext
 
     // The enrichment keys and defaults have one owner; this resolves them
@@ -19,19 +19,35 @@ public struct EnrichmentService: EnrichmentServiceable {
     private var enrichment: EnrichmentTuning { EnrichmentTuning(brain.config) }
 
     // MARK: - Initializer
-    init(storage: any GRDBStorable, brain: BrainContext) {
+    init(storage: any StoreAccessible, brain: BrainContext) {
         self.storage = storage
         self.brain = brain
     }
 
     // MARK: - Public
     public func status() async throws -> EnrichmentStatus {
-        try await storage.run(
-            EnrichmentStatusOperation(
-                neighborFloor: brain.genes.double("links.neighbor_floor"),
-                disagreeFloor: enrichment.disagreeFloor,
-                modelAlarmRate: enrichment.modelAlarmRate
-            )
+        try await storage.read { db in try status(db) }
+    }
+    
+    func status(_ db: StoreTransaction) throws -> EnrichmentStatus {
+        let tuning = enrichment
+        let neighborFloor = brain.genes.double("links.neighbor_floor")
+        let assocLinks = try FetchLinksOperation(kind: .assoc).execute(db)
+        let active = assocLinks.count { link in link.weight >= neighborFloor }
+        let vectors = try FetchVectorTableInfoOperation().execute(db)
+        
+        return EnrichmentStatus(
+            termCounts: try CountRetrievalTermsOperation().execute(db),
+            assocTotal: assocLinks.count,
+            assocActive: active,
+            assocDormant: assocLinks.count - active,
+            vectorsBuiltAt: vectors.builtAt,
+            vectorsDim: vectors.dimension,
+            noteCount: try CountNotesOperation(stale: false).execute(db),
+            vectorCount: vectors.count,
+            provenanceStats: try DisagreementReviewer(floor: tuning.disagreeFloor).provenanceStats(db),
+            reviewFlagged: try FetchFlaggedNoteIdsOperation(flag: DisagreementReviewer.flagKind).execute(db).count,
+            modelAlarmRate: tuning.modelAlarmRate
         )
     }
 

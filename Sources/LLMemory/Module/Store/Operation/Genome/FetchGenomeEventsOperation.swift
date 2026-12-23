@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct FetchGenomeEventsOperation: GRDBReadOperation {
+struct FetchGenomeEventsOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = (String?, Int)
     let geneId: String?
@@ -22,15 +22,17 @@ struct FetchGenomeEventsOperation: GRDBReadOperation {
 
     // MARK: - Public
     func execute(_ db: Database) throws -> [GenomeEventRecord] {
-        var request = GenomeEventRecord
-            .order(Column("ts").desc, Column("id").desc)
-            .limit(limit)
-
-        if let geneId {
-            request = request.filter(Column("gene_id") == geneId)
-        }
-
-        return try request.fetchAll(db)
+        try Row.fetchAll(
+            db,
+            sql: """
+            SELECT gene_id, old_value, new_value, cause, detail, ts FROM genome_events
+            \(geneId == nil ? "" : "WHERE gene_id = ?")
+            ORDER BY ts DESC, id DESC
+            LIMIT ?
+            """,
+            arguments: Arguments((geneId.map { geneId in [geneId] } ?? []) + [limit] as [any ValueConvertible])
+        )
+            .map(GenomeEventRecord.init)
     }
 
     // MARK: - Private

@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import GRDB
 
 struct BodyProjection {
     // MARK: - Property
@@ -23,7 +22,7 @@ struct BodyProjection {
         name: String,
         handler: any OperationHandling,
         context: inout HandlerContext,
-        db: Database
+        db: StoreTransaction
     ) throws -> String? {
         switch name {
         case "create_note":
@@ -98,7 +97,7 @@ struct BodyProjection {
     private func stagedBody(
         of noteId: String,
         context: HandlerContext,
-        db: Database
+        db: StoreTransaction
     ) throws -> String? {
         if let staged = context.stagedBodies[noteId] { return staged }
         

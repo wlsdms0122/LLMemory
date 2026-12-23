@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 import Testing
 @testable import LLMemory
 
@@ -111,7 +111,7 @@ struct CutTotalOrderInvariantTests {
         
         // When
         try home.database().write { database in
-            try bookkeeper.seedInitialLinks(database, nid: "sd-new", tags: ["shared"])
+            try bookkeeper.seedInitialLinks(StoreTransaction(database), nid: "sd-new", tags: ["shared"])
         }
         
         // Then
@@ -181,7 +181,8 @@ struct CutTotalOrderInvariantTests {
         }
         
         // When
-        let rows = try home.read { database in try SearchNotesFTSOperation(match: .text("zebra", keywords: FrequencyKeywordExtractor()), limit: 3, primingWindowMin: home.retrievalTuning.primingWindowMin, primingAlpha: home.retrievalTuning.primingAlpha).execute(database) }
+        let rows = try home.read { database in try NoteSearcher(keywords: FrequencyKeywordExtractor(), tuning: home.retrievalTuning)
+                .search(StoreTransaction(database), query: "zebra", limit: 3) }
         
         // Then
         #expect(rows.map(\.id) == ["se-n1", "se-n2", "se-n3"])

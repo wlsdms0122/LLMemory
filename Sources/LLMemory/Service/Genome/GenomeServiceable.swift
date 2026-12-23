@@ -12,8 +12,8 @@ import Foundation
 // value.
 //
 // Writing a gene value is not here: every caller of it is already inside a
-// unit of work and needs the change to belong to that unit, which makes it
-// an operation (ApplyGeneValueOperation), not a feature of this service.
+// unit of work and needs the change to belong to that unit, which is what
+// GenomeWriter takes.
 protocol GenomeServiceable: Sendable {
     func list() async throws -> [GeneListRow]
 

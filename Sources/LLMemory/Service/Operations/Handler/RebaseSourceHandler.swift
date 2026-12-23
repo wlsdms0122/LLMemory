@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import GRDB
 
 struct RebaseSourceHandler: OperationHandling {
     // MARK: - Property
@@ -26,7 +25,7 @@ struct RebaseSourceHandler: OperationHandling {
     func validate(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> String? {
         let noteId = op["id"] as? String ?? ""
         
@@ -44,16 +43,16 @@ struct RebaseSourceHandler: OperationHandling {
     func write(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> [String: Any] {
         let now = context.now
         let noteId = op["id"] as! String
         
-        try RebaseNoteSourceOperation(
+        try SourceBaseline().rebase(
+            db,
             noteId: noteId,
-            paths: try SourceVerifier().declaredPaths(db, context.brain, noteId: noteId),
-            now: now
-        ).execute(db)
+            paths: try SourceVerifier().declaredPaths(db, context.brain, noteId: noteId)
+        )
         try RecordNoteLifecycleEventOperation(nid: noteId,
         kind: "source_rebased",
         reason: op["reason"] as? String,

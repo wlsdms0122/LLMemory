@@ -6,24 +6,16 @@
 //
 
 import Foundation
-import CryptoKit
 
 enum NotesError: Error, CustomStringConvertible {
-    case invalidPriority(String)
     case notUnderBrainRoot(String)
     case notALiveNote(path: String, reason: String)
     case unknownIds([String])
+    case invalidPriority(String)
     case trashUnreadable(nid: String, files: [String], matched: Bool)
-    case stampedFileVanished(nid: String, path: String)
-    case noteFileMissing(path: String)
     
     var description: String {
         switch self {
-
-        
-        case .invalidPriority(let priority):
-            return "invalid priority: \(priority)"
-        
         case .notUnderBrainRoot(let path):
             return "file not under BRAIN_ROOT: \(path)"
         
@@ -33,11 +25,8 @@ enum NotesError: Error, CustomStringConvertible {
         case .unknownIds(let ids):
             return "unknown id: \(ids.joined(separator: ", "))"
         
-        case .noteFileMissing(let path):
-            return "note file does not exist: \(path)"
-        
-        case .stampedFileVanished(let nid, let path):
-            return "note file vanished between write and stamp: \(nid) → \(path)"
+        case .invalidPriority(let priority):
+            return "invalid priority: \(priority)"
         
         case .trashUnreadable(let nid, let files, let matched):
             let why = matched

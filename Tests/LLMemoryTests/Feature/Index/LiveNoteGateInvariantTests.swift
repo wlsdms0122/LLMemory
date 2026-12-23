@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 @Suite("LiveNoteGateInvariant Tests", .serialized)
@@ -30,7 +30,7 @@ struct LiveNoteGateInvariantTests {
         
         // When
         #expect(throws: (any Error).self, "a trashed file was reindexed back into live notes") {
-            _ = try home.database().write { database in try ReindexNoteFileOperation(noteId: try home.brain.requireNoteId(of: trashed), path: trashed).execute(database) }
+            _ = try home.database().write { database in try NoteIndexer().reindex(StoreTransaction(database), home.brain, file: trashed) }
         }
         
         // Then
@@ -50,7 +50,7 @@ struct LiveNoteGateInvariantTests {
 
         // When
         let outcomes = try home.write { db in
-            try indexer.reindexFiles(db, home.brain, filePaths: [trashed.path])
+            try indexer.reindexFiles(StoreTransaction(db), home.brain, filePaths: [trashed.path])
         }
         let failed = outcomes.contains { outcome in
             if case .failure = outcome.result { return true }

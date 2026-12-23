@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import GRDB
 
 // One branch of the address space: a prefix and how many notes live under it.
 // Encoded as a compact array ([prefix, notes]) — the same shape every counting

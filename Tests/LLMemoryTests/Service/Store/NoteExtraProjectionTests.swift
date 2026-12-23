@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // A note may carry frontmatter fields llmemory has no opinion about. The file owns them;
@@ -70,7 +70,7 @@ struct NoteExtraProjectionTests {
 
         #expect(try extras(of: "nx-b").isEmpty)
 
-        _ = try indexer.buildLocked(try home.storage.connect(), home.brain, rebuild: true)
+        _ = try indexer.buildLocked(home.connection(), home.brain, rebuild: true)
 
         // Then
         #expect(try extras(of: "nx-b") == ["affect": "normal"])

@@ -14,8 +14,6 @@ struct CheckLevelsTests {
     // MARK: - Property
     private let home: MemoryHome
     
-    private let indexer = Indexer()
-
     // MARK: - Initializer
     init() async throws {
         home = try await MemoryHome()
@@ -25,7 +23,7 @@ struct CheckLevelsTests {
     @Test("every message a level emits is tagged with the level that produced it")
     func messagesCarryTheirLevelPrefix() throws {
         // When
-        let (_, messages) = try indexer.check(home.database(), home.brain, level: .l1)
+        let (_, messages) = try home.verify(level: .l1)
         
         // Then
         for message in messages {
@@ -39,8 +37,8 @@ struct CheckLevelsTests {
         try writeUnindexedNote(id: "l0-orphan")
         
         // When
-        let (passedLevel0, messagesAtLevel0) = try indexer.check(home.database(), home.brain, level: .l0)
-        let (passedLevel1, messagesAtLevel1) = try indexer.check(home.database(), home.brain, level: .l1)
+        let (passedLevel0, messagesAtLevel0) = try home.verify(level: .l0)
+        let (passedLevel1, messagesAtLevel1) = try home.verify(level: .l1)
         
         // Then
         #expect(passedLevel0, "the file's shape is intact, so L0 must pass — got \(messagesAtLevel0)")
@@ -51,14 +49,14 @@ struct CheckLevelsTests {
     }
     
     @Test("each level carries every finding of the level below it", arguments: [
-        (Indexer.IntegrityLevel.l2, Indexer.IntegrityLevel.l1, ["L1"]),
-        (Indexer.IntegrityLevel.l3, Indexer.IntegrityLevel.l2, ["L1", "L2"]),
-        (Indexer.IntegrityLevel.l4, Indexer.IntegrityLevel.l3, ["L1", "L2", "L3"])
+        (IntegrityLevel.l2, IntegrityLevel.l1, ["L1"]),
+        (IntegrityLevel.l3, IntegrityLevel.l2, ["L1", "L2"]),
+        (IntegrityLevel.l4, IntegrityLevel.l3, ["L1", "L2", "L3"])
     ])
-    func aLevelCarriesTheOneBelowIt(level: Indexer.IntegrityLevel, below: Indexer.IntegrityLevel, prefixes: [String]) throws {
+    func aLevelCarriesTheOneBelowIt(level: IntegrityLevel, below: IntegrityLevel, prefixes: [String]) throws {
         // When
-        let (_, deeper) = try indexer.check(home.database(), home.brain, level: level)
-        let (_, shallower) = try indexer.check(home.database(), home.brain, level: below)
+        let (_, deeper) = try home.verify(level: level)
+        let (_, shallower) = try home.verify(level: below)
         
         // Then
         let carried = deeper.filter { message in
@@ -74,7 +72,7 @@ struct CheckLevelsTests {
         let levelPrefix = try NSRegularExpression(pattern: #"^L[1-4]$"#)
         
         // When
-        let (_, messages) = try indexer.check(home.database(), home.brain, level: .l4)
+        let (_, messages) = try home.verify(level: .l4)
         
         // Then
         for message in messages {

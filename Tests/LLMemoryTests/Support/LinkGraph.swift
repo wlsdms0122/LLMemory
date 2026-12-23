@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // Reads the tables that record how notes point at each other — derived edges, the markers they come
@@ -46,7 +46,7 @@ struct LinkGraph {
     }
     
     // MARK: - Private
-    private func count(sql: String, arguments: StatementArguments) throws -> Int {
+    private func count(sql: String, arguments: Arguments) throws -> Int {
         try home.read { database in try Int.fetchOne(database, sql: sql, arguments: arguments) ?? 0 }
     }
 }

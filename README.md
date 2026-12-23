@@ -48,7 +48,7 @@ swift test
 tool/lint-sql.py # SQL lint (LIMIT 전순서 · 게이트 술어 중복)
 ```
 
-의존성: GRDB(SQLite), swift-argument-parser, Yams. `note_vectors`(PPMI+SVD)는
+의존성: swift-argument-parser, Yams. `note_vectors`(PPMI+SVD)는
 Accelerate(LAPACK) 링크.
 
 ## 배포

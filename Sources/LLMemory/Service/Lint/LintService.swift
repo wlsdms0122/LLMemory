@@ -11,12 +11,12 @@ import Foundation
 // Everything it knows about what a defect is, it knows by asking.
 public struct LintService: LintServiceable {
     // MARK: - Property
-    let storage: any GRDBStorable
+    let storage: any StoreAccessible
     let brain: BrainContext
     let scanner: any LintScanning
     
     // MARK: - Initializer
-    init(storage: any GRDBStorable, brain: BrainContext, scanner: any LintScanning) {
+    init(storage: any StoreAccessible, brain: BrainContext, scanner: any LintScanning) {
         self.storage = storage
         self.brain = brain
         self.scanner = scanner

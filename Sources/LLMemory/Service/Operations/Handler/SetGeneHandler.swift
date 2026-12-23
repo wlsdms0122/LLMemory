@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import GRDB
 
 struct SetGeneHandler: OperationHandling {
     // MARK: - Property
@@ -29,7 +28,7 @@ struct SetGeneHandler: OperationHandling {
     func validate(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> String? {
         let id = op["gene"] as? String ?? ""
         var value: Double?
@@ -46,22 +45,22 @@ struct SetGeneHandler: OperationHandling {
     func write(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> [String: Any] {
         let now = context.now
+        let writer = GenomeWriter(config: context.brain.config)
         let id = op["gene"] as! String
         let reason = op["reason"] as? String
         
         if let raw = op["value"], !(raw is NSNull), let value = number.value(of: raw) {
-            let result = try ApplyGeneValueOperation(
+            let result = try writer.set(
+                db,
                 geneId: id,
                 value: value,
                 cause: "set_gene",
                 detail: reason,
-                requireMutable: false,
-                ts: now,
-                configured: context.brain.config.double(id)
-            ).execute(db)
+                ts: now
+            )
             
             return [
                 "status": "ok",
@@ -70,12 +69,12 @@ struct SetGeneHandler: OperationHandling {
             ]
         }
         
-        let old = try RevertGeneValueOperation(
+        let old = try writer.reset(
+            db,
             geneId: id,
             cause: "set_gene",
-            ts: now,
-            configured: context.brain.config.double(id)
-        ).execute(db)
+            ts: now
+        )
         
         return ["status": "ok", "ids": [id], "note": "gene \(id): \(old) → wild-type"]
     }

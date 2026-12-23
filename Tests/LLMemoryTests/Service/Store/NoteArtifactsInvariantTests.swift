@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 @Suite("NoteArtifactsInvariant Tests", .serialized)
@@ -51,14 +51,14 @@ struct NoteArtifactsInvariantTests {
         
         // Then
         for table in cascade where table != "note_links" {
-            #expect(NoteArtifactPolicy.tableSplitPolicy[table] != nil,
-                "cascade table '\(table)' has no SplitPolicy — classify it in NoteArtifactPolicy.tableSplitPolicy")
+            #expect(SplitPolicy.byTable[table] != nil,
+                "cascade table '\(table)' has no SplitPolicy — classify it in SplitPolicy.byTable")
         }
         
-        for (table, _) in NoteArtifactPolicy.tableSplitPolicy {
-            #expect(cascade.contains(table), "tableSplitPolicy '\(table)' is not a real cascade table")
+        for (table, _) in SplitPolicy.byTable {
+            #expect(cascade.contains(table), "SplitPolicy.byTable '\(table)' is not a real cascade table")
             #expect(table != "note_links",
-                "note_links is classified by kind (NoteArtifactPolicy.splitPolicy), not as a table")
+                "note_links is classified by kind (SplitPolicy.init), not as a table")
         }
     }
     
@@ -124,7 +124,7 @@ struct NoteArtifactsInvariantTests {
             #expect(before[table]! > 0, "the round-trip fixture never fills '\(table)' — a newly preserved table needs data added above")
         }
         
-        _ = try indexer.buildLocked(home.database(), home.brain, rebuild: true)
+        _ = try indexer.buildLocked(home.connection(), home.brain, rebuild: true)
         
         let after = try counts(preserved)
         

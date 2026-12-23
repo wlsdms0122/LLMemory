@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import GRDB
 
 struct PurgeEnrichmentHandler: OperationHandling {
     // MARK: - Property
@@ -23,7 +22,7 @@ struct PurgeEnrichmentHandler: OperationHandling {
     func validate(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> String? {
         nil
     }
@@ -31,7 +30,7 @@ struct PurgeEnrichmentHandler: OperationHandling {
     func write(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> [String: Any] {
         let now = context.now
         let provenance = op["provenance"] as! String

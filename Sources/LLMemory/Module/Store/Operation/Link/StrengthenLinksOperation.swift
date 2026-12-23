@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct StrengthenLinksOperation: GRDBOperation {
+struct StrengthenLinksOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = ([(String, String)], LinkKind, Double, Double?)
     let pairs: [(String, String)]

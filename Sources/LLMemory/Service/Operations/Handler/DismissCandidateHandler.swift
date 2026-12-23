@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import GRDB
 
 struct DismissCandidateHandler: OperationHandling {
     // MARK: - Property
@@ -35,14 +34,12 @@ struct DismissCandidateHandler: OperationHandling {
     
     private let noteExistence = NoteExistence()
     
-    private let dismissalPolicy = DismissalPolicy()
-    
     // MARK: - Initializer
     // MARK: - Public
     func validate(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> String? {
         let kind = op["kind"] as? String ?? ""
         let hasId = !((op["id"] as? String) ?? "").isEmpty
@@ -52,7 +49,7 @@ struct DismissCandidateHandler: OperationHandling {
             return "pass `id` (note-db) or `target` (corpus-db), not both — a finding has one target"
         }
         
-        if let code = dismissalPolicy.lintCode(of: kind) {
+        if let code = LintDismissalKind(rawValue: kind)?.code {
             if !lint.dismissibleCodes.contains(code) {
                 let known = lint.dismissibleCodes.sorted().joined(separator: ", ")
                 
@@ -113,7 +110,7 @@ struct DismissCandidateHandler: OperationHandling {
     func write(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> [String: Any] {
         let now = context.now
         let target: LintTarget = ((op["target"] as? String)
@@ -121,8 +118,8 @@ struct DismissCandidateHandler: OperationHandling {
             .map { subject in LintTarget.corpus(subject) } ?? .note(op["id"] as! String)
         var kind = op["kind"] as! String
         
-        if let code = dismissalPolicy.lintCode(of: kind),
-            dismissalPolicy.lintFingerprint(of: kind) == nil {
+        if let lintKind = LintDismissalKind(rawValue: kind), lintKind.fingerprint == nil {
+            let code = lintKind.code
             let liveFindings = try lint.scan(
                 db,
                 id: nil,
@@ -142,19 +139,23 @@ struct DismissCandidateHandler: OperationHandling {
                 throw OperationError.findingVanished(code: code, subject: target.subject)
             }
             
-            kind = dismissalPolicy.lintKind(code, fingerprint: matched.dismissalKey)
+            kind = LintDismissalKind(code: code, finding: matched.dismissalKey).rawValue
         }
         
-        try RecordDismissalOperation(target: target,
-        kind: kind,
-        reason: op["reason"] as? String,
-        now: now).execute(db)
+        let reason = op["reason"] as? String
+        let ids: [String]
         
-        let ids: [String] = {
-            if case .note(let noteId) = target { return [noteId] }
+        switch target {
+        case let .note(noteId):
+            try RecordNoteDismissalOperation(noteId: noteId, kind: kind, reason: reason, now: now).execute(db)
             
-            return []
-        }()
+            ids = [noteId]
+        
+        case let .corpus(key):
+            try RecordCorpusDismissalOperation(targetKey: key, kind: kind, reason: reason, now: now).execute(db)
+            
+            ids = []
+        }
         
         return [
             "status": "ok",

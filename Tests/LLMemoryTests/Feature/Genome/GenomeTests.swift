@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // The genome holds this brain's plasticity parameters. Values resolve through a fixed precedence,
@@ -71,10 +71,11 @@ struct GenomeTests {
         
         // When — the genome itself carries a value.
         try home.write { database in
-            _ = try ApplyGeneValueOperation(
+            try GenomeWriter(config: home.config).set(
+                StoreTransaction(database),
                 geneId: "priming.alpha", value: 1.2, cause: "set_gene",
-                requireMutable: false, ts: 1, configured: nil
-            ).execute(database)
+                ts: 1
+            )
         }
         
         // Then
@@ -138,10 +139,11 @@ struct GenomeTests {
     func lockedGeneGuard() throws {
         try home.write { database in
             #expect(throws: GenomeWriteError.self) {
-                try ApplyGeneValueOperation(
+                try GenomeWriter(config: home.config).set(
+                StoreTransaction(database),
                     geneId: "links.decay_factor", value: 0.8,
-                    cause: "homeostasis:test", requireMutable: true, ts: 1, configured: nil
-                ).execute(database)
+                    cause: "homeostasis:test", requireMutable: true, ts: 1
+                )
             }
         }
     }
@@ -167,10 +169,10 @@ struct GenomeTests {
                 )
             }
             
-            _ = try DeriveActivityWindowsOperation(now: home.now, windowGapSec: home.activationTuning.windowGapSec).execute(database)
+            _ = try ActivityWindowDeriver(windowGapSec: home.activationTuning.windowGapSec).derive(StoreTransaction(database))
             
             // When
-            let report = try home.consolidateService.homeostasisTick(database, now: home.now)
+            let report = try home.consolidateService.homeostasisTick(StoreTransaction(database), now: home.now)
             
             // Then
             #expect(report.evaluated)
@@ -182,7 +184,7 @@ struct GenomeTests {
         
         // When — a second tick over the same history.
         try home.write { database in
-            let again = try home.consolidateService.homeostasisTick(database, now: home.now)
+            let again = try home.consolidateService.homeostasisTick(StoreTransaction(database), now: home.now)
             
             // Then
             #expect(again.windowsProcessed == 0, "a window must not be counted twice")
@@ -212,10 +214,10 @@ struct GenomeTests {
                 )
             }
             
-            _ = try DeriveActivityWindowsOperation(now: home.now, windowGapSec: home.activationTuning.windowGapSec).execute(database)
+            _ = try ActivityWindowDeriver(windowGapSec: home.activationTuning.windowGapSec).derive(StoreTransaction(database))
             
             // When
-            let report = try home.consolidateService.homeostasisTick(database, now: home.now)
+            let report = try home.consolidateService.homeostasisTick(StoreTransaction(database), now: home.now)
             
             // Then
             #expect(!report.evaluated)
@@ -237,10 +239,11 @@ struct GenomeTests {
         let base = home.now - 50_000
         
         try home.write { database in
-            _ = try ApplyGeneValueOperation(
+            try GenomeWriter(config: home.config).set(
+                StoreTransaction(database),
                 geneId: "related.expand_hops", value: 0, cause: "set_gene",
-                detail: "test setup", requireMutable: false, ts: home.now, configured: nil
-            ).execute(database)
+                detail: "test setup", ts: home.now
+            )
             
             for index in 0 ..< 12 {
                 let timestamp = base + index * 3600
@@ -249,10 +252,10 @@ struct GenomeTests {
                 try recordRetrieval(database, timestamp: timestamp + 30, hitIds: ["landed-expand"], command: "get")
             }
             
-            _ = try DeriveActivityWindowsOperation(now: home.now, windowGapSec: home.activationTuning.windowGapSec).execute(database)
+            _ = try ActivityWindowDeriver(windowGapSec: home.activationTuning.windowGapSec).derive(StoreTransaction(database))
             
             // When
-            let report = try home.consolidateService.homeostasisTick(database, now: home.now)
+            let report = try home.consolidateService.homeostasisTick(StoreTransaction(database), now: home.now)
             
             // Then
             #expect(report.evaluated)
@@ -269,9 +272,9 @@ struct GenomeTests {
                 try recordRetrieval(database, timestamp: timestamp + 30, hitIds: ["landed-expand"], command: "get")
             }
             
-            _ = try DeriveActivityWindowsOperation(now: home.now, windowGapSec: home.activationTuning.windowGapSec).execute(database)
+            _ = try ActivityWindowDeriver(windowGapSec: home.activationTuning.windowGapSec).derive(StoreTransaction(database))
             
-            let report = try home.consolidateService.homeostasisTick(database, now: home.now)
+            let report = try home.consolidateService.homeostasisTick(StoreTransaction(database), now: home.now)
             
             // Then
             #expect(report.adjustedGene == nil, "wild-type is the ceiling — restoration does not overshoot")
@@ -300,10 +303,10 @@ struct GenomeTests {
                 )
             }
             
-            _ = try DeriveActivityWindowsOperation(now: home.now, windowGapSec: home.activationTuning.windowGapSec).execute(database)
+            _ = try ActivityWindowDeriver(windowGapSec: home.activationTuning.windowGapSec).derive(StoreTransaction(database))
             
             // When — below the minimum sample.
-            let first = try home.consolidateService.homeostasisTick(database, now: home.now)
+            let first = try home.consolidateService.homeostasisTick(StoreTransaction(database), now: home.now)
             
             // Then
             #expect(!first.evaluated)
@@ -319,9 +322,9 @@ struct GenomeTests {
                 )
             }
             
-            _ = try DeriveActivityWindowsOperation(now: home.now, windowGapSec: home.activationTuning.windowGapSec).execute(database)
+            _ = try ActivityWindowDeriver(windowGapSec: home.activationTuning.windowGapSec).derive(StoreTransaction(database))
             
-            let second = try home.consolidateService.homeostasisTick(database, now: home.now)
+            let second = try home.consolidateService.homeostasisTick(StoreTransaction(database), now: home.now)
             
             // Then
             #expect(second.evaluated)
@@ -333,7 +336,7 @@ struct GenomeTests {
         
         // When — nothing new since.
         try home.write { database in
-            let third = try home.consolidateService.homeostasisTick(database, now: home.now)
+            let third = try home.consolidateService.homeostasisTick(StoreTransaction(database), now: home.now)
             
             // Then
             #expect(third.sampleSeen == 0)
@@ -348,14 +351,14 @@ struct GenomeTests {
         try home.write { database in
             try recordRetrieval(database, timestamp: 3_000_000, hitIds: ["n1"])
             
-            _ = try DeriveActivityWindowsOperation(now: 3_000_100, windowGapSec: home.activationTuning.windowGapSec).execute(database)
+            _ = try ActivityWindowDeriver(windowGapSec: home.activationTuning.windowGapSec).derive(StoreTransaction(database))
         }
         
         // When — the cache is rewound the way a second process would see it.
         home.brain.plantStaleConfigValue("activation.derive_watermark", value: "0")
         
         try home.write { database in
-            let result = try DeriveActivityWindowsOperation(now: 3_000_200, windowGapSec: home.activationTuning.windowGapSec).execute(database)
+            let result = try ActivityWindowDeriver(windowGapSec: home.activationTuning.windowGapSec).derive(StoreTransaction(database))
             
             // Then
             #expect(result.eventsConsumed == 0, "the cursor is read from the row, not from the cache")

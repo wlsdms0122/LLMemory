@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import GRDB
 
 // Judgement over a scope somebody else opened. It owns no storage: given a
 // read scope it runs the catalog, drops what a person has reviewed and kept,
@@ -23,7 +22,7 @@ protocol LintScanning: Sendable {
     func ruleCatalog() -> [LintRuleInfo]
     
     func scan(
-        _ db: Database,
+        _ db: StoreTransaction,
         id: String?,
         code: String?,
         severity: String?,

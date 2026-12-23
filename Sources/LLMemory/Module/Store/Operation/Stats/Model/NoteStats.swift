@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import GRDB
 
 // Observation operations — per-note, per-prefix, and corpus-wide stats.
 public struct NoteStats: Sendable {

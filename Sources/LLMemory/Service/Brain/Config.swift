@@ -20,8 +20,6 @@ import Foundation
 // known in two places is one that can come to be known differently.
 struct Config: Sendable {
     // MARK: - Property
-    static let prefix = "config."
-
     static let nilSentinel = "\u{0}__NIL__"
 
     private let cache: ParameterCache

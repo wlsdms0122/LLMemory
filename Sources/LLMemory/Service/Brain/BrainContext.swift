@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import GRDB
 
 // One brain, as everything about it that is not its database: where its files
 // live, what its configuration says, what its genes are set to. They share a
@@ -67,10 +66,10 @@ public struct BrainContext: Sendable {
     // yet, and bootstrap re-runs this once it has. Every other failure means a
     // database that was readable a moment ago no longer is, and the process is
     // about to serve values it can no longer justify — so it says so.
-    func reloadCommitted(_ store: any GRDBStorable) async {
+    func reloadCommitted(_ store: any StoreAccessible) async {
         do {
             try await store.read { db in try loadCommitted(db) }
-        } catch DBError.notInitialized, DBError.pendingMigrations, DBError.superseded {
+        } catch BrainStoreError.notInitialized, BrainStoreError.outdated, BrainStoreError.superseded {
             return
         } catch {
             FileHandle.standardError.write(
@@ -82,7 +81,7 @@ public struct BrainContext: Sendable {
     // Where a note this brain actually has lives. Existence is the only
     // thing the database is asked — the location is the id — so this pairs
     // the one question a store can answer with the one it cannot.
-    func notePath(_ db: Database, _ nid: String) throws -> URL? {
+    func notePath(_ db: StoreTransaction, _ nid: String) throws -> URL? {
         try NoteExistsOperation(nid: nid).execute(db) ? layout.file(forId: nid) : nil
     }
 
@@ -124,7 +123,7 @@ public struct BrainContext: Sendable {
     // the same read transaction, then swap in together. It takes the
     // transaction rather than opening one, so the bootstrap (which holds a
     // connection and no store yet) and a committed write reach the same code.
-    func loadCommitted(_ db: Database) throws {
+    func loadCommitted(_ db: StoreTransaction) throws {
         cache.warm(
             config: Config.cached(try FetchConfigRowsOperation().execute(db)),
             genes: try FetchGenomeValuesOperation().execute(db)

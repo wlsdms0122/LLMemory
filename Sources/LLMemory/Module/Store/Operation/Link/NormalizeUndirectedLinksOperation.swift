@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct NormalizeUndirectedLinksOperation: GRDBOperation {
+struct NormalizeUndirectedLinksOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = String
     let nodeId: String
@@ -22,7 +22,7 @@ struct NormalizeUndirectedLinksOperation: GRDBOperation {
     func execute(_ db: Database) throws {
         let kinds = LinkKind.rawValues { kind in kind.isUndirected }
         let placeholders = kinds.map { _ in "?" }.joined(separator: ", ")
-        let swapArguments = StatementArguments(kinds + [nodeId, nodeId])
+        let swapArguments = Arguments(kinds + [nodeId, nodeId])
 
         try db.execute(
             sql: "UPDATE OR IGNORE note_links SET src = dst, dst = src WHERE kind IN (\(placeholders)) AND src > dst AND (src = ? OR dst = ?)",

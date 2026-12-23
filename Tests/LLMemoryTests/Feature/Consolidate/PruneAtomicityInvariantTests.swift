@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 @Suite("PruneAtomicityInvariant Tests", .serialized)
@@ -51,7 +51,7 @@ struct PruneAtomicityInvariantTests {
         try home.write { database in try seedAssocLink(database, weight: 1.0) }
         
         // When
-        let result = try home.database().write { db in try home.consolidateService.prune(db) }
+        let result = try home.database().write { db in try home.consolidateService.prune(StoreTransaction(db)) }
         
         // Then
         let weight = try home.read { database in try Self.linkWeight(database) }

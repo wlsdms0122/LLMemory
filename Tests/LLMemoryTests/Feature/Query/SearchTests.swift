@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 @Suite("Search Tests", .serialized)
@@ -22,9 +22,9 @@ struct SearchTests {
     }
     
     // MARK: - Test
-    @Test("a plain query becomes an OR over its tokens, so any one of them can match")
-    func matchExprTokenizesToOR() {
-        #expect(FTSMatch.text("alpha beta", keywords: FrequencyKeywordExtractor()).expression == "\"alpha\" OR \"beta\"")
+    @Test("phrases become an OR, so any one of them can match")
+    func matchExprJoinsPhrasesWithOR() {
+        #expect(FTSMatch.phrases(["alpha", "beta"]).expression == "\"alpha\" OR \"beta\"")
     }
     
     @Test("a raw query is handed to FTS5 verbatim, operators and all")
@@ -32,9 +32,9 @@ struct SearchTests {
         #expect(FTSMatch.raw("transfer NOT giro").expression == "transfer NOT giro")
     }
     
-    @Test("a query with no tokens is nil rather than an expression that matches everything")
+    @Test("a query with nothing in it is nil rather than an expression that matches everything")
     func matchExprEmptyIsNil() {
-        #expect(FTSMatch.text("   ", keywords: FrequencyKeywordExtractor()).expression == nil)
+        #expect(FTSMatch.phrases([""]).expression == nil)
         #expect(FTSMatch.raw("").expression == nil)
     }
     
@@ -49,7 +49,8 @@ struct SearchTests {
         
         // When
         let hits = try home.read { database in
-            try SearchNotesFTSOperation(match: .text("log masking transformer", keywords: FrequencyKeywordExtractor()), primingWindowMin: home.retrievalTuning.primingWindowMin, primingAlpha: home.retrievalTuning.primingAlpha).execute(database)
+            try NoteSearcher(keywords: FrequencyKeywordExtractor(), tuning: home.retrievalTuning)
+                .search(StoreTransaction(database), query: "log masking transformer")
         }
         
         // Then
@@ -64,7 +65,8 @@ struct SearchTests {
         
         // When
         let hits = try home.read { database in
-            try SearchNotesFTSOperation(match: .raw("transfer NOT giro"), primingWindowMin: home.retrievalTuning.primingWindowMin, primingAlpha: home.retrievalTuning.primingAlpha).execute(database)
+            try NoteSearcher(keywords: FrequencyKeywordExtractor(), tuning: home.retrievalTuning)
+                .search(StoreTransaction(database), query: "transfer NOT giro", raw: true)
         }
         
         // Then
@@ -83,7 +85,8 @@ struct SearchTests {
         
         // When
         let hits = try home.read { database in
-            try SearchNotesFTSOperation(match: .text("quixotic pool", keywords: FrequencyKeywordExtractor()), limit: 40, primingWindowMin: home.retrievalTuning.primingWindowMin, primingAlpha: home.retrievalTuning.primingAlpha).execute(database)
+            try NoteSearcher(keywords: FrequencyKeywordExtractor(), tuning: home.retrievalTuning)
+                .search(StoreTransaction(database), query: "quixotic pool", limit: 40)
         }
         
         // Then
@@ -92,9 +95,13 @@ struct SearchTests {
     
     @Test("the fetch pool is wide enough to rerank, and exactly the limit when there is nothing to rerank")
     func fetchPoolSizeFollowsTheRerankNeed() {
-        #expect(TagPriorRerank.poolSize(limit: 40, needsRerank: true) >= 40)
-        #expect(TagPriorRerank.poolSize(limit: 5, needsRerank: true) == 15)
-        #expect(TagPriorRerank.poolSize(limit: 40, needsRerank: false) == 40)
+        // Given
+        let sut = TagPrior(weights: ["flow": 1])
+        
+        // Then
+        #expect(sut.poolSize(limit: 40) == 70)
+        #expect(sut.poolSize(limit: 5) == 15)
+        #expect(TagPrior.none.poolSize(limit: 40) == 40)
     }
     
     @Test("a malformed raw query throws a named error instead of leaking the SQLite one")
@@ -105,7 +112,8 @@ struct SearchTests {
         // Then
         try home.read { database in
             #expect(throws: FTSMatchError.self) {
-                _ = try SearchNotesFTSOperation(match: .raw("transfer \""), primingWindowMin: home.retrievalTuning.primingWindowMin, primingAlpha: home.retrievalTuning.primingAlpha).execute(database)
+                _ = try NoteSearcher(keywords: FrequencyKeywordExtractor(), tuning: home.retrievalTuning)
+                .search(StoreTransaction(database), query: "transfer \"", raw: true)
             }
         }
     }
@@ -116,7 +124,8 @@ struct SearchTests {
         #expect(create(id: "safe-note", title: "transfer", body: "## A\ntransfer\n").status == "ok")
         
         // When
-        let hits = try home.read { database in try SearchNotesFTSOperation(match: .text("transfer \"", keywords: FrequencyKeywordExtractor()), primingWindowMin: home.retrievalTuning.primingWindowMin, primingAlpha: home.retrievalTuning.primingAlpha).execute(database) }
+        let hits = try home.read { database in try NoteSearcher(keywords: FrequencyKeywordExtractor(), tuning: home.retrievalTuning)
+                .search(StoreTransaction(database), query: "transfer \"") }
         
         // Then
         #expect(hits.contains { hit in hit.id == "safe-note" })
@@ -134,8 +143,8 @@ struct SearchTests {
 
         // When
         let hits = try home.read { database in
-            try SearchNotesFTSOperation(match: .text("nothing to do with it", keywords: FixedKeywords()), primingWindowMin: home.retrievalTuning.primingWindowMin, primingAlpha: home.retrievalTuning.primingAlpha)
-                .execute(database)
+            try NoteSearcher(keywords: FixedKeywords(), tuning: home.retrievalTuning)
+                .search(StoreTransaction(database), query: "nothing to do with it")
         }
 
         // Then

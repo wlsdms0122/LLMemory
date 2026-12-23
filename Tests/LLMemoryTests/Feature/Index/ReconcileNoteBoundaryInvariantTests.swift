@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // An upsert is a dozen statements, and reconcile records a note's failure and
@@ -46,7 +46,7 @@ struct ReconcileNoteBoundaryInvariantTests {
         }
 
         // When
-        let result = try indexer.buildLocked(home.database(), home.brain, rebuild: false)
+        let result = try indexer.buildLocked(home.connection(), home.brain, rebuild: false)
 
         // Then — the failure was reported, and it took its whole note with it.
         let ids = try home.read { db in

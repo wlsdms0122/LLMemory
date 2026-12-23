@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // A tag lives in three places at once: the vocabulary, each note's rows, and each note's frontmatter.

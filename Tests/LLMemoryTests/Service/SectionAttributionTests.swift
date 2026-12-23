@@ -7,7 +7,7 @@
 
 import Foundation
 import Testing
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // A hit says which section matched, so the caller can read that part instead of the whole note. The
@@ -119,7 +119,13 @@ struct SectionAttributionTests {
         
         // When
         let hit = try home.read { database in
-            try FetchSimilarNotesOperation(keywords: ["qwombat"], limit: 5, primingWindowMin: home.retrievalTuning.primingWindowMin, primingAlpha: home.retrievalTuning.primingAlpha).execute(database)
+            try FramingBuilder(
+                keywords: FrequencyKeywordExtractor(),
+                entities: PatternEntityHinter(),
+                tuning: home.retrievalTuning
+            )
+                .snapshot(StoreTransaction(database), text: "qwombat")
+                .similar
                 .first { similar in similar.id == "sim-note" }
         }
         
@@ -135,7 +141,8 @@ struct SectionAttributionTests {
     }
     
     private func search(_ query: String) throws -> [SearchRow] {
-        try home.read { database in try SearchNotesFTSOperation(match: .text(query, keywords: FrequencyKeywordExtractor()), primingWindowMin: home.retrievalTuning.primingWindowMin, primingAlpha: home.retrievalTuning.primingAlpha).execute(database) }
+        try home.read { database in try NoteSearcher(keywords: FrequencyKeywordExtractor(), tuning: home.retrievalTuning)
+                .search(StoreTransaction(database), query: query) }
     }
     
     private func hit(for query: String, in noteId: String) throws -> SearchRow? {

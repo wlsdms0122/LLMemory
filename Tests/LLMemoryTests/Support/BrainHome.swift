@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // A state root a test can write notes into. Ops always land in whichever home is currently bound, so
@@ -26,13 +26,18 @@ extension BrainHome {
     // probes that want a connection rather than a transaction.
     var store: BrainStore { session.store }
 
-    var storage: GRDBStorage { session.store.driver }
+    var storage: SQLiteStorage { session.store.driver }
 
     // What the services take alongside the store — this home's brain.
     var brain: BrainContext { session.context }
 
-    func database() throws -> any DatabaseWriter {
+    func database() throws -> Connection {
         try storage.connect()
+    }
+
+    // What the lifecycle scopes take, where a test drives one of them directly.
+    func connection() throws -> StoreConnection {
+        StoreConnection(try database())
     }
 
     func read<T>(_ body: (Database) throws -> T) throws -> T {
@@ -41,8 +46,12 @@ extension BrainHome {
 
     // The production shape — a read scope handed in, never hand-assembled
     // at the call site. Raw `read` stays for SQL probes.
-    func readScope<T>(_ body: (Database) throws -> T) throws -> T {
-        try database().read { db in try body(db) }
+    func readScope<T>(_ body: (StoreTransaction) throws -> T) throws -> T {
+        try connection().read(body)
+    }
+
+    func verify(level: IntegrityLevel) throws -> (ok: Bool, msgs: [String]) {
+        try readScope { db in try IndexVerifier().verify(db, brain, level: level) }
     }
 
     // No fence around it: a fixture owns its own temporary brain, so there is
@@ -57,7 +66,7 @@ extension BrainHome {
         try database().write { database in
             let result = try body(database)
 
-            try brain.loadCommitted(database)
+            try brain.loadCommitted(StoreTransaction(database))
 
             return result
         }
@@ -216,11 +225,7 @@ extension BrainHome {
 
     func reindexFile(at file: URL) throws {
         try write { database in
-            _ = try ReindexNoteFileOperation(
-                noteId: try brain.requireNoteId(of: file),
-                path: file
-            )
-                .execute(database)
+            _ = try NoteIndexer().reindex(StoreTransaction(database), brain, file: file)
         }
     }
 

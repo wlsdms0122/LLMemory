@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import GRDB
 
 struct MergeNotesHandler: OperationHandling {
     // MARK: - Property
@@ -29,6 +28,7 @@ struct MergeNotesHandler: OperationHandling {
     private let sourceInput = NoteSourceInput()
     
     private let frontmatter = Frontmatter()
+    private let noteIndexer = NoteIndexer()
     
     
     // MARK: - Initializer
@@ -36,7 +36,7 @@ struct MergeNotesHandler: OperationHandling {
     func validate(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> String? {
         let intoId = op["into_id"] as? String ?? ""
         
@@ -72,7 +72,7 @@ struct MergeNotesHandler: OperationHandling {
     func write(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> [String: Any] {
         let intoId = op["into_id"] as! String
         let fromIds = (op["from_ids"] as? [Any])?.compactMap { id in id as? String } ?? []
@@ -119,8 +119,8 @@ struct MergeNotesHandler: OperationHandling {
             atomically: true,
             encoding: .utf8
         )
-        try ReindexNoteFileOperation(noteId: try context.brain.requireNoteId(of: intoPath), path: intoPath).execute(db)
-        try StampNoteLifecycleOperation(nid: intoId, file: context.brain.layout.file(forId: intoId), now: now, isNew: false).execute(db)
+        try noteIndexer.reindex(db, context.brain, file: intoPath)
+        try StampNoteLifecycleOperation(noteId: intoId, now: now, isNew: false).execute(db)
         
         for fromId in fromIds {
             _ = try FlagInboundReferrersOperation(
@@ -156,7 +156,7 @@ struct MergeNotesHandler: OperationHandling {
     func touches(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> [URL] {
         var paths: [URL] = []
         

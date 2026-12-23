@@ -6,11 +6,11 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // Every note whose sources were ever fingerprinted. A row with no
 // fingerprint is not tracked and never comes back.
-struct FetchSourceTrackingOperation: GRDBReadOperation {
+struct FetchSourceTrackingOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = Never
 

@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // A source declaration is a list. "No sources" therefore has one spelling — the key is absent — and an

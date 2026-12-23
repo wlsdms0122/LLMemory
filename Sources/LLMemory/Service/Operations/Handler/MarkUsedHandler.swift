@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import GRDB
 
 struct MarkUsedHandler: OperationHandling {
     // MARK: - Property
@@ -29,7 +28,7 @@ struct MarkUsedHandler: OperationHandling {
     func validate(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> String? {
         guard let raw = op["ids"] as? [Any], !raw.isEmpty else {
             return "ids must be a non-empty array of note ids"
@@ -39,15 +38,13 @@ struct MarkUsedHandler: OperationHandling {
         
         if ids.count != raw.count { return "ids must all be strings" }
         
-        let lookbackSec = ActivationTuning(context.brain).usedLookbackSec
-        let cutoff = context.now - lookbackSec
-        let label = context.sessionId
-        let surfaced = try NotesSurfacedRecentlyOperation(noteIds: ids, cutoff: cutoff, label: label).execute(db)
+        let marker = UsageMarker(lookbackSec: ActivationTuning(context.brain).usedLookbackSec)
+        let surfaced = try marker.surfaced(db, among: ids, sessionId: context.sessionId, now: context.now)
         
         if let missing = ids.first(where: { id in !surfaced.contains(id) }) {
             return "note '\(missing)' was not surfaced in any recent activity window"
-                + (label.map { session in " of session '\(session.rawValue)'" } ?? "")
-                + " (lookback \(lookbackSec)s) — cannot mark unobserved usage"
+                + (context.sessionId.map { session in " of session '\(session.rawValue)'" } ?? "")
+                + " (lookback \(marker.lookbackSec)s) — cannot mark unobserved usage"
         }
         
         return nil
@@ -56,27 +53,22 @@ struct MarkUsedHandler: OperationHandling {
     func write(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> [String: Any] {
         let ids = (op["ids"] as! [Any]).compactMap { value in value as? String }
         
-        // Fresh retrieval events may not be succeeded into hits yet —
-        // derive first so validation's union judgement (hits ∪ pending
-        // events) and the marking below see the same universe. The
-        // notSurfaced throw inside is a backstop, not a second gate: it
-        // shares the context's now/session with validation.
-        _ = try DeriveActivityWindowsOperation(
-            now: context.now,
-            windowGapSec: ActivationTuning(context.brain).windowGapSec
-        ).execute(db)
+        let tuning = ActivationTuning(context.brain)
         
-        let outcomes = try MarkNotesUsedOperation(
-            ids: ids,
+        // Validation accepts a note from an event no window has taken yet, and a mark needs the hit.
+        try ActivityWindowDeriver(windowGapSec: tuning.windowGapSec).derive(db)
+        
+        let outcomes = try UsageMarker(lookbackSec: tuning.usedLookbackSec).mark(
+            db,
+            noteIds: ids,
             response: op["response"] as? String,
-            sessionLabel: context.sessionId,
-            now: context.now,
-            lookbackSec: ActivationTuning(context.brain).usedLookbackSec
-        ).execute(db)
+            sessionId: context.sessionId,
+            now: context.now
+        )
         let marked = outcomes.filter { outcome in outcome.matched }
         let failed = outcomes.filter { outcome in !outcome.matched }
         var note = "marked \(marked.count) note(s) used"

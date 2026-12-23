@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // Reviewing a candidate and deciding to leave it alone has to be recordable, or the same finding is
@@ -92,7 +92,7 @@ struct DismissalsTests {
         #expect(!(try splitCandidateIds().contains("big-4")))
         
         // When
-        _ = try indexer.buildLocked(home.database(), home.brain, rebuild: true)
+        _ = try indexer.buildLocked(home.connection(), home.brain, rebuild: true)
         
         // Then
         let survived = try home.read { database in
@@ -119,7 +119,8 @@ struct DismissalsTests {
         #expect(dismiss("big-5").status == "ok")
         
         // Then
-        let hits = try home.read { database in try SearchNotesFTSOperation(match: .text("zephyrquark", keywords: FrequencyKeywordExtractor()), primingWindowMin: home.retrievalTuning.primingWindowMin, primingAlpha: home.retrievalTuning.primingAlpha).execute(database) }
+        let hits = try home.read { database in try NoteSearcher(keywords: FrequencyKeywordExtractor(), tuning: home.retrievalTuning)
+                .search(StoreTransaction(database), query: "zephyrquark") }
         
         #expect(!(try splitCandidateIds().contains("big-5")))
         #expect(hits.contains { hit in hit.id == "big-5" }, "a dismissal must not affect search")
@@ -133,7 +134,7 @@ struct DismissalsTests {
         
         // When
         let targets = try home.read { database in
-            try FetchSplitRouteTargetsOperation(noteId: "big-6").execute(database)
+            try SplitRouter().artifacts(StoreTransaction(database), of: "big-6")
         }
         
         // Then

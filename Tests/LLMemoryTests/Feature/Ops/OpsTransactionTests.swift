@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // dry-run and apply run the same validation over the same staged state. Anything dry-run accepts must

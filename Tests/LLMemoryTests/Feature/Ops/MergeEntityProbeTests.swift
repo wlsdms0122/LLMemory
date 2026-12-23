@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // An entity's hit count is observation, not something markdown can restate. A merge that lets the

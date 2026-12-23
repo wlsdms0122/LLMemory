@@ -12,18 +12,17 @@ import Foundation
 // under a candidate value.
 //
 // It does not own the plasticity rules. What a gene admits is the catalog's
-// (Genes.rejection), and writing a value is an operation — both live in the
-// module, where the callers that need them already are.
+// (Genes.rejection), and writing a value is GenomeWriter's.
 public struct GenomeService: GenomeServiceable {
     // MARK: - Property
-    let storage: any GRDBStorable
+    let storage: any StoreAccessible
     let brain: BrainContext
     let keywords: any KeywordExtracting
     let entities: any EntityHinting
 
     // MARK: - Initializer
     init(
-        storage: any GRDBStorable,
+        storage: any StoreAccessible,
         brain: BrainContext,
         keywords: any KeywordExtracting,
         entities: any EntityHinting

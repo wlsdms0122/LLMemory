@@ -13,16 +13,16 @@ let package = Package(
         .executable(name: "llmemory", targets: ["LLMemoryCLI"])
     ],
     dependencies: [
-        .package(url: "https://github.com/groue/GRDB.swift", from: "6.29.0"),
         .package(url: "https://github.com/apple/swift-argument-parser", from: "1.5.0"),
         .package(url: "https://github.com/jpsim/Yams", from: "5.1.0"),
         .package(url: "https://github.com/wlsdms0122/Storage", branch: "develop")
     ],
     targets: [
+        .target(name: "SQLite"),
         .target(
             name: "LLMemory",
             dependencies: [
-                .product(name: "GRDB", package: "GRDB.swift"),
+                "SQLite",
                 .product(name: "Yams", package: "Yams"),
                 .product(name: "Storage", package: "Storage")
             ],
@@ -38,10 +38,12 @@ let package = Package(
                 .product(name: "ArgumentParser", package: "swift-argument-parser")
             ]
         ),
+        .testTarget(name: "SQLiteTests", dependencies: ["SQLite"]),
         .testTarget(
             name: "LLMemoryTests",
             dependencies: [
                 "LLMemory",
+                "SQLite",
                 // Force the executable to build before tests run so the CLI integration suite can invoke the real binary end-to-end.
                 "LLMemoryCLI"
             ]

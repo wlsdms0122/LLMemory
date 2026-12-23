@@ -6,8 +6,7 @@
 //
 
 import Foundation
-import GRDB
 
 protocol CorpusDBLintRule: LintRuleMeta {
-    func check(_ db: Database, _ tuning: LintTuning) throws -> [LintFinding]
+    func check(_ db: StoreTransaction, _ tuning: LintTuning) throws -> [LintFinding]
 }

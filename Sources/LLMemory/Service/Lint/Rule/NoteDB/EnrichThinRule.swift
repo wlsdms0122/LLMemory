@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import GRDB
 
 struct EnrichThinRule: NoteDBLintRule {
     // MARK: - Property
@@ -18,7 +17,7 @@ struct EnrichThinRule: NoteDBLintRule {
     
     // MARK: - Initializer
     // MARK: - Public
-    func check(_ db: Database, _ brain: BrainContext, note: NoteLintInput) throws -> [LintFinding] {
+    func check(_ db: StoreTransaction, _ brain: BrainContext, note: NoteLintInput) throws -> [LintFinding] {
         let haystack = "\(note.doc.title)\n\(note.body)"
         
         guard hasHangul(haystack) else { return [] }

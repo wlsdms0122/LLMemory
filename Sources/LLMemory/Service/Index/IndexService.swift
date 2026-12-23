@@ -14,18 +14,19 @@ import Foundation
 // method that already exists.
 public struct IndexService: IndexServiceable {
     // MARK: - Property
-    let storage: any GRDBStorable
+    let storage: any StoreAccessible
     let brain: BrainContext
     let keywords: any KeywordExtracting
 
     private let indexer = Indexer()
+    private let verifier = IndexVerifier()
 
     // The enrichment keys and defaults have one owner; this resolves them
     // from this brain each time they are needed.
     private var enrichment: EnrichmentTuning { EnrichmentTuning(brain.config) }
 
     // MARK: - Initializer
-    init(storage: any GRDBStorable, brain: BrainContext, keywords: any KeywordExtracting) {
+    init(storage: any StoreAccessible, brain: BrainContext, keywords: any KeywordExtracting) {
         self.storage = storage
         self.brain = brain
         self.keywords = keywords
@@ -63,15 +64,13 @@ public struct IndexService: IndexServiceable {
     }
 
     public func check(
-        level: Indexer.IntegrityLevel
+        level: IntegrityLevel
     ) async throws -> (ok: Bool, msgs: [String]) {
-        try await storage.read { db in try indexer.check(db, brain, rawLevel: level.rawValue) }
+        try await storage.read { db in try verifier.verify(db, brain, level: level) }
     }
 
     public func buildVectors() async throws -> VectorBuildResult {
-        try await storage.run(
-            BuildVectorsOperation(dimension: brain.config.getInt("vectors.dim", default: 48))
-        )
+        try await storage.write { db in try VectorIndexer(dimension: enrichment.vectorDimension).build(db) }
     }
 
     public func verifySources() async throws -> SourceVerifyResult {
@@ -80,15 +79,20 @@ public struct IndexService: IndexServiceable {
 
     public func validateTerms(
         rejectStale: Bool
-    ) async throws -> Indexer.ValidateResult {
-        try await storage.run(
-            ValidateTermsOperation(
-                rejectStale: rejectStale,
-                keywords: keywords,
-                roundtripTopK: enrichment.roundtripTopK,
-                idfDFCeiling: enrichment.idfDFCeiling
+    ) async throws -> ValidateTermsResult {
+        try await storage.write { db in
+            let validator = TermValidator(keywords: keywords, tuning: enrichment)
+            let pass = try validator.validate(db)
+            let staleRejected = rejectStale ? try validator.rejectStale(db) : 0
+            
+            return ValidateTermsResult(
+                activated: pass.activated,
+                rejected: pass.rejected,
+                stillPending: pass.stillPending,
+                staleRejected: staleRejected,
+                rejectBreakdown: pass.rejectBreakdown
             )
-        )
+        }
     }
 
     // MARK: - Private

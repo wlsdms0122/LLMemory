@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct CountEagerNotesOperation: GRDBReadOperation {
+struct CountEagerNotesOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = Never
 

@@ -6,10 +6,10 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
 // Vocabulary operations — tag vocab and tag aliases.
-struct EnsureTagOperation: GRDBOperation {
+struct EnsureTagOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = (String, Int?)
     let tag: String

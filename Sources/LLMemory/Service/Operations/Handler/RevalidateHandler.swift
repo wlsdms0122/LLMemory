@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import GRDB
 
 struct RevalidateHandler: OperationHandling {
     // MARK: - Property
@@ -22,13 +21,14 @@ struct RevalidateHandler: OperationHandling {
     private let noteExistence = NoteExistence()
     
     private let frontmatter = Frontmatter()
+    private let noteIndexer = NoteIndexer()
     
     // MARK: - Initializer
     // MARK: - Public
     func validate(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> String? {
         let noteId = op["id"] as? String ?? ""
         
@@ -48,7 +48,7 @@ struct RevalidateHandler: OperationHandling {
     func write(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> [String: Any] {
         let now = context.now
         let noteId = op["id"] as! String
@@ -65,7 +65,7 @@ struct RevalidateHandler: OperationHandling {
         doc.invalidatedReason = nil
         
         try (frontmatter.dump(doc) + body).write(to: path, atomically: true, encoding: .utf8)
-        try ReindexNoteFileOperation(noteId: try context.brain.requireNoteId(of: path), path: path).execute(db)
+        try noteIndexer.reindex(db, context.brain, file: path)
         try SetNoteStaleOperation(nid: noteId, stale: false).execute(db)
         try RecordNoteLifecycleEventOperation(nid: noteId,
         kind: "revalidated",
@@ -79,7 +79,7 @@ struct RevalidateHandler: OperationHandling {
     func touches(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> [URL] {
         guard let noteId = op["id"] as? String,
             let path = try context.brain.notePath(db, noteId)

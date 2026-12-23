@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 @Suite("Enrichment Tests", .serialized)
@@ -188,7 +188,7 @@ struct EnrichmentTests {
             "provenance": "test:capture"
         ]]).status == "ok")
         
-        _ = try indexer.buildLocked(home.database(), home.brain, rebuild: true)
+        _ = try indexer.buildLocked(home.connection(), home.brain, rebuild: true)
         
         let queue = try home.storage.connect()
         let (status, hit) = try home.read { db -> (String?, Bool) in
@@ -355,7 +355,7 @@ struct EnrichmentTests {
         #expect(home.apply([["op": "flag", "id": "rbm-note",
             "kind": "reconsolidate", "reason": "preserved"]]).status == "ok")
         
-        _ = try indexer.buildLocked(home.database(), home.brain, rebuild: true)
+        _ = try indexer.buildLocked(home.connection(), home.brain, rebuild: true)
         
         let value = try home.read { db in
             try String.fetchOne(db, sql: "SELECT reason FROM ripple_flags WHERE note_id='rbm-note' AND flag='reconsolidate'")
@@ -375,7 +375,7 @@ struct EnrichmentTests {
             try db.execute(sql: "UPDATE note_usage SET hit_count=7, last_retrieved_at=1700000000 WHERE note_id='usage-note'")
         }
         
-        _ = try indexer.buildLocked(home.database(), home.brain, rebuild: true)
+        _ = try indexer.buildLocked(home.connection(), home.brain, rebuild: true)
         
         // When
         let (hitCount, lastRetrieved) = try home.read { db -> (Int, Int) in
@@ -430,7 +430,7 @@ struct EnrichmentTests {
             try db.execute(sql: "UPDATE entity_index SET hit_count=5 WHERE note_id='rc-note' AND entity='BAR-9'")
         }
         
-        _ = try home.database().write { db in try indexer.reindexFiles(db, home.brain, filePaths: [path]) }
+        _ = try home.database().write { db in try indexer.reindexFiles(StoreTransaction(db), home.brain, filePaths: [path]) }
         
         let hitCount = try home.read { db in
             try Int.fetchOne(db, sql: "SELECT hit_count FROM entity_index WHERE note_id='rc-note' AND entity='BAR-9'") ?? -1
@@ -452,7 +452,7 @@ struct EnrichmentTests {
             try db.execute(sql: "UPDATE entity_index SET hit_count=9 WHERE note_id='eh-note' AND entity='FOO-1'")
         }
         
-        _ = try indexer.buildLocked(home.database(), home.brain, rebuild: true)
+        _ = try indexer.buildLocked(home.connection(), home.brain, rebuild: true)
         
         let hitCount = try home.read { db in
             try Int.fetchOne(db, sql: "SELECT hit_count FROM entity_index WHERE note_id='eh-note' AND entity='FOO-1'") ?? -1
@@ -475,7 +475,7 @@ struct EnrichmentTests {
         
         #expect(before == 2)
         
-        _ = try indexer.buildLocked(home.database(), home.brain, rebuild: true)
+        _ = try indexer.buildLocked(home.connection(), home.brain, rebuild: true)
         
         let after = try home.read { db in
             try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM entity_index WHERE note_id='ent-note'") ?? 0
@@ -499,7 +499,7 @@ struct EnrichmentTests {
                 """)
         }
         
-        _ = try indexer.buildLocked(home.database(), home.brain, rebuild: true)
+        _ = try indexer.buildLocked(home.connection(), home.brain, rebuild: true)
         
         // When
         let survived = try home.read { db in
@@ -742,13 +742,25 @@ struct EnrichmentTests {
         #expect(abs(weight - 0.454) < 0.001)
         #expect((row?["provenance"] as String?) == "test:capture")
         
-        let assocExpanded = try home.database().read { db in try ExpandLinksOperation(noteIds: ["enr-pl-a"], hops: 1, kind: .assoc, minWeight: home.retrievalTuning.neighborFloor, siblingDiscount: home.retrievalTuning.siblingDiscount).execute(db) }
+        let assocExpanded = try home.database().read { db in
+            try LinkExpander(
+                minWeight: home.retrievalTuning.neighborFloor,
+                siblingDiscount: home.retrievalTuning.siblingDiscount
+            )
+                .expand(StoreTransaction(db), from: ["enr-pl-a"], hops: 1, kind: .assoc)
+        }
         
         #expect(!assocExpanded.contains { hit in hit.id == "enr-pl-b" })
         
         _ = try home.database().write { db in try StrengthenLinksOperation(pairs: [("enr-pl-a", "enr-pl-b")], kind: .assoc, step: 0.3).execute(db) }
         
-        let after = try home.database().read { db in try ExpandLinksOperation(noteIds: ["enr-pl-a"], hops: 1, kind: .assoc, minWeight: home.retrievalTuning.neighborFloor, siblingDiscount: home.retrievalTuning.siblingDiscount).execute(db) }
+        let after = try home.database().read { db in
+            try LinkExpander(
+                minWeight: home.retrievalTuning.neighborFloor,
+                siblingDiscount: home.retrievalTuning.siblingDiscount
+            )
+                .expand(StoreTransaction(db), from: ["enr-pl-a"], hops: 1, kind: .assoc)
+        }
         
         #expect(after.contains { hit in hit.id == "enr-pl-b" })
     }
@@ -831,7 +843,7 @@ struct EnrichmentTests {
         #expect(status == "pending")
         
         let writeQueue = try home.storage.connect()
-        let rejected = try writeQueue.write { db in try RejectStalePendingTermsOperation(maxAgeSec: 0).execute(db) }
+        let rejected = try writeQueue.write { db in try TermValidator(keywords: FrequencyKeywordExtractor(), tuning: EnrichmentTuning(home.config)).rejectStale(StoreTransaction(db), maxAgeSec: 0) }
         
         #expect(rejected >= 1)
     }

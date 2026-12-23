@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import GRDB
 
 struct ProposeLinkHandler: OperationHandling {
     // MARK: - Property
@@ -31,7 +30,7 @@ struct ProposeLinkHandler: OperationHandling {
     func validate(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> String? {
         let src = op["src"] as? String ?? ""
         let dst = op["dst"] as? String ?? ""
@@ -68,7 +67,7 @@ struct ProposeLinkHandler: OperationHandling {
     func write(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> [String: Any] {
         let now = context.now
         let src = op["src"] as! String

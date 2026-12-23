@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct LinkSiblingsOperation: GRDBOperation {
+struct LinkSiblingsOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = ([String], Int)
     let ids: [String]

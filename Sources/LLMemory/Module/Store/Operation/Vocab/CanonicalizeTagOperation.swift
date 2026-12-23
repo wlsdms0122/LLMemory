@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct CanonicalizeTagOperation: GRDBReadOperation {
+struct CanonicalizeTagOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = String
     let tag: String

@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 @Suite("Template Tests", .serialized)
@@ -408,7 +408,7 @@ struct TemplateTests {
         
         try (text + "# C\nguidance C.\n").write(to: templateFile, atomically: true, encoding: .utf8)
         
-        _ = try queue.write { db in try ReindexNoteFileOperation(noteId: try home.brain.requireNoteId(of: templateFile), path: templateFile).execute(db) }
+        _ = try queue.write { db in try NoteIndexer().reindex(StoreTransaction(db), home.brain, file: templateFile) }
         
         let result = OperationsEngine.apply(home.storage, home.brain, ["ops": [[
             "op": "delete_note", "id": "doc-d", "reason": "drift cleanup"
@@ -440,7 +440,7 @@ struct TemplateTests {
         ]], "rationale": "t"]).status == "ok")
         
         let queue = try home.storage.connect()
-        let members = Set(try queue.read { db in try detector.clusters(db) }.flatMap { cluster in cluster.members.map(\.id) })
+        let members = Set(try queue.read { db in try detector.clusters(StoreTransaction(db)) }.flatMap { cluster in cluster.members.map(\.id) })
         
         #expect(members.contains("cl-n1"))
         #expect(members.contains("cl-n2"))

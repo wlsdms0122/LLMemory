@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import GRDB
 
 // One op. A handler declares the fields it accepts, refuses a payload it
 // cannot honour, and performs the change inside a scope the engine opened.
@@ -26,13 +25,13 @@ protocol OperationHandling: Sendable {
     func validate(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> String?
     
     func write(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> [String: Any]
     
     func effect(_ op: [String: Any]) -> [String: [String]]
@@ -40,7 +39,7 @@ protocol OperationHandling: Sendable {
     func touches(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> [URL]
 }
 
@@ -50,6 +49,6 @@ extension OperationHandling {
     func touches(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> [URL] { [] }
 }

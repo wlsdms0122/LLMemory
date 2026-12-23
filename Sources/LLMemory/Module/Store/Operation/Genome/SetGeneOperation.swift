@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct SetGeneOperation: GRDBOperation {
+struct SetGeneOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = (String, Double, Double?, String, String?, Int)
     let geneId: String
@@ -37,17 +37,20 @@ struct SetGeneOperation: GRDBOperation {
 
     // MARK: - Public
     func execute(_ db: Database) throws {
-        try GenomeRecord(geneId: geneId, value: value, updatedAt: ts).upsert(db)
+        try db.execute(sql: """
+            INSERT INTO genome (gene_id, value, updated_at) VALUES (?, ?, ?)
+            ON CONFLICT(gene_id) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at
+            """, arguments: [geneId, value, ts])
 
-        var event = GenomeEventRecord(
+        try RecordGenomeEventOperation(event: GenomeEventRecord(
             geneId: geneId,
             oldValue: oldValue,
             newValue: value,
             cause: cause,
             detail: detail,
             ts: ts
-        )
-        try event.insert(db)
+        ))
+            .execute(db)
     }
 
     // MARK: - Private

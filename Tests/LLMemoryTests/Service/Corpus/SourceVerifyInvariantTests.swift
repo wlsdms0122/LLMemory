@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 @Suite("SourceVerifyInvariant Tests", .serialized)
@@ -48,7 +48,7 @@ struct SourceVerifyInvariantTests {
         return path
     }
     
-    private static func sourceRow(_ queue: any DatabaseWriter, _ id: String) throws -> (hash: String, stale: Int)? {
+    private static func sourceRow(_ queue: Connection, _ id: String) throws -> (hash: String, stale: Int)? {
         try queue.read { db in
             guard let row = try Row.fetchOne(db,
                 sql: "SELECT source_hash, source_stale FROM note_source WHERE note_id = ?",
@@ -89,9 +89,7 @@ struct SourceVerifyInvariantTests {
         
         let queue = try home.storage.connect()
         
-        try queue.write { db in _ = try ReindexNoteFileOperation(noteId: try home.brain.requireNoteId(of: notePath), path: notePath).execute(db) }
-        
-        let future = 9_999_999_999
+        try queue.write { db in _ = try NoteIndexer().reindex(StoreTransaction(db), home.brain, file: notePath) }
         
         // When
         let before = try queue.read { db in
@@ -103,7 +101,7 @@ struct SourceVerifyInvariantTests {
         
         try FileManager.default.removeItem(at: second)
         
-        _ = try queue.write { db in try SourceVerifier().verifyAll(db, home.brain, now: future) }
+        _ = try queue.write { db in try SourceVerifier().verifyAll(StoreTransaction(db), home.brain) }
         
         let after = try queue.read { db in
             try Int.fetchOne(db, sql: "SELECT source_stale FROM note_source WHERE note_id = 'src-1'") ?? -1
@@ -145,11 +143,11 @@ struct SourceVerifyInvariantTests {
         
         let queue = try home.storage.connect()
         
-        try queue.write { db in _ = try ReindexNoteFileOperation(noteId: try home.brain.requireNoteId(of: notePath), path: notePath).execute(db) }
+        try queue.write { db in _ = try NoteIndexer().reindex(StoreTransaction(db), home.brain, file: notePath) }
         try "alpha-changed".write(to: older, atomically: true, encoding: .utf8)
         try fileManager.setAttributes([.modificationDate: Date(timeIntervalSince1970: 1_500_000)], ofItemAtPath: older.path)
         
-        _ = try queue.write { db in try SourceVerifier().verifyAll(db, home.brain) }
+        _ = try queue.write { db in try SourceVerifier().verifyAll(StoreTransaction(db), home.brain) }
         
         // When
         let stale = try queue.read { db in
@@ -184,7 +182,7 @@ struct SourceVerifyInvariantTests {
         
         let queue = try home.storage.connect()
         
-        try queue.write { db in _ = try ReindexNoteFileOperation(noteId: try home.brain.requireNoteId(of: notePath), path: notePath).execute(db) }
+        try queue.write { db in _ = try NoteIndexer().reindex(StoreTransaction(db), home.brain, file: notePath) }
         
         // When
         let rows = try queue.read { db in
@@ -194,7 +192,7 @@ struct SourceVerifyInvariantTests {
         // Then
         #expect(rows == 0, "URL/date/relative-only sources must not create a note_source row")
         
-        _ = try queue.write { db in try SourceVerifier().verifyAll(db, home.brain, now: 9_999_999_999) }
+        _ = try queue.write { db in try SourceVerifier().verifyAll(StoreTransaction(db), home.brain) }
         
         let stale = try queue.read { db in
             try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM note_source WHERE note_id = 'src-url' AND source_stale = 1") ?? -1
@@ -231,7 +229,7 @@ struct SourceVerifyInvariantTests {
         
         let queue = try home.storage.connect()
         
-        try queue.write { db in _ = try ReindexNoteFileOperation(noteId: try home.brain.requireNoteId(of: notePath), path: notePath).execute(db) }
+        try queue.write { db in _ = try NoteIndexer().reindex(StoreTransaction(db), home.brain, file: notePath) }
         
         // When
         let tracked = try queue.read { db in
@@ -243,7 +241,7 @@ struct SourceVerifyInvariantTests {
         
         try FileManager.default.removeItem(at: grounding)
         
-        _ = try queue.write { db in try SourceVerifier().verifyAll(db, home.brain, now: 9_999_999_999) }
+        _ = try queue.write { db in try SourceVerifier().verifyAll(StoreTransaction(db), home.brain) }
         
         let stale = try queue.read { db in
             try Int.fetchOne(db, sql: "SELECT source_stale FROM note_source WHERE note_id = 'src-mix'") ?? -1
@@ -262,7 +260,7 @@ struct SourceVerifyInvariantTests {
         let notePath = try Self.writeSourcedNote(home.layout, "src-keep", source: file)
         let queue = try home.storage.connect()
         
-        try queue.write { db in _ = try ReindexNoteFileOperation(noteId: try home.brain.requireNoteId(of: notePath), path: notePath).execute(db) }
+        try queue.write { db in _ = try NoteIndexer().reindex(StoreTransaction(db), home.brain, file: notePath) }
         
         // When
         let baseline = try Self.sourceRow(queue, "src-keep")
@@ -272,14 +270,14 @@ struct SourceVerifyInvariantTests {
         
         try "v2 drifted".write(to: file, atomically: true, encoding: .utf8)
         
-        _ = try queue.write { db in try SourceVerifier().verifyAll(db, home.brain, now: 9_999_999_999) }
+        _ = try queue.write { db in try SourceVerifier().verifyAll(StoreTransaction(db), home.brain) }
         
         #expect(try Self.sourceRow(queue, "src-keep")?.stale == 1)
         
         let raw = try String(contentsOf: notePath, encoding: .utf8)
         
         try (raw + "\nunrelated edit\n").write(to: notePath, atomically: true, encoding: .utf8)
-        try queue.write { db in _ = try ReindexNoteFileOperation(noteId: try home.brain.requireNoteId(of: notePath), path: notePath).execute(db) }
+        try queue.write { db in _ = try NoteIndexer().reindex(StoreTransaction(db), home.brain, file: notePath) }
         
         let after = try Self.sourceRow(queue, "src-keep")
         
@@ -297,14 +295,14 @@ struct SourceVerifyInvariantTests {
         let notePath = try Self.writeSourcedNote(home.layout, "src-rb", source: file)
         let queue = try home.storage.connect()
         
-        try queue.write { db in _ = try ReindexNoteFileOperation(noteId: try home.brain.requireNoteId(of: notePath), path: notePath).execute(db) }
+        try queue.write { db in _ = try NoteIndexer().reindex(StoreTransaction(db), home.brain, file: notePath) }
         
         let baseline = try Self.sourceRow(queue, "src-rb")
         
         try "v2 drifted".write(to: file, atomically: true, encoding: .utf8)
         
         // When
-        _ = try queue.write { db in try SourceVerifier().verifyAll(db, home.brain, now: 9_999_999_999) }
+        _ = try queue.write { db in try SourceVerifier().verifyAll(StoreTransaction(db), home.brain) }
         
         // Then
         #expect(try Self.sourceRow(queue, "src-rb")?.stale == 1)
@@ -313,7 +311,7 @@ struct SourceVerifyInvariantTests {
             try SnapshotArtifactsForRebuildOperation().execute(db)
             try db.execute(sql: "DELETE FROM notes")
             
-            _ = try ReindexNoteFileOperation(noteId: try home.brain.requireNoteId(of: notePath), path: notePath).execute(db)
+            _ = try NoteIndexer().reindex(StoreTransaction(db), home.brain, file: notePath)
             
             try RestoreArtifactsAfterRebuildOperation().execute(db)
         }
@@ -334,7 +332,7 @@ struct SourceVerifyInvariantTests {
         let notePath = try Self.writeSourcedNote(home.layout, "src-ack", source: file)
         let queue = try home.storage.connect()
         
-        try queue.write { db in _ = try ReindexNoteFileOperation(noteId: try home.brain.requireNoteId(of: notePath), path: notePath).execute(db) }
+        try queue.write { db in _ = try NoteIndexer().reindex(StoreTransaction(db), home.brain, file: notePath) }
         
         // When
         let early = OperationsEngine.apply(home.storage, home.brain, ["ops": [["op": "rebase_source", "id": "src-ack", "reason": "r"]], "rationale": "t"])
@@ -344,7 +342,7 @@ struct SourceVerifyInvariantTests {
         
         try "v2 drifted".write(to: file, atomically: true, encoding: .utf8)
         
-        _ = try queue.write { db in try SourceVerifier().verifyAll(db, home.brain, now: 9_999_999_999) }
+        _ = try queue.write { db in try SourceVerifier().verifyAll(StoreTransaction(db), home.brain) }
         
         let before = try Self.sourceRow(queue, "src-ack")
         
@@ -372,7 +370,7 @@ struct SourceVerifyInvariantTests {
 
         # body
         """.write(to: plainPath, atomically: true, encoding: .utf8)
-        try queue.write { db in _ = try ReindexNoteFileOperation(noteId: try home.brain.requireNoteId(of: plainPath), path: plainPath).execute(db) }
+        try queue.write { db in _ = try NoteIndexer().reindex(StoreTransaction(db), home.brain, file: plainPath) }
         
         let none = OperationsEngine.apply(home.storage, home.brain, ["ops": [["op": "rebase_source", "id": "src-plain", "reason": "r"]], "rationale": "t"])
         
@@ -391,11 +389,11 @@ struct SourceVerifyInvariantTests {
         let notePath = try Self.writeSourcedNote(home.layout, "src-decl", source: first)
         let queue = try home.storage.connect()
         
-        try queue.write { db in _ = try ReindexNoteFileOperation(noteId: try home.brain.requireNoteId(of: notePath), path: notePath).execute(db) }
+        try queue.write { db in _ = try NoteIndexer().reindex(StoreTransaction(db), home.brain, file: notePath) }
         try "one drifted".write(to: first, atomically: true, encoding: .utf8)
         
         // When
-        _ = try queue.write { db in try SourceVerifier().verifyAll(db, home.brain, now: 9_999_999_999) }
+        _ = try queue.write { db in try SourceVerifier().verifyAll(StoreTransaction(db), home.brain) }
         
         // Then
         #expect(try Self.sourceRow(queue, "src-decl")?.stale == 1)
@@ -425,10 +423,10 @@ struct SourceVerifyInvariantTests {
             body: "## A\nalpha\n## B\nbeta\n")
         let queue = try home.storage.connect()
         
-        try queue.write { db in _ = try ReindexNoteFileOperation(noteId: try home.brain.requireNoteId(of: notePath), path: notePath).execute(db) }
+        try queue.write { db in _ = try NoteIndexer().reindex(StoreTransaction(db), home.brain, file: notePath) }
         try "v2 drifted".write(to: file, atomically: true, encoding: .utf8)
         
-        _ = try queue.write { db in try SourceVerifier().verifyAll(db, home.brain, now: 9_999_999_999) }
+        _ = try queue.write { db in try SourceVerifier().verifyAll(StoreTransaction(db), home.brain) }
         
         // When
         let parent = try Self.sourceRow(queue, "src-sp")
@@ -465,14 +463,14 @@ struct SourceVerifyInvariantTests {
         let queue = try home.storage.connect()
         
         // When
-        try queue.write { db in _ = try ReindexNoteFileOperation(noteId: try home.brain.requireNoteId(of: intoPath), path: intoPath).execute(db) }
+        try queue.write { db in _ = try NoteIndexer().reindex(StoreTransaction(db), home.brain, file: intoPath) }
         
         // Then
         #expect(home.createNote(id: "src-mf", content: "## F\nfrom body\n").status == "ok")
         
         try "one drifted".write(to: first, atomically: true, encoding: .utf8)
         
-        _ = try queue.write { db in try SourceVerifier().verifyAll(db, home.brain, now: 9_999_999_999) }
+        _ = try queue.write { db in try SourceVerifier().verifyAll(StoreTransaction(db), home.brain) }
         
         #expect(try Self.sourceRow(queue, "src-mi")?.stale == 1)
         
@@ -503,10 +501,10 @@ struct SourceVerifyInvariantTests {
         let notePath = try Self.writeSourcedNote(home.layout, "src-same", source: file)
         let queue = try home.storage.connect()
         
-        try queue.write { db in _ = try ReindexNoteFileOperation(noteId: try home.brain.requireNoteId(of: notePath), path: notePath).execute(db) }
+        try queue.write { db in _ = try NoteIndexer().reindex(StoreTransaction(db), home.brain, file: notePath) }
         try "v2 drifted".write(to: file, atomically: true, encoding: .utf8)
         
-        _ = try queue.write { db in try SourceVerifier().verifyAll(db, home.brain, now: 9_999_999_999) }
+        _ = try queue.write { db in try SourceVerifier().verifyAll(StoreTransaction(db), home.brain) }
         
         // When
         let before = try Self.sourceRow(queue, "src-same")
@@ -536,10 +534,10 @@ struct SourceVerifyInvariantTests {
             body: "## A\nalpha\n## B\nbeta\n")
         let queue = try home.storage.connect()
         
-        try queue.write { db in _ = try ReindexNoteFileOperation(noteId: try home.brain.requireNoteId(of: notePath), path: notePath).execute(db) }
+        try queue.write { db in _ = try NoteIndexer().reindex(StoreTransaction(db), home.brain, file: notePath) }
         try "v2 drifted".write(to: file, atomically: true, encoding: .utf8)
         
-        _ = try queue.write { db in try SourceVerifier().verifyAll(db, home.brain, now: 9_999_999_999) }
+        _ = try queue.write { db in try SourceVerifier().verifyAll(StoreTransaction(db), home.brain) }
         
         // When
         let parent = try Self.sourceRow(queue, "src-rs")

@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import GRDB
 
 // Activation operations — succession of raw retrieval events into the
 // persistent traces (activity_windows / retrieval_hits) and their

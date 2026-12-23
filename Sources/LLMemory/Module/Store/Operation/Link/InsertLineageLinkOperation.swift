@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct InsertLineageLinkOperation: GRDBOperation {
+struct InsertLineageLinkOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = (String, String, LinkKind, Int)
     let src: String

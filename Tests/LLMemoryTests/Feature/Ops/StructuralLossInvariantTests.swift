@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // Structural ops rewrite what a note is. Every one of them can lose something markdown cannot restate
@@ -72,7 +72,7 @@ struct StructuralLossInvariantTests {
         #expect(home.createNote(id: "trsh-snap", content: "## A\nsecond\n").status == "ok")
         
         // When
-        let source = try home.read { database in try home.brain.notePath(database, "trsh-snap") }
+        let source = try home.read { database in try home.brain.notePath(StoreTransaction(database), "trsh-snap") }
         
         guard let source, let predicted = trash.destination(of: source) else {
             throw TestFailure("setup: no trash destination for the live note")

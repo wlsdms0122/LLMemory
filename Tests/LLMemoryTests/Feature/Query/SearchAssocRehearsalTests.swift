@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 @Suite("SearchAssocRehearsal Tests", .serialized)
@@ -55,7 +55,13 @@ struct SearchAssocRehearsalTests {
                 raw: false
             ) }
         
-        try home.database().write { db in _ = try RecordRetrievalOperation(outcome.record, strengthenStep: home.genes.double("links.strengthen_step"), rebirthFactor: home.genes.double("rebirth.default_factor")).execute(db) }
+        try home.database().write { db in
+            _ = try RetrievalRecorder(
+                strengthenStep: home.genes.double("links.strengthen_step"),
+                rebirthFactor: home.genes.double("rebirth.default_factor")
+            )
+                .record(StoreTransaction(db), outcome.record)
+        }
         
         // Then
         #expect(try assocWeight(between: "areh-a", and: "areh-b") ?? 0 > 0.5,

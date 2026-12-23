@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 @Suite("MigrationGateInvariant Tests", .serialized)
@@ -36,11 +36,11 @@ struct MigrationGateInvariantTests {
         }
 
         // Then — the drift stays visible to the verify layer.
-        let messages = try home.read { database in
-            try SchemaShape(migrations: Session.migrations).check(database)
+        let differences = try home.read { database in
+            try FetchSchemaDifferencesOperation().execute(database)
         }
 
-        #expect(messages.contains { message in message.contains("column-missing") })
+        #expect(differences.contains(.columnMissing(table: "note_source", column: "decl_hash")))
     }
 
     // The stampless design re-ran the baseline DDL on every init and silently resurrected
@@ -62,18 +62,18 @@ struct MigrationGateInvariantTests {
         }
 
         // Then
-        let messages = try home.read { database in
-            try SchemaShape(migrations: Session.migrations).check(database)
+        let differences = try home.read { database in
+            try FetchSchemaDifferencesOperation().execute(database)
         }
 
-        #expect(messages.contains { message in message.contains("table-missing") })
+        #expect(differences.contains(.tableMissing("genome_events")))
     }
 
     @Test("connect refuses a brain whose migrations are behind this binary")
     func connectRefusesPendingMigrations() throws {
         // Given — a brain whose migration ledger predates every registered migration.
         try home.write { database in
-            try database.execute(sql: "DELETE FROM grdb_migrations")
+            try database.execute(sql: "PRAGMA user_version = 0")
         }
 
         dropConnection()
@@ -87,8 +87,7 @@ struct MigrationGateInvariantTests {
         // Given — a migration record this binary has never heard of.
         try home.write { database in
             try database.execute(
-                sql: "INSERT INTO grdb_migrations (identifier) VALUES (?)",
-                arguments: ["999"]
+                sql: "PRAGMA user_version = 999"
             )
         }
 
@@ -121,12 +120,10 @@ struct MigrationGateInvariantTests {
             try database.execute(sql: "CREATE INDEX idx_nrt_provenance ON note_retrieval_terms(provenance)")
 
             // When
-            let messages = try SchemaShape(migrations: Session.migrations).check(database)
+            let differences = try FetchSchemaDifferencesOperation().execute(database)
 
             // Then
-            #expect(messages.contains { message in
-                message.contains("ddl-mismatch") && message.contains("note_retrieval_terms")
-            }, "a missing CHECK passed as a shape match — got \(messages)")
+            #expect(differences == [.definitionMismatch(table: "note_retrieval_terms")])
         }
     }
 

@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct FetchLinkFanOperation: GRDBReadOperation {
+struct FetchLinkFanOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = String
     let fromId: String

@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import GRDB
 
 // Re-addressing is renaming, and a rename that leaves the corpus pointing at
 // the old name is a rename that manufactures dangling references. There is no
@@ -16,6 +15,9 @@ import GRDB
 // It edits note files, so it is not an operation. What the database knows —
 // who cites whom — it asks for; the rest is the corpus.
 struct CitationRewriter {
+    // MARK: - Property
+    private let noteIndexer = NoteIndexer()
+    
     // MARK: - Initializer
     // MARK: - Public
     // The notes whose text was changed. Not best-effort: with no alias table,
@@ -23,17 +25,17 @@ struct CitationRewriter {
     // unreadable citer fails the whole re-addressing instead.
     @discardableResult
     func rewrite(
-        _ db: Database,
+        _ db: StoreTransaction,
         _ brain: BrainContext,
         from: String,
         to: String
     ) throws -> [String] {
         guard from != to else { return [] }
 
-        let citers = try FetchInboundCitersOperation(marker: from, excluding: to).execute(db)
+        let citers = try FetchCitingNoteIdsOperation(marker: from).execute(db)
         var rewritten: [String] = []
 
-        for citer in citers {
+        for citer in citers where citer != to {
             let file = brain.layout.file(forId: citer)
             let text = try String(contentsOf: file, encoding: .utf8)
 
@@ -45,10 +47,7 @@ struct CitationRewriter {
             guard updated != text else { continue }
 
             try updated.write(to: file, atomically: true, encoding: .utf8)
-            try ReindexNoteFileOperation(
-                noteId: try brain.requireNoteId(of: file),
-                path: file
-            ).execute(db)
+            try noteIndexer.reindex(db, brain, file: file)
             rewritten.append(citer)
         }
 

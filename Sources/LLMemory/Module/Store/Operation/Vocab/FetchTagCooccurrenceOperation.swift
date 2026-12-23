@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct FetchTagCooccurrenceOperation: GRDBReadOperation {
+struct FetchTagCooccurrenceOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = ([String], Int)
     let tags: [String]
@@ -25,7 +25,7 @@ struct FetchTagCooccurrenceOperation: GRDBReadOperation {
         if tags.isEmpty { return [] }
 
         let placeholders = Array(repeating: "?", count: tags.count).joined(separator: ",")
-        var arguments: [DatabaseValueConvertible?] = []
+        var arguments: [ValueConvertible?] = []
         arguments.append(contentsOf: tags)
         arguments.append(contentsOf: tags)
         arguments.append(limit)
@@ -36,7 +36,7 @@ struct FetchTagCooccurrenceOperation: GRDBReadOperation {
             WHERE t1.tag IN (\(placeholders)) OR t2.tag IN (\(placeholders))
             GROUP BY t1.tag, t2.tag
             ORDER BY c DESC, tag_a ASC, tag_b ASC LIMIT ?
-            """, arguments: StatementArguments(arguments))
+            """, arguments: Arguments(arguments))
 
         return rows.map { row in
             (row["tag_a"] as String, row["tag_b"] as String, row["c"] as Int)

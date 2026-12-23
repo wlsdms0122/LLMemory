@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import GRDB
 
 struct RelocateSectionHandler: OperationHandling {
     // MARK: - Property
@@ -27,13 +26,14 @@ struct RelocateSectionHandler: OperationHandling {
     private let sectionEdit = SectionEdit()
     
     private let frontmatter = Frontmatter()
+    private let noteIndexer = NoteIndexer()
     
     // MARK: - Initializer
     // MARK: - Public
     func validate(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> String? {
         let fromId = op["from_id"] as? String ?? ""
         let toId = op["to_id"] as? String ?? ""
@@ -84,7 +84,7 @@ struct RelocateSectionHandler: OperationHandling {
     func write(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> [String: Any] {
         let fromId = op["from_id"] as! String
         let toId = op["to_id"] as! String
@@ -144,13 +144,13 @@ struct RelocateSectionHandler: OperationHandling {
             atomically: true,
             encoding: .utf8
         )
-        try ReindexNoteFileOperation(noteId: try context.brain.requireNoteId(of: srcPath), path: srcPath).execute(db)
-        try ReindexNoteFileOperation(noteId: try context.brain.requireNoteId(of: dstPath), path: dstPath).execute(db)
+        try noteIndexer.reindex(db, context.brain, file: srcPath)
+        try noteIndexer.reindex(db, context.brain, file: dstPath)
         
         let now = context.now
         
-        try StampNoteLifecycleOperation(nid: fromId, file: context.brain.layout.file(forId: fromId), now: now, isNew: false).execute(db)
-        try StampNoteLifecycleOperation(nid: toId, file: context.brain.layout.file(forId: toId), now: now, isNew: false).execute(db)
+        try StampNoteLifecycleOperation(noteId: fromId, now: now, isNew: false).execute(db)
+        try StampNoteLifecycleOperation(noteId: toId, now: now, isNew: false).execute(db)
         try bookkeeper.recordEdit(
             db,
             nid: fromId,
@@ -175,7 +175,7 @@ struct RelocateSectionHandler: OperationHandling {
     func touches(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> [URL] {
         var paths: [URL] = []
         

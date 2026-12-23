@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import GRDB
 
 // Re-runs the logged retrieval queries under two sets of numbers and reports
 // where the two rankings part.
@@ -41,11 +40,11 @@ struct RetrievalReplay {
 
     // MARK: - Public
     func run(
-        _ db: Database,
+        _ db: StoreTransaction,
         limit: Int,
         sampleDivergences: Int
     ) throws -> RetrievalReplayResult {
-        let logged = try FetchLoggedRetrievalQueriesOperation(limit: limit).execute(db)
+        let logged = try RetrievalLog().queries(db, limit: limit)
 
         var divergences: [RetrievalDivergence] = []
         var changed = 0
@@ -78,39 +77,21 @@ struct RetrievalReplay {
 
     // MARK: - Private
     private func rank(
-        _ db: Database,
-        _ query: FetchLoggedRetrievalQueriesOperation.LoggedQuery,
+        _ db: StoreTransaction,
+        _ query: LoggedQuery,
         tuning: RetrievalTuning
     ) throws -> [String] {
         switch query.replay {
         case let .search(tags, limit):
-            return try SearchNotesFTSOperation(
-                match: .text(query.text, keywords: keywords),
-                tags: tags,
-                limit: limit,
-                sessionId: query.sessionId,
-                primingWindowMin: tuning.primingWindowMin,
-                primingAlpha: tuning.primingAlpha
-            ).execute(db)
-                .map { hit in hit.id }
+            return try NoteSearcher(keywords: keywords, tuning: tuning)
+                .search(db, query: query.text, tags: tags, limit: limit, sessionId: query.sessionId)
+                .map(\.id)
 
         case .related:
-            let snapshot = try BuildFramingSnapshotOperation(
-                text: query.text,
-                sessionId: query.sessionId,
-                keywords: keywords,
-                entities: entities,
-                similarLimit: tuning.similarLimit,
-                expandHops: tuning.expandHops,
-                neighborFloor: tuning.neighborFloor,
-                siblingDiscount: tuning.siblingDiscount,
-                primingWindowMin: tuning.primingWindowMin,
-                primingAlpha: tuning.primingAlpha
-            ).execute(db)
+            let snapshot = try FramingBuilder(keywords: keywords, entities: entities, tuning: tuning)
+                .snapshot(db, text: query.text, sessionId: query.sessionId)
 
-            return snapshot.similar.map { note in note.id }
-                + snapshot.linked.map { note in note.id }
-                + snapshot.vectorLinked.map { note in note.id }
+            return snapshot.similar.map(\.id) + snapshot.linked.map(\.id) + snapshot.vectorLinked.map(\.id)
         }
     }
 }

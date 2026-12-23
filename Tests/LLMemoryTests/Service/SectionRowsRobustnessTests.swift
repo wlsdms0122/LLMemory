@@ -7,7 +7,7 @@
 
 import Foundation
 import Testing
-import GRDB
+import SQLite
 @testable import LLMemory
 @Suite("SectionRowsRobustness Tests", .serialized)
 struct SectionRowsRobustnessTests {
@@ -15,9 +15,7 @@ struct SectionRowsRobustnessTests {
     private let home: MemoryHome
     
     private let sectionEdit = SectionEdit()
-
-    private let indexer = Indexer()
-
+    
     // MARK: - Initializer
     init() async throws {
         home = try await MemoryHome()
@@ -46,7 +44,7 @@ struct SectionRowsRobustnessTests {
             try db.execute(sql: "DELETE FROM notes_fts WHERE id = 'hl-note' AND section = ''")
         }
         
-        let (ok, messages) = try indexer.check(home.database(), home.brain, level: .l2)
+        let (ok, messages) = try home.verify(level: .l2)
         
         #expect(!ok)
         #expect(messages.contains { message in message.contains("fts-headless") && message.contains("hl-note") })

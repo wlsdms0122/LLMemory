@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import GRDB
 
 // The inspector core — runs the rule catalog over a scope, suppresses the
 // findings a person has reviewed and kept, and sorts what is left so the same
@@ -73,7 +72,7 @@ struct LintScanner: LintScanning {
     // The inspector core — runs the rule catalog, suppresses habituated
     // findings, and sorts for stable output.
     func scan(
-        _ db: Database,
+        _ db: StoreTransaction,
         id: String?,
         code: String?,
         severity: String?,
@@ -113,11 +112,11 @@ struct LintScanner: LintScanning {
         return issues
     }
     
-    func lintNote(_ db: Database, nid: String) throws -> [LintIssue] {
+    func lintNote(_ db: StoreTransaction, nid: String) throws -> [LintIssue] {
         checked(try lintNote(db, nid: nid, index: corpusIndexOperation.execute(db)))
     }
     
-    func lintAll(_ db: Database) throws -> [LintIssue] {
+    func lintAll(_ db: StoreTransaction) throws -> [LintIssue] {
         let index = try corpusIndexOperation.execute(db)
         var issues: [LintIssue] = []
         
@@ -154,8 +153,8 @@ struct LintScanner: LintScanning {
         return LintIssue(severity, code, finding.message, target, key: finding.key)
     }
     
-    func suppressDismissed(_ db: Database, _ issues: [LintIssue]) throws -> [LintIssue] {
-        let dismissals = try FetchLintDismissalsOperation().execute(db)
+    func suppressDismissed(_ db: StoreTransaction, _ issues: [LintIssue]) throws -> [LintIssue] {
+        let dismissals = try dismissals(db)
         
         if dismissals.isEmpty { return issues }
         
@@ -165,11 +164,11 @@ struct LintScanner: LintScanning {
         return try issues.filter { issue in
             guard issue.severity == "warn" else { return true }
             
-            let fine = dismissalPolicy.lintKind(issue.code, fingerprint: issue.dismissalKey)
-            let coarse = dismissalPolicy.lintKind(issue.code)
+            let fine = LintDismissalKind(code: issue.code, finding: issue.dismissalKey)
+            let coarse = LintDismissalKind(code: issue.code)
             
-            guard let dismissal = dismissals[dismissalPolicy.lintLookupKey(issue.target, fine)]
-                ?? dismissals[dismissalPolicy.lintLookupKey(issue.target, coarse)]
+            guard let dismissal = dismissals[DismissalKey(target: issue.target, kind: fine)]
+                ?? dismissals[DismissalKey(target: issue.target, kind: coarse)]
             else {
                 return true
             }
@@ -193,6 +192,20 @@ struct LintScanner: LintScanning {
                     globalGeneration: generation
                 ).surface
             }
+        }
+    }
+    
+    func dismissals(_ db: StoreTransaction) throws -> [DismissalKey: Dismissal] {
+        let kindPattern = LintDismissalKind.prefix + "*"
+        let ofNotes = try FetchNoteDismissalsOperation(kindPattern: kindPattern).execute(db)
+            .map { dismissal in (LintTarget.note(dismissal.subject), dismissal) }
+        let ofCorpus = try FetchCorpusDismissalsOperation(kindPattern: kindPattern).execute(db)
+            .map { dismissal in (LintTarget.corpus(dismissal.subject), dismissal) }
+        
+        return (ofNotes + ofCorpus).reduce(into: [:]) { dismissals, entry in
+            guard let kind = LintDismissalKind(rawValue: entry.1.kind) else { return }
+            
+            dismissals[DismissalKey(target: entry.0, kind: kind)] = entry.1
         }
     }
     
@@ -251,7 +264,7 @@ struct LintScanner: LintScanning {
     }
     
     private func lintNote(
-        _ db: Database,
+        _ db: StoreTransaction,
         nid: String,
         index: LintCorpusIndex
     ) throws -> [LintIssue] {

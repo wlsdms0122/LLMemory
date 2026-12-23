@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import GRDB
 
 struct PatchSectionHandler: OperationHandling {
     // MARK: - Property
@@ -28,13 +27,14 @@ struct PatchSectionHandler: OperationHandling {
     private let sectionEdit = SectionEdit()
     
     private let frontmatter = Frontmatter()
+    private let noteIndexer = NoteIndexer()
     
     // MARK: - Initializer
     // MARK: - Public
     func validate(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> String? {
         let action = op["action"] as? String ?? ""
         
@@ -94,7 +94,7 @@ struct PatchSectionHandler: OperationHandling {
     func write(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> [String: Any] {
         let noteId = op["id"] as! String
         
@@ -119,11 +119,11 @@ struct PatchSectionHandler: OperationHandling {
         )
         
         try (frontmatter.dump(doc) + newBody).write(to: path, atomically: true, encoding: .utf8)
-        try ReindexNoteFileOperation(noteId: try context.brain.requireNoteId(of: path), path: path).execute(db)
+        try noteIndexer.reindex(db, context.brain, file: path)
         
         let now = context.now
         
-        try StampNoteLifecycleOperation(nid: noteId, file: context.brain.layout.file(forId: noteId), now: now, isNew: false).execute(db)
+        try StampNoteLifecycleOperation(noteId: noteId, now: now, isNew: false).execute(db)
         try bookkeeper.recordEdit(
             db,
             nid: noteId,
@@ -145,7 +145,7 @@ struct PatchSectionHandler: OperationHandling {
     func touches(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> [URL] {
         guard let noteId = op["id"] as? String,
             let path = try context.brain.notePath(db, noteId)

@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import GRDB
 
 struct DeleteNoteHandler: OperationHandling {
     // MARK: - Property
@@ -28,7 +27,7 @@ struct DeleteNoteHandler: OperationHandling {
     func validate(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> String? {
         let noteId = op["id"] as? String ?? ""
         
@@ -50,7 +49,7 @@ struct DeleteNoteHandler: OperationHandling {
     func write(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> [String: Any] {
         let noteId = op["id"] as! String
         let now = context.now
@@ -86,7 +85,7 @@ struct DeleteNoteHandler: OperationHandling {
     func touches(
         _ op: [String: Any],
         _ context: HandlerContext,
-        _ db: Database
+        _ db: StoreTransaction
     ) throws -> [URL] {
         guard let noteId = op["id"] as? String,
             let src = try context.brain.notePath(db, noteId)

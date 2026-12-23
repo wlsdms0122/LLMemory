@@ -6,19 +6,12 @@
 //
 
 import Foundation
-import GRDB
 
 // The state binding for one brain home — paths, store and warmed parameter
 // caches share a lifetime here. Constructed once at the composition root
 // (`Brain`); everything below receives what it needs explicitly.
 public final class Session {
     // MARK: - Property
-    // The migration catalogue is assembled here — the state binding is the
-    // single place that knows which migrations make up the current brain schema.
-    static let migrations: [any GRDBMigration] = [
-        Migration1()
-    ]
-
     public let home: URL
     public let store: BrainStore
     let context: BrainContext
@@ -40,8 +33,8 @@ public final class Session {
     public static func open(home: String) async throws -> Session {
         let context = BrainContext(home: home)
         let store = try await BrainStore.open(
-            GRDBStorage(databaseURL: context.layout.db, migrations: migrations),
-            dataDirectory: context.layout.dataDirectory,
+            SQLiteStorage(databaseURL: context.layout.db),
+            layout: context.layout,
             // The store does not know what a brain is — it reports that the
             // answer to "what is committed" moved, and the caches follow.
             didCommit: { store in await context.reloadCommitted(store) }
@@ -77,14 +70,14 @@ public final class Session {
     public func bootstrap(
         beforeIndexing: (BootstrapScope) throws -> Void = { _ in }
     ) async throws -> Indexer.BuildResult {
-        try await store.bootstrap { queue in
+        try await store.bootstrap { connection in
             // Opening may have warmed against a database that was not there
             // yet — re-warm before anything below reads the caches.
-            try queue.read { db in try context.loadCommitted(db) }
+            try connection.read { db in try context.loadCommitted(db) }
 
-            try beforeIndexing(BootstrapScope(queue: queue, context: context))
+            try beforeIndexing(BootstrapScope(connection: connection, context: context))
 
-            return try indexer.buildLocked(queue, context, rebuild: false)
+            return try indexer.buildLocked(connection, context, rebuild: false)
         }
     }
 

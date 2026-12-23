@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import GRDB
 
 public struct OperationsEngine: Sendable {
     // MARK: - Property
@@ -66,7 +65,7 @@ public struct OperationsEngine: Sendable {
     // Runs inside the caller's write scope — OperationsService provides the
     // cross-process write lock via `storage.write`.
     public func apply(
-        _ db: Database,
+        _ db: StoreTransaction,
         _ payload: [String: Any],
         sessionId: SessionId? = nil
     ) -> OperationsResult {
@@ -119,7 +118,7 @@ public struct OperationsEngine: Sendable {
     // The gated apply sequence — validate, snapshot, savepointed op run,
     // post-checks, and the capture event that records the outcome.
     private func applySequence(
-        _ db: Database,
+        _ db: StoreTransaction,
         opsRaw: [[String: Any]],
         sessionId: SessionId?,
         rationale: String
@@ -140,8 +139,8 @@ public struct OperationsEngine: Sendable {
                     "error": .string(message),
                     "rejected_index": index.map { index in .integer(index) },
                     "op_count": .integer(opsRaw.count)
-                ]),
-                sessionId: sessionId
+                ]).json,
+                sessionId: sessionId?.rawValue
             ).execute(db)
             
             return OperationsResult(
@@ -167,8 +166,8 @@ public struct OperationsEngine: Sendable {
                     "tx_status": "rejected",
                     "error": .string(message),
                     "op_count": .integer(opsRaw.count)
-                ]),
-                sessionId: sessionId
+                ]).json,
+                sessionId: sessionId?.rawValue
             ).execute(db)
             
             return OperationsResult(
@@ -182,24 +181,18 @@ public struct OperationsEngine: Sendable {
         }
         
         var results: [OperationOutcome] = []
-        var failure: (Int?, String)? = nil
-        var splitConflict: (Int, SplitConflict)? = nil
         let eagerBefore = (try? CountEagerNotesOperation().execute(db)) ?? 0
+        let applied: Result<Void, any Error>
         
         do {
-            try db.inSavepoint {
+            applied = try db.savepoint {
                 for (index, op) in opsRaw.enumerated() {
                     do {
                         results.append(try dispatchApply(op, context: applyContext, db: db))
                     } catch let conflict as SplitConflict {
-                        splitConflict = (index, conflict)
-                        
-                        return .rollback
+                        throw ApplyRollback.conflict(index: index, conflict)
                     } catch {
-                        let opName = op["op"] as? String ?? "?"
-                        failure = (index, "\(opName): \(error)")
-                        
-                        return .rollback
+                        throw ApplyRollback.failed(index: index, message: "\(op["op"] as? String ?? "?"): \(error)")
                     }
                 }
                 
@@ -208,32 +201,22 @@ public struct OperationsEngine: Sendable {
                     affected: affected,
                     backups: backups
                 ) {
-                    failure = (nil, sectionError)
-                    
-                    return .rollback
+                    throw ApplyRollback.failed(index: nil, message: sectionError)
                 }
                 
                 if let templateError = checkTemplateFrames(affected: affected, db: db) {
-                    failure = (nil, templateError)
-                    
-                    return .rollback
+                    throw ApplyRollback.failed(index: nil, message: templateError)
                 }
                 
                 if let capError = checkEagerCap(db: db, before: eagerBefore) {
-                    failure = (nil, capError)
-                    
-                    return .rollback
+                    throw ApplyRollback.failed(index: nil, message: capError)
                 }
-                
-                return .commit
             }
         } catch {
-            if failure == nil {
-                failure = (nil, "savepoint failed: \(error)")
-            }
+            applied = .failure(error)
         }
         
-        if let (index, conflict) = splitConflict {
+        if case let .failure(ApplyRollback.conflict(index, conflict)) = applied {
             let recovery = restoreFiles(backups)
             
             return OperationsResult(
@@ -247,7 +230,12 @@ public struct OperationsEngine: Sendable {
             )
         }
         
-        if let (index, message) = failure {
+        if case let .failure(error) = applied {
+            let (index, message) = if case let ApplyRollback.failed(index, message) = error {
+                (index, message)
+            } else {
+                (nil as Int?, "savepoint failed: \(error)")
+            }
             let recovery = restoreFiles(backups)
             var payload: [String: JSONValue?] = [
                 "tx_status": "failed",
@@ -260,8 +248,8 @@ public struct OperationsEngine: Sendable {
             
             try? RecordEventOperation(
                 kind: .capture,
-                payload: EventPayload(payload),
-                sessionId: sessionId
+                payload: EventPayload(payload).json,
+                sessionId: sessionId?.rawValue
             ).execute(db)
             
             return OperationsResult(
@@ -288,8 +276,8 @@ public struct OperationsEngine: Sendable {
                 "tx_status": "ok",
                 "op_count": .integer(opsRaw.count),
                 "ops": .array(opsSummary)
-            ]),
-            sessionId: sessionId
+            ]).json,
+            sessionId: sessionId?.rawValue
         ).execute(db)
         
         var degradedPasses: [String] = []
@@ -300,12 +288,9 @@ public struct OperationsEngine: Sendable {
             // rolls back whole. The pass name rides the result; the error
             // detail rides the trace event.
             if case .failure(let error)? =
-                try? db.attempt({ try ValidatePendingTermsOperation(
-                    noteIds: touched,
-                    keywords: keywords,
-                    roundtripTopK: enrichment.roundtripTopK,
-                    idfDFCeiling: enrichment.idfDFCeiling
-                ).execute(db) }) {
+                try? db.savepoint({
+                    try TermValidator(keywords: keywords, tuning: enrichment).validate(db, noteIds: touched)
+                }) {
                 degradedPasses.append("term_validation")
                 
                 try? RecordEventOperation(
@@ -314,8 +299,8 @@ public struct OperationsEngine: Sendable {
                         "tx_status": "degraded",
                         "pass": "term_validation",
                         "error": .string("\(error)")
-                    ]),
-                    sessionId: sessionId
+                    ]).json,
+                    sessionId: sessionId?.rawValue
                 ).execute(db)
             }
         }
@@ -331,7 +316,7 @@ public struct OperationsEngine: Sendable {
         )
 }
     
-    public func dryRun(_ db: Database, _ payload: [String: Any], sessionId: SessionId? = nil) -> OperationsDryRunResult {
+    public func dryRun(_ db: StoreTransaction, _ payload: [String: Any], sessionId: SessionId? = nil) -> OperationsDryRunResult {
         guard let opsRaw = payload["ops"] as? [[String: Any]], !opsRaw.isEmpty else {
             return OperationsDryRunResult(
                 status: "rejected",
@@ -460,7 +445,7 @@ public struct OperationsEngine: Sendable {
     
     private func validate(
         _ ops: [[String: Any]],
-        db: Database,
+        db: StoreTransaction,
         sessionId: SessionId? = nil,
         now: Int = Int(Date().timeIntervalSince1970)
     ) throws -> (String, Int?)? {
@@ -520,7 +505,7 @@ public struct OperationsEngine: Sendable {
         name: String,
         handler: any OperationHandling,
         context: HandlerContext,
-        db: Database
+        db: StoreTransaction
     ) throws -> String? {
         if name != "create_note", !context.lockedInFlightIds.isEmpty {
             for noteId in handler.schema.mentionedNoteIds(in: op)
@@ -545,7 +530,7 @@ public struct OperationsEngine: Sendable {
     private func affectedPaths(
         _ ops: [[String: Any]],
         context: HandlerContext,
-        db: Database
+        db: StoreTransaction
     ) throws -> [URL] {
         var seen = Set<String>()
         var paths: [URL] = []
@@ -627,7 +612,7 @@ public struct OperationsEngine: Sendable {
         return nil
     }
     
-    private func checkTemplateFrames(affected: [URL], db: Database) -> String? {
+    private func checkTemplateFrames(affected: [URL], db: StoreTransaction) -> String? {
         var toCheck: [URL] = []
         var seen = Set<String>()
         
@@ -695,7 +680,7 @@ public struct OperationsEngine: Sendable {
         return nil
     }
     
-    private func checkEagerCap(db: Database, before: Int) -> String? {
+    private func checkEagerCap(db: StoreTransaction, before: Int) -> String? {
         let cap = brain.config.getInt("eager.max_count", default: 20)
         let after = (try? CountEagerNotesOperation().execute(db)) ?? 0
         
@@ -706,7 +691,7 @@ public struct OperationsEngine: Sendable {
         return nil
     }
     
-    private func dispatchApply(_ op: [String: Any], context: HandlerContext, db: Database) throws -> OperationOutcome {
+    private func dispatchApply(_ op: [String: Any], context: HandlerContext, db: StoreTransaction) throws -> OperationOutcome {
         let name = op["op"] as! String
         let handler = registry[name]!
         let raw = try handler.write(op, context, db)

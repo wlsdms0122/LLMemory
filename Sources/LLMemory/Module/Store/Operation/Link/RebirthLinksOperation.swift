@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 
-struct RebirthLinksOperation: GRDBOperation {
+struct RebirthLinksOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = ([String], Double, Double?, Double)
     // A factor per note, absent meaning the caller had no ranking to express
@@ -47,18 +47,18 @@ struct RebirthLinksOperation: GRDBOperation {
         let ids = Array(factorOf.keys)
         let now = Int(Date().timeIntervalSince1970)
         let placeholders = Array(repeating: "?", count: ids.count).joined(separator: ",")
-        var arguments: [DatabaseValueConvertible?] = []
-        arguments.append(contentsOf: ids as [DatabaseValueConvertible?])
-        arguments.append(contentsOf: ids as [DatabaseValueConvertible?])
+        var arguments: [ValueConvertible?] = []
+        arguments.append(contentsOf: ids as [ValueConvertible?])
+        arguments.append(contentsOf: ids as [ValueConvertible?])
 
         let learned = LinkKind.rawValues { kind in kind.isLearned }
         let kindPlaceholders = Array(repeating: "?", count: learned.count).joined(separator: ",")
-        arguments.append(contentsOf: learned as [DatabaseValueConvertible?])
+        arguments.append(contentsOf: learned as [ValueConvertible?])
 
         let rows = try Row.fetchAll(db, sql: """
             SELECT src, dst, kind, weight FROM note_links
             WHERE src IN (\(placeholders)) AND dst IN (\(placeholders)) AND kind IN (\(kindPlaceholders))
-            """, arguments: StatementArguments(arguments))
+            """, arguments: Arguments(arguments))
         var updated = 0
 
         for row in rows {
