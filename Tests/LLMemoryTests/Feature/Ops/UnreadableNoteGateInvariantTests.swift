@@ -49,6 +49,25 @@ struct UnreadableNoteGateInvariantTests {
         #expect(throws: (any Error).self) { try noteFile.requireNote(at: unreadable) }
     }
     
+    @Test("an operation on a file with a fault is turned down before anything is tried, in a dry run too")
+    func faultIsFoundBeforeWriting() throws {
+        // Given
+        home.createNote(id: "flt")
+        
+        try "---\ntitle: t\ntags: x\n---\n\nwords\n".write(to: try home.indexedPath(of: "flt"), atomically: true, encoding: .utf8)
+        
+        let operation: [String: Any] = ["op": "set_frontmatter", "id": "flt", "fields": ["title": "u"]]
+        
+        // When
+        let applied = home.apply(operation)
+        let tried = try home.readScope { db in home.operationsEngine.dryRun(db, ["ops": [operation]]) }
+        
+        // Then
+        #expect(applied.status == "rejected")
+        #expect(tried.status == "rejected")
+        #expect(tried.error?.contains("cortex/flt.md line 3") == true)
+    }
+    
     @Test("a template edit is refused when a document it governs cannot be read")
     func templateGateRefusesToPassAnUnreadableDocument() throws {
         // Given
