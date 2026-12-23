@@ -15,6 +15,7 @@ public struct OperationsResult: Encodable, Sendable {
         case rejectedIndex = "rejected_index"
         case recoveryFailed = "recovery_failed"
         case degradedPasses = "degraded_passes"
+        case governedBy = "governed_by"
     }
     
     // MARK: - Property
@@ -29,7 +30,9 @@ public struct OperationsResult: Encodable, Sendable {
     // caller distinguishes "nothing to do" from "pass degraded" without
     // digging through the event log. Error detail lives in the trace
     // event, keeping this a stable pass-name vocabulary.
-    public let degradedPasses: [String]
+    public internal(set) var degradedPasses: [String]
+    /// The notes about what was asked for, given without having been asked for.
+    public internal(set) var governedBy: [GoverningNote] = []
     
     // MARK: - Initializer
     public init(
@@ -73,6 +76,8 @@ public struct OperationsResult: Encodable, Sendable {
         if !degradedPasses.isEmpty {
             try container.encode(degradedPasses, forKey: .degradedPasses)
         }
+        
+        if !governedBy.isEmpty { try container.encode(governedBy, forKey: .governedBy) }
     }
     
     // MARK: - Private

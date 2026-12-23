@@ -12,6 +12,7 @@ struct NoteListFilter {
     var priority: String?
     var tags: [String]
     var fields: [NoteFieldFilter]
+    var actions: [String]
     var stale: Bool
     var sourceStale: Bool
     var limit: Int?
@@ -21,6 +22,7 @@ struct NoteListFilter {
         priority: String? = nil,
         tags: [String] = [],
         fields: [NoteFieldFilter] = [],
+        actions: [String] = [],
         stale: Bool = false,
         sourceStale: Bool = false,
         limit: Int? = nil
@@ -28,6 +30,7 @@ struct NoteListFilter {
         self.priority = priority
         self.tags = tags
         self.fields = fields
+        self.actions = actions
         self.stale = stale
         self.sourceStale = sourceStale
         self.limit = limit

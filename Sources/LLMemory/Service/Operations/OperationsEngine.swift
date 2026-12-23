@@ -27,6 +27,8 @@ public struct OperationsEngine: Sendable {
     private let frames = TemplateFrames()
     
     let keywords: any KeywordExtracting
+    
+    private let reminder: ActionReminder
     // The enrichment keys and defaults have one owner; this resolves them
     // from this brain each time they are needed.
     var enrichment: EnrichmentTuning { EnrichmentTuning(brain.config) }
@@ -38,6 +40,7 @@ public struct OperationsEngine: Sendable {
         self.registry = HandlerRegistry(lint: lint)
         self.keywords = keywords
         self.brain = brain
+        self.reminder = ActionReminder(brain)
     }
     
     // MARK: - Public
@@ -62,6 +65,11 @@ public struct OperationsEngine: Sendable {
         registry[name]?.schema
     }
     
+    /// The names the operations of a payload give, each an action its caller takes.
+    func actions(of payload: [String: Any]) -> [String] {
+        (payload["ops"] as? [[String: Any]] ?? []).compactMap { op in op["op"] as? String }
+    }
+    
     // Runs inside the caller's write scope — OperationsService provides the
     // cross-process write lock via `storage.write`.
     public func apply(
@@ -83,7 +91,7 @@ public struct OperationsEngine: Sendable {
             )
         }
         
-        let result: OperationsResult
+        var result: OperationsResult
         
         do {
             result = try applySequence(
@@ -112,6 +120,13 @@ public struct OperationsEngine: Sendable {
                 rationale: rationale,
                 recoveryFailed: []
             )
+        }
+        
+        // The files are written by now, so a reminder that fails is not a failure of what was applied.
+        do {
+            result.governedBy = try reminder.remind(db, of: actions(of: payload), sessionId: sessionId, now: now)
+        } catch {
+            result.degradedPasses.append("reminder")
         }
         
         return result

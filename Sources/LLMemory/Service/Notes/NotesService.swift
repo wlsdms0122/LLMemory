@@ -97,6 +97,7 @@ public struct NotesService: NotesServiceable {
         priority: String?,
         tags: [String],
         fields: [NoteFieldFilter],
+        actions: [String],
         stale: Bool,
         sourceStale: Bool,
         limit: Int?
@@ -105,6 +106,7 @@ public struct NotesService: NotesServiceable {
             priority: priority,
             tags: tags,
             fields: fields,
+            actions: actions,
             stale: stale,
             sourceStale: sourceStale,
             limit: limit

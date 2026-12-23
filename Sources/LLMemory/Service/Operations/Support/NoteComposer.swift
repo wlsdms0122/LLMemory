@@ -118,6 +118,13 @@ struct NoteComposer {
                 let entities = try list(key, value)
                 doc.entities = entities.isEmpty ? nil : entities
             
+            case "governs":
+                let actions = try list(key, value)
+                
+                for action in actions where ActionName(action) == nil { throw NotesError.invalidAction(action) }
+                
+                doc.governs = actions
+            
             default:
                 guard OperationVocabulary.frontmatterReserved.contains(key) == false else {
                     throw ReservedFieldError(field: key)

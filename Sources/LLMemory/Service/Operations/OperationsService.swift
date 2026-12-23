@@ -17,12 +17,13 @@ public struct OperationsService: OperationsServiceable {
     // MARK: - Property
     let storage: any StoreAccessible
     let engine: OperationsEngine
-    
+    let reminder: ActionReminder
     
     // MARK: - Initializer
-    init(storage: any StoreAccessible, engine: OperationsEngine) {
+    init(storage: any StoreAccessible, engine: OperationsEngine, reminder: ActionReminder) {
         self.storage = storage
         self.engine = engine
+        self.reminder = reminder
     }
     
     // MARK: - Public
@@ -79,18 +80,25 @@ public struct OperationsService: OperationsServiceable {
         sessionId: SessionId?
     ) async -> OperationsDryRunResult {
         do {
-            return try await storage.read { db in
+            var (result, actions) = try await storage.read { db in
                 guard let payload = engine.decodePayload(payloadJSON) else {
-                    return OperationsDryRunResult(
-                        status: "rejected",
-                        opCount: nil,
-                        error: "payload must be a JSON object",
-                        rejectedIndex: nil
+                    return (
+                        OperationsDryRunResult(
+                            status: "rejected",
+                            opCount: nil,
+                            error: "payload must be a JSON object",
+                            rejectedIndex: nil
+                        ),
+                        [String]()
                     )
                 }
                 
-                return engine.dryRun(db, payload, sessionId: sessionId)
+                return (engine.dryRun(db, payload, sessionId: sessionId), engine.actions(of: payload))
             }
+            
+            result.governedBy = try await remind(of: actions, sessionId: sessionId)
+            
+            return result
         } catch {
             return OperationsDryRunResult(
                 status: "unavailable",
@@ -99,6 +107,22 @@ public struct OperationsService: OperationsServiceable {
                 rejectedIndex: nil
             )
         }
+    }
+    
+    public func remind(of actions: [String], sessionId: SessionId?) async throws -> [GoverningNote] {
+        let now = Int(Date().timeIntervalSince1970)
+        let notes = try await storage.read { db in
+            try reminder.notesDue(db, for: actions, sessionId: sessionId, now: now)
+        }
+        
+        // Most requests have nothing to give, and need no writer's lock.
+        guard !notes.isEmpty else { return [] }
+        
+        try await storage.write { db in
+            try reminder.record(db, notes, for: actions, sessionId: sessionId, now: now)
+        }
+        
+        return notes
     }
     
     // Code-owned catalog — no connection, no session. Callable directly by any

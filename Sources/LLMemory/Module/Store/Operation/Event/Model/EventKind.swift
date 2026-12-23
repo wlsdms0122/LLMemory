@@ -14,5 +14,6 @@ import Foundation
 enum EventKind: String, Sendable {
     case capture
     case consolidation
+    case reminder
     case retrieval
 }

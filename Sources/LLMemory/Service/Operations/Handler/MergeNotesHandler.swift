@@ -108,6 +108,9 @@ struct MergeNotesHandler: OperationHandling {
         for fromId in fromIds {
             if let path = try context.brain.notePath(db, fromId),
                 FileManager.default.fileExists(atPath: path.path) {
+                let (fromDoc, _) = try frontmatter.parse(try String(contentsOf: path, encoding: .utf8))
+                
+                intoDoc.governs += fromDoc.governs.filter { action in !intoDoc.governs.contains(action) }
                 fromPaths.append(path)
             }
         }

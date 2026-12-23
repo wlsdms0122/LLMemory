@@ -136,6 +136,17 @@ CREATE TABLE IF NOT EXISTS note_extra (
 CREATE INDEX IF NOT EXISTS idx_note_extra_key ON note_extra(key, value);
 
 -- ─────────────────────────────────────────────────────────
+-- note_actions — 노트가 다스린다고 적은 행위 (frontmatter 의 governs 투영, LLMEMORY-4).
+-- 행위는 노트가 아니라서 note_links 에 두지 않는다. 이름의 뜻은 부르는 쪽이 정한다.
+-- ─────────────────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS note_actions (
+  note_id TEXT NOT NULL REFERENCES notes(id) ON DELETE CASCADE,
+  action TEXT NOT NULL,
+  PRIMARY KEY (note_id, action)
+);
+CREATE INDEX IF NOT EXISTS idx_note_actions_action ON note_actions(action);
+
+-- ─────────────────────────────────────────────────────────
 -- note↔note 그래프. kind 는 코드 (service/links.py 의 KIND_*) 와 동기.
 -- 'promoted_to' 도 일반 link kind — domain 이 노트 간 승격 관계를 그래프로 표현.
 -- ripple_flags 와 일관되게 vocabulary 는 자유 (CHECK 없음). 검증은 L3.

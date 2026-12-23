@@ -25,6 +25,7 @@ public struct NoteArtifactPolicy: Sendable {
     static let tableDisposition: [String: Disposition] = [
         "tags": .reconstructable,
         "note_extra": .reconstructable,
+        "note_actions": .reconstructable,
         "note_ref_markers": .reconstructable,
         "entity_index": .reconstructable,
         "note_links": .preserved,

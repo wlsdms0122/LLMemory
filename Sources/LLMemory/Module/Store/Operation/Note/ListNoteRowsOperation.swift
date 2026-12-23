@@ -50,6 +50,14 @@ struct ListNoteRowsOperation: StoreReadOperation {
             clauses.append(clause + ")")
         }
 
+        // A stale note governs nothing, whatever it names.
+        for action in filter.actions {
+            clauses.append(
+                Policy.fresh() + " AND EXISTS (SELECT 1 FROM note_actions a WHERE a.note_id = n.id AND a.action = ?)"
+            )
+            arguments.append(action)
+        }
+
         if filter.stale { clauses.append("n.stale = 1") }
         if filter.sourceStale { clauses.append("s.source_stale = 1") }
 

@@ -175,6 +175,7 @@ struct SplitNoteHandler: OperationHandling {
         let now = context.now
         var remaining = srcBody
         let intoChildren = (op["into"] as? [[String: Any]]) ?? []
+        var childTexts: [String] = []
         
         for child in intoChildren {
             let rawSections = (child["sections"] as? [Any])?
@@ -189,7 +190,22 @@ struct SplitNoteHandler: OperationHandling {
             }
             let (extracted, rest) = try sectionEdit.extract(remaining, paths: sectionPaths)
             remaining = rest
+            childTexts.append(extracted)
+        }
+        
+        let keepRemainder = ((op["remainder"] as? [String: Any])?["keep"] as? Bool) ?? false
+        let sourceSurvives = keepRemainder
+            && !remaining.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        
+        if keepRemainder && !sourceSurvives {
+            let uncovered = try uncoveredRouteArtifacts(db, context, fromId: fromId, routing: routing)
             
+            if !uncovered.isEmpty {
+                throw SplitConflict(fromId: fromId, unresolved: uncovered)
+            }
+        }
+        
+        for (child, text) in zip(intoChildren, childTexts) {
             let childId = child["id"] as! String
             let childPath = context.brain.layout.file(forId: childId)
             
@@ -207,13 +223,14 @@ struct SplitNoteHandler: OperationHandling {
             childDoc.source = child["source"] != nil
                 ? try sourceInput.finalizeSource(child["source"])
                 : srcDoc.source
+            childDoc.governs = sourceSurvives ? [] : srcDoc.governs
             
-            let prefix = (child["content_prefix"] as? String).map { text in
+            let prefix = (child["content_prefix"] as? String).map { prefix in
                 String(
-                    text.reversed().drop(while: { character in character.isWhitespace }).reversed()
+                    prefix.reversed().drop(while: { character in character.isWhitespace }).reversed()
                 ) + "\n\n"
             } ?? ""
-            let content = prefix + extracted
+            let content = prefix + text
             
             try (frontmatter.dump(childDoc) + content).write(
                 to: childPath,
@@ -226,18 +243,6 @@ struct SplitNoteHandler: OperationHandling {
             
             written.append(childPath)
             newIds.append(childId)
-        }
-        
-        let keepRemainder = ((op["remainder"] as? [String: Any])?["keep"] as? Bool) ?? false
-        let sourceSurvives = keepRemainder
-            && !remaining.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-        
-        if keepRemainder && !sourceSurvives {
-            let uncovered = try uncoveredRouteArtifacts(db, context, fromId: fromId, routing: routing)
-            
-            if !uncovered.isEmpty {
-                throw SplitConflict(fromId: fromId, unresolved: uncovered)
-            }
         }
         
         if sourceSurvives {

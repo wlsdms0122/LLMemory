@@ -37,6 +37,11 @@ public struct Operations {
         )
     }
 
+    /// The notes about an operation the caller is looking into, less those its session has in mind.
+    public func remind(of operation: String, sessionId: SessionId? = nil) async throws -> [GoverningNote] {
+        try await service.remind(of: [operation], sessionId: sessionId)
+    }
+
     // Catalog reads are code-owned and connection-free; they live on the facade
     // so the CLI has one entry per domain. Constructing Brain for them costs a
     // silently-tolerated warm attempt — lightening the constructor rides the

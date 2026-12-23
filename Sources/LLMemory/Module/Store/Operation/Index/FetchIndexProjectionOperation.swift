@@ -24,12 +24,17 @@ struct FetchIndexProjectionOperation: StoreReadOperation {
             .reduce(into: [String: [String: String]]()) { extra, row in
                 extra[row["note_id"], default: [:]][row["key"]] = row["value"]
             }
+        let actionsByNote = try Row.fetchAll(db, sql: "SELECT note_id, action FROM note_actions")
+            .reduce(into: [String: Set<String>]()) { actions, row in
+                actions[row["note_id"], default: []].insert(row["action"])
+            }
         let links = try Row.fetchAll(db, sql: "SELECT src, dst, kind FROM note_links")
             .map { row in IndexedLink(src: row["src"], dst: row["dst"], kind: row["kind"]) }
         
         return IndexProjection(
             tagsByNote: tagsByNote,
             extraByNote: extraByNote,
+            actionsByNote: actionsByNote,
             ftsIds: Set(try String.fetchAll(db, sql: "SELECT DISTINCT id FROM notes_fts")),
             ftsHeadIds: Set(try String.fetchAll(db, sql: "SELECT id FROM notes_fts WHERE section = ''")),
             links: links

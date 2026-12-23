@@ -19,6 +19,7 @@ enum SplitPolicy: Sendable {
     static let byTable: [String: SplitPolicy] = [
         "tags": .rebuild,
         "note_extra": .rebuild,
+        "note_actions": .rebuild,
         "note_ref_markers": .rebuild,
         "entity_index": .rebuild,
         "note_source": .rebuild,

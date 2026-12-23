@@ -34,9 +34,12 @@ struct ConformanceReplay {
         for note in sut.notes ?? [] {
             #expect(home.createNote(id: note.id, title: note.title, summary: note.summary, content: note.text).status == "ok")
             
-            guard let terms = note.terms else { continue }
-            
-            #expect(home.apply(["op": "add_retrieval_terms", "id": note.id, "kind": "cue", "terms": terms]).status == "ok")
+            if let actions = note.governs {
+                #expect(home.apply(["op": "set_frontmatter", "id": note.id, "fields": ["governs": actions]]).status == "ok")
+            }
+            if let terms = note.terms {
+                #expect(home.apply(["op": "add_retrieval_terms", "id": note.id, "kind": "cue", "terms": terms]).status == "ok")
+            }
         }
         try home.write { database in try database.execute(sql: "DELETE FROM events") }
         
@@ -127,6 +130,9 @@ struct ConformanceReplay {
             guard let id else { continue }
             
             try apply(["op": "set_frontmatter", "id": id, "fields": ["priority": priority]], event, db, at: now)
+        }
+        if let id = event.govern {
+            try apply(["op": "set_frontmatter", "id": id, "fields": ["governs": event.actions ?? []]], event, db, at: now)
         }
         for (gene, value) in event.parameters ?? [:] {
             try apply(["op": "set_gene", "gene": gene, "value": value], event, db, at: now)

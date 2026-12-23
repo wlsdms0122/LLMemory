@@ -13,7 +13,7 @@ struct SetFrontmatterHandler: OperationHandling {
         summary: "merge frontmatter fields (any field the note owns)",
         fields: [
             .required("id", role: .noteId, "target note id"),
-            .required("fields", "non-empty dict. Known: title|summary|tags|priority|source|promoted_from|entities. Any other key is a custom field (scalar value, projected to note_extra); null removes it. Rejected: id/template/locked/stale/invalidated_*/trashed_* — each has its own op")
+            .required("fields", "non-empty dict. Known: title|summary|tags|priority|source|promoted_from|entities|governs. governs lists the actions the note is about (op names, or names your callers use): the note is given when one of them is taken. Any other key is a custom field (scalar value, projected to note_extra); null removes it. Rejected: id/template/locked/stale/invalidated_*/trashed_* — each has its own op")
         ],
         example: ##"{"op":"set_frontmatter","id":"my-note","fields":{"summary":"updated summary","affect":"high"}}"##
     )

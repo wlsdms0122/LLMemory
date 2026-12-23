@@ -160,6 +160,7 @@ public struct Query {
         priority: String?,
         tags: [String],
         fields: [NoteFieldFilter],
+        actions: [String],
         stale: Bool,
         sourceStale: Bool,
         limit: Int?
@@ -168,6 +169,7 @@ public struct Query {
             priority: priority,
             tags: tags,
             fields: fields,
+            actions: actions,
             stale: stale,
             sourceStale: sourceStale,
             limit: limit
