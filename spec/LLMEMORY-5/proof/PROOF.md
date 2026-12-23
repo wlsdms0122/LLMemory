@@ -18,9 +18,9 @@ Let a reading of all the files be done and not refused. The notes are then { id(
 
 - two brains with the same files have the same notes after a reading, whatever each knew,
 - a second reading right after the first changes nothing and names the same faults,
-- a file that holds what it held at the reading before need not be read into the notes again.
+- a file need not be taken in again when it holds what it held when its note was last known from it, whether by a reading or by an operation that wrote it.
 
-The last holds of a file whose characters are the same, since read has nothing else in it. ∎
+The last holds since read has nothing in it but what the file holds. It does not hold of a file that is as it was at the reading before when an operation wrote it in between. ∎
 
 What was learned of a note is not of this kind, and [LLMEMORY-1](../../LLMEMORY-1/SPEC.md) says what becomes of it. It is why a reading is refused when something cannot be looked at. With F known only in part, the notes left out of the map would be taken for deleted, and the two brains above would part for good.
 
@@ -28,11 +28,11 @@ What was learned of a note is not of this kind, and [LLMEMORY-1](../../LLMEMORY-
 
 Let n be what an operation means a note to be. It gives values that are not refused, or takes them from a file that has no fault. Let f be the file that is written of n. Then read(f) is n, and f has no fault.
 
-*The lines.* No value has LF or CR in it. A value that was given was refused if it had one, and a reason has spaces for them. A value from a file is a part of one line, so it has no LF, and no file is read as having a CR. JSON writes both as escapes, so an array has neither. So each field is one line of f, no line but the two is `---`, since a field has a `:`, and the lines between them are the fields that were written.
+*The lines.* No value has LF or CR in it. What may be given has none, and a reason has spaces for them. A value from a file is a part of one line, so it has no LF, and no file is read as having a CR. JSON writes both as escapes, so an array has neither. So each field is one line of f, no line but the two is `---`, since a field has a `:`, and the lines between them are the fields that were written.
 
 *The start.* f begins with `---`, so no U+FEFF is dropped. It is written in UTF-8, so no byte is other than that.
 
-*Each field.* The key is of the form of a key, by the table or because it was given or read as one. No key is written twice. The value is read without the spaces at its ends, and it had none. By form: any text reads as itself, and is not empty, or is that of a field whose absence is the same as its emptiness. A list `[a, b]` is parted at its `,`, none of which is within an item, and each item is read without the space before it. An array of texts reads as those texts. `eager`, `lazy`, `true`, an id and a number in digits read as themselves. A `source` that is one text is written as an array of one, so one that begins with `[` is not taken for an array.
+*Each field.* The key is of the form of a key, by the table of keys, by what may be given, or because it was read as one. No key is written twice. The value is read without the spaces at its ends, and it had none: they are no part of what is given, and are taken off a reason last. A source may have them and is within a string of its array, where they are kept. By form: any text reads as itself, and is not empty, or is that of a field whose absence is the same as its emptiness. A list `[a, b]` is parted at its `,`, none of which is within an item, and each item is read without the space before it. An array of texts reads as those texts. `eager`, `lazy`, `true`, an id and a number in digits read as themselves. A `source` that is one text is written as an array of one, so one that begins with `[` is not taken for an array.
 
 *The text.* After the second `---` stand an empty line and the text. The empty lines at the start are dropped, and the text of n begins with none, so what is left is the text of n. A CR in a text that was given is read as LF, and what n says has LF for it, as what any file says does. ∎
 
@@ -42,7 +42,9 @@ Let an operation take a file f without a fault, change some fields or the text, 
 
 ## 5. A fault costs its own line
 
-Let f have front matter that is closed, and let f' be f with one line of the front matter, a fault, taken out. If no other line has its key, read(f) = read(f'), since what is a fault says nothing and the other lines are each read by themselves. If a later line has its key, that later line says what it says in both. If the line is the last of its key, not of its form, and an earlier line has the key too, then f' says what the earlier one says and f does not. The earlier one is a fault in f for being written again, and costs its own line. ∎
+Let f have front matter that is closed, and let f' be f with one line of the front matter taken out, one that says nothing and is a fault. If no other line has its key, read(f) = read(f'), since what is a fault says nothing and the other lines are each read by themselves. If a later line has its key, that later line says what it says in both. If the line is the last of its key, not of its form, and an earlier line has the key too, then f' says what the earlier one says and f does not. The earlier one is a fault in f for being written again, and costs its own line.
+
+A line that is a fault for its bytes alone says something, and it costs only those bytes: read(f) is by its definition what the file says that has U+FFFD in their place. In a file whose front matter is not closed, no line is of the front matter, and the claim says nothing. ∎
 
 ## What is not proven
 

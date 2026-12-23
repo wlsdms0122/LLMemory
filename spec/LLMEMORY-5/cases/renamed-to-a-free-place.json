@@ -1,0 +1,47 @@
+{
+  "note": "A note is renamed where no file is, and a note that cites it says so.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n"
+    },
+    {
+      "id": "b",
+      "title": "T",
+      "summary": "S",
+      "text": "see [[a]]\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "rename": "a",
+      "into": "z"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "notes": [
+        "b",
+        "z"
+      ],
+      "known": true
+    },
+    {
+      "at": 0,
+      "open": "b",
+      "says": {
+        "text": "see [[z]]\n"
+      }
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "note": "A note with a fault is merged into no other, and no other into it.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n"
+    },
+    {
+      "id": "b",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: A\nx\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [
+        [
+          "cortex/a.md",
+          3
+        ]
+      ],
+      "strays": []
+    },
+    {
+      "at": 0,
+      "merge": "a",
+      "into": "b",
+      "refused": true
+    },
+    {
+      "at": 0,
+      "merge": "b",
+      "into": "a",
+      "refused": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "notes": [
+        "a",
+        "b"
+      ],
+      "known": true
+    }
+  ]
+}

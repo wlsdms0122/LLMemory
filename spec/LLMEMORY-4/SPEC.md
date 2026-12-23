@@ -28,15 +28,7 @@ letter = "a" to "z"
 digit  = "0" to "9"
 ```
 
-A note names the actions it is about in the field `governs` of its front matter, which is a line of this form:
-
-```
-field = "governs:" *space "[" item *( "," item ) "]" *space
-item  = *space [ action ] *space
-space = a tab, or a character of the Unicode category Zs
-```
-
-It is read as [any field of a file](../LLMEMORY-5/SPEC.md#what-a-file-holds) is. An operation gives the field as a list of texts, each an action. A name given twice counts once. A note without the field, or whose list is empty, names none.
+A note names the actions it is about in the field `governs` of its front matter, a list of which each name is an action. How [a file](../LLMEMORY-5/SPEC.md#what-a-file-holds) and [an operation](../LLMEMORY-5/SPEC.md#what-an-operation-writes) give a list is told there. A note without the field, or whose list is empty, names none.
 
 A note governs an action when it names the action and is not [stale](../LLMEMORY-1/SPEC.md#what-a-note-has).
 

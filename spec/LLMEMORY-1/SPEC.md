@@ -154,7 +154,7 @@ An operation is refused when a note it names is not there, when an id it gives i
 |---|---|
 | rename or move a to x | x is another note |
 | merge a into b | a is b |
-| split a into n notes | n is less than 2, one of them is a note other than a, two have one id, an `assoc` link is given to a note that the split does not make, or an `assoc` link is left to nobody as told below |
+| split a into n notes | n is less than 2, one of them is a note, a among them, two have one id, an `assoc` link is given to a note that the split does not make, or an `assoc` link is left to nobody as told below |
 | delete a | an asserted link leads to a, or a `sibling` link joins it to another, and the caller does not insist |
 
 What it does is

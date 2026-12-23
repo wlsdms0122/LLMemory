@@ -1,0 +1,54 @@
+{
+  "note": "A text given whole ends with one line feed, whatever came after its last line.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "T",
+      "summary": "S",
+      "text": "words"
+    },
+    {
+      "id": "b",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n  \n\n"
+    },
+    {
+      "id": "c",
+      "title": "T",
+      "summary": "S",
+      "text": "words \n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "open": "a",
+      "says": {
+        "text": "words\n"
+      }
+    },
+    {
+      "at": 0,
+      "open": "b",
+      "says": {
+        "text": "words\n"
+      }
+    },
+    {
+      "at": 0,
+      "open": "c",
+      "says": {
+        "text": "words \n"
+      }
+    }
+  ]
+}

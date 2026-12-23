@@ -1,0 +1,50 @@
+{
+  "note": "A note whose list of actions is a fault governs none.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n",
+      "governs": [
+        "commit"
+      ]
+    },
+    {
+      "id": "b",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n",
+      "governs": [
+        "commit"
+      ]
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: T\ngoverns: [commit, No]\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [
+        [
+          "cortex/a.md",
+          3
+        ]
+      ],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "governs": "commit",
+      "governing": [
+        "b"
+      ]
+    }
+  ]
+}

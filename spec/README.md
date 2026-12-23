@@ -79,7 +79,7 @@ An event and an expectation have `at`, the seconds from the start of the case. A
 | `merge` | the note is merged into `into`, whose text then cites nothing |
 | `split` | the note is split into the notes of `into`, and keeps some of its text when `keep` is true. `give` says to which of them its `assoc` link with another note goes |
 | `delete` | the note is deleted, and the caller insists when `insist` is true |
-| `stale`, `eager`, `lazy` | the note is marked stale, or given the priority |
+| `stale`, `eager`, `lazy` | the note is marked stale, for the `reason` when it is given, or given the priority |
 | `govern` | the note's list of the actions it governs is set to `actions` |
 | `parameters` | the parameters are set |
 | `upkeep` | upkeep runs |

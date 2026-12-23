@@ -37,7 +37,7 @@ The note's [id](../LLMEMORY-1/SPEC.md#what-a-note-has) is its parts joined by `.
 | another file whose name ends with `.md` | no note, and reported as a stray by its path |
 | anything in `cortex/.trash/` or `cortex/.archive/`, and a file with any other name | no note, and nothing is said of it |
 
-A symbolic link to a file is a file that holds what that file holds. A symbolic link to a folder is not entered.
+`cortex/` may be a symbolic link to a folder. Below it, a link to a file is a file that holds what that file holds, a link to a folder is not entered, and a link that leads to nothing is a file that cannot be read.
 
 **Note.** No name is set aside. `cortex/readme.md` is the note `readme`, and `cortex/README.md` is a stray, since no id has a capital letter.
 
@@ -70,11 +70,13 @@ What a field says is by its key:
 | `entities` | a list | names none |
 | `promoted_from` | a list | names none |
 | `governs` | a list, each item [an action](../LLMEMORY-4/SPEC.md#what-a-note-governs) | governs none |
-| `source` | a JSON array of texts, none of them empty, when it begins with `[`, and otherwise any, which is one source | has no source |
+| `source` | an array of strings by the grammar of JSON (RFC 8259), none of them empty and each a text of Unicode characters, when it begins with `[`, and otherwise any, which is one source | has no source |
 | `template` | an id | follows none |
 | `seed`, `locked`, `stale` | `true` or `false` | is not |
-| `invalidated_at`, `trashed_at` | a whole number from 1 to 2^63 - 1, in digits | has no such time, in seconds since 1970 |
-| `invalidated_reason`, `trashed_reason` | any | has none |
+| `invalidated_at` | a whole number from 1 to 2^63 - 1, in digits: seconds since 1970 | has no such time |
+| `invalidated_reason` | any | has none |
+| `trashed_at` | as `invalidated_at` | has no such time |
+| `trashed_reason` | any | has none |
 | `id` | none: the place says it | |
 | any other | any | has no such field |
 
@@ -88,16 +90,18 @@ An item with no name is not one, and a name given twice counts once, where it wa
 
 ### What is not of its form
 
-A line says nothing, and is a fault, when it is
+A line of the front matter says nothing, and is a fault, when it is
 
-- a line of the front matter that is neither a field nor only spaces
+- neither a field nor only spaces
 - a field whose value is not empty and not of the form its key asks for
 - a field whose key a later line of the front matter has too
-- the first line of a file, when it is `---` and no other line is
 
-A line that holds bytes that are not UTF-8 is a fault too, and says what it says with U+FFFD in their place.
+Two other lines are faults, and are taken as told above:
 
-What is left is what the file says. So every file at a place says what one note is, and a fault costs what its own line would have said and nothing more. A fault is named by the note's place and the line's number from 1, and a line is one fault however many ways it is one.
+- a line that holds bytes that are not UTF-8, with U+FFFD in their place
+- the first line of a file, when it is `---` and no other line is. It is part of the text, as every line of that file is
+
+What is left is what the file says. So every file at a place says what one note is, and a line of the front matter that is a fault costs what that line would have said and nothing more ([proof](proof/PROOF.md#5-a-fault-costs-its-own-line)). A fault is named by the note's place and the line's number from 1, and a line is one fault however many ways it is one.
 
 **Note.** A file without front matter has no fault. It is a note with no title that says its text, and writing a title into it loses nothing.
 
@@ -109,7 +113,9 @@ LLMemory knows notes as their files were when they were last read. They are read
 
 After a reading of all the files, the notes are those whose files are there, and each is what its file says. A note that was there before and is there still is the same note. A note whose file is gone is gone, as if [deleted](../LLMEMORY-1/SPEC.md#notes-that-change) by a caller who insists, and one whose file is new is new. The answer to the reading names every fault and every stray there is, in the order of paths by code point and then of lines, whether or not it was there at the reading before. Reading changes no file.
 
-A reading is refused, and changes nothing, when `cortex/` is not a folder that is there, or when a folder or file in it, outside `.trash/` and `.archive/`, cannot be read. The refusal names the path.
+A reading is refused, and changes nothing, when `cortex/` is not a folder that is there, or when a folder in it or a file at a place cannot be read. What is in `.trash/` and `.archive/` is not looked at. The refusal names the path.
+
+**Note.** A reading changes the notes, so it is not upkeep, and when it is asked for matters. A file that is away at one reading and back at the next is a note gone and a new one.
 
 **Note.** What cannot be looked at is not known to be gone. A disk that is not there, or a folder closed to whoever runs LLMemory, would otherwise be a brain whose every note was deleted, and with the notes what was learned of them, which no file gives back.
 
@@ -119,27 +125,52 @@ Opening a note reads its file and gives what it says then. Nothing else knows of
 
 ### What an operation writes
 
-An operation that changes a note takes its file as it is at that moment, and what it writes is known from then on. It is refused when a file it would write, move or rewrite a citation in has a fault, and the refusal names the first. When it writes a note's file, the file is
+An operation goes by the notes as they are known: which there are, and which cite which. The files it needs it takes as they are at that moment, and what it writes is known from then on. It is refused when
+
+- `cortex/` is not a folder that can be looked into
+- a file it would write is not there, or one it would write, move or remove cannot be read
+- the file of a note it changes or ends, or in which it rewrites a citation, says that the note is `locked`
+- the file of a note it changes or ends, or in which it rewrites a citation, has a fault. The refusal names the first, in the order in which a reading names them
+- it would make a note, or give a note another id, where a file is already, though the file was not read yet
+- it would make a note below a link to a folder, where no reading comes
+
+An operation that writes no file, such as a proposal of a link, is held to the first of these alone. A note whose file is gone can still be deleted, or merged into another.
+
+When it writes a note's file, the file is
 
 ```
-file  = "---" LF 1*( key ": " value LF ) "---" LF LF text
-LF    = a line feed
+file = "---" LF 1*( key ": " value LF ) "---" LF LF text
+LF   = a line feed
 ```
 
-with the fields in the order of the table of keys, any other after them by code point. `title`, `priority`, `tags` and `summary` are always written, and another when the note has it. A list is written `[a, b]` and a source as an array.
+with the fields in the order of the table of keys, any other after them by code point. `title`, `priority`, `tags` and `summary` are always written, and another when the note has it. A list is written `[a, b]` and a source as an array. Where the file was a link, the link is replaced by the file, and what it led to stays as it is.
 
-Such a file reads back, without a fault, as the note the operation meant ([proof](proof/PROOF.md#3-what-is-written-reads-back)). An operation is refused when it gives a value that no file could say:
+Such a file reads back, without a fault, as the note the operation meant ([proof](proof/PROOF.md#3-what-is-written-reads-back)). So an operation gives only what a file can say:
 
-| Given for | Refused |
+| Given for | What may be given |
 |---|---|
-| `title`, `summary`, or a field of the user's own | a text with a line feed or a carriage return in it |
-| an item of `tags`, `entities`, `promoted_from` or `governs` | that, one with a `,` in it, or one of nothing but spaces |
-| `source` | an empty text |
-| any of them | what is not a text, or for a list a list of texts. A number or a boolean given for a field of the user's own is the text of it |
+| `title`, `summary` | a text with no line feed or carriage return in it |
+| `priority` | `eager` or `lazy` |
+| `tags`, `entities`, `promoted_from`, `governs` | a list of texts, each with a character that is not a space, and with no `,`, line feed or carriage return in it. For `governs` each is an action |
+| `source` | a text or a list of texts, none of them empty. Each is kept as it is given |
+| the text of a note, `template`, a reason | a text |
+| a field of the user's own | a text as for `title` with a character that is not a space, or null, which takes the field away. The key is of the form `key` |
 
-Spaces at the ends of what is given are no part of it, and empty lines at the start of a text are dropped, as when a file is read. `invalidated_reason` and `trashed_reason` hold the first 200 characters of the reason given, each line feed and carriage return in it a space.
+Anything else is refused, a number or a boolean among it, and so is any other key of the table when it is given as a field. Which operation gives those is not decided here. But for a source and the text of a note, spaces at the ends of what is given are no part of it.
+
+The text of a note is written less the empty lines at its start, which a file does not say. A text that is given whole, to make a note or to stand for merged ones, is written with one line feed in place of all the spaces and line ends after its last line.
+
+`invalidated_reason` and `trashed_reason` hold the first 200 code points of the reason given, with a space for each line feed and carriage return in them, less the spaces that are then at the ends.
 
 **Note.** A line that LLMemory could not take would be gone from the file it writes next. The one who wrote it is told instead, and mends the file by hand.
+
+**Note.** A number can be written several ways, such as `1` and `1.0`, and what a caller wrote is often lost before LLMemory sees it. So the caller gives the text.
+
+**Note.** Without the first of these, the first note made while a disk is away would make `cortex/` again, and the next reading would take every other note for deleted.
+
+**Note.** A tag may have been given an old name by which it is still asked for. A tag that an operation gives by that name is written by the new one. A file that has the old name says the old name. How tags are renamed is not decided here.
+
+**Note.** A citation written by hand since the last reading is not known, and is not rewritten when its note is renamed. Looking at every file at each operation would find it. It would also make every operation cost what a reading does.
 
 ## Interactions
 
@@ -164,7 +195,9 @@ Spaces at the ends of what is given are no part of it, and empty lines at the st
 
 **Note.** Some things here have no case, since a case has no form for them. An implementation holds these by tests of its own:
 
-- a folder or a file that cannot be read, and symbolic links
+- a folder or a file that cannot be read, and symbolic links, read or written
+- which fault or path a refusal names
+- the operations a case has no event for, and what they take for a text
 - the layout of a file an operation writes, beyond that it reads back
 - that a reading of some files is a reading of each by itself
 - that making a brain and bringing it up to a new version read its files

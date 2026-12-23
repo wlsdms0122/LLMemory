@@ -1,0 +1,58 @@
+{
+  "note": "No operation is done while there is no cortex folder.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n"
+    },
+    {
+      "id": "b",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "remove": "cortex"
+    },
+    {
+      "at": 0,
+      "set": "a",
+      "fields": {
+        "title": "x"
+      },
+      "refused": true
+    },
+    {
+      "at": 0,
+      "delete": "a",
+      "refused": true
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "refused": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "notes": [
+        "a",
+        "b"
+      ],
+      "known": true
+    },
+    {
+      "at": 0,
+      "note": "a",
+      "says": {
+        "title": "T"
+      }
+    }
+  ]
+}

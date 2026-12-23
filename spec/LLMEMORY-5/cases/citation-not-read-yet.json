@@ -1,0 +1,52 @@
+{
+  "note": "A citation written since the last reading is not known, so a rename leaves it.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n"
+    },
+    {
+      "id": "b",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/b.md",
+      "content": "---\ntitle: B\n---\n\nsee [[a]]\n"
+    },
+    {
+      "at": 0,
+      "rename": "a",
+      "into": "z"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "notes": [
+        "b",
+        "z"
+      ],
+      "known": true
+    },
+    {
+      "at": 0,
+      "open": "b",
+      "says": {
+        "text": "see [[a]]\n"
+      }
+    }
+  ]
+}

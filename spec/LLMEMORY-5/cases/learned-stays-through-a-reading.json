@@ -1,0 +1,52 @@
+{
+  "note": "A note that was there and is there still is the same note, with what was learned of it, though its file changed.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n"
+    },
+    {
+      "id": "b",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 2000,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: new\nx\n---\n\nwords\n"
+    },
+    {
+      "at": 2000,
+      "reading": true,
+      "faults": [
+        [
+          "cortex/a.md",
+          3
+        ]
+      ],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 2000,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0.9498697878043397
+    }
+  ]
+}
