@@ -28,7 +28,7 @@ For a note n other than a:
 | E(n), by entities | how many entities both notes name, over how many either names, and 0 when neither names one |
 | L(n), by links | what the pair of a and n [counts for](../LLMEMORY-2/SPEC.md#what-a-pair-counts-for) when it is [followed](../LLMEMORY-1/SPEC.md#the-weight-of-a-pair), in either direction, and otherwise 0 |
 
-The order is that of the notes which a's title, a line feed and a's text, taken as one text, [match](../LLMEMORY-3/SPEC.md#the-order-of-the-match), with a left out. The first is at place 0. What the session has been reading does not change it.
+The order is that of the notes which a's title, a line feed and a's text, taken as one text, [match](../LLMEMORY-3/SPEC.md#the-order-of-the-match), with a left out. The first is at place 0. What a session asked before does not change it.
 
 The entities of a note are the different texts its front matter [lists under `entities`](../LLMEMORY-5/SPEC.md#what-a-file-holds). Two are the same when they are the same code points.
 
@@ -73,6 +73,6 @@ rounded to the nearest number of nine decimal places, a half going up. Neighbors
 
 **Note.** Entities changed little on that record. Of 737 notes 84 named any.
 
-**Note.** That the session changes nothing is held by no case, since a case cannot say what a session has been reading when it asks. A case writes whole numbers alone, so that a number of neighbors which is not whole is refused is held by a test of its own.
+**Note.** A case writes whole numbers alone, so that a number of neighbors which is not whole is refused is held by a test of its own.
 
 **Note.** Which notes are proposed for merging is worked out over these neighbors, and is not decided here.
