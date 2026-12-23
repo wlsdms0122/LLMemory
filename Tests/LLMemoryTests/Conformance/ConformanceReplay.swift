@@ -32,7 +32,7 @@ struct ConformanceReplay {
             home.createNote(id: id, content: "## A\nfirst part of \(id)\n## B\nsecond part of \(id)\n## C\nrest of \(id)\n")
         }
         for note in sut.notes ?? [] {
-            #expect(home.createNote(id: note.id, title: note.title, summary: note.summary, content: note.text).status == "ok")
+            #expect(home.createNote(id: note.id, title: note.title, summary: note.summary, tags: note.tags, content: note.text).status == "ok")
             
             if let actions = note.governs {
                 #expect(home.apply(["op": "set_frontmatter", "id": note.id, "fields": ["governs": actions]]).status == "ok")
@@ -67,8 +67,11 @@ struct ConformanceReplay {
         let now = Self.start + event.at
         
         if let id = event.stale {
-            try apply(["op": "invalidate", "id": id, "reason": "case"], event, db, at: now)
+            try apply(["op": "invalidate", "id": id, "reason": event.reason ?? "case"], event, db, at: now)
         }
+        if let path = event.write { try write(event, at: path) }
+        if let path = event.remove { try FileManager.default.removeItem(at: home.url.appendingPathComponent(path)) }
+        if let reading = event.reading { try read(reading, event, db, at: now) }
         if let ids = event.read, event.recorded != false { try record(.get, ids, event, db, at: now) }
         if let ids = event.show, event.recorded != false { try record(.search, ids, event, db, at: now) }
         if event.upkeep == true { try takeUp(db, at: now) }
@@ -131,12 +134,62 @@ struct ConformanceReplay {
             
             try apply(["op": "set_frontmatter", "id": id, "fields": ["priority": priority]], event, db, at: now)
         }
+        if let id = event.set {
+            let fields = try JSONSerialization.jsonObject(with: JSONEncoder().encode(event.fields ?? [:]))
+            
+            try apply(["op": "set_frontmatter", "id": id, "fields": fields], event, db, at: now)
+        }
         if let id = event.govern {
             try apply(["op": "set_frontmatter", "id": id, "fields": ["governs": event.actions ?? []]], event, db, at: now)
         }
         for (gene, value) in event.parameters ?? [:] {
             try apply(["op": "set_gene", "gene": gene, "value": value], event, db, at: now)
         }
+    }
+    
+    /// Writes a file as its user would, past everything that writes one for them.
+    private func write(_ event: ConformanceCase.Event, at path: String) throws {
+        let file = home.url.appendingPathComponent(path)
+        let contents = try event.base64.map { text in try #require(Data(base64Encoded: text)) }
+            ?? Data(try #require(event.content).utf8)
+        
+        try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try contents.write(to: file)
+    }
+    
+    private func read(
+        _ reading: ConformanceCase.Reading,
+        _ event: ConformanceCase.Event,
+        _ db: StoreTransaction,
+        at now: Int
+    ) throws {
+        let indexer = Indexer()
+        var faults: [NoteFileFault] = []
+        var strays: [String] = []
+        var isRefused = false
+        
+        switch reading {
+        case .all:
+            do {
+                let result = try indexer.reconcile(home.brain, db, scan: try indexer.scan(home.brain), rebuild: false, now: now)
+                
+                (faults, strays) = (result.faults, result.strays)
+            } catch {
+                isRefused = true
+            }
+        
+        case let .some(paths):
+            for outcome in try indexer.reindexFiles(db, home.brain, filePaths: paths) {
+                switch outcome.result {
+                case let .reindexed(_, _, found): faults += found
+                case .failure: isRefused = true
+                }
+            }
+        }
+        
+        #expect(isRefused == (event.refused == true))
+        #expect(faults.map { fault in ConformanceCase.Fault(path: fault.path, line: fault.fault.line) } == event.faults ?? [])
+        #expect(strays == event.strays ?? [])
     }
     
     /// Changes a note the way every caller does.

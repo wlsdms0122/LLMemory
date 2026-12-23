@@ -24,7 +24,7 @@ struct FrontmatterTests {
         )
         
         let body = "# Heading\n\ncontent line\n"
-        let initial = frontmatter.dump(document) + body
+        let initial = try frontmatter.dump(document) + body
         
         var current = initial
         
@@ -33,7 +33,7 @@ struct FrontmatterTests {
         
         // When
             document = parsedDocument
-            current = frontmatter.dump(document) + parsedBody
+            current = try frontmatter.dump(document) + parsedBody
         }
         
         // Then
@@ -49,13 +49,13 @@ struct FrontmatterTests {
         )
         
         // When
-        let polluted = frontmatter.dump(document).replacingOccurrences(of: "---\n\n", with: "---\n\n\n\n") + "# Body\n"
+        let polluted = try frontmatter.dump(document).replacingOccurrences(of: "---\n\n", with: "---\n\n\n\n") + "# Body\n"
         
         // Then
         #expect(polluted.contains("---\n\n\n\n"))
         
         let (parsed, body) = try frontmatter.parse(polluted)
-        let healed = frontmatter.dump(parsed) + body
+        let healed = try frontmatter.dump(parsed) + body
         
         #expect(!healed.contains("---\n\n\n"), "healed should have at most 1 blank line after ---")
         #expect(healed.contains("---\n\n# Body"))
@@ -70,9 +70,9 @@ struct FrontmatterTests {
         )
         
         // When
-        let raw = frontmatter.dump(document).replacingOccurrences(of: "---\n\n", with: "---\n") + "# Body\n"
+        let raw = try frontmatter.dump(document).replacingOccurrences(of: "---\n\n", with: "---\n") + "# Body\n"
         let (parsed, body) = try frontmatter.parse(raw)
-        let healed = frontmatter.dump(parsed) + body
+        let healed = try frontmatter.dump(parsed) + body
         
         // Then
         #expect(healed.contains("---\n\n# Body"))
@@ -83,7 +83,6 @@ struct FrontmatterTests {
         // Given
         let file = """
         ---
-        id: x-1
         title: t
         priority: lazy
         tags: [tech]
@@ -102,7 +101,7 @@ struct FrontmatterTests {
         #expect(document.extra["custom_axis_score"] == "0.87")
         #expect(document.extra["owner"] == "jineun")
         
-        let dumped = frontmatter.dump(document)
+        let dumped = try frontmatter.dump(document)
         
         #expect(dumped.contains("custom_axis_score: 0.87"), "dump dropped an unknown field → silent loss on rewrite")
         #expect(dumped.contains("owner: jineun"))

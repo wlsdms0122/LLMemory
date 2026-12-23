@@ -95,7 +95,6 @@ struct CheckLevelsTests {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         try """
         ---
-        id: \(id)
         title: title
         priority: lazy
         tags: [flow]

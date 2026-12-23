@@ -15,10 +15,6 @@ struct IndexBuildDedupInvariantTests {
     // MARK: - Property
     private let home: MemoryHome
     
-    private let frontmatter = Frontmatter()
-
-    private let noteFile = NoteFile()
-
     private let indexer = Indexer()
 
     // MARK: - Initializer
@@ -62,16 +58,17 @@ struct IndexBuildDedupInvariantTests {
         home.createNote(id: "idx-src", content: "## A\nsee `idx-dst` for detail\n")
         home.createNote(id: "idx-dst", content: "## A\nthe target\n")
         
-        let source = try pendingNote(at: try home.indexedPath(of: "idx-src"))
-        let destination = try pendingNote(at: try home.indexedPath(of: "idx-dst"))
+        let scan = try indexer.scan(home.brain)
+        let sourceFirst = CorpusScan(notes: scan.notes.reversed(), strays: [])
+        
+        #expect(sourceFirst.notes.map(\.id) == ["idx-src", "idx-dst"])
         
         // When
         _ = try home.database().write { database in
             try indexer.reconcile(
                 home.brain,
                 StoreTransaction(database),
-                pending: [source, destination],
-                scannedRels: [source.rel, destination.rel],
+                scan: sourceFirst,
                 rebuild: true,
                 now: home.now
             )
@@ -143,20 +140,4 @@ struct IndexBuildDedupInvariantTests {
     }
     
     // MARK: - Private
-    
-    private func pendingNote(at url: URL) throws -> Indexer.PendingNote {
-        let resolved = url.resolvingSymlinksInPath().standardizedFileURL
-        let relativePath = resolved.path.replacingOccurrences(of: home.layout.brainRoot.path + "/", with: "")
-        let text = try String(contentsOf: resolved, encoding: .utf8)
-        let (fields, body) = try frontmatter.parse(text)
-        
-        return Indexer.PendingNote(
-            file: resolved,
-            rel: relativePath,
-            raw: text,
-            contentHash: noteFile.contentHash(text),
-            fields: fields,
-            body: body
-        )
-    }
 }

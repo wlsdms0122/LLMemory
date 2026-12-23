@@ -31,7 +31,6 @@ struct SourceFreshnessAuthorityInvariantTests {
         
         try """
         ---
-        id: \(id)
         title: t
         priority: lazy
         tags: [flow]

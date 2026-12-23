@@ -30,8 +30,8 @@ struct FrontmatterSourceOptionalityTests {
     @Test("an absent declaration and an empty one round-trip to the same file")
     func absentAndEmptyDeclarationRoundTripIdentically() throws {
         // Given
-        let withoutKey = "---\nid: a\ntitle: t\naxis: flow\ntags: [flow]\nsummary: s\n---\n\nbody\n"
-        let withEmptyList = "---\nid: a\ntitle: t\naxis: flow\ntags: [flow]\nsummary: s\nsource: []\n---\n\nbody\n"
+        let withoutKey = "---\ntitle: t\naxis: flow\ntags: [flow]\nsummary: s\n---\n\nbody\n"
+        let withEmptyList = "---\ntitle: t\naxis: flow\ntags: [flow]\nsummary: s\nsource: []\n---\n\nbody\n"
         
         // When
         let (fromNoKey, _) = try frontmatter.parse(withoutKey)
@@ -40,8 +40,8 @@ struct FrontmatterSourceOptionalityTests {
         // Then
         #expect(fromNoKey.source == [])
         #expect(fromEmptyList.source == [])
-        #expect(!frontmatter.dump(fromNoKey).contains("source:"))
-        #expect(!frontmatter.dump(fromEmptyList).contains("source:"), "an empty list must not be written back")
+        #expect(try !frontmatter.dump(fromNoKey).contains("source:"))
+        #expect(try !frontmatter.dump(fromEmptyList).contains("source:"), "an empty list must not be written back")
     }
     
     @Test("an empty declaration hashes to nothing, exactly as an absent one does")

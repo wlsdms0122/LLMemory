@@ -7,6 +7,7 @@
 
 import Foundation
 import Testing
+@testable import LLMemory
 
 /// A case of a spec, as its file writes it. Times are seconds from the start of the case.
 struct ConformanceCase: Decodable, Sendable, CustomTestStringConvertible {
@@ -40,8 +41,57 @@ struct ConformanceCase: Decodable, Sendable, CustomTestStringConvertible {
         let actions: [String]?
         let given: [String]?
         let parameters: [String: Double]?
+        let write: String?
+        let content: String?
+        let base64: String?
+        let remove: String?
+        let reading: Reading?
+        let faults: [Fault]?
+        let strays: [String]?
+        let set: String?
+        let fields: [String: JSONValue?]?
+        let reason: String?
         
         // MARK: - Initializer
+        // MARK: - Public
+        // MARK: - Private
+    }
+    
+    /// A reading of every file, or of those at some paths.
+    enum Reading: Decodable, Sendable {
+        case all
+        case some([String])
+        
+        // MARK: - Initializer
+        init(from decoder: any Decoder) throws {
+            let paths = try? decoder.singleValueContainer().decode([String].self)
+            
+            self = paths.map(Reading.some) ?? .all
+        }
+        
+        // MARK: - Public
+        // MARK: - Private
+    }
+    
+    /// A path and the number of a line, written as a pair.
+    struct Fault: Decodable, Equatable, Sendable {
+        // MARK: - Property
+        let path: String
+        let line: Int
+        
+        // MARK: - Initializer
+        init(path: String, line: Int) {
+            self.path = path
+            self.line = line
+        }
+        
+        init(from decoder: any Decoder) throws {
+            var container = try decoder.unkeyedContainer()
+            
+            path = try container.decode(String.self)
+            line = try container.decode(Int.self)
+        }
+        
         // MARK: - Public
         // MARK: - Private
     }
@@ -53,6 +103,7 @@ struct ConformanceCase: Decodable, Sendable, CustomTestStringConvertible {
         let title: String
         let summary: String
         let text: String
+        let tags: [String]?
         let terms: [String]?
         let governs: [String]?
         
@@ -77,7 +128,7 @@ struct ConformanceCase: Decodable, Sendable, CustomTestStringConvertible {
         // MARK: - Private
     }
     
-    /// A pair and what it weighs, a walk and what it finds, a text and what it matches, or actions and what governs them.
+    /// A pair and what it weighs, a walk and what it finds, a text and what it matches, actions and what governs them, or a note and what it says.
     struct Expectation: Decodable, Sendable {
         struct Found: Decodable, Sendable {
             // MARK: - Property
@@ -109,6 +160,11 @@ struct ConformanceCase: Decodable, Sendable, CustomTestStringConvertible {
         let governs: String?
         let governing: [String]?
         let refused: Bool?
+        let known: Bool?
+        let notes: [String]?
+        let note: String?
+        let open: String?
+        let says: [String: JSONValue?]?
         
         // MARK: - Initializer
         // MARK: - Public

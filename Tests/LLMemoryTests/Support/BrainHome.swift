@@ -190,7 +190,6 @@ extension BrainHome {
 
         try """
         ---
-        id: \(id)
         title: title
         priority: lazy
         tags: [flow]

@@ -10,13 +10,8 @@ import Foundation
 import SQLite
 @testable import LLMemory
 
-// An upsert is a dozen statements, and reconcile records a note's failure and
-// carries on to the next one. Without a boundary of its own, the statements
-// that ran before the failure would land in the enclosing commit — a row whose
-// catalog entry exists and whose tags, entities and FTS projection do not.
-//
-// The operation claims no atomicity, so the boundary belongs to the caller that
-// swallows the failure. This is the test that says so.
+// No file is refused for what it holds, so a note that cannot be written to the index is the index failing. A reading
+// that stopped there would leave a brain that is what its files say for some notes and not for others.
 @Suite("ReconcileNoteBoundaryInvariant Tests", .serialized)
 struct ReconcileNoteBoundaryInvariantTests {
     // MARK: - Property
@@ -30,11 +25,11 @@ struct ReconcileNoteBoundaryInvariantTests {
     }
 
     // MARK: - Test
-    @Test("a note that fails partway through its upsert leaves no row behind")
+    @Test("a reading that fails partway through leaves nothing of itself behind")
     func aFailedUpsertRollsBackWhole() throws {
         // Given — two unindexed notes, and a tag insert that refuses one of them.
         // The catalog row is written before the tags, so a failure there is
-        // exactly the half-written state the boundary exists to prevent.
+        // a half-written note.
         try plant(id: "keeper")
         try plant(id: "doomed")
         try home.write { db in
@@ -46,23 +41,22 @@ struct ReconcileNoteBoundaryInvariantTests {
         }
 
         // When
-        let result = try indexer.buildLocked(home.connection(), home.brain, rebuild: false)
+        #expect(throws: (any Error).self) {
+            try indexer.buildLocked(home.connection(), home.brain, rebuild: false)
+        }
 
-        // Then — the failure was reported, and it took its whole note with it.
+        // Then
         let ids = try home.read { db in
             try String.fetchAll(db, sql: "SELECT id FROM notes ORDER BY id")
         }
 
-        #expect(result.errors.contains { message in message.contains("doomed") }, "\(result.errors)")
-        #expect(ids.contains("keeper"), "the note that succeeded was rolled back too: \(ids)")
-        #expect(!ids.contains("doomed"), "half of a failed upsert survived into the commit: \(ids)")
+        #expect(ids.isEmpty, "part of a failed reading survived into the commit: \(ids)")
     }
 
     // MARK: - Private
     private func plant(id: String) throws {
         try """
             ---
-            id: \(id)
             title: \(id)
             axis: flow
             priority: lazy

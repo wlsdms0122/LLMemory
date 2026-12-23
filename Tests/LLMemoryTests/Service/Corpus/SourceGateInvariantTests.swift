@@ -27,7 +27,6 @@ struct SourceGateInvariantTests {
     private static func note(id: String, source: String) -> String {
         """
         ---
-        id: \(id)
         title: t
         priority: lazy
         tags: [flow]
@@ -248,7 +247,7 @@ struct SourceGateInvariantTests {
         let result = home.apply([[
             "op": "create_note", "id": "gate-5", "axis": "flow",
             "title": "t", "summary": "s", "tags": ["flow"], "content": "# body",
-            "source": ["/abs/a.swift", ["path": "/abs/b.swift"]] as [Any]
+            "source": ["/abs/a.swift", "/abs/b.swift"]
         ]])
         
         // Then
