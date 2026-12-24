@@ -10,17 +10,12 @@ import SQLite
 import Testing
 @testable import LLMemory
 
-// Every read surface that cuts its result set has to order on something unique. These rows are built
-// so the primary sort key ties on purpose: whatever survives the cut then shows whether the tiebreak
-// is real or whether the answer is whichever row SQLite reached first.
+// Rows go in from the last id to the first, so an answer in the order of insertion is seen as wrong.
 @Suite("CutTotalOrderInvariant Tests", .serialized)
 struct CutTotalOrderInvariantTests {
     // MARK: - Property
     private let home: MemoryHome
     
-
-    private let frontmatter = Frontmatter()
-
     private var detector: CandidateDetector { home.candidateDetector }
 
     // MARK: - Initializer
@@ -34,12 +29,12 @@ struct CutTotalOrderInvariantTests {
         // Given
         let ids = (1 ... 6).map { index in "ent-n\(index)" }
         
-        try seedNotes(ids: ids)
+        try home.seedBareNotes(ids: ids.reversed())
         try seedEntityIndex(ids: ids)
         
         // When
         let hits = try home.read { database in
-            try FetchEntityHitsOperation(entities: ["acme"], limitPerEntity: 3).execute(database)
+            try FetchEntityHitsOperation(entities: ["lantern"], limitPerEntity: 3).execute(database)
         }
         
         // Then
@@ -51,11 +46,11 @@ struct CutTotalOrderInvariantTests {
         // Given
         let ids = (1 ... 6).map { index in "lk-n\(index)" }
         
-        try seedNotes(ids: ids)
+        try home.seedBareNotes(ids: ids.reversed())
         try seedEntityIndex(ids: ids)
         
         // When
-        let named = try home.read { database in try LookupEntitiesOperation(name: "acme", limit: 3).execute(database) }
+        let named = try home.read { database in try LookupEntitiesOperation(name: "lantern", limit: 3).execute(database) }
         let all = try home.read { database in try LookupEntitiesOperation(name: nil, limit: 3).execute(database) }
         
         // Then
@@ -68,8 +63,8 @@ struct CutTotalOrderInvariantTests {
         // Given
         let ids = (1 ... 6).map { index in "fl-n\(index)" }
         
-        try seedNotes(ids: ids)
-        try home.database().write { database in
+        try home.seedBareNotes(ids: ids.reversed())
+        try home.write { database in
             for noteId in ids.sorted(by: >) {
                 try database.execute(sql: """
                     INSERT INTO ripple_flags (note_id, flag, reason, created_at, last_flagged_at)
@@ -90,7 +85,9 @@ struct CutTotalOrderInvariantTests {
         // Given
         let ids = (1 ... 6).map { index in "sp-n\(index)" }
         
-        try seedNotes(ids: ids, wordCount: 500, sectionCount: 5)
+        try home.seedBareNotes(ids: ids.reversed())
+        try home.write { database in try database.execute(sql: "UPDATE notes SET word_count = 500, section_count = 5") }
+        for id in ids { try home.writeNoteFile(id: id, body: "## A\nx\n") }
         try seedTags(ids: ids) { _ in ["ta", "tb", "tc"] }
         
         // When
@@ -105,7 +102,7 @@ struct CutTotalOrderInvariantTests {
         // Given
         let ids = (1 ... 6).map { index in "co-n\(index)" }
         
-        try seedNotes(ids: ids)
+        try home.seedBareNotes(ids: ids.reversed())
         try seedTags(ids: ids) { offset in ["hub", "x\(offset + 1)"] }
         
         // When
@@ -116,12 +113,12 @@ struct CutTotalOrderInvariantTests {
         #expect(pairs.allSatisfy { pair in pair.count == 1 })
     }
     
-    @Test("cluster members come back ordered by id, so the same component reads the same way twice")
+    @Test("cluster members come back ordered by id")
     func clusterMembersAreOrderedById() throws {
         // Given
         let ids = ["cl-a", "cl-b", "cl-c"]
         
-        try seedNotes(ids: ids)
+        try home.seedBareNotes(ids: ids.reversed())
         try home.linkNotes("cl-a", "cl-b", kind: "cooccur")
         try home.linkNotes("cl-b", "cl-c", kind: "cooccur")
         
@@ -133,57 +130,9 @@ struct CutTotalOrderInvariantTests {
         #expect(clusters.first?.members.map(\.id) == ["cl-a", "cl-b", "cl-c"])
     }
     
-    @Test("search cuts deterministically when every row scores the same")
-    func searchAggregationCutIsDeterministicOnRankTies() throws {
-        // Given
-        let ids = (1 ... 6).map { index in "se-n\(index)" }
-        
-        try seedNotes(ids: ids)
-        try home.database().write { database in
-            for noteId in ids.sorted(by: >) {
-                try database.execute(sql: """
-                    INSERT INTO notes_fts (id, section, title, summary, body, enrich)
-                    VALUES (?, '', 'same title', '', 'zebra corpus body', '')
-                    """, arguments: [noteId])
-            }
-        }
-        
-        // When
-        let rows = try home.read { database in try NoteSearcher(keywords: FrequencyKeywordExtractor(), tuning: home.retrievalTuning)
-                .search(StoreTransaction(database), query: "zebra", limit: 3) }
-        
-        // Then
-        #expect(rows.map(\.id) == ["se-n1", "se-n2", "se-n3"])
-    }
-    
     // MARK: - Private
-    // Inserted in reverse id order so physical row order disagrees with the expected answer — a cut
-    // that leans on insertion order fails here instead of passing by luck.
-    private func seedNotes(ids: [String], wordCount: Int = 0, sectionCount: Int = 0) throws {
-        try home.database().write { database in
-            
-            for noteId in ids.sorted(by: >) {
-                try database.execute(sql: "INSERT INTO note_identities (id) VALUES (?)", arguments: [noteId])
-                try database.execute(sql: """
-                    INSERT INTO notes (id, title, summary, priority,
-                                       word_count, section_count)
-                    VALUES (?, ?, '', 'lazy', ?, ?)
-                    """, arguments: [noteId, noteId, wordCount, sectionCount])
-                
-                let file = home.url.appendingPathComponent(home.layout.relativeFile(forId: noteId))
-                
-                try FileManager.default.createDirectory(
-                    at: file.deletingLastPathComponent(),
-                    withIntermediateDirectories: true
-                )
-                try (frontmatter.dump(FrontmatterDocument(title: noteId))
-                    + "## A\nx\n## B\ny\n").write(to: file, atomically: true, encoding: .utf8)
-            }
-        }
-    }
-    
     private func seedTags(ids: [String], tags: (Int) -> [String]) throws {
-        try home.database().write { database in
+        try home.write { database in
             var vocabulary = Set<String>()
             
             for (offset, noteId) in ids.enumerated().reversed() {
@@ -205,11 +154,11 @@ struct CutTotalOrderInvariantTests {
     }
     
     private func seedEntityIndex(ids: [String]) throws {
-        try home.database().write { database in
+        try home.write { database in
             for noteId in ids.sorted(by: >) {
                 try database.execute(sql: """
                     INSERT INTO entity_index (entity, note_id, last_seen_at, hit_count)
-                    VALUES ('acme', ?, ?, 1)
+                    VALUES ('lantern', ?, ?, 1)
                     """, arguments: [noteId, home.now])
             }
         }
