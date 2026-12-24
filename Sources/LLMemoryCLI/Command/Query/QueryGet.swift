@@ -102,7 +102,8 @@ struct QueryGet: AsyncParsableCommand {
             from. It shows the file as it is now, while search and list answer from
             the last `index build`.
             
-            Accepts multiple ids; notes are emitted in the order given.
+            Accepts multiple ids, each an argument or several in one with spaces
+            between; notes are emitted in the order given.
             Unknown ids are reported on stderr and cause a non-zero exit,
             but the known notes are still emitted.
             
@@ -134,8 +135,11 @@ struct QueryGet: AsyncParsableCommand {
     @OptionGroup var recording: RecordingOptions
     @OptionGroup var format: OutputFormat
     
-    @Argument(help: "Note ids — an id is its address, so `a.b.c` is cortex/a/b/c.md.")
-    var ids: [String]
+    @Argument(
+        help: "Note ids — an id is its address, so `a.b.c` is cortex/a/b/c.md.",
+        transform: { argument in argument.split(whereSeparator: \.isWhitespace).map(String.init) }
+    )
+    private var idLists: [[String]]
     
     @Option(name: .long, help: "Section path to read (repeatable; single id only).")
     var section: [String] = []
@@ -148,6 +152,9 @@ struct QueryGet: AsyncParsableCommand {
     
     @Flag(name: .long, help: "Raise the data level: adds created/edited timestamps — same fields in plain and --json.")
     var verbose: Bool = false
+    
+    /// No id holds a space, and a shell that does not split a variable gives all of them as one argument.
+    private var ids: [String] { idLists.flatMap { ids in ids } }
     
     // MARK: - Initializer
     // MARK: - Public
