@@ -39,10 +39,6 @@ struct PurgeEnrichmentProvenanceOperation: StoreOperation {
 
         let edgesPurged = db.changesCount
 
-        for noteId in affected {
-            try SyncNoteEnrichOperation(noteId: noteId).execute(db)
-        }
-
         return (termsPurged, edgesPurged, affected)
     }
 

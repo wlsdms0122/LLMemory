@@ -39,6 +39,10 @@ struct PurgeEnrichmentHandler: OperationHandling {
             now: now
         ).execute(db)
         
+        for noteId in affected {
+            try SyncNoteEnrichOperation(noteId: noteId).execute(db)
+        }
+        
         return [
             "status": "ok",
             "ids": affected,

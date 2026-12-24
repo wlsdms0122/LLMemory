@@ -48,7 +48,7 @@ final class MemoryHome: @unchecked Sendable {
         
         session = try await Session.open(home: url.path)
         
-        try await session.bootstrap()
+        try await Bootstrapper(session: session).bootstrap()
     }
     
     // MARK: - Public

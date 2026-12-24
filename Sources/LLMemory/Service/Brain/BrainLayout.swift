@@ -48,7 +48,7 @@ struct BrainLayout: Sendable {
     // without one — a file outside this brain is not a file it can name.
     func requireRelative(of file: URL) throws -> String {
         guard let relativePath = relative(of: file) else {
-            throw NotesError.notUnderBrainRoot(file.path)
+            throw BrainLayoutError.notUnderBrainRoot(file.path)
         }
 
         return relativePath
@@ -184,10 +184,10 @@ struct BrainLayout: Sendable {
                     files.append((url, "\(relativePath)/\(name)"))
                 }
             }
-        } catch let error as NotesError {
+        } catch let error as BrainLayoutError {
             throw error
         } catch {
-            throw NotesError.unreadableFolder(path: relativePath, reason: error.localizedDescription)
+            throw BrainLayoutError.unreadableFolder(path: relativePath, reason: error.localizedDescription)
         }
     }
     

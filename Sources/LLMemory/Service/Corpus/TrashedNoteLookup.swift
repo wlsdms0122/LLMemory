@@ -98,7 +98,7 @@ struct TrashedNoteLookup {
         }
         
         if !unreadable.isEmpty {
-            throw NotesError.trashUnreadable(nid: nid, files: unreadable, matched: best != nil)
+            throw TrashError.unreadable(nid: nid, files: unreadable, matched: best != nil)
         }
         
         return best.map { found in (url: found.url, doc: found.doc, body: found.body) }

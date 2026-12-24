@@ -40,17 +40,17 @@ public struct Index {
     }
     
     // MARK: - Property
-    // Session stays for the lifecycle gates (bootstrap) — init/update are the
-    // migration surface, not a domain service.
     let session: Session
     let service: any IndexServiceable
 
+    private let bootstrapper: Bootstrapper
     private let seeding: Seeding
 
     // MARK: - Initializer
     init(session: Session, service: any IndexServiceable) {
         self.session = session
         self.service = service
+        bootstrapper = Bootstrapper(session: session)
         seeding = Seeding(layout: session.context.layout)
     }
     
@@ -90,7 +90,7 @@ public struct Index {
         
         // Planted inside the bootstrap: after the migration, before the build.
         var seeding: Seeding.Result?
-        let result = try await session.bootstrap { db in
+        let result = try await bootstrapper.bootstrap { db in
             if seed { seeding = try plant(force: force, db: db) }
         }
         
@@ -112,7 +112,7 @@ public struct Index {
         // connection — and before the seeds are restated, so a brain whose schema
         // did not move forward does not get files that did.
         var seeding: Seeding.Result?
-        let result = try await session.bootstrap { db in
+        let result = try await bootstrapper.bootstrap { db in
             if seed { seeding = try plant(force: force, db: db) }
         }
         

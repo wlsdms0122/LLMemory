@@ -398,7 +398,7 @@ public struct OperationsEngine: Sendable {
         do {
             _ = try FileManager.default.contentsOfDirectory(atPath: brain.layout.cortexRoot.path)
         } catch {
-            return ("\(NotesError.unreadableFolder(path: "cortex", reason: error.localizedDescription))", nil)
+            return ("\(BrainLayoutError.unreadableFolder(path: "cortex", reason: error.localizedDescription))", nil)
         }
         
         var context = HandlerContext(sessionId: sessionId, now: now, brain: brain)

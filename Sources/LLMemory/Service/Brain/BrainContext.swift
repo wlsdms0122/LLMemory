@@ -90,7 +90,7 @@ public struct BrainContext: Sendable {
     // place a file becomes an id — the store is handed the answer.
     func requireNoteId(of file: URL) throws -> String {
         guard let noteId = layout.id(ofFile: file), !noteId.isEmpty else {
-            throw NotesError.notALiveNote(
+            throw BrainLayoutError.notALiveNote(
                 path: layout.relative(of: file) ?? file.path,
                 reason: layout.liveNoteRejection(of: file)
                     ?? layout.addressRejection(of: file)
@@ -99,7 +99,7 @@ public struct BrainContext: Sendable {
         }
 
         guard !layout.isBelowLink(file) else {
-            throw NotesError.notALiveNote(
+            throw BrainLayoutError.notALiveNote(
                 path: layout.relative(of: file) ?? file.path,
                 reason: "below a folder that is a symbolic link, which a reading does not enter"
             )
