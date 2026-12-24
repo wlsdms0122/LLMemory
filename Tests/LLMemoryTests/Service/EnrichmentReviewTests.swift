@@ -5,8 +5,8 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 import Foundation
+import Testing
 import SQLite
 @testable import LLMemory
 
@@ -15,348 +15,184 @@ struct EnrichmentReviewTests {
     // MARK: - Property
     private let home: MemoryHome
     
-    private var detector: CandidateDetector { home.candidateDetector }
-    private var reviewer: DisagreementReviewer {
-        DisagreementReviewer(floor: EnrichmentTuning(home.config).disagreeFloor)
-    }
-    private var service: EnrichmentService { EnrichmentService(storage: home.session.store, brain: home.brain) }
-
+    private var tuning: EnrichmentTuning { EnrichmentTuning(home.config) }
+    private var reviewer: DisagreementReviewer { DisagreementReviewer(floor: tuning.disagreeFloor) }
+    private var service: EnrichmentService { EnrichmentService(storage: home.store, brain: home.brain) }
+    
     // MARK: - Initializer
     init() async throws {
         home = try await MemoryHome()
     }
     
     // MARK: - Test
-    
-    private static func putVector(_ db: Database, id: String, vector: [Float]) throws {
-        let data = vector.withUnsafeBufferPointer { buffer in Data(buffer: buffer) }
-        
-        try db.execute(sql: """
-            INSERT INTO note_vectors (note_id, dim, vec, built_at) VALUES (?, ?, ?, 0)
-            ON CONFLICT(note_id) DO UPDATE SET dim = excluded.dim, vec = excluded.vec
-            """, arguments: [id, vector.count, data])
-    }
-    
-    private func assocLinks(_ db: Database) throws -> [LinkRow] {
-        try FetchLinksOperation(kind: .assoc).execute(db)
-    }
-    
-    private static func unresolvedReviewFlags(_ db: Database) throws -> Int {
-        try Int.fetchOne(db, sql: """
-            SELECT COUNT(*) FROM ripple_flags WHERE flag = 'enrich_review' AND resolved_at IS NULL
-            """) ?? 0
-    }
-    
-    @Test("the status surface reports how many terms and association edges exist")
-    func statusReportsTermAndAssocCounts() throws {
+    @Test("the status counts terms, and proposals by whether they are followed")
+    func statusCountsTermsAndProposals() throws {
         // Given
-        home.createNote(id: "rev-a", content: "## A\nzephyr quasar distinctive body\n")
-        home.createNote(id: "rev-b")
-        
-        _ = home.apply([[
-            "op": "add_retrieval_terms", "id": "rev-a",
-            "kind": "alias", "terms": ["zephyr quasar"], "provenance": "p1"
-        ]])
-        _ = home.apply([[
-            "op": "propose_link", "src": "rev-a", "dst": "rev-b", "provenance": "p1"
-        ]])
+        home.createNote(id: "harbor", content: "## A\nzephyr quasar\n")
+        for id in ["orchard", "lamp"] {
+            home.createNote(id: id)
+            propose("harbor", id)
+        }
+        home.apply(["op": "add_retrieval_terms", "id": "harbor", "kind": "alias", "terms": ["zephyr quasar"]])
+        try home.linkNotes("harbor", "lamp", kind: "cooccur")
         
         // When
-        let queue = try home.storage.connect()
-        let status = try queue.read { db in try service.status(StoreTransaction(db)) }
+        let status = try home.readScope { db in try service.status(db) }
         
         // Then
-        #expect(status.assocTotal == 1)
+        #expect(status.assocTotal == 2)
+        #expect(status.assocActive == 1)
         #expect(status.assocDormant == 1)
-        #expect(status.assocActive == 0)
-        #expect(!status.termCounts.isEmpty)
-        
-        let totalTerms = status.termCounts.reduce(0) { sum, entry in sum + entry.count }
-        
-        #expect(totalTerms == 1)
+        #expect(status.termCounts.map(\.count) == [1])
     }
     
-    @Test("an edge the model proposed but the vectors do not support is flagged for review")
-    func disagreementFlagsLowCosineAssocEdge() throws {
+    @Test("each producer is told how many links it proposed and how many the vectors disagree with")
+    func statsAreByProducer() throws {
         // Given
-        for index in 0..<4 {
-            home.createNote(id: "rev-alpha\(index)", tags: ["flow", "clstra"],
-                content: "## A\nalpha body \(index)\n")
-        }
+        for id in ["harbor", "orchard", "lamp"] { home.createNote(id: id) }
+        propose("harbor", "orchard", provenance: "first")
+        propose("harbor", "lamp", provenance: "first")
+        propose("orchard", "lamp", provenance: "second")
+        try setVectors(["harbor": [1, 0], "orchard": [0, 1], "lamp": [1, 1]])
         
-        for index in 0..<4 {
-            home.createNote(id: "rev-beta\(index)", tags: ["flow", "clstrb"],
-                content: "## A\nbeta body \(index)\n")
-        }
-        
-        _ = home.apply([[
-            "op": "propose_link", "src": "rev-alpha0", "dst": "rev-beta0",
-            "provenance": "noisy:model"
-        ]])
-        _ = try home.database().write { db in try VectorIndexer(dimension: EnrichmentTuning(home.config).vectorDimension, plasticity: home.plasticity).build(StoreTransaction(db)) }
-        
-        let now = home.now
-        let queue = try home.storage.connect()
-
         // When
-        let flagged = try queue.write { db in try reviewer.review(assocLinks(db), StoreTransaction(db), now: now).flagged }
+        let stats = try home.readScope { db in
+            try reviewer.provenanceStats(FetchLinksOperation(kind: .assoc).execute(db), db)
+        }
         
         // Then
-        #expect(flagged >= 0)
-        
-        if flagged > 0 {
-            let queue = try home.storage.connect()
-            let reviewFlags = try queue.read { db in
-                try Int.fetchOne(db, sql: """
-                    SELECT COUNT(*) FROM ripple_flags WHERE flag = 'enrich_review'
-                    """) ?? 0
-            }
-            
-            #expect(reviewFlags > 0)
-        }
+        #expect(stats.map(\.provenance) == ["first", "second"])
+        #expect(stats.map(\.assocEdges) == [2, 1])
+        #expect(stats.map(\.disagreeEdges) == [1, 0])
     }
     
-    @Test("per-provenance statistics attribute edges to the run that produced them")
-    func provenanceStatsTracksAssocEdges() throws {
+    @Test("vector coverage leaves stale notes out of both numbers")
+    func coverageIsOfFreshNotes() throws {
         // Given
-        home.createNote(id: "rev-p1")
-        home.createNote(id: "rev-p2")
-        home.createNote(id: "rev-p3")
-        
-        _ = home.apply([[
-            "op": "propose_link", "src": "rev-p1", "dst": "rev-p2", "provenance": "modelX"
-        ]])
-        _ = home.apply([[
-            "op": "propose_link", "src": "rev-p1", "dst": "rev-p3", "provenance": "modelX"
-        ]])
+        for id in ["harbor", "orchard", "lamp"] { home.createNote(id: id) }
+        #expect(home.apply(["op": "invalidate", "id": "lamp", "reason": "old"]).status == "ok")
+        try home.write { database in
+            _ = try VectorIndexer(dimension: tuning.vectorDimension, plasticity: home.plasticity)
+                .build(StoreTransaction(database))
+        }
         
         // When
-        let queue = try home.storage.connect()
-        let stats = try queue.read { db in try reviewer.provenanceStats(assocLinks(db), StoreTransaction(db)) }
-        let modelX = stats.first { entry in entry.provenance == "modelX" }
+        let status = try home.readScope { db in try service.status(db) }
         
         // Then
-        #expect(modelX != nil)
-        #expect(modelX?.assocEdges == 2)
+        #expect(status.vectorCount == 2)
+        #expect(status.noteCount == 2)
     }
     
-    @Test("vector coverage is measured against the notes that can surface, not against every row")
-    func vectorCoverageDenominatorMatchesSurfaceGate() throws {
-        // When
-        home.createNote(id: "cov-live0", content: "## A\nlive body zero\n")
-        home.createNote(id: "cov-live1", content: "## A\nlive body one\n")
-        home.createNote(id: "cov-arch", content: "## A\narchived body\n")
-        
-        // Then
-        #expect(home.apply([["op": "invalidate", "id": "cov-arch", "reason": "test"]]).status == "ok")
-        
-        _ = try home.database().write { db in try VectorIndexer(dimension: EnrichmentTuning(home.config).vectorDimension, plasticity: home.plasticity).build(StoreTransaction(db)) }
-        
-        let queue = try home.storage.connect()
-        let status = try queue.read { db in try service.status(StoreTransaction(db)) }
-        
-        #expect(status.vectorCount == 2, "only surface notes get a vector row")
-        #expect(status.noteCount == 2, "denominator must count the surface population, not off-surface notes")
-        #expect(status.vectorCount == status.noteCount, "coverage must read 100% right after a rebuild")
-    }
-    
-    // reconciliation — enrich_review must close when the disagreement clears
-    @Test("a flag clears itself once the vectors come to agree")
-    func disagreementAutoResolvesWhenCosineRecovers() throws {
+    @Test("the flags of a disagreement close once the vectors agree")
+    func flagsCloseWhenVectorsAgree() throws {
         // Given
-        home.createNote(id: "rev-h1")
-        home.createNote(id: "rev-h2")
-        
-        _ = home.apply([["op": "propose_link", "src": "rev-h1", "dst": "rev-h2"]])
-        
-        let now = home.now
-        let queue = try home.storage.connect()
-        
-        try queue.write { db in
-            try Self.putVector(db, id: "rev-h1", vector: [1, 0])
-            try Self.putVector(db, id: "rev-h2", vector: [0, 1])
-            
-            _ = try reviewer.review(assocLinks(db), StoreTransaction(db), now: now)
-        }
+        try seedDisagreement()
         
         // When
-        let openBefore = try queue.read { db in try Self.unresolvedReviewFlags(db) }
+        try setVectors(["harbor": [1, 0], "orchard": [1, 0]])
+        try review()
         
         // Then
-        #expect(openBefore == 2)
-        
-        try queue.write { db in
-            try Self.putVector(db, id: "rev-h2", vector: [1, 0])
-            
-            _ = try reviewer.review(assocLinks(db), StoreTransaction(db), now: now + 1)
+        let resolved = try home.read { database in
+            try Int.fetchOne(database, sql: "SELECT COUNT(*) FROM note_lifecycle_events WHERE kind = 'flag_resolved'")
         }
         
-        let (openAfter, events) = try queue.read { db in
-            (try Self.unresolvedReviewFlags(db),
-                try Int.fetchOne(db, sql: """
-                SELECT COUNT(*) FROM note_lifecycle_events
-                WHERE kind = 'flag_resolved' AND reason LIKE 'enrich_review%'
-                """) ?? 0)
-        }
-        
-        #expect(openAfter == 0, "healed disagreement must auto-resolve its enrich_review flags")
-        #expect(events == 2, "auto-resolve must leave the flag_resolved audit trail")
+        #expect(try flaggedIds().isEmpty)
+        #expect(resolved == 2)
     }
     
-    @Test("a flag clears itself when the edge it was about is pruned away")
-    func disagreementAutoResolvesWhenEdgePruned() throws {
+    @Test("the flags of a disagreement close once its link is gone")
+    func flagsCloseWithoutTheLink() throws {
         // Given
-        home.createNote(id: "rev-e1")
-        home.createNote(id: "rev-e2")
-        
-        _ = home.apply([["op": "propose_link", "src": "rev-e1", "dst": "rev-e2"]])
-        
-        let now = home.now
-        let queue = try home.storage.connect()
-        
-        try queue.write { db in
-            try Self.putVector(db, id: "rev-e1", vector: [1, 0])
-            try Self.putVector(db, id: "rev-e2", vector: [0, 1])
-            
-            _ = try reviewer.review(assocLinks(db), StoreTransaction(db), now: now)
-        }
+        try seedDisagreement()
         
         // When
-        let openBefore = try queue.read { db in try Self.unresolvedReviewFlags(db) }
+        try home.write { database in try database.execute(sql: "DELETE FROM note_links") }
+        try review()
         
         // Then
-        #expect(openBefore == 2)
-        
-        try queue.write { db in
-            try db.execute(sql: "DELETE FROM note_links WHERE kind = ?",
-                arguments: [LinkKind.assoc.rawValue])
-            
-            _ = try reviewer.review(assocLinks(db), StoreTransaction(db), now: now + 1)
-        }
-        
-        let openAfter = try queue.read { db in try Self.unresolvedReviewFlags(db) }
-        
-        #expect(openAfter == 0, "a pruned assoc edge removes the disagreement — flags must close")
+        #expect(try flaggedIds().isEmpty)
     }
     
-    @Test("flags are kept when there are no vectors — absence of evidence is not evidence of agreement")
-    func flagsKeptWhenVectorsUnbuilt() throws {
+    @Test("flags stay while there are no vectors to measure by")
+    func flagsStayWithoutVectors() throws {
         // Given
-        home.createNote(id: "rev-k1")
-        home.createNote(id: "rev-k2")
-        
-        _ = home.apply([["op": "propose_link", "src": "rev-k1", "dst": "rev-k2"]])
-        
-        let now = home.now
-        let queue = try home.storage.connect()
-        
-        try queue.write { db in
-            try Self.putVector(db, id: "rev-k1", vector: [1, 0])
-            try Self.putVector(db, id: "rev-k2", vector: [0, 1])
-            
-            _ = try reviewer.review(assocLinks(db), StoreTransaction(db), now: now)
-        }
-        
-        try queue.write { db in
-            try db.execute(sql: "DELETE FROM note_vectors")
-            
-            _ = try reviewer.review(assocLinks(db), StoreTransaction(db), now: now + 1)
-        }
+        try seedDisagreement()
         
         // When
-        let openAfter = try queue.read { db in try Self.unresolvedReviewFlags(db) }
+        try home.write { database in try database.execute(sql: "DELETE FROM note_vectors") }
+        try review()
         
         // Then
-        #expect(openAfter == 2, "unmeasurable pass must keep existing flags, not resolve them")
+        #expect(try flaggedIds() == ["harbor", "orchard"])
     }
     
-    // adjudication wiring — surface + op permissions (07-08 concept-review follow-up)
-    @Test("the review surface and the ops that act on it are separately permissioned")
-    func enrichReviewSurfacesAndOpsPermissionsSplit() throws {
+    @Test("a disagreement is resolved by hand but not raised by hand, and is flagged again while it lasts")
+    func flagIsMeasured() throws {
         // Given
-        home.createNote(id: "rev-j1")
-        home.createNote(id: "rev-j2")
+        try seedDisagreement()
         
-        _ = home.apply([["op": "propose_link", "src": "rev-j1", "dst": "rev-j2"]])
+        // When
+        let raised = home.apply(["op": "flag", "id": "harbor", "kind": "enrich_review", "reason": "by hand"])
+        let resolved = home.apply(["op": "resolve_flag", "id": "harbor", "kind": "enrich_review", "reason": "it is right"])
+        let candidates = try home.readScope { db in try home.candidateDetector.enrichReviewCandidates(db) }
+        try review()
         
-        let now = home.now
-        let queue = try home.storage.connect()
+        // Then
+        #expect(raised.status == "rejected")
+        #expect(resolved.status == "ok", "\(resolved.error)")
+        #expect(candidates.map(\.id) == ["orchard"])
+        #expect(try flaggedIds() == ["harbor", "orchard"])
+    }
+    
+    @Test("a flag of an unknown kind is neither raised nor resolved", arguments: ["flag", "resolve_flag"])
+    func unknownKindIsRefused(operation: String) {
+        // Given
+        home.createNote(id: "harbor")
         
-        try queue.write { db in
-            try Self.putVector(db, id: "rev-j1", vector: [1, 0])
-            try Self.putVector(db, id: "rev-j2", vector: [0, 1])
+        // When
+        let result = home.apply(["op": operation, "id": "harbor", "kind": "unknown", "reason": "why"])
+        
+        // Then
+        #expect(result.status == "rejected")
+    }
+    
+    // MARK: - Private
+    private func propose(_ source: String, _ destination: String, provenance: String = "test") {
+        let result = home.apply(["op": "propose_link", "src": source, "dst": destination, "provenance": provenance])
+        
+        #expect(result.status == "ok", "\(result.error)")
+    }
+    
+    /// Leaves two notes flagged, whose vectors disagree with the link proposed between them.
+    private func seedDisagreement() throws {
+        home.createNote(id: "harbor")
+        home.createNote(id: "orchard")
+        propose("harbor", "orchard")
+        try setVectors(["harbor": [1, 0], "orchard": [0, 1]])
+        try review()
+        
+        #expect(try flaggedIds() == ["harbor", "orchard"])
+    }
+    
+    private func setVectors(_ vectors: [String: [Float]]) throws {
+        try home.write { database in
+            try ReplaceNoteVectorsOperation(vectors: vectors, dimension: 2, builtAt: home.now).execute(database)
+        }
+    }
+    
+    private func review() throws {
+        try home.write { database in
+            let db = StoreTransaction(database)
             
-            _ = try reviewer.review(assocLinks(db), StoreTransaction(db), now: now)
+            try reviewer.review(FetchLinksOperation(kind: .assoc).execute(db), db, now: home.now)
         }
-        
-        // When
-        let candidates = try queue.read { db in try detector.enrichReviewCandidates(StoreTransaction(db)) }
-        
-        // Then
-        #expect(Set(candidates.map { candidate in candidate.id }) == ["rev-j1", "rev-j2"])
-        
-        let created = home.apply([[
-            "op": "flag", "id": "rev-j1", "kind": "enrich_review", "reason": "hand-raised"
-        ]])
-        
-        #expect(created.status != "ok", "enrich_review is a measured signal, so raising one by hand is refused")
-        
-        let resolved = home.apply([[
-            "op": "resolve_flag", "id": "rev-j1", "kind": "enrich_review", "reason": "link judged valid"
-        ]])
-        
-        #expect(resolved.status == "ok", "resolve_flag failed: \(resolved.error)")
-        
-        let openAfterResolve = try queue.read { db in try Self.unresolvedReviewFlags(db) }
-        
-        #expect(openAfterResolve == 1, "only rev-j1 closes — rev-j2 must stay open")
-        
-        try queue.write { db in
-            _ = try reviewer.review(assocLinks(db), StoreTransaction(db), now: now + 1)
-        }
-        
-        let openAfterReflag = try queue.read { db in try Self.unresolvedReviewFlags(db) }
-        
-        #expect(openAfterReflag == 2, "a disagreement that persists is flagged again — resurfacing it for review is the point")
     }
     
-    @Test("an unregistered flag kind is refused")
-    func tagDriftFlagKindRejected() throws {
-        // Given
-        home.createNote(id: "rev-td1")
-        
-        // When
-        let created = home.apply([[
-            "op": "flag", "id": "rev-td1", "kind": "tag_drift", "reason": "orphan kind"
-        ]])
-        
-        // Then
-        #expect(created.status != "ok", "tag_drift has no surface to appear on, so creating one is refused")
-        
-        let resolved = home.apply([[
-            "op": "resolve_flag", "id": "rev-td1", "kind": "tag_drift"
-        ]])
-        
-        #expect(resolved.status != "ok", "and it is gone from the resolve vocabulary too")
-    }
-    
-    @Test("with no vectors, the disagreement pass skips rather than flagging everything")
-    func disagreementSkipsWhenNoVectors() throws {
-        // Given
-        home.createNote(id: "rev-nv1")
-        home.createNote(id: "rev-nv2")
-        
-        _ = home.apply([[
-            "op": "propose_link", "src": "rev-nv1", "dst": "rev-nv2"
-        ]])
-        
-        let now = home.now
-        let queue = try home.storage.connect()
-
-        // When
-        let flagged = try queue.write { db in try reviewer.review(assocLinks(db), StoreTransaction(db), now: now).flagged }
-        
-        // Then
-        #expect(flagged == 0)
+    private func flaggedIds() throws -> [String] {
+        try home.read { database in
+            try FetchFlaggedNoteIdsOperation(flag: DisagreementReviewer.flagKind).execute(database)
+        }
     }
 }

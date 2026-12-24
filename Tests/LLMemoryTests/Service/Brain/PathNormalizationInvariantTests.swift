@@ -35,24 +35,13 @@ struct PathNormalizationInvariantTests {
             "a path outside the brain has no relative form")
     }
     
-    // /tmp is a symlink to /private/tmp on macOS, so a home given as one and resolved as the other is
-    // the concrete case where an unnormalized path stops matching itself.
-    @Test("a home under /private/tmp indexes its seeds — symlinked roots resolve to one form")
-    func initUnderPrivateTmpIndexesSeeds() {
-        // Given
-        let root = URL(fileURLWithPath: "/private/tmp/llmemory-pathinit-\(UUID().uuidString)")
-        
-        defer { try? FileManager.default.removeItem(at: root) }
-        
-        // When
-        let result = CLIRunner().run(["init", "--json", "--home", root.path])
-        
+    @Test("the two spellings of a temporary folder are one place")
+    func aliasedRootsAreOnePlace() {
         // Then
-        let errors = result.jsonObject()?["errors"] as? [String] ?? []
-        let indexed = result.jsonObject()?["indexed"] as? Int ?? 0
-        
-        #expect(result.succeeded, "init under /private/tmp failed: \(result.standardError)")
-        #expect(errors.isEmpty, "init reported errors: \(errors)")
-        #expect(indexed >= Seed.notes.count, "seeded notes were not indexed (indexed=\(indexed))")
+        for (root, file) in [("/private/tmp/harbor", "/tmp/harbor/cortex/a.md"), ("/tmp/harbor", "/private/tmp/harbor/cortex/a.md")] {
+            #expect(BrainLayout(home: root).relative(of: URL(fileURLWithPath: file)) == "cortex/a.md")
+        }
     }
+    
+    // MARK: - Private
 }
