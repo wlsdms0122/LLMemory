@@ -9,8 +9,7 @@ import Foundation
 import SQLite
 @testable import LLMemory
 
-// Reads the catalog rows that tag lifecycle work moves around, and creates the notes those
-// tests need. Kept apart from the tests so the assertions read as claims rather than as SQL.
+/// Makes notes with tags, and reads what is kept of the tags.
 struct NoteLifecycle {
     // MARK: - Property
     private let home: any BrainHome
@@ -36,16 +35,6 @@ struct NoteLifecycle {
             tags: [tag] + extraTags,
             content: "# \(noteId)\n\nbody for \(noteId)\n"
         )
-    }
-    
-    func noteCount(prefix: String) throws -> Int {
-        try home.read { database in
-            try Int.fetchOne(
-                database,
-                sql: "SELECT COUNT(*) FROM notes WHERE id = ? OR id GLOB ?",
-                arguments: [prefix, prefix + ".*"]
-            ) ?? 0
-        }
     }
     
     func tags(of noteId: String) throws -> Set<String> {
