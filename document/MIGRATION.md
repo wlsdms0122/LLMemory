@@ -42,7 +42,8 @@ split routing 의 `type:"meta"` 가 함께 사라졌다.
 주소를 적는 자리가 하나뿐이라 어긋날 두 값이 아예 없다.
 
 - **`axis` 소멸** — `notes.axis`·`axes` 테이블·frontmatter `axis:` 필드·op `rename_axis`
-  ·`create_note`/`split_note` 의 `axis` 필드가 전부 없어졌다. `migrate_note` 의 `new_axis`
+  ·`create_note`/`split_note` 의 `axis` 필드가 전부 없어졌다. `create_note` 에 `axis` 를 주면 모르는
+  필드라 커스텀 필드로 적히고, 노트는 `id` 에 적힌 자리에 생긴다. `migrate_note` 의 `new_axis`
   도 없다 — 옮기는 것이 곧 개명이라 `new_id` 하나면 된다.
 - **`query axes` → `query tree`** — 축 테이블을 세던 자리를 id 접두사를 세는 것으로 갈아끼웠다.
   `--prefix` 로 한 단계씩 내려간다. `query stats --axis` 와 `query structure --axis` 는
@@ -83,8 +84,8 @@ DDL/테이블/컬럼 비교)에 걸리면 하드 실패한다. 이전 모양의 
 
 ## 사전 검사 — 무엇도 옮기기 전에
 
-무엇을 옮기기 전에, 스크립트는 **아무것도 건드리지 않은 상태에서** 두 가지를 먼저 본다.
-3단계의 이식은 `sqlite3 -bail` 한 트랜잭션이라, 없는 컬럼 하나가 **이식 도중에** 늦게 터지고
+무엇을 옮기기 전에, 스크립트는 **아무것도 건드리지 않은 상태에서** 세 가지를 먼저 본다.
+4단계의 이식은 `sqlite3 -bail` 한 트랜잭션이라, 없는 컬럼 하나가 **이식 도중에** 늦게 터지고
 그때는 이미 구 DB 가 옆으로 치워진 뒤다. 이름 대조는 싸니까 먼저 전부 한다.
 
 1. **shape 대조** — 이식이 이름으로 읽는 테이블의 전 컬럼을 `PRAGMA table_info` 로
@@ -100,6 +101,10 @@ DDL/테이블/컬럼 비교)에 걸리면 하드 실패한다. 이전 모양의 
    (`[A-Za-z_]\w*`)을 못 맞추는 key, 여러 줄 값은 한 줄로 접을 수 없으므로 **따로 열거만 하고
    자동으로 뭉개지 않는다.** 값을 의도적으로 버릴 거면 `ALLOW_NOTE_META_LOSS=1`.
 
+3. **이름만으로 정해지지 않는 인용** — `` `tone` `` 은 노트를 가리킬 수도, 속성 이름일 수도 있다.
+   하이픈 없는 id 와 `AMBIGUOUS` 에 적은 id 가 백틱 안에 선 자리를 `CITATIONS=<file>` 에 한 줄씩
+   적고 멈춘다. 각 줄의 `?` 를 `note` 나 `literal` 로 정하고 다시 돌린다. 이미 정한 줄은 다시 묻지 않는다.
+
 `note_meta` 의 값은 frontmatter 커스텀 필드로 옮기면 `note_extra` 에 투영돼
 `query list --field <key>=<value>` 로 계속 질의된다 — 이번엔 파일이 SSoT 다.
 
@@ -111,8 +116,9 @@ tool/migrate-legacy.sh <state-root> [path-to-llmemory]
 
 스크립트가 하는 일 (순서대로 — 0단계는 위의 사전 검사):
 
-1. **백업** — `data/backup-pre-migrate-<ts>.db` (WAL-safe `.backup`), 구 DB 는
-   `data/memory.legacy-<ts>.db` 로 보존.
+1. **백업** — 바뀌는 것 전부(DB, `cortex/`, `README.md`)를 `data/pre-migrate-<ts>/` 에 둔다.
+   중간에 실패하거나 신호로 끊기면 그 사본으로 되돌리고 끝난다. 구 DB 는
+   `data/memory.legacy-<ts>.db` 로도 남아 `id_map` 을 들고 있다.
 2. **재주소화** — 모든 노트에 새 id 를 주고 파일을 그 자리로 옮긴다. 규칙은 기존 정보에서
    결정적으로 유도된다:
 
@@ -124,22 +130,23 @@ tool/migrate-legacy.sh <state-root> [path-to-llmemory]
    frontmatter 의 `id:`·`axis:` 줄은 **지워진다**(주소는 이제 파일 위치가 전부다).
    그리고 **코퍼스 전체의 인용이
    새 id 로 다시 쓰인다** — alias 가 없으므로 여기서 안 고친 참조는 그냥 끊긴다.
+   `query get <id>…` 처럼 명령에 적힌 id 도 같이 바뀐다. 사전 검사에서 `literal` 로 정한 자리는 그대로 둔다.
    꼬리를 떼면 같은 달의 두 노트가 같은 주소로 겹치는 경우가 있는데, 그런 노트만 꼬리를
    유지하고 그 사실을 찍는다(카운터를 붙여 갈라놓지 않는다 — 둘을 구별하던 건 꼬리다).
-   매핑은 구 DB 에 `id_map` 으로 남아 3단계가 조인한다.
+   매핑은 구 DB 에 `id_map` 으로 남아 4단계가 조인한다.
 
 3. **재투영** — `llmemory init` 이 정본 스키마의 새 DB 를 만들고 cortex markdown 에서
    notes/tags/entities/FTS/ref markers 를 재구성한다.
 4. **의미층 이식** — markdown 에 없는 상태를 구 DB 에서 옮긴다. **note_id 는 `id_map` 을
    조인해 새 id 로 바뀐다** — 이력이 자기 노트를 따라가야 하기 때문이다: `note_usage`,
-   `note_source`(drift 관측), `note_lifecycle_events`, `note_links`(가중치·활성 이력),
+   `note_source`(drift 관측), `note_lifecycle_events`, `note_links`(사실 링크와 `assoc`. `cooccur` 는 옮기지 않고 활동 기록에서 다시 배운다),
    `note_retrieval_terms`, `entity_index`(hit 카운트), `ripple_flags`, dismissal 2종,
    `events`, `activity_windows`+`retrieval_hits`(id 보존 — FK), `genome`(+events),
    tag vocab/aliases, meta KV(폐기 스탬프 제외).
    `note_extra` 는 옮기지 않는다 — frontmatter 파생이라 재투영이 만든다.
    `retrieval_hits` 만 예외로 전 행을 남긴다 — 사라진 노트에 대한 hit 도 hit 이다.
-5. **재파생** — `llmemory index vector` 로 벡터 재빌드(accepted-loss), `llmemory update --force` 로
-   기본 지식 재적용 + shape 게이트 통과 확인. `--force` 는 **여기서만** 맞다: 넘어온 기본 지식
+5. **재파생** — `llmemory update --force` 로 기본 지식 재적용 + shape 게이트 통과 확인, 이어서
+   `llmemory consolidate integrate` 로 활동 기록에서 링크를 배우고 벡터를 만든다. `--force` 는 **여기서만** 맞다: 넘어온 기본 지식
    파일은 `seed: true` 표식이 생기기 전 것이라 `update` 눈에는 "그 자리를 차지한 저작 노트"로
    보인다. 실제로는 아니고 — 옛 세계는 그것들을 `.innate/` 예약 구역에 뒀으므로 출처가 자리로
    보장돼 있었다. 그 사실이 살아있는 마지막 순간이 여기다.
@@ -157,5 +164,6 @@ llmemory query stats --home <root>                         # 노트/링크/텀 �
 sqlite3 <root>/data/memory.db "SELECT name FROM sqlite_master WHERE name IN ('ruleset','rule','note_meta','axes')"   # 비어야 정상
 ```
 
-문제가 있으면 `data/memory.legacy-<ts>.db` 를 `memory.db` 로 되돌리고 이전 binary 로
-복귀하면 된다 — 원본은 스크립트가 절대 지우지 않는다.
+문제가 있으면 `tool/migrate-legacy.sh --undo <state-root>/data/pre-migrate-<ts>` 로 되돌리고 이전
+binary 로 복귀한다. DB 만 되돌리면 안 된다. 노트 파일도 새 자리로 옮겨지고 고쳐졌다. 옮긴 뒤에 적은
+것은 되돌리면 사라진다.

@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import SQLite
 
 struct LinkRow: Sendable {
     // MARK: - Property
@@ -19,6 +20,36 @@ struct LinkRow: Sendable {
     let provenance: String?
     
     // MARK: - Initializer
+    init(
+        src: String,
+        dst: String,
+        kind: String,
+        strength: Double?,
+        strengthenedAt: Int?,
+        createdAt: Int,
+        provenance: String?
+    ) {
+        self.src = src
+        self.dst = dst
+        self.kind = kind
+        self.strength = strength
+        self.strengthenedAt = strengthenedAt
+        self.createdAt = createdAt
+        self.provenance = provenance
+    }
+    
+    init(_ row: Row) {
+        self.init(
+            src: row["src"],
+            dst: row["dst"],
+            kind: row["kind"],
+            strength: row["strength"],
+            strengthenedAt: row["strengthened_at"],
+            createdAt: row["created_at"],
+            provenance: row["provenance"]
+        )
+    }
+    
     // MARK: - Public
     // MARK: - Private
 }

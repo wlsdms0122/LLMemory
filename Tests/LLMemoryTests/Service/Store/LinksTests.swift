@@ -173,6 +173,46 @@ struct LinksTests {
             "the discount lowers the rank only — siblings must not drop out: \(expanded)")
     }
     
+    @Test("the links among some notes are those of the kind with both ends there, however many the notes")
+    func linksAmongNotesHaveBothEndsThere() throws {
+        // Given — more notes than one IN (...) takes, so a link may join two chunks.
+        let noteIds = (0 ..< 1_100).map { index in "among-\(String(index + 1_000))" }
+        
+        try home.seedBareNotes(ids: noteIds + ["outside"])
+        try home.linkNotes(noteIds[0], noteIds[1], kind: "cooccur")
+        try home.linkNotes(noteIds[2], noteIds[1_099], kind: "cooccur")
+        try home.linkNotes(noteIds[0], noteIds[3], kind: "assoc")
+        try home.linkNotes(noteIds[0], "outside", kind: "cooccur")
+        
+        // When
+        let links = try home.read { db in try FetchLinksAmongOperation(noteIds, kind: .cooccur).execute(db) }
+        
+        // Then
+        #expect(
+            links.map { link in [link.src, link.dst] }.sorted { lhs, rhs in lhs[0] < rhs[0] }
+                == [[noteIds[0], noteIds[1]], [noteIds[2], noteIds[1_099]]]
+        )
+    }
+    
+    @Test("asking for present notes only is never what a query searches by")
+    func presenceIsNotSearchedBy() throws {
+        // Given — enough notes, in order, for the planner to weigh a walk of the primary key.
+        let noteIds = (0 ..< 5).map { index in "'plan-\(index)'" }.joined(separator: ",")
+        
+        // When
+        let plan = try home.read { db in
+            try Row.fetchAll(db, sql: """
+                EXPLAIN QUERY PLAN SELECT * FROM note_links
+                WHERE (src IN (\(noteIds)) OR dst IN (\(noteIds))) AND \(Policy.present("src", "dst"))
+                ORDER BY src, dst, kind
+                """)
+        }.map { row -> String in row["detail"] }
+        
+        // Then
+        #expect(plan.contains { step in step.contains("idx_note_links_src (src=?)") }, "\(plan)")
+        #expect(plan.contains { step in step.contains("idx_note_links_dst (dst=?)") }, "\(plan)")
+    }
+    
     // MARK: - Private
     private func seedPair() throws {
         try home.seedBareNotes(ids: ["temp-a", "temp-b"])

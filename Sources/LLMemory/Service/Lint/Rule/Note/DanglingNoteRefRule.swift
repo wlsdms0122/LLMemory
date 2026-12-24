@@ -13,10 +13,10 @@ struct DanglingNoteRefRule: NoteLintRule {
     let severity = LintSeverity.warn
     
     private static let tokenRegex = try! NSRegularExpression(
-        pattern: #"`([a-z][a-z0-9-]{3,})`"#
+        pattern: #"`([a-z][a-z0-9-]*(?:\.[a-z0-9][a-z0-9-]*)*)`"#
     )
     private static let wikilinkRegex = try! NSRegularExpression(
-        pattern: #"\[\[([a-z][a-z0-9-]{3,})\]\]"#
+        pattern: #"\[\[([a-z][a-z0-9-]*(?:\.[a-z0-9][a-z0-9-]*)*)\]\]"#
     )
     
     private let distance = EditDistance()
@@ -38,8 +38,9 @@ struct DanglingNoteRefRule: NoteLintRule {
                     
                     let token = nsLine.substring(with: match.range(at: 1))
                     
-                    guard token.contains("-"),
-                        token != note.nid,
+                    guard token.contains("-") || token.contains("."),
+                        token.utf8.count > 3,
+                        !isSelf(token, note.nid),
                         !index.ids.contains(token),
                         seen.insert(token).inserted
                     else {
@@ -67,28 +68,47 @@ struct DanglingNoteRefRule: NoteLintRule {
         return findings
     }
     
+    /// The note a citation that is no id most likely means: one of the same name elsewhere, else one an edit away, else
+    /// the only one it is the start or the end of. A citation without a branch is held against names alone.
     func nearestId(
         _ token: String,
         _ ids: Set<String>,
         excluding nid: String
     ) -> String? {
+        let isAddress = token.contains(".")
+        let name = lastLabel(of: token)
+        let branch = token.prefix { character in character != "." } + "."
+        let mayBeMisplaced = !isAddress || ids.contains { id in id.hasPrefix(branch) }
+        var sameName: [String] = []
         var edit1: [String] = []
         var extensions: [String] = []
         
         for id in ids where id != nid {
-            if distance.withinOne(id, token) {
+            let candidate = isAddress ? id[...] : lastLabel(of: id)
+            
+            if mayBeMisplaced, lastLabel(of: id) == name {
+                sameName.append(id)
+            } else if abs(candidate.utf8.count - token.utf8.count) <= 1,
+                distance.withinOne(String(candidate), token) {
                 edit1.append(id)
-            } else if id.hasPrefix(token + "-") || id.hasSuffix("-" + token) {
+            } else if candidate.hasPrefix(token + "-") || candidate.hasSuffix("-" + token) {
                 extensions.append(id)
             }
         }
         
-        if extensions.count > 1 && edit1.isEmpty { return nil }
+        if let near = sameName.min() ?? edit1.min() { return near }
         
-        if let typo = edit1.min() { return typo }
-        
-        return extensions.min()
+        return extensions.count == 1 ? extensions[0] : nil
     }
     
     // MARK: - Private
+    private func isSelf(_ token: String, _ nid: String) -> Bool {
+        token == nid || token[...] == lastLabel(of: nid)
+    }
+    
+    private func lastLabel(of id: String) -> Substring {
+        guard let dot = id.utf8.lastIndex(of: UInt8(ascii: ".")) else { return id[...] }
+        
+        return id[id.utf8.index(after: dot)...]
+    }
 }

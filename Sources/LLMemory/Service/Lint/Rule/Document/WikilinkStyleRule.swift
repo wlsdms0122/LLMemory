@@ -13,7 +13,7 @@ struct WikilinkStyleRule: LintDocumentRule {
     let severity = LintSeverity.warn
     
     private static let wikilinkRegex = try! NSRegularExpression(
-        pattern: #"\[\[([a-z0-9][a-z0-9-]*)\]\]"#
+        pattern: #"\[\[([a-z0-9][a-z0-9-]*(?:\.[a-z0-9][a-z0-9-]*)*)\]\]"#
     )
     
     private let repeated = RepeatedFinding()
