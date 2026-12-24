@@ -22,11 +22,6 @@ struct LinkConformanceTests {
     }
     
     // MARK: - Test
-    @Test("the cases are there to be run")
-    func casesAreFound() {
-        #expect(!Self.cases.isEmpty)
-    }
-    
     @Test("weighs every pair as the case says", arguments: cases)
     func conforms(to sut: ConformanceCase) throws {
         // Given
@@ -36,10 +31,7 @@ struct LinkConformanceTests {
         try replay.run(sut) { expectation, database, now in
             let pair = try #require(expectation.pair)
             let expected = try #require(expectation.weight)
-            let weight = try LinkReader(plasticity: home.plasticity)
-                .pairs(database, touching: [pair[0]], at: now)
-                .first { weight in weight.other(than: pair[0]) == pair[1] }?
-                .weight ?? 0
+            let weight = try replay.weight(of: pair, database, at: now)
             
             #expect(abs(weight - expected) < 1e-9, "\(pair) at \(expectation.at): \(weight), not \(expected)")
         }

@@ -22,11 +22,6 @@ struct NoteFileConformanceTests {
     }
     
     // MARK: - Test
-    @Test("the cases are there to be run")
-    func casesAreFound() {
-        #expect(!Self.cases.isEmpty)
-    }
-    
     @Test("knows of each note what the case says its file says", arguments: cases)
     func conforms(to sut: ConformanceCase) throws {
         // Given
@@ -39,17 +34,13 @@ struct NoteFileConformanceTests {
             } else if let id = expectation.note {
                 try check(try known(id, database), says: expectation, inOrder: false)
             } else if let pair = expectation.pair {
-                let weight = try LinkReader(plasticity: home.plasticity)
-                    .pairs(database, touching: [pair[0]], at: now)
-                    .first { weight in weight.other(than: pair[0]) == pair[1] }?
-                    .weight ?? 0
+                let weight = try replay.weight(of: pair, database, at: now)
                 
                 #expect(abs(weight - (try #require(expectation.weight))) < 1e-9)
             } else if let action = expectation.governs {
                 #expect(try home.notesService.list(database, .init(actions: [action])).map(\.id) == expectation.governing)
             } else if let text = expectation.text {
-                let found = try NoteSearcher(keywords: FrequencyKeywordExtractor(), tuning: home.retrievalTuning)
-                    .search(database, query: text, limit: 10)
+                let found = try replay.search(database, text, limit: 10)
                 
                 #expect(found.map(\.id) == expectation.matches)
             } else if let id = expectation.open {

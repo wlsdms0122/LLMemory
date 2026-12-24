@@ -22,11 +22,6 @@ struct PrecedingQueryConformanceTests {
     }
     
     // MARK: - Test
-    @Test("the cases are there to be run")
-    func casesAreFound() {
-        #expect(!Self.cases.isEmpty)
-    }
-    
     @Test("answers in the order the case says", arguments: cases)
     func conforms(to sut: ConformanceCase) throws {
         // Given

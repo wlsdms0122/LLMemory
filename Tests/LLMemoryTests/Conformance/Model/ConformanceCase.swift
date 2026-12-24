@@ -238,12 +238,15 @@ struct ConformanceCase: Decodable, Sendable, CustomTestStringConvertible {
     
     // MARK: - Initializer
     // MARK: - Public
+    /// Stops the run where a spec has no case, since a test with no arguments passes.
     static func all(of spec: String) -> [ConformanceCase] {
         let folder = PackageSource().file("spec/\(spec)/cases")
-        let files = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
+        let files = try! FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
+            .filter { file in file.pathExtension == "json" }
+        
+        precondition(!files.isEmpty, "no case in \(folder.path)")
         
         return files
-            .filter { file in file.pathExtension == "json" }
             .sorted { lhs, rhs in lhs.path < rhs.path }
             .map { file in try! JSONDecoder().decode(ConformanceCase.self, from: Data(contentsOf: file)) }
     }

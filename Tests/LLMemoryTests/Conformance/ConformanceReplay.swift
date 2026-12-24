@@ -64,6 +64,18 @@ struct ConformanceReplay {
         }
     }
     
+    func weight(of pair: [String], _ db: StoreTransaction, at now: Int) throws -> Double {
+        try LinkReader(plasticity: home.plasticity)
+            .pairs(db, touching: [pair[0]], at: now)
+            .first { weight in weight.other(than: pair[0]) == pair[1] }?
+            .weight ?? 0
+    }
+    
+    func search(_ db: StoreTransaction, _ text: String, limit: Int) throws -> [SearchRow] {
+        try NoteSearcher(keywords: FrequencyKeywordExtractor(), tuning: home.retrievalTuning)
+            .search(db, query: text, limit: limit)
+    }
+    
     // MARK: - Private
     private func perform(_ event: ConformanceCase.Event, _ database: Database) throws {
         let db = StoreTransaction(database)
