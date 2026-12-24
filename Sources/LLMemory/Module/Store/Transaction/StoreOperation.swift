@@ -17,14 +17,3 @@ import Storage
 // it when it runs alone, and lends its own when the operation is composed
 // into a larger one.
 public protocol StoreOperation: DBOperation where Transaction == Database { }
-
-// An operation that only reads. It declares the fact rather than enforcing
-// it: an open transaction can do either, so what this buys is the read
-// connection when the operation runs on its own, and a read entry point that
-// accepts nothing else. A write issued from inside a read body is a runtime
-// SQLITE_READONLY, as SQLite always said it would be.
-public protocol StoreReadOperation: StoreOperation { }
-
-public extension StoreReadOperation {
-    var readOnly: Bool { true }
-}

@@ -15,7 +15,7 @@ struct FetchSchemaDifferencesOperation: StoreReadOperation {
     // MARK: - Initializer
     // MARK: - Public
     func execute(_ db: Database) throws -> [SchemaDifference] {
-        try Schema(db).differences(from: SQLiteStorage.migrator.schema())
+        try Schema(db).differences(from: Migrator.store.schema())
     }
     
     // MARK: - Private
