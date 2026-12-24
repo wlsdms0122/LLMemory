@@ -71,16 +71,6 @@ struct FetchLinksOperation: StoreReadOperation {
             SELECT src, dst, kind, strength, strengthened_at, created_at, provenance FROM note_links
             \(filter)
             ORDER BY src, dst, kind
-            """, arguments: Arguments(arguments)).map { row in
-            LinkRow(
-                src: row["src"],
-                dst: row["dst"],
-                kind: row["kind"],
-                strength: row["strength"],
-                strengthenedAt: row["strengthened_at"],
-                createdAt: row["created_at"],
-                provenance: row["provenance"]
-            )
-        }
+            """, arguments: Arguments(arguments)).map { row in LinkRow(row) }
     }
 }

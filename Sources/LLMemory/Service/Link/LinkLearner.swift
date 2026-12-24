@@ -89,7 +89,7 @@ struct LinkLearner: Sendable {
         }
         guard !gains.isEmpty else { return }
         
-        let links = try FetchLinksOperation(kind: .cooccur, noteIds: groups.flatMap { noteIds in noteIds }).execute(db)
+        let links = try FetchLinksAmongOperation(groups.flatMap { noteIds in noteIds }, kind: .cooccur).execute(db)
             .reduce(into: [Pair: LinkRow]()) { links, link in links[Pair(src: link.src, dst: link.dst)] = link }
         let writer = LinkWriter(plasticity: plasticity)
         
