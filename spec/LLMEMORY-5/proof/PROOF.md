@@ -46,6 +46,27 @@ Let f have front matter that is closed, and let f' be f with one line of the fro
 
 A line that is a fault for its bytes alone says something, and it costs only those bytes: read(f) is by its definition what the file says that has U+FFFD in their place. In a file whose front matter is not closed, no line is of the front matter, and the claim says nothing. ∎
 
+## 6. A request is kept whole or not at all
+
+Let F be the files and D the database when a request begins, and F' and D' what they are to be when it is kept. The request has a name that D does not hold. It keeps a journal J beside the database and goes by these steps, holding the lock that every writer of the brain holds:
+
+1. J is begun with the name.
+2. Before a place p is first written to, p is added to J with F(p), or with that nothing was there. Then p is written to.
+3. The transaction is committed. It writes D', which holds the name, and SQLite makes all of it be there or none.
+4. J is ended.
+
+To settle J is to look whether the database holds its name. If so, J is ended. If not, F(p) is put at every p in J, and then J is ended.
+
+*Cut short before 3 is done.* The database is D, without the name. Every p that differs from F(p) was written to, so it was added to J before. An entry of J that is itself cut short is the last one, and its p was not written to, so it is left out. Settling puts F(p) at every p in J and touches no other, so the files are F.
+
+*Cut short after it.* The database holds the name, and every write to a file came before the commit. So the files are F', and settling leaves them.
+
+*Settling cut short.* J is ended last, so it is whole until every p in it holds F(p), and nothing was written to the database. Settling again begins from a brain of the first kind and ends as it would have. When some F(p) cannot be put, J is not ended, and the same holds.
+
+*Nothing comes between.* Whoever writes to the brain takes the lock, and settles a J that is there before anything else. So F and D are, for each request, what the one before it left whole, and no name but that of the last request committed is asked for. Whoever reads settles a J that is there first too, and waits for the lock to do so, which a request still at its steps holds. ∎
+
+The steps are taken to be there in the order they were done, which the system holds to for a process that ends and not for a machine that does.
+
 ## What is not proven
 
 That a file at fault says what its writer meant with the line gone. A note whose `stale: ture` is a fault is not stale, and its answer says that a line was not taken. Whether the one who reads the answer mends the file is not LLMemory's to know.
