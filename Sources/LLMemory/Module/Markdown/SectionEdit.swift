@@ -59,7 +59,7 @@ struct SectionEdit: Sendable {
         // MARK: - Initializer
         // MARK: - Public
         func display() -> String {
-            "\(path.display()) @ lines \(intListLiteral(lines))"
+            "\(path.display()) @ lines \(lines)"
         }
         
         // MARK: - Private
@@ -271,7 +271,7 @@ struct SectionEdit: Sendable {
             let lines = candidates.map { section in section.lineStart + 1 }
             
             throw SectionError.ambiguous(
-                "ambiguous section path: \(path.display()) (matched \(candidates.count) sections @ lines \(intListLiteral(lines)))"
+                "ambiguous section path: \(path.display()) (matched \(candidates.count) sections @ lines \(lines))"
             )
         }
         
