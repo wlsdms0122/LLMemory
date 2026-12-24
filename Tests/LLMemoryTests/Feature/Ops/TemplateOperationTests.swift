@@ -57,7 +57,7 @@ struct TemplateOperationTests {
         // Then
         #expect(result.status == "failed")
         #expect(result.error.contains("template frame"))
-        #expect(try !exists("document"))
+        #expect(try !home.noteExists("document"))
     }
     
     @Test("an edit that stays in the frame is kept, and one that leaves it is not")
@@ -114,7 +114,7 @@ struct TemplateOperationTests {
         // Then
         #expect(edited.error.contains("template frame"), "\(edited.error)")
         #expect(deleted.status == "ok", "\(deleted.error)")
-        #expect(try !exists("document"))
+        #expect(try !home.noteExists("document"))
     }
     
     @Test("a locked note is not changed by an operation")
@@ -182,9 +182,5 @@ struct TemplateOperationTests {
             content: content,
             fields: fields.merging(["template": "template"]) { _, template in template }
         )
-    }
-    
-    private func exists(_ id: String) throws -> Bool {
-        try home.read { database in try NoteExistsOperation(nid: id).execute(database) }
     }
 }
