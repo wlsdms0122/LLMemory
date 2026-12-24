@@ -103,9 +103,11 @@ struct IndexBuild: AsyncParsableCommand {
         discussion: """
             Every file is read, and one that holds what it held is left as it is
             indexed. A line of a file that is not of its form says nothing, and is
-            named on stderr with its number until it is mended (exit 1). When a file
-            or folder cannot be read, nothing changes. Markdown-
-            derived layers (tags/FTS/reference links/entity mapping) are recomputed;
+            named on stderr with its number until it is mended (exit 1), and
+            operations refuse the note meanwhile. A Markdown file whose name cannot
+            be an id is no note, and is named too. When a file or folder cannot be
+            read, nothing changes. What is derived from the files (tags, FTS,
+            reference links, entity mapping) is recomputed;
             DB-only learned/authored state (retrieval terms, cooccur/assoc edges,
             flags, lifecycle, hit_count/last_retrieved) is preserved. A note whose
             file is gone is away: nothing shows it, and that state waits under its id
@@ -120,9 +122,9 @@ struct IndexBuild: AsyncParsableCommand {
             Paths are relative to the working directory or absolute.
             
             EXAMPLES
-                llmemory index build --home brain
-                llmemory index build --rebuild --home brain
-                llmemory index build --path brain/cortex/repo/foo.md --home brain
+                llmemory index build --home brain.llmemory
+                llmemory index build --rebuild --home brain.llmemory
+                llmemory index build --path brain.llmemory/cortex/repo/foo.md --home brain.llmemory
             """
     )
     
