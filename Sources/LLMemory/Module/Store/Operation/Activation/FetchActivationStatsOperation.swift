@@ -27,10 +27,8 @@ struct FetchActivationStatsOperation: StoreReadOperation {
             db,
             sql: "SELECT COUNT(*) FROM retrieval_hits WHERE used_signal IS NOT NULL"
         ) ?? 0
-        // Grouped by the id's first label, in SQLite: retrieval_hits is append-only
-        // and outlives the events it came from, so the cost of this must follow the
-        // number of branches, not the length of the log. The branch expression is
-        // shared rather than spelled out here.
+        // Grouped by the id's first label in SQL, so that what is read back follows the number of branches and not the
+        // length of the record. The branch expression is shared rather than spelled out here.
         let prefixRows = try Row.fetchAll(db, sql: """
             SELECT \(NoteAddress.branchSQL(column: "note_id")) AS prefix,
                    COUNT(*) AS surfaced,

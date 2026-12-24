@@ -126,6 +126,7 @@ public struct ConsolidateService: ConsolidateServiceable {
         
         try learner.learn(db, now: now)
         let linksPruned = try learner.removeForgotten(db, now: now)
+        let windowsPruned = try learner.removeLearnedWindows(db, now: now)
 
         let eventsCompacted = try CompactOldEventsOperation(now: now, retentionSec: retentionSec).execute(db).compacted
         let tagSummary = try FetchTagReportOperation().execute(db)
@@ -193,6 +194,7 @@ public struct ConsolidateService: ConsolidateServiceable {
             ftsRefilled: ftsPrune.refilled,
             integrityL1Issues: 0,
             linksPruned: linksPruned,
+            windowsPruned: windowsPruned,
             sourcesRechecked: sourceVerify.rechecked,
             sourcesBecameStale: sourceVerify.becameStale,
             sourcesRecovered: sourceVerify.recovered,
