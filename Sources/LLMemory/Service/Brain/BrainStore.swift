@@ -30,6 +30,7 @@ public final class BrainStore: StoreAccessible {
     let driver: SQLiteStorage
     private let db: DB<SQLiteStorage.Transaction>
     private let lock: FileLock
+    private let journal: RequestJournal
     private let brainRoot: String
 
     // What the owner of this store does once committed state has changed. The
@@ -43,12 +44,14 @@ public final class BrainStore: StoreAccessible {
         driver: SQLiteStorage,
         db: DB<SQLiteStorage.Transaction>,
         lock: FileLock,
+        journal: RequestJournal,
         brainRoot: String,
         didCommit: @escaping @Sendable (any StoreAccessible) async -> Void
     ) {
         self.driver = driver
         self.db = db
         self.lock = lock
+        self.journal = journal
         self.brainRoot = brainRoot
         self.didCommit = didCommit
     }
@@ -63,6 +66,7 @@ public final class BrainStore: StoreAccessible {
             driver: driver,
             db: try await DB.connect(driver),
             lock: FileLock(url: layout.dataDirectory.appendingPathComponent(Self.lockFile)),
+            journal: layout.journal,
             brainRoot: layout.brainRoot.path,
             didCommit: didCommit
         )
@@ -80,6 +84,7 @@ public final class BrainStore: StoreAccessible {
         do {
             return try await lock.exclusive {
                 try driver.migrateSchema()
+                try settle()
 
                 let result = try body(StoreConnection(try driver.connect()))
 
@@ -96,6 +101,9 @@ public final class BrainStore: StoreAccessible {
     public func run<T: StoreOperation>(_ operation: T) async throws -> T.Result {
         do {
             guard !operation.readOnly else {
+                // Its writer ended before it did, or is another process still at it. One of this process settles it.
+                if journal.isPresent, !lock.isHeld { try await exclusive { } }
+
                 return try await db.run(operation)
             }
 
@@ -112,11 +120,36 @@ public final class BrainStore: StoreAccessible {
     // announced.
     public func exclusive<T>(_ body: @Sendable () async throws -> T) async throws -> T {
         try await lock.exclusive {
-            let result = try await body()
+            // What a process that ended in here left.
+            try settle()
+
+            let result: T
+
+            do {
+                result = try await body()
+            } catch {
+                try settle()
+
+                throw error
+            }
+
+            // The body was kept, so what cannot be settled now is nothing it has to answer for. The next one in here
+            // settles it.
+            try? settle()
 
             await didCommit(self)
 
             return result
         }
+    }
+
+    // MARK: - Private
+    /// Ends the journal of a request, with its files as they were unless its transaction was committed.
+    private func settle() throws {
+        guard journal.isPresent else { return }
+
+        let kept = try StoreConnection(driver.connect()).read { db in try FetchJournalIdOperation().execute(db) }
+
+        try journal.settle(kept: kept)
     }
 }
