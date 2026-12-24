@@ -27,7 +27,7 @@ Back up the bundle, not only `cortex/`. What the brain learned from use is in `d
 A brain works when it is the only memory the agent has. Four things have to hold, whatever the harness:
 
 1. **The guide at the start.** A session runs `llmemory --help` once and knows how to find and write.
-2. **The standing notes at the start.** `llmemory query list --priority eager --json --home brain.llmemory`, and then `query get` on the ids it gives.
+2. **The standing notes at the start.** `llmemory query list --priority eager --home brain.llmemory`, and then `query get` on the ids it gives.
 3. **Finding before work.** The agent asks the brain before it starts a task, with `query related`, `query get` and `query neighbors`, and not only when it is stuck.
 4. **Everything worth keeping goes to the brain.** It is written with `operations apply`, and the harness's own memory is pointed away, so that knowledge does not live in two places.
 
@@ -38,7 +38,7 @@ Write these where the harness reads its instructions at the start of every sessi
 ```markdown
 ## Memory
 
-All memory is in `brain.llmemory`, reached with `llmemory`. At the start of a session run `llmemory --help`, list the eager notes (`query list --priority eager --json`) and read them (`query get`). Before a task, look for what the brain knows about it (`query related`). Write what is worth keeping with `operations apply`, and keep no knowledge in this file.
+All memory is in `brain.llmemory`, reached with `llmemory`. At the start of a session run `llmemory --help`, list the eager notes (`query list --priority eager`) and read them (`query get`). Before a task, look for what the brain knows about it (`query related`). Write what is worth keeping with `operations apply`, and keep no knowledge in this file.
 ```
 
 ### Claude Code
