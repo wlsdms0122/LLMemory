@@ -254,7 +254,7 @@ struct ConformanceReplay {
     ) throws {
         let result = home.operationsEngine.apply(db, ["ops": [operation], "rationale": "case"], sessionId: SessionId(event.session), at: now)
         
-        #expect((result.status == "ok") != (event.refused == true), "\(operation["op"] ?? ""): \(result.error ?? "ok")")
+        #expect((result.status == "ok") != (event.refused == true), "\(operation["op"] ?? ""): \(result.error)")
         
         if let given = event.given { #expect(result.governedBy.map(\.id) == given) }
         

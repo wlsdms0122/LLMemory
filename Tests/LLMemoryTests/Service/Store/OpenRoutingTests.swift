@@ -35,9 +35,8 @@ struct OpenRoutingTests {
 
         // When
         let landed = Gate()
-
-        Task.detached {
-            _ = try await rival.run(CountEagerNotesOperation())
+        let reader = Task.detached {
+            _ = try await self.rival.run(CountEagerNotesOperation())
 
             landed.open()
         }
@@ -49,6 +48,7 @@ struct OpenRoutingTests {
 
         release.open()
 
+        try await reader.value
         try await holder.value
     }
 

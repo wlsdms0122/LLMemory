@@ -50,7 +50,7 @@ struct GenomeTests {
         #expect(home.genes.source("priming.weight") == "config")
         
         // When
-        try home.write { database in
+        _ = try home.write { database in
             try GenomeWriter(config: home.config).set(
                 StoreTransaction(database),
                 geneId: "priming.weight", value: 0.9, cause: "set_gene",
