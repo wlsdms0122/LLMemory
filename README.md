@@ -1,80 +1,58 @@
-# llmemory
+# LLMemory
 
-자기성장형 에이전트의 메모리 CLI 패키지. markdown 노트(`cortex/`)를 SQLite+FTS5
-(`data/memory.db`)와 동기화해 검색·연상 탐색·재구조화를 제공한다.
+The memory of one agent, kept as notes. The notes are Markdown files, and `llmemory` works out from them, and from how they have been used, which of them come to mind. Every answer is computed: no language model takes part.
 
-**사용법(에이전트 가이드)은 [`document/GUIDE.md`](document/GUIDE.md)** —
-이 README 는 패키지(레포지토리) 설명만 담는다. GUIDE.md 는 바이너리에 임베드되어
-`llmemory init` 시 `<state-root>/README.md` 로 복사된다 — 모든 brain 이 자기 매뉴얼을
-갖고 다닌다.
+A brain is one folder, its bundle, named such as `brain.llmemory`:
 
-## 셋업
+```
+brain.llmemory/
+  cortex/          the notes, a Markdown file each: a/b/c.md is the note a.b.c
+  data/memory.db   the index, and what is learned from use
+```
 
-클론 직후 한 번 (tuist `generate` 처럼):
+## Use
+
+```
+$ llmemory init --home brain.llmemory
+$ llmemory operations apply --home brain.llmemory --input '{"ops":[{"op":"create_note",
+    "id":"env.build-lock","title":"One build at a time","tags":["env"],
+    "summary":"Builds share the machine, so take the lock first",
+    "content":"Run a build through the lock."}],"rationale":"learned today"}'
+$ llmemory query related --home brain.llmemory --input '{"text":"start a build"}'
+$ llmemory query get env.build-lock --home brain.llmemory
+```
+
+`llmemory --help` is the guide, and an agent that keeps its memory here reads it when it starts. `llmemory <subcommand> --help` and `llmemory operations describe <op>` say the rest. What LLMemory decides, and why, is in [the specification](spec/README.md).
+
+## Build
+
+Run once after cloning, and again after editing `document/cortex/`:
 
 ```
 tool/set-up.sh
 ```
 
-`document/` 의 markdown 을 `Sources/LLMemory/Resource/{Guide,Base}.swift` 로
-임베드한다. `Resource/` 는 gitignore 된 로컬 산출물(`.build` 와 같은 성격)이라
-**setup 없이는 컴파일되지 않는다.** `document/` 를 수정했으면 다시 실행한다 —
-markdown 과 임베드 사본의 drift 는 byte-equality 테스트가 fail-loud 로 잡는다.
-
-## 스펙
-
-무엇을 지켜야 하는지는 [`spec/`](spec/README.md) 에 `LLMEMORY-N` 으로 쌓는다.
-
-## 구조
+It writes the notes under `document/cortex/`, which every new brain starts with, into `Sources/LLMemory/Resource/`. The package does not compile without them.
 
 ```
-Sources/
-  LLMemory/           — 코어 라이브러리 (Feature: Query/Ops/Index/Consolidate/…, Service, Module)
-    Resource/         — set-up.sh 생성물 (gitignored): Guide.swift, Base.swift
-  LLMemoryCLI/        — CLI (swift-argument-parser), 실행 파일 llmemory
-Tests/
-  LLMemoryTests/      — 유닛 + 실바이너리 CLI 통합 테스트
-document/
-  GUIDE.md         — 에이전트용 사용 가이드 (SSoT)
-  cortex/**/*.md      — 기본 지식 (SSoT) — 심길 cortex/ 를 그대로 펼친 트리,
-                        위치가 곧 id (cortex/a/b.md → a.b)
-tool/
-  set-up.sh            — document/ → Sources/LLMemory/Resource/ 임베드 생성
-  deploy.sh           — setup → release 빌드 → build/llmemory
-```
-
-## 빌드 / 테스트
-
-```
-tool/set-up.sh   # 최초 1회 (또는 document/ 수정 후)
 swift build
 swift test
-tool/lint-sql.py # SQL lint (LIMIT 전순서 · 게이트 술어 중복)
+tool/lint-sql.py     what the SQL has to keep to
+tool/deploy.sh       a release build, at build/llmemory
 ```
 
-의존성: swift-argument-parser, Yams. `note_vectors`(PPMI+SVD)는
-Accelerate(LAPACK) 링크.
+The binary is one file and needs nothing beside it.
 
-## 배포
+## Layout
 
 ```
-tool/deploy.sh   # → build/llmemory
+Sources/LLMemory/      Feature, Service and Module, each using only what is below it
+Sources/LLMemoryCLI/   the command line
+Tests/                 unit tests, the specification's cases, and tests that run the binary
+spec/                  the specification, LLMEMORY-N
+document/cortex/       the notes a brain starts with, laid out as in cortex/
+document/MIGRATION.md  moving a brain made before 0.1.0
+tool/                  set-up, checks, deployment, migration
 ```
 
-setup 을 먼저 돌려 임베드를 최신으로 만든 뒤 release 빌드한다. 바이너리는 단일
-파일로 배포된다(사이드카 리소스 없음 — 가이드가 임베드인 이유). `build/llmemory`
-를 어디로 가져가느냐는 소비자의 일이다.
-
-## 설계 원칙 (요약)
-
-- **Anchor-free**: 상태 위치는 `--home` 으로만. 바이너리 위치·외부 경로 가정 없음.
-- **SSoT**: cortex/ markdown 이 진실, DB 는 파생 — `data/memory.db` 를 지우고
-  `init` 하면 재구성된다.
-- **탈 하드코딩**: llmemory 는 자기 자신에 대한 것만 갖는다. 미리 정해둔 태그 어휘가 없어
-  brain 의 분류는 전부 ops 로 자란다 — 갓 init 한 brain 의 태그는 기본 지식 노트가 달고 온
-  것뿐이다. 배포본이 싣고 오는 것은 `document/cortex/` 의 기본 지식뿐이고, 그것도 전용 공간
-  없이 평범한 주소에 앉는다.
-- **LLM 0**: 모든 query/consolidate 는 알고리즘. LLM artifact(enrichment)는
-  외부 client 가 생성하고 llmemory 가 검증한다.
-
-상세 계약은 각 명령의 `--help` 와 `ops describe <op>` 가 SSoT.
+Dependencies: swift-argument-parser, Yams, Storage, and Accelerate for the vectors.
