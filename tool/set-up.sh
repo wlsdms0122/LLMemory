@@ -1,7 +1,6 @@
 #!/bin/bash
 # One-time setup after clone (rerun after editing document/) — like tuist generate.
 #
-#   document/GUIDE.md  → Sources/LLMemory/Resource/Guide.swift   (agent usage guide)
 #   document/cortex/**/*.md  → Sources/LLMemory/Resource/Seed.swift  (seed brain notes)
 #
 # Resource/ is gitignored — a persistent local artifact like .build. The package does
@@ -21,22 +20,6 @@ mkdir -p Sources/LLMemory/Resource
 # leave a half-written source behind and destroy the working one.
 scratch=$(mktemp)
 trap 'rm -f "$scratch"' EXIT
-
-{
-  echo "// Generated from document/GUIDE.md by tool/set-up.sh — do not edit by hand."
-  echo "// Drift against the markdown is caught by the Guide byte-equality test."
-  echo ""
-  echo "/// Agent-facing usage guide embedded in the binary. \`init\` copies it to"
-  echo "/// \`<state-root>/README.md\` so every brain carries its own manual."
-  echo "public enum Guide {"
-  echo "    public static let markdown = #\"\"\""
-  cat document/GUIDE.md
-  echo ""
-  echo "\"\"\"#"
-  echo "}"
-} > "$scratch"
-mv "$scratch" Sources/LLMemory/Resource/Guide.swift
-echo "generated Sources/LLMemory/Resource/Guide.swift"
 
 # document/cortex/ is the shipped subtree of a brain's cortex/, laid out exactly
 # as it will be planted — so a seed's id is read the one way every id is read,
@@ -75,9 +58,8 @@ fi
   echo "// Drift against the markdown is caught by the Seed byte-equality test."
   echo ""
   echo "/// The knowledge llmemory ships with — what an agent needs to run a memory"
-  echo "/// well (how to fragment, how fragments stay reachable). Unlike \`Guide\`, which"
-  echo "/// lands outside the cortex as \`<home>/README.md\`, these are planted into the"
-  echo "/// cortex as ordinary notes so the normal retrieval descent finds them, at"
+  echo "/// well (how to fragment, how fragments stay reachable). They are planted into"
+  echo "/// the cortex as ordinary notes so the normal retrieval descent finds them, at"
   echo "/// whatever addresses document/cortex/ gives them. They carry \`locked: true\`,"
   echo "/// so ops cannot rewrite them; \`init\` and \`update\` restate them from here."
   echo "public enum Seed {"
