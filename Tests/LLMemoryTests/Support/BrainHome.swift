@@ -114,13 +114,17 @@ extension BrainHome {
     var operationsEngine: OperationsEngine { OperationsEngine(lint: lintScanner, keywords: FrequencyKeywordExtractor(), brain: brain) }
 
     @discardableResult
-    func apply(_ operations: [[String: Any]], rationale: String = "test") -> OperationsResult {
-        OperationsEngine.apply(storage, brain, ["ops": operations, "rationale": rationale])
+    func apply(_ operations: [[String: Any]]) -> OperationsResult {
+        OperationsEngine.apply(storage, brain, ["ops": operations, "rationale": "test"])
     }
 
     @discardableResult
-    func apply(_ operation: [String: Any], rationale: String = "test") -> OperationsResult {
-        apply([operation], rationale: rationale)
+    func apply(_ operation: [String: Any]) -> OperationsResult {
+        apply([operation])
+    }
+
+    func dryRun(_ operations: [[String: Any]]) -> OperationsDryRunResult {
+        OperationsEngine.dryRun(storage, brain, ["ops": operations, "rationale": "test"])
     }
 
     @discardableResult
