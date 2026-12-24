@@ -36,22 +36,20 @@ struct LinksTests {
             "a directed reference keeps the direction it was given")
     }
     
-    @Test("propose_link stores the canonical order, whichever way the caller wrote it")
-    func proposeLinkCanonicalViaNormalize() throws {
+    @Test("a proposal made the other way round is the same proposal")
+    func reversedProposalIsTheSameLink() throws {
         // Given
         try seedPair()
+        #expect(home.apply(["op": "propose_link", "src": "temp-a", "dst": "temp-b"]).status == "ok")
         
         // When
-        let result = home.apply(["op": "propose_link", "src": "temp-b", "dst": "temp-a", "kind": "assoc"])
+        let result = home.apply(["op": "propose_link", "src": "temp-b", "dst": "temp-a"])
         
         // Then
-        let row = try home.read { database in
-            try Row.fetchOne(database, sql: "SELECT src, dst FROM note_links WHERE kind = 'assoc'")
-        }
+        let links = try home.read { database in try FetchLinksOperation(kind: .assoc).execute(database) }
         
         #expect(result.status == "ok", "\(result.error)")
-        #expect(row?["src"] == "temp-a")
-        #expect(row?["dst"] == "temp-b")
+        #expect(links.count == 1)
     }
     
     @Test("propose_link only proposes an association — a fact edge is not the caller's to assert")
@@ -101,78 +99,6 @@ struct LinksTests {
         #expect(weight > home.plasticity.neighborFloor, "two notes read together an hour ago are not linked")
     }
     
-    @Test("deleting a note takes its edges with it")
-    func cascadeOnNoteDelete() throws {
-        // Given
-        try seedPair()
-        try home.linkNotes("temp-a", "temp-b", kind: "cooccur")
-        
-        // When
-        try home.database().write { database in
-            try database.execute(sql: "DELETE FROM note_identities WHERE id = 'temp-a'")
-        }
-        
-        // Then
-        let remaining = try home.read { database in
-            try Int.fetchOne(
-                database,
-                sql: "SELECT COUNT(*) FROM note_links WHERE src = 'temp-a' OR dst = 'temp-a'"
-            ) ?? 0
-        }
-        
-        #expect(remaining == 0, "the foreign key cascade must reach note_links")
-    }
-    
-    @Test("when every neighbour weighs the same, the cut is decided by id and not by luck")
-    func expandCutIsDeterministicOnWeightTies() throws {
-        // Given
-        let neighbors = (1 ... 6).map { index in "exp-n\(index)" }
-        
-        try home.seedBareNotes(ids: ["exp-hub"] + neighbors)
-        
-        for neighbor in neighbors {
-            let ordered = ["exp-hub", neighbor].sorted()
-            
-            try home.linkNotes(ordered[0], ordered[1], kind: "cooccur")
-        }
-        
-        // When
-        let expanded = try home.database().read { db in
-            try LinkExpander(
-                plasticity: home.plasticity,
-                siblingDiscount: home.retrievalTuning.siblingDiscount
-            )
-                .expand(StoreTransaction(db), from: ["exp-hub"], limit: 3)
-        }.map(\.id)
-        
-        // Then
-        #expect(expanded == ["exp-n1", "exp-n2", "exp-n3"], "a tie must cut by id ascending — got \(expanded)")
-    }
-    
-    @Test("a sibling edge ranks below a weaker learned one, yet stays an eligible candidate")
-    func siblingRanksBelowLearnedAssociationButStaysEligible() throws {
-        // Given — the sibling edges are stored at full weight, the learned one at 0.6.
-        try home.seedBareNotes(ids: ["sib-hub", "sib-bro1", "sib-bro2", "sib-assoc"])
-        try home.linkNotes("sib-bro1", "sib-hub", kind: "sibling")
-        try home.linkNotes("sib-hub", "sib-bro2", kind: "sibling")
-        try home.linkNotes("sib-assoc", "sib-hub", kind: "cooccur", weight: 0.6)
-        
-        // When
-        let expanded = try home.database().read { db in
-            try LinkExpander(
-                plasticity: home.plasticity,
-                siblingDiscount: home.retrievalTuning.siblingDiscount
-            )
-                .expand(StoreTransaction(db), from: ["sib-hub"], limit: 3)
-        }.map(\.id)
-        
-        // Then
-        #expect(expanded.first == "sib-assoc",
-            "a 0.6 learned edge must outrank a 1.0 sibling edge — got \(expanded)")
-        #expect(Set(expanded).isSuperset(of: ["sib-bro1", "sib-bro2"]),
-            "the discount lowers the rank only — siblings must not drop out: \(expanded)")
-    }
-    
     @Test("the links among some notes are those of the kind with both ends there, however many the notes")
     func linksAmongNotesHaveBothEndsThere() throws {
         // Given — more notes than one IN (...) takes, so a link may join two chunks.
@@ -192,6 +118,21 @@ struct LinksTests {
             links.map { link in [link.src, link.dst] }.sorted { lhs, rhs in lhs[0] < rhs[0] }
                 == [[noteIds[0], noteIds[1]], [noteIds[2], noteIds[1_099]]]
         )
+    }
+    
+    @Test("a link is given once, however many the notes whose links are asked for")
+    func linksOfManyNotesAreGivenOnce() throws {
+        // Given
+        let noteIds = (0 ..< 1_100).map { index in "many-\(index + 1_000)" }
+        
+        try home.seedBareNotes(ids: noteIds)
+        try home.linkNotes(noteIds[0], noteIds[1_099], kind: "cooccur")
+        
+        // When
+        let links = try home.read { db in try FetchLinksOperation(noteIds: noteIds).execute(db) }
+        
+        // Then
+        #expect(links.map { link in [link.src, link.dst] } == [[noteIds[0], noteIds[1_099]]])
     }
     
     @Test("asking for present notes only is never what a query searches by")

@@ -120,12 +120,6 @@ public struct BrainContext: Sendable {
         )
     }
 
-    // Plants a value the database does not hold, so a test can prove a reader
-    // consults the row rather than the cache.
-    func plantStaleConfigValue(_ key: String, value: String) {
-        cache.plantConfigValue(key, value)
-    }
-
     // One snapshot for both caches — config rows and genome values come from
     // the same read transaction, then swap in together. It takes the
     // transaction rather than opening one, so the bootstrap (which holds a

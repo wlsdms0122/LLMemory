@@ -76,8 +76,8 @@ struct QuerySearch: AsyncParsableCommand {
             
             EXAMPLES
                 llmemory query search "ios log masking transformer" --home brain.llmemory
-                llmemory query search "transfer" --tag tech --limit 10 --home brain.llmemory
-                llmemory query search "transfer NOT giro" --raw --home brain.llmemory
+                llmemory query search "release" --tag flow --limit 10 --home brain.llmemory
+                llmemory query search "release NOT draft" --raw --home brain.llmemory
             """
     )
     

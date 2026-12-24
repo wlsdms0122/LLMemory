@@ -20,88 +20,31 @@ struct CheckLevelsTests {
     }
     
     // MARK: - Test
-    @Test("every message a level emits is tagged with the level that produced it")
-    func messagesCarryTheirLevelPrefix() throws {
-        // When
-        let (_, messages) = try home.verify(level: .l1)
-        
-        // Then
-        for message in messages {
-            #expect(message.hasPrefix("L1\t"), "message must start with L1\\t: \(message)")
-        }
-    }
-    
-    @Test("a level reports only its own findings — a note on disk but not in the index passes L0, fails L1")
-    func levelZeroStopsBeforeTheIndexCheck() throws {
-        // Given — the file is well-formed, so only the deeper level can notice it is unindexed.
-        try writeUnindexedNote(id: "l0-orphan")
-        
-        // When
-        let (passedLevel0, messagesAtLevel0) = try home.verify(level: .l0)
-        let (passedLevel1, messagesAtLevel1) = try home.verify(level: .l1)
-        
-        // Then
-        #expect(passedLevel0, "the file's shape is intact, so L0 must pass — got \(messagesAtLevel0)")
-        #expect(messagesAtLevel0.isEmpty, "level 0 must not emit a deeper level's findings — got \(messagesAtLevel0)")
-        #expect(!passedLevel1)
-        #expect(messagesAtLevel1.contains { message in message.hasPrefix("L1\t") },
-            "the same state at level 1 must name the missing index row")
-    }
-    
-    @Test("each level carries every finding of the level below it", arguments: [
-        (IntegrityLevel.l2, IntegrityLevel.l1, ["L1"]),
-        (IntegrityLevel.l3, IntegrityLevel.l2, ["L1", "L2"]),
-        (IntegrityLevel.l4, IntegrityLevel.l3, ["L1", "L2", "L3"])
+    @Test("a level tells what it finds and what every level below it finds", arguments: [
+        (IntegrityLevel.l0, 0), (.l1, 2), (.l2, 3), (.l3, 4)
     ])
-    func aLevelCarriesTheOneBelowIt(level: IntegrityLevel, below: IntegrityLevel, prefixes: [String]) throws {
-        // When
-        let (_, deeper) = try home.verify(level: level)
-        let (_, shallower) = try home.verify(level: below)
-        
-        // Then
-        let carried = deeper.filter { message in
-            prefixes.contains { prefix in message.hasPrefix("\(prefix)\t") }
-        }
-        
-        #expect(carried.count == shallower.count)
-    }
-    
-    @Test("a message is tab-separated and opens with a level tag the reader can dispatch on")
-    func messagesHaveTabStructure() throws {
+    func levelCarriesTheOnesBelow(level: IntegrityLevel, count: Int) async throws {
         // Given
-        let levelPrefix = try NSRegularExpression(pattern: #"^L[1-4]$"#)
+        home.createNote(id: "edited", fields: ["priority": "eager"])
+        home.createNote(id: "gone")
+        
+        try home.overwriteBody(of: "edited", with: "## A\nother words\n")
+        try FileManager.default.removeItem(at: home.indexedPath(of: "gone"))
+        try home.writeNoteFile(id: "unread", body: "words\n")
+        try await Config.set(home.session, "eager.max_count", value: 0)
         
         // When
-        let (_, messages) = try home.verify(level: .l4)
+        let (isIntact, messages) = try home.verify(level: level)
         
         // Then
-        for message in messages {
-            let parts = message.components(separatedBy: "\t")
-            
-            #expect(parts.count >= 2, "malformed: \(message)")
-            
-            let head = parts[0] as NSString
-            let match = levelPrefix.firstMatch(in: parts[0], range: NSRange(location: 0, length: head.length))
-            
-            #expect(match != nil, "bad level prefix: \(message)")
-        }
+        let found = messages.map { message in message.components(separatedBy: "\t").prefix(3).joined(separator: " ") }
+        let all = [
+            "L1 missing-in-db unread", "L1 orphan-in-db gone", "L2 stale-content edited", "L3 eager-cap-exceeded 1/0"
+        ]
+        
+        #expect(found == Array(all.prefix(count)))
+        #expect(isIntact == (count == 0))
     }
     
     // MARK: - Private
-    // Written straight to disk so the note exists as a file without ever reaching the index.
-    private func writeUnindexedNote(id: String) throws {
-        let directory = home.layout.notes
-        
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        try """
-        ---
-        title: title
-        priority: lazy
-        tags: [flow]
-        summary: summary
-        ---
-
-        # body
-        """.write(to: directory.appendingPathComponent("\(id).md"), atomically: true, encoding: .utf8)
-    }
 }

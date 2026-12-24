@@ -9,18 +9,12 @@ import Foundation
 import Testing
 @testable import LLMemory
 
-// The "failure is a status" contract on the production gate itself: a store
-// over a brain that is not there must normalize to `unavailable`. Nothing ran
-// and nothing was interpreted. A write fails at the fence and a read at the
-// connection, and both have to come back as the same status.
-//
-// No home fixture is involved, so awaiting here holds no fixture lock.
 @Suite("OperationsUnavailable Tests")
 struct OperationsUnavailableTests {
     // MARK: - Property
     // MARK: - Initializer
     // MARK: - Test
-    @Test("a connect failure is normalized to the unavailable status, not an exception")
+    @Test("a brain that is not there is answered with the unavailable status")
     func connectFailureNormalizesToUnavailable() async throws {
         // Given
         let home = "/nonexistent-\(UUID().uuidString)"

@@ -1,0 +1,39 @@
+//
+//  HeadRowIntegrityTests.swift
+//  LLMemoryTests
+//
+//  Created by JSilver on 12/24/26.
+//
+
+import Foundation
+import Testing
+import SQLite
+@testable import LLMemory
+
+@Suite("Head Row Integrity Tests", .serialized)
+struct HeadRowIntegrityTests {
+    // MARK: - Property
+    private let home: MemoryHome
+    
+    // MARK: - Initializer
+    init() async throws {
+        home = try await MemoryHome()
+    }
+    
+    // MARK: - Test
+    @Test("a note without its head row in the search index is reported at level 2")
+    func missingHeadRowIsReported() throws {
+        // Given
+        home.createNote(id: "harbor")
+        try home.write { database in try database.execute(sql: "DELETE FROM notes_fts WHERE section = ''") }
+        
+        // When
+        let (ok, messages) = try home.verify(level: .l2)
+        
+        // Then
+        #expect(!ok)
+        #expect(messages.contains { message in message.hasPrefix("L2\tfts-headless\tharbor") })
+    }
+    
+    // MARK: - Private
+}

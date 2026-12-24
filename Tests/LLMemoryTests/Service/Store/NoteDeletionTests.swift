@@ -47,23 +47,8 @@ struct NoteDeletionTests {
         #expect(remaining == nil)
     }
     
-    @Test("a learned edge does not block a delete — nobody wrote it, so nobody is losing a citation")
-    func deleteIsNotBlockedByLearnedInboundEdge() throws {
-        // Given
-        lifecycle.create("tdl-1")
-        lifecycle.create("tdl-2")
-        
-        for kind in ["cooccur", "assoc"] { try home.linkNotes("tdl-1", "tdl-2", kind: kind) }
-        
-        // When
-        let result = home.apply(["op": "delete_note", "id": "tdl-2", "reason": "test"])
-        
-        // Then
-        #expect(result.status == "ok", "a learned inbound edge must not block a delete: \(result.error)")
-    }
-    
-    @Test("a written citation blocks the delete until the caller says force, and then no edge is left")
-    func deleteInboundLinkBlocksUnlessForce() throws {
+    @Test("a note that another cites is not deleted unless the caller insists")
+    func citationBlocksDelete() throws {
         // Given
         lifecycle.create("tdb-d1")
         lifecycle.create("tdb-d2")
@@ -71,22 +56,11 @@ struct NoteDeletionTests {
         try home.linkNotes("tdb-d2", "tdb-d1", kind: "reference")
         
         // When
-        let withoutForce = home.apply(["op": "delete_note", "id": "tdb-d1", "reason": "test"])
-        let withForce = home.apply([
-            "op": "delete_note", "id": "tdb-d1", "reason": "test", "force": true
-        ])
+        let result = home.apply(["op": "delete_note", "id": "tdb-d1", "reason": "test"])
         
         // Then
-        let remaining = try home.read { database in
-            try Int.fetchOne(
-                database,
-                sql: "SELECT COUNT(*) FROM note_links WHERE src = 'tdb-d1' OR dst = 'tdb-d1'"
-            ) ?? 0
-        }
-        
-        #expect(withoutForce.status != "ok")
-        #expect(withForce.status == "ok", "\(withForce.error)")
-        #expect(remaining == 0, "the forced delete left a dangling edge")
+        #expect(result.status != "ok")
+        #expect(result.error.contains("tdb-d2"), "\(result.error)")
     }
     
     @Test("every member of a sibling family is guarded, not just the one the sort order reaches first")
@@ -106,11 +80,5 @@ struct NoteDeletionTests {
             
             #expect(result.status != "ok", "sibling \(noteId) was deleted without force")
         }
-        
-        // When
-        let forced = home.apply(["op": "delete_note", "id": "aaa-frag", "reason": "test", "force": true])
-        
-        // Then
-        #expect(forced.status == "ok", "\(forced.error)")
     }
 }

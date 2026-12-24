@@ -53,15 +53,5 @@ final class ParameterCache: @unchecked Sendable {
         self.genes = genes
     }
 
-    // Plants a value the database does not hold, so a test can prove a reader
-    // consults the row rather than this cache.
-    func plantConfigValue(_ key: String, _ value: String) {
-        lock.lock()
-
-        defer { lock.unlock() }
-
-        config[key] = value
-    }
-
     // MARK: - Private
 }

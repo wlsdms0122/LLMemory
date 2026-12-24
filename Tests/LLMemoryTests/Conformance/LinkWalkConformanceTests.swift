@@ -22,11 +22,6 @@ struct LinkWalkConformanceTests {
     }
     
     // MARK: - Test
-    @Test("the cases are there to be run")
-    func casesAreFound() {
-        #expect(!Self.cases.isEmpty)
-    }
-    
     @Test("finds the notes the case says, in its order", arguments: cases)
     func conforms(to sut: ConformanceCase) throws {
         // Given

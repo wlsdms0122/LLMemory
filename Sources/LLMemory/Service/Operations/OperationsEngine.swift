@@ -203,11 +203,7 @@ public struct OperationsEngine: Sendable {
                 
                 let affected = snapshots.map(\.file)
                 
-                if let sectionError = checkSectionInvariants(
-                    brain.layout,
-                    affected: affected,
-                    backups: snapshots.map { snapshot in (snapshot.file, snapshot.text) }
-                ) {
+                if let sectionError = checkSectionInvariants(affected: affected, ops: opsRaw, snapshots: snapshots) {
                     throw ApplyRollback.failed(index: nil, message: sectionError)
                 }
                 
@@ -366,64 +362,6 @@ public struct OperationsEngine: Sendable {
                 rejectedIndex: nil
             )
         }
-    }
-    
-    func checkSectionInvariants(
-        _ layout: BrainLayout,
-        affected: [URL],
-        backups: [(URL, String?)]
-    ) -> String? {
-        let trashLookup = TrashedNoteLookup(layout: layout)
-        var violations: [String] = []
-        
-        for url in affected {
-            if url.pathExtension != "md" { continue }
-            
-            let noteId = trashLookup.trashStemId(url)
-            let body: String
-            do {
-                guard let read = try noteFile.readNoteIfPresent(at: url) else { continue }
-                
-                body = read.body
-            } catch {
-                violations.append(
-                    "\(noteId): unreadable after apply, section invariant unverifiable: \(error)"
-                )
-                continue
-            }
-            
-            let collisions = sectionEdit.findPathCollisions(body)
-            
-            if collisions.isEmpty { continue }
-            
-            var existingPaths = Set<String>()
-            
-            if let preText = preImage(url, layout, nid: noteId, backups: backups),
-                let (_, preBody) = try? frontmatter.parse(preText) {
-                existingPaths = Set(
-                    sectionEdit.findPathCollisions(preBody).map { collision in
-                        collision.path.display()
-                    }
-                )
-            }
-            
-            let introduced = collisions.filter { collision in
-                !existingPaths.contains(collision.path.display())
-            }
-            
-            if introduced.isEmpty { continue }
-            
-            let details = introduced
-                .map { collision in collision.display() }
-                .joined(separator: "; ")
-            violations.append("\(noteId): section path collision: \(details)")
-        }
-        
-        if !violations.isEmpty {
-            return "section invariant violated — " + violations.joined(separator: " | ")
-        }
-        
-        return nil
     }
     
     // MARK: - Private
@@ -595,23 +533,86 @@ public struct OperationsEngine: Sendable {
         }
     }
     
-    private func preImage(
-        _ url: URL,
-        _ layout: BrainLayout,
-        nid: String,
-        backups: [(URL, String?)]
+    /// Refuses a section path that is there twice in a live note and was not before. A note may keep one it had, so that
+    /// it can still be edited, moved, deleted and restored.
+    private func checkSectionInvariants(
+        affected: [URL],
+        ops: [[String: Any]],
+        snapshots: [FileSnapshot]
     ) -> String? {
-        for (candidate, text) in backups where candidate.path == url.path {
-            if let text { return text }
+        let formerIds = formerIds(ops)
+        var violations: [String] = []
+        
+        for url in affected {
+            guard let noteId = brain.layout.id(ofFile: url) else { continue }
+            
+            let body: String
+            do {
+                guard let read = try noteFile.readNoteIfPresent(at: url) else { continue }
+                
+                body = read.body
+            } catch {
+                violations.append("\(noteId): unreadable after apply, section invariant unverifiable: \(error)")
+                continue
+            }
+            
+            let collisions = sectionEdit.findPathCollisions(body)
+            
+            if collisions.isEmpty { continue }
+            
+            var existingPaths = Set<String>()
+            
+            if let textBefore = textBefore(formerIds[noteId] ?? noteId, in: snapshots),
+                let (_, bodyBefore) = try? frontmatter.parse(textBefore) {
+                existingPaths = Set(
+                    sectionEdit.findPathCollisions(bodyBefore).map { collision in
+                        collision.path.display()
+                    }
+                )
+            }
+            
+            let introduced = collisions.filter { collision in
+                !existingPaths.contains(collision.path.display())
+            }
+            
+            if introduced.isEmpty { continue }
+            
+            let details = introduced
+                .map { collision in collision.display() }
+                .joined(separator: "; ")
+            violations.append("\(noteId): section path collision: \(details)")
         }
         
-        let trashLookup = TrashedNoteLookup(layout: layout)
-
-        for (candidate, text) in backups where trashLookup.trashStemId(candidate) == nid {
-            if let text { return text }
+        if !violations.isEmpty {
+            return "section invariant violated — " + violations.joined(separator: " | ")
         }
         
         return nil
+    }
+    
+    /// The id each note that was given another one had before the request.
+    private func formerIds(_ ops: [[String: Any]]) -> [String: String] {
+        ops.reduce(into: [:]) { formerIds, op in
+            guard op["op"] as? String == "migrate_note",
+                let id = op["id"] as? String,
+                let newId = op["new_id"] as? String
+            else {
+                return
+            }
+            
+            formerIds[newId] = formerIds.removeValue(forKey: id) ?? id
+        }
+    }
+    
+    /// What a note said before the request, from its own file or, where it had none, from the trash.
+    private func textBefore(_ noteId: String, in snapshots: [FileSnapshot]) -> String? {
+        let trashLookup = TrashedNoteLookup(layout: brain.layout)
+        let live = snapshots.filter { snapshot in brain.layout.id(ofFile: snapshot.file) == noteId }
+        let trashed = snapshots.filter { snapshot in
+            snapshot.file.path.contains("/.trash/") && trashLookup.trashStemId(snapshot.file) == noteId
+        }
+        
+        return (live + trashed).lazy.compactMap(\.text).first
     }
     
     private func checkTemplateFrames(affected: [URL], db: StoreTransaction) -> String? {

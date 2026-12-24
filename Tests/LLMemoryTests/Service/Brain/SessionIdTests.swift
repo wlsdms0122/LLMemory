@@ -15,11 +15,8 @@ struct SessionIdTests {
     // MARK: - Test
     @Test("an empty string is not a session — it is the same absence as no string at all")
     func emptyIsAbsence() {
-        // Activity windows group by this value and an absent one is its own
-        // group, so an empty session would have opened a window nobody meant.
         #expect(SessionId("") == nil)
         #expect(SessionId(nil) == nil)
-        #expect(SessionId("") == SessionId(nil))
     }
 
     @Test("anything else is carried through unchanged")

@@ -25,7 +25,7 @@ struct CommandInput {
         } else {
             if isatty(fileno(stdin)) != 0 {
                 FileHandle.standardError.write(
-                    "no input; pass --json '<JSON>' or pipe JSON to stdin\n".data(using: .utf8)!
+                    "no input; pass --input '<JSON>' or pipe JSON to stdin\n".data(using: .utf8)!
                 )
                 
                 return nil
@@ -39,7 +39,7 @@ struct CommandInput {
         
         if trimmed.isEmpty {
             FileHandle.standardError.write(
-                "empty input; pass --json '<JSON>' or pipe JSON to stdin\n".data(using: .utf8)!
+                "empty input; pass --input '<JSON>' or pipe JSON to stdin\n".data(using: .utf8)!
             )
             
             return nil

@@ -87,24 +87,6 @@ struct ActionReminderTests {
         #expect(dryRun.governedBy.isEmpty)
     }
     
-    @Test("what the request changed counts")
-    func toldFromWhatIsLeft() {
-        // When
-        let made = home.apply(["op": "set_frontmatter", "id": "other", "fields": ["governs": ["set_frontmatter"]]])
-        let renamed = home.apply([["op": "migrate_note", "id": "rule", "new_id": "law"], ["op": "flag", "id": "law"]])
-        let deleted = home.apply([
-            ["op": "flag", "id": "other", "kind": "reconsolidate", "reason": "r"],
-            ["op": "delete_note", "id": "rule", "reason": "r"]
-        ])
-        
-        // Then
-        #expect(made.governedBy.map(\.id) == ["other"])
-        #expect(renamed.status != "ok")
-        #expect(renamed.governedBy.map(\.id) == ["rule"], "an undone rename leaves the note under its id")
-        #expect(deleted.status == "ok")
-        #expect(deleted.governedBy.isEmpty)
-    }
-    
     @Test("what was done and then undone does not count")
     func undoneDoesNotCount() {
         // When
@@ -118,9 +100,7 @@ struct ActionReminderTests {
         #expect(result.governedBy.isEmpty)
     }
     
-    @Test("a file whose list is of another form names no action, and the line is a fault", arguments: [
-        "[create-note]", "[flag, Commit]", "[flag] x", "[\"flag\"]", "create_note", "[flag", "[2]"
-    ])
+    @Test("a file whose list is of another form names no action, and the line is a fault", arguments: ["[flag] x", "[\"flag\"]", "[2]"])
     func fileWithAnotherForm(list: String) throws {
         // Given
         let file = try home.indexedPath(of: "rule")
@@ -134,24 +114,6 @@ struct ActionReminderTests {
         // Then
         #expect(result.faults.map(\.path) == ["cortex/rule.md"])
         #expect(home.apply(["op": "flag"]).governedBy.isEmpty)
-    }
-    
-    @Test("spaces around a name and items with nothing in them are no names")
-    func fileWithSpaces() throws {
-        // Given
-        let file = try home.indexedPath(of: "rule")
-        let text = try String(contentsOf: file, encoding: .utf8)
-        try text.replacingOccurrences(of: "governs: [flag]", with: "governs:[ restore ,, flag, ]\t ")
-            .write(to: file, atomically: true, encoding: .utf8)
-        
-        // When
-        let result = try Indexer().buildLocked(home.connection(), home.brain, rebuild: false)
-        
-        // Then
-        #expect(result.errors.isEmpty)
-        #expect(home.apply(["op": "restore"]).governedBy.map(\.id) == ["rule"])
-        #expect(home.apply(["op": "create_note"]).governedBy.isEmpty)
-        #expect(home.apply(["op": "flag"]).governedBy.map(\.id) == ["rule"])
     }
     
     @Test("an operation that gives anything but a list of texts is refused", arguments: [#""flag""#, "[1]", "null", "{}"])

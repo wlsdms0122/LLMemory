@@ -10,10 +10,6 @@ import Foundation
 import SQLite
 @testable import LLMemory
 
-// `run` is the one path an operation reaches the database through, so what it
-// does with the operation's `readOnly` is the whole gating contract: a write
-// waits for the cross-process fence, a read never asks for it. Two stores over
-// one brain contend exactly as two CLI processes do.
 @Suite("OpenRouting Tests", .serialized)
 struct OpenRoutingTests {
     // MARK: - Property
@@ -23,9 +19,7 @@ struct OpenRoutingTests {
     // MARK: - Initializer
     init() async throws {
         home = try await MemoryHome()
-        // A store of its own over the same brain, with its own connection and
-        // its own descriptor. That is what makes the fence contend rather than
-        // nest.
+        // Another store over the same brain contends for the fence as another process does.
         rival = try await BrainStore.open(
             SQLiteStorage(databaseURL: home.layout.db),
             layout: home.layout
@@ -35,29 +29,26 @@ struct OpenRoutingTests {
     // MARK: - Test
     @Test("a read operation runs while another store holds the fence")
     func readsDoNotWaitForTheFence() async throws {
-        // Given the fence held elsewhere.
+        // Given
         let release = Gate()
         let holder = await holdFence(until: release)
 
-        // When the rival runs a read while the holder is still inside.
+        // When
         let landed = Gate()
-
-        Task.detached {
-            _ = try await rival.run(CountEagerNotesOperation())
+        let reader = Task.detached {
+            _ = try await self.rival.run(CountEagerNotesOperation())
 
             landed.open()
         }
 
-        // Then it came back without the holder ever leaving. Bounded on
-        // purpose: a read that took the fence would wait for a holder that is
-        // waiting for this assertion, and an unbounded wait turns that into a
-        // hung suite instead of a failure.
+        // Then
         try await Task.sleep(for: .milliseconds(500))
 
         #expect(landed.isOpen, "the read waited on a fence it has no business taking")
 
         release.open()
 
+        try await reader.value
         try await holder.value
     }
 
@@ -67,7 +58,7 @@ struct OpenRoutingTests {
         let release = Gate()
         let holder = await holdFence(until: release)
 
-        // When the rival writes while the holder is still inside.
+        // When
         let landed = Gate()
         let writer = Task.detached {
             try await self.rival.run(
@@ -79,7 +70,7 @@ struct OpenRoutingTests {
 
         try await Task.sleep(for: .milliseconds(500))
 
-        // Then it is still waiting, and only lands once the holder leaves.
+        // Then
         #expect(!landed.isOpen, "the write slipped past a fence another store was holding")
 
         release.open()
@@ -91,23 +82,20 @@ struct OpenRoutingTests {
     }
 
     // MARK: - Private
-    // Takes the brain's fence in a task of its own and stays there until
-    // released: the other process, standing still.
-    // It returns only once the fence is actually held, so what the test does
-    // next is contending rather than racing the holder to the lock.
+    /// Holds the brain's fence until released. It returns once the fence is held.
     private func holdFence(until release: Gate) async -> Task<Void, any Error> {
         let held = Gate()
-        let directory = home.layout.dataDirectory
+        let store = home.store
         let holder = Task.detached {
-            try await FileLock(url: directory.appendingPathComponent(".write.lock")).exclusive {
+            try await store.exclusive {
                 held.open()
-
+                
                 await release.wait()
             }
         }
-
+        
         await held.wait()
-
+        
         return holder
     }
 }

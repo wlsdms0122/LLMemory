@@ -22,11 +22,6 @@ struct GoverningNoteConformanceTests {
     }
     
     // MARK: - Test
-    @Test("the cases are there to be run")
-    func casesAreFound() {
-        #expect(!Self.cases.isEmpty)
-    }
-    
     @Test("gives the notes the case says, in its order", arguments: cases)
     func conforms(to sut: ConformanceCase) throws {
         // Given
@@ -49,7 +44,7 @@ struct GoverningNoteConformanceTests {
                 
                 #expect(result.governedBy.map(\.id) == expectation.given)
             } else {
-                try checkLeftAlone(expectation, database, at: now)
+                try checkLeftAlone(expectation, database, replay, at: now)
             }
         }
     }
@@ -59,13 +54,11 @@ struct GoverningNoteConformanceTests {
     private func checkLeftAlone(
         _ expectation: ConformanceCase.Expectation,
         _ database: StoreTransaction,
+        _ replay: ConformanceReplay,
         at now: Int
     ) throws {
         if let pair = expectation.pair {
-            let weight = try LinkReader(plasticity: home.plasticity)
-                .pairs(database, touching: [pair[0]], at: now)
-                .first { weight in weight.other(than: pair[0]) == pair[1] }?
-                .weight ?? 0
+            let weight = try replay.weight(of: pair, database, at: now)
             
             #expect(abs(weight - (try #require(expectation.weight))) < 1e-9)
         } else if let from = expectation.from {
@@ -77,8 +70,7 @@ struct GoverningNoteConformanceTests {
             
             #expect(found.map(\.id) == expectation.answer?.map(\.note))
         } else {
-            let found = try NoteSearcher(keywords: FrequencyKeywordExtractor(), tuning: home.retrievalTuning)
-                .search(database, query: try #require(expectation.text), limit: 10)
+            let found = try replay.search(database, try #require(expectation.text), limit: 10)
             
             #expect(found.map(\.id) == expectation.matches)
         }

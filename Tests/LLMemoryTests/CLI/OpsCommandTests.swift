@@ -15,60 +15,36 @@ struct OpsCommandTests {
     
     // MARK: - Initializer
     init() throws {
-        brain = try CLIBrain(prefix: "llmemory-cli-ops")
+        brain = try CLIBrain(prefix: "llmemory-cli-ops", seeded: false, seed: false)
     }
     
     // MARK: - Test
-    @Test("dry-run validates the transaction and writes nothing")
-    func dryRunValidatesWithoutPersisting() {
-        // When
-        let result = brain.run(["operations", "dry-run", "--json", "--input", """
-            {"ops":[{"op":"create_note","id":"dry-x","title":"title","summary":"summary",\
-            "tags":["tech"],"content":"## A\\nbody\\n"}],"rationale":"test"}
-            """])
-        
-        // Then
-        let fetched = brain.run(["query", "get", "dry-x", "--json"])
-        
-        #expect(result.succeeded, "\(result.standardError)")
-        #expect(fetched.exitCode != 0, "dry-run must not persist the note")
-    }
-    
-    @Test("delete moves the note file into .trash and takes it out of query range")
-    func deleteMovesNoteToTrash() {
-        // When
-        let deleted = brain.applyOps("""
-            {"ops":[{"op":"delete_note","id":"flow.transfer-flow","reason":"test"}],"rationale":"test"}
-            """)
-        
-        // Then
-        let trashed = FileManager.default.enumerator(atPath: brain.path + "/cortex/.trash")?
-            .compactMap { element in element as? String } ?? []
-        let fetched = brain.run(["query", "get", "flow.transfer-flow", "--json"])
-        
-        #expect(deleted.succeeded, "\(deleted.standardError)")
-        #expect(trashed.contains { path in path.hasSuffix("transfer-flow.md") }, "\(trashed)")
-        #expect(fetched.exitCode != 0)
-    }
-    
-    @Test("restore brings a trashed note back into query range")
-    func restoreBringsNoteBack() {
+    @Test("a request comes as an argument or on standard input, and a dry run keeps nothing of it", arguments: [true, false])
+    func dryRunKeepsNothing(isArgument: Bool) {
         // Given
-        let deleted = brain.applyOps("""
-            {"ops":[{"op":"delete_note","id":"persona.tone","reason":"test"}],"rationale":"test"}
-            """)
-        
-        #expect(deleted.succeeded, "\(deleted.standardError)")
+        let request = """
+            {"ops":[{"op":"create_note","id":"orchard.pear","title":"Pear","summary":"summary",\
+            "tags":["orchard"],"content":"## Fruit\\nbody\\n"}],"rationale":"test"}
+            """
         
         // When
-        let restored = brain.applyOps("""
-            {"ops":[{"op":"restore","id":"persona.tone"}],"rationale":"test"}
-            """)
+        let result = isArgument
+            ? brain.run(["operations", "dry-run", "--json", "--input", request])
+            : brain.run(["operations", "dry-run", "--json"], standardInput: request)
         
         // Then
-        let fetched = brain.run(["query", "get", "persona.tone", "--json"])
+        #expect(result.succeeded, "\(result.standardError)")
+        #expect(result.jsonObject()?["op_count"] as? Int == 1)
+        #expect(brain.run(["query", "list", "--json"]).ids().isEmpty)
+    }
+    
+    @Test("input that is no JSON exits with 2, and what is missing is asked for by its option", arguments: ["", "{not json"])
+    func inputThatIsNoJSONIsRefused(input: String) {
+        // When
+        let result = brain.run(["operations", "apply", "--json"], standardInput: input)
         
-        #expect(restored.succeeded, "\(restored.standardError)")
-        #expect(fetched.succeeded, "restored note should be gettable: \(fetched.standardError)")
+        // Then
+        #expect(result.exitCode == 2)
+        #expect(result.standardError.contains(input.isEmpty ? "--input" : "invalid JSON"), "\(result.standardError)")
     }
 }

@@ -23,7 +23,7 @@ struct OperationsDryRun: AsyncParsableCommand {
                 2   missing or invalid JSON
             
             EXAMPLES
-                llmemory operations dry-run --home brain.llmemory --json '<payload>'
+                llmemory operations dry-run --home brain.llmemory --input '<payload>'
             
             SEE ALSO
                 operations apply

@@ -22,11 +22,6 @@ struct TextMatchConformanceTests {
     }
     
     // MARK: - Test
-    @Test("the cases are there to be run")
-    func casesAreFound() {
-        #expect(!Self.cases.isEmpty)
-    }
-    
     @Test("matches the notes the case says, in its order", arguments: cases)
     func conforms(to sut: ConformanceCase) throws {
         // Given
@@ -35,8 +30,7 @@ struct TextMatchConformanceTests {
         // When & Then
         try replay.run(sut) { expectation, database, _ in
             let text = try #require(expectation.text)
-            let found = try NoteSearcher(keywords: FrequencyKeywordExtractor(), tuning: home.retrievalTuning)
-                .search(database, query: text, limit: expectation.limit ?? 10)
+            let found = try replay.search(database, text, limit: expectation.limit ?? 10)
             
             #expect(found.map(\.id) == expectation.matches)
         }

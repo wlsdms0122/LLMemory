@@ -18,7 +18,7 @@ struct BundleTests {
     @Test("a bundle that is moved answers as it did where it was")
     func movedBundleAnswersTheSame() throws {
         // Given
-        let brain = try CLIBrain(prefix: "llmemory-cli-bundle")
+        let brain = try CLIBrain(prefix: "llmemory-cli-bundle", seeded: false)
         let moved = FileManager.default.temporaryDirectory
             .appendingPathComponent("\(UUID().uuidString)/moved.llmemory")
         
@@ -55,8 +55,9 @@ struct BundleTests {
         for (question, expected) in zip(questions, before) {
             let answer = runner.run(question + ["--home", moved.path])
             
+            #expect(expected.exitCode == 0, "\(question): \(expected.standardError)")
             #expect(expected.standardOutput.isEmpty == false)
-            #expect(answer.exitCode == expected.exitCode, "\(question): \(answer.standardError)")
+            #expect(answer.succeeded, "\(question): \(answer.standardError)")
             #expect(answer.standardOutput == expected.standardOutput, "\(question)")
         }
     }

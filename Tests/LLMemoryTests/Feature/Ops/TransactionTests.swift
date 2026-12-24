@@ -1,0 +1,178 @@
+//
+//  TransactionTests.swift
+//  LLMemoryTests
+//
+//  Created by JSilver on 8/8/26.
+//
+
+import Foundation
+import Testing
+@testable import LLMemory
+
+@Suite("Transaction Tests", .serialized)
+struct TransactionTests {
+    // MARK: - Property
+    private let home: MemoryHome
+    
+    // MARK: - Initializer
+    init() async throws {
+        home = try await MemoryHome()
+    }
+    
+    // MARK: - Test
+    @Test("a request with no operations is rejected")
+    func emptyOpsRejected() {
+        // When
+        let result = home.apply([[String: Any]]())
+        
+        // Then
+        #expect(result.status == "rejected")
+        #expect(result.error.contains("ops must be non-empty list"))
+    }
+    
+    @Test("an unknown operation is rejected, and its position is given")
+    func unknownOpRejectedWithIndex() {
+        // When
+        let result = home.apply([createOp(id: "harbor"), ["op": "no_such_op"]])
+        
+        // Then
+        #expect(result.status == "rejected")
+        #expect(result.rejectedIndex == 1)
+    }
+    
+    @Test("creating a note writes the file and reports the id it created")
+    func createNoteSucceeds() {
+        // When
+        let result = home.createNote(id: "tx-create-1")
+        
+        // Then
+        #expect(result.status == "ok")
+        #expect(result.opResults.count == 1)
+        #expect(result.opResults[0].ids == ["tx-create-1"])
+        #expect(FileManager.default.fileExists(atPath: noteFile("tx-create-1").path))
+    }
+    
+    @Test("dry-run validates without writing anything to disk")
+    func dryRunDoesNotPersist() {
+        // When
+        let result = home.dryRun([createOp(id: "tx-dry-1")])
+        
+        // Then
+        #expect(result.status == "ok")
+        #expect(!FileManager.default.fileExists(atPath: noteFile("tx-dry-1").path))
+    }
+    
+    @Test("a later op sees the section an earlier op in the same batch created")
+    func stagedSectionIsVisibleToTheNextOp() {
+        // Given
+        #expect(home.createNote(id: "tx-staged-1", content: "## A\nbody\n").status == "ok")
+        
+        let staged: [[String: Any]] = [
+            [
+                "op": "patch_section", "id": "tx-staged-1", "section": "## A",
+                "action": "append", "subtree": true, "content": "## B\nnew\n"
+            ],
+            patchOp(id: "tx-staged-1", section: "## B", content: "- tail")
+        ]
+        
+        // Then
+        #expect(home.dryRun(staged).status == "ok")
+        #expect(home.apply(staged).status == "ok")
+    }
+    
+    @Test("a database-only op earlier in the batch does not suppress the section check")
+    func dbOnlyOpDoesNotSuppressSectionCheck() {
+        // Given
+        #expect(home.createNote(id: "tx-dbo-1", content: "## A\nbody\n").status == "ok")
+        
+        // When
+        let result = home.dryRun([
+                [
+                    "op": "flag", "id": "tx-dbo-1", "kind": "reconsolidate",
+                    "reason": "probe"
+                ],
+                patchOp(id: "tx-dbo-1", section: "## NOPE")
+            ])
+        
+        // Then
+        #expect(result.status == "rejected")
+        #expect((result.error ?? "").contains("section not found"))
+    }
+    
+    @Test("a bad target later in a same-note chain is caught at dry-run, not at apply")
+    func sameNoteChainWithBadSecondTargetRejectedAtDryRun() {
+        // Given
+        #expect(home.createNote(id: "tx-chn-1", content: "## A\nbody\n").status == "ok")
+        
+        // When
+        let result = home.dryRun([
+                patchOp(id: "tx-chn-1", section: "## A", content: "- fine"),
+                patchOp(id: "tx-chn-1", section: "## NOPE")
+            ])
+        
+        // Then
+        #expect(result.status == "rejected")
+        #expect((result.error ?? "").contains("section not found"))
+    }
+    
+    @Test("dry-run simulates a create the next op patches, and still catches a bad target")
+    func createThenPatchChainSimulated() {
+        // Given
+        let create = createOp(id: "tx-cp-1")
+        
+        // When
+        let good = home.dryRun([create, patchOp(id: "tx-cp-1", section: "## A", content: "- ok")])
+        let bad = home.dryRun([create, patchOp(id: "tx-cp-1", section: "## NOPE")])
+        
+        // Then
+        #expect(good.status == "ok", "the created note must be visible to the patch that follows it")
+        #expect(bad.status == "rejected")
+        #expect((bad.error ?? "").contains("section not found"))
+    }
+    
+    @Test("a note is not made over one that the same request restored")
+    func createAfterRestoreIsRejected() {
+        // Given
+        home.createNote(id: "harbor")
+        #expect(home.apply(["op": "delete_note", "id": "harbor", "reason": "test"]).status == "ok")
+        
+        // When
+        let result = home.apply([["op": "restore", "id": "harbor"], createOp(id: "harbor")])
+        
+        // Then
+        #expect(result.status == "rejected")
+    }
+    
+    @Test("a note that the same request restored can be patched")
+    func patchAfterRestoreSucceeds() throws {
+        // Given
+        home.createNote(id: "harbor")
+        #expect(home.apply(["op": "delete_note", "id": "harbor", "reason": "test"]).status == "ok")
+        
+        // When
+        let result = home.apply([
+            ["op": "restore", "id": "harbor"],
+            patchOp(id: "harbor", section: "## A", content: "appended")
+        ])
+        
+        // Then
+        #expect(result.status == "ok", "\(result.error)")
+        #expect(try home.bodyText(of: "harbor").contains("appended"))
+    }
+    
+    // MARK: - Private
+    private func noteFile(_ id: String) -> URL {
+        home.layout.notes.appendingPathComponent("\(id).md")
+    }
+    
+    private func createOp(id: String) -> [String: Any] {
+        [
+            "op": "create_note", "id": id, "title": "title",
+            "summary": "summary", "tags": ["flow"], "content": "## A\nbody\n"
+        ]
+    }
+    
+    private func patchOp(id: String, section: String, content: String = "- x") -> [String: Any] {
+        ["op": "patch_section", "id": id, "section": section, "action": "append", "content": content]
+    }
+}

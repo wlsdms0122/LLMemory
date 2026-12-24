@@ -75,7 +75,7 @@ struct ConnectionTests {
     @Test("every storage class survives the round trip, and an empty value is not NULL")
     func valuesRoundTrip() throws {
         // Given
-        let arguments: Arguments = [7, 0.5, "", "한글\u{0}끝", Data(), Data([0, 255]), nil, true]
+        let arguments: Arguments = [7, 0.5, "", "é\u{0}ß", Data(), Data([0, 255]), nil, true]
         
         // When
         let row = try #require(try sut.read { database in
@@ -90,7 +90,7 @@ struct ConnectionTests {
         #expect(row["i"] as Int == 7)
         #expect(row["r"] as Double == 0.5)
         #expect(row["e"] as String? == "")
-        #expect(row["t"] as String == "한글\u{0}끝")
+        #expect(row["t"] as String == "é\u{0}ß")
         #expect(row["z"] as Data? == Data())
         #expect(row["b"] as Data == Data([0, 255]))
         #expect(row["n"] as String? == nil)

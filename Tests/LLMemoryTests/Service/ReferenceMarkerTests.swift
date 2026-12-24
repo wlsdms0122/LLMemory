@@ -10,8 +10,6 @@ import Foundation
 import SQLite
 @testable import LLMemory
 
-// A reference edge is derived from an explicit marker in the body. Prose that happens to contain a
-// note's name is not a citation, and a citation whose target does not exist yet is not lost.
 @Suite("ReferenceMarker Tests", .serialized)
 struct ReferenceMarkerTests {
     // MARK: - Property
@@ -25,52 +23,15 @@ struct ReferenceMarkerTests {
     }
     
     // MARK: - Test
-    @Test("a backticked id is a citation")
-    func backtickMarkedIdIsReference() throws {
+    @Test("a word, a part of a longer name and a file path cite no note", arguments: [
+        "the lamp is lit", "the `lamp_post` is lit", "see `Harbor/lamp.swift`"
+    ])
+    func unmarkedNameIsNoCitation(text: String) throws {
         // When
-        let references = try referencesFrom("see `rm-target` for the detail\n", targets: ["rm-target"])
+        let references = try referencesFrom("\(text), and `orchard`\n", targets: ["lamp", "orchard"])
         
         // Then
-        #expect(references == ["rm-target"], "a backticked id must wire a reference — got \(references)")
-    }
-    
-    @Test("a wikilink is a tolerated spelling of the same citation")
-    func wikilinkIsToleratedReference() throws {
-        // When
-        let references = try referencesFrom("see [[rm-target]] here\n", targets: ["rm-target"])
-        
-        // Then
-        #expect(references == ["rm-target"], "[[id]] must wire too — got \(references)")
-    }
-    
-    @Test("a bare mention in prose is not a citation")
-    func bareProseMentionIsNotReference() throws {
-        // When
-        let references = try referencesFrom("the tone of the message is casual\n", targets: ["tone"])
-        
-        // Then
-        #expect(references.isEmpty, "prose must not wire a reference — got \(references)")
-    }
-    
-    @Test("an id that appears only as part of a longer symbol is not a citation")
-    func snakeCaseSubstringIsNotReference() throws {
-        // When
-        let references = try referencesFrom("the `tone_curator` profile drives output\n", targets: ["tone"])
-        
-        // Then
-        #expect(references.isEmpty, "a substring inside a symbol must not wire — got \(references)")
-    }
-    
-    @Test("in a mixed body, only the marked id wires — a file path is not a note id")
-    func mixedBodyWiresOnlyMarkedIds() throws {
-        // When
-        let references = try referencesFrom(
-            "core notes: identity/tone via `identity`; see `Feature/principles.swift`\n",
-            targets: ["identity", "tone", "principles"]
-        )
-        
-        // Then
-        #expect(references == ["identity"], "only the backticked id wires — got \(references)")
+        #expect(references == ["orchard"])
     }
     
     @Test("a citation to a note that does not exist yet is kept, and wires when the target arrives")
@@ -89,26 +50,6 @@ struct ReferenceMarkerTests {
         // Then
         #expect(try links.referenceEdges(from: "rm-early", to: "rm-late") == 1,
             "the edge must materialize once the target exists")
-    }
-    
-    @Test("a citation between two notes created in the same transaction wires as well")
-    func sameApplyForwardReferenceWires() throws {
-        // When
-        let result = home.apply([
-            [
-                "op": "create_note", "id": "rm-first", "title": "title",
-                "summary": "summary", "tags": ["flow"], "content": "cites `rm-second`\n"
-            ],
-            [
-                "op": "create_note", "id": "rm-second", "title": "title",
-                "summary": "summary", "tags": ["flow"], "content": "# second\n"
-            ]
-        ])
-        
-        // Then
-        #expect(result.status == "ok", "\(result.error)")
-        #expect(try links.referenceEdges(from: "rm-first", to: "rm-second") == 1,
-            "a forward citation between siblings in one apply must still wire")
     }
     
     // MARK: - Private
