@@ -50,7 +50,7 @@ struct VectorsTests {
         #expect(result.noteCount == 6)
         #expect(result.dim >= 1 && result.dim <= 5)
         
-                let vectorCount = try home.read { db in
+        let vectorCount = try home.read { db in
             try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM note_vectors") ?? 0
         }
         
@@ -95,6 +95,22 @@ struct VectorsTests {
         if let top = hits.first {
             #expect(top.id.hasPrefix("vec-a"))
         }
+    }
+    
+    @Test("a note is led to one that is linked to the same note, though they share no tag")
+    func expandFindsANoteWithTheSameNeighbor() throws {
+        // Given
+        for id in ["boat", "harbor", "lamp", "orchard"] { home.createNote(id: id, tags: [id]) }
+        
+        for id in ["boat", "orchard"] { try home.linkNotes(id, "lamp", kind: "cooccur") }
+        
+        _ = try build()
+        
+        // When
+        let hits = try home.read { db in try VectorExpander().expand(StoreTransaction(db), from: ["boat"], limit: 1) }
+        
+        // Then
+        #expect(hits.map(\.id) == ["orchard"])
     }
     
     @Test("with no vectors built, expansion returns nothing rather than falling back")
