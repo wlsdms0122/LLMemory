@@ -154,7 +154,7 @@ struct QueryRelated: AsyncParsableCommand {
             `query search`.
             
             EXAMPLES
-                echo '{"text":"slack auth issue"}' \\
+                echo '{"text":"the build fails after an update"}' \\
                     | llmemory query related --home brain.llmemory
             """
     )
