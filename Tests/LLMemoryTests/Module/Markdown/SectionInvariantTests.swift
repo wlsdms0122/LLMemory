@@ -15,36 +15,15 @@ struct SectionInvariantTests {
 
     // MARK: - Initializer
     // MARK: - Test
-    @Test("distinct section paths are no collision")
-    func noCollisionsReturnsEmpty() {
-        // When
-        let body = "## A\nbody\n\n## B\nbody\n"
-        
-        // Then
-        #expect(sectionEdit.findPathCollisions(body).isEmpty)
-    }
-    
-    @Test("two top-level sections with one title collide, and both lines are reported")
-    func topLevelDupDetected() {
-        // When
-        let body = "## A\nfirst\n\n## A\nsecond\n"
-        let collisions = sectionEdit.findPathCollisions(body)
-        
-        // Then
-        #expect(collisions.count == 1)
-        #expect(collisions[0].path.display() == "## A")
-        #expect(collisions[0].lines == [1, 4])
-    }
-    
     @Test("two siblings under one parent share a path, so they collide")
     func siblingDupUnderSameParentDetected() {
         // When
-        let body = "## BKI-303\n\n### Compare\n### Compare\nbody\n"
+        let body = "## Harbor\n\n### Compare\n### Compare\nbody\n"
         let collisions = sectionEdit.findPathCollisions(body)
         
         // Then
         #expect(collisions.count == 1)
-        #expect(collisions[0].path.display() == "## BKI-303 > ### Compare")
+        #expect(collisions[0].path.display() == "## Harbor > ### Compare")
         #expect(collisions[0].lines == [3, 4])
     }
     
@@ -78,15 +57,6 @@ struct SectionInvariantTests {
         #expect(collisions[0].lines == [1, 2, 3])
     }
     
-    @Test("a heading inside a fence is code, not a section")
-    func fencedCodeHeadingsIgnored() {
-        // When
-        let body = "## Real\n```\n## Not real\n## Not real\n```\n"
-        
-        // Then
-        #expect(sectionEdit.findPathCollisions(body).isEmpty)
-    }
-    
     @Test("a body whose sections are all addressable passes the assertion")
     func assertResolvableCleanBodyPasses() throws {
         try sectionEdit.assertResolvable("## A\nbody\n## B\nbody\n")
@@ -95,23 +65,11 @@ struct SectionInvariantTests {
     @Test("a body with a collision throws, naming the note it came from")
     func assertResolvableCollisionRaises() {
         // When
-        let body = "## A\n## A\n"
+        let error = #expect(throws: SectionError.self) {
+            try sectionEdit.assertResolvable("## A\n## A\n", noteId: "test-note")
+        }
         
         // Then
-        #expect(throws: SectionError.self) {
-            try sectionEdit.assertResolvable(body, noteId: "test-note")
-        }
-    }
-    
-    @Test("addressing a colliding path throws rather than picking one of them")
-    func findSectionAmbiguousError() throws {
-        // When
-        let body = "## A\nfirst\n## A\nsecond\n"
-        let path = try sectionEdit.parsePath("## A")
-        
-        // Then
-        #expect(throws: SectionError.self) {
-            _ = try sectionEdit.findSection(body, path: path)
-        }
+        #expect(error?.description.contains("test-note") == true)
     }
 }

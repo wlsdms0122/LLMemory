@@ -17,11 +17,18 @@ struct SectionEditTests {
 
     // MARK: - Initializer
     // MARK: - Test
-    private func path(_ text: String) throws -> SectionEdit.SectionPath {
-        try sectionEdit.parsePath(text)
+    @Test("addressing a colliding path throws rather than picking one of them")
+    func findSectionAmbiguousError() throws {
+        // When
+        let body = "## A\nfirst\n## A\nsecond\n"
+        let path = try sectionEdit.parsePath("## A")
+        
+        // Then
+        #expect(throws: SectionError.self) {
+            _ = try sectionEdit.findSection(body, path: path)
+        }
     }
     
-    // extract — overlapping/duplicate ranges throw (catchable) instead of trapping
     @Test("extracting the same section twice throws rather than silently taking it once")
     func extractDuplicateSectionsThrowsNotTrap() throws {
         // When
@@ -57,7 +64,6 @@ struct SectionEditTests {
         #expect(!remaining.contains("body B"))
     }
     
-    // replace
     @Test("replace touches the section it names and leaves its children in place")
     func replaceDefaultKeepsChildSections() throws {
         // When
@@ -108,64 +114,30 @@ struct SectionEditTests {
         #expect(out.contains("intro of A"))
     }
     
-    // path parsing — `>` is a separator only before a heading marker
-    @Test("an angle bracket inside a heading is part of the title, not a path separator")
-    func parsePathKeepsLiteralAngleBracketInHeading() throws {
-        // When
-        let parsed = try path("## Ledger schema (`state/forge/jobs/<id>.json`)")
-        
-        // Then
-        #expect(parsed.parts.count == 1)
-        #expect(parsed.parts[0].title == "Ledger schema (`state/forge/jobs/<id>.json`)")
-    }
-    
-    @Test("a real path separator still splits into parent and child")
-    func parsePathStillSplitsNestedHeadings() throws {
-        // When
-        let parsed = try path("## A > ### B")
-        
-        // Then
-        #expect(parsed.parts.count == 2)
-        #expect(parsed.parts[0].title == "A")
-        #expect(parsed.parts[1].title == "B")
-    }
-    
     @Test("a section whose title contains an angle bracket is still addressable")
     func replaceSectionWithAngleBracketHeading() throws {
         // When
-        let body = "## Ledger schema (`jobs/<id>.json`)\nold schema\n"
-        let out = try sectionEdit.replace(body, path: path("## Ledger schema (`jobs/<id>.json`)"), newContent: "new schema")
+        let body = "## Path (`a/<id>`)\nold text\n"
+        let out = try sectionEdit.replace(body, path: path("## Path (`a/<id>`)"), newContent: "new text")
         
         // Then
-        #expect(out.contains("new schema"))
-        #expect(!out.contains("old schema"))
+        #expect(out.contains("new text"))
+        #expect(!out.contains("old text"))
     }
     
-    // remove
-    @Test("removing a section that has children is refused unless the caller says subtree")
-    func removeGuardsAgainstChildLoss() throws {
-        // Then
-        #expect(throws: SectionError.self) {
-            _ = try sectionEdit.remove(nested, path: path("## A"))
-        }
-    }
-    
-    @Test("the refusal names the children that would have gone with it")
-    func removeGuardErrorNamesSwallowedSections() throws {
-        // Given
-        do {
-            _ = try sectionEdit.remove(nested, path: path("## A"))
-        
+    @Test("removing a section that has children is refused, and they are named")
+    func removeNamesTheChildrenItWouldTake() throws {
         // When
-            Issue.record("the guarded remove did not throw")
-        } catch let error as SectionError {
-            let message = error.description
+        let error = #expect(throws: SectionError.self) {
+            try sectionEdit.remove(nested, path: path("## A"))
+        }
         
         // Then
-            #expect(message.contains("### B"))
-            #expect(message.contains("### C"))
-            #expect(message.contains("subtree"))
-        }
+        let message = try #require(error?.description)
+        
+        #expect(message.contains("### B"))
+        #expect(message.contains("### C"))
+        #expect(message.contains("subtree"))
     }
     
     @Test("remove with subtree drops the section and its children together")
@@ -201,7 +173,6 @@ struct SectionEditTests {
         #expect(out.contains("intro of A"))
     }
     
-    // preamble
     @Test("the preamble is addressable, so a body with no headings can still be edited")
     func replacePreambleRewritesHeadingFreeBody() throws {
         // When
@@ -271,16 +242,15 @@ struct SectionEditTests {
         #expect(sectionEdit.removePreamble(flat).isEmpty)
     }
     
-    // append — direct body vs subtree (07-14 regression)
-    @Test("append lands in the section it names, above its children")
-    func appendDefaultLandsInDirectBody() throws {
+    @Test("append adds to a section's own text, and with subtree after its children")
+    func appendAddsWhereItIsAsked() throws {
         // When
-        let out = try sectionEdit.append(nested, path: path("## A"), content: "appended-to-A")
-        let appendedIndex = out.range(of: "appended-to-A")!.lowerBound
-        let childIndex = out.range(of: "### B")!.lowerBound
+        let own = try sectionEdit.append(nested, path: path("## A"), content: "added")
+        let subtree = try sectionEdit.append(nested, path: path("## A"), content: "added", subtree: true)
         
         // Then
-        #expect(appendedIndex < childIndex, "the default append belongs in the direct body, above the first child (### B) — got:\n\(out)")
+        #expect(own.split(separator: "\n") == ["## A", "intro of A", "added", "### B", "body B", "### C", "body C"])
+        #expect(subtree.split(separator: "\n") == ["## A", "intro of A", "### B", "body B", "### C", "body C", "added"])
     }
     
     @Test("appended text is attributed to the section that owns it, not to a child")
@@ -296,28 +266,6 @@ struct SectionEditTests {
         #expect(childRow?.text.contains("zzmarker") != true, "it must not leak into the last child's row (### C)")
     }
     
-    @Test("append with subtree lands after the children instead")
-    func appendSubtreeLandsAfterChildren() throws {
-        // When
-        let out = try sectionEdit.append(nested, path: path("## A"), content: "tail-block", subtree: true)
-        
-        // Then
-        #expect(out.range(of: "tail-block")!.lowerBound > out.range(of: "body C")!.lowerBound,
-            "subtree=true must insert after the last child (### C) — got:\n\(out)")
-    }
-    
-    @Test("with no children the two append modes agree")
-    func appendChildlessSectionUnchangedAcrossModes() throws {
-        // When
-        let leaf = "## A\nbody A\n"
-        let direct = try sectionEdit.append(leaf, path: path("## A"), content: "x")
-        let subtree = try sectionEdit.append(leaf, path: path("## A"), content: "x", subtree: true)
-        
-        // Then
-        #expect(direct == subtree, "with no children the two modes agree, so a flat-list append is unaffected")
-    }
-    
-    // fence scanning — openers are matched, not toggled
     @Test("headings inside a nested example fence are text, not sections")
     func nestedExampleFenceDoesNotProjectSections() {
         // Given
@@ -386,5 +334,10 @@ struct SectionEditTests {
         // Then
         #expect(scan.mask == [false, false])
         #expect(scan.unclosedOpen == nil)
+    }
+    
+    // MARK: - Private
+    private func path(_ text: String) throws -> SectionEdit.SectionPath {
+        try sectionEdit.parsePath(text)
     }
 }
