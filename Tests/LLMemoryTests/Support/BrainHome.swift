@@ -9,8 +9,6 @@ import Foundation
 import SQLite
 @testable import LLMemory
 
-// A state root a test can write notes into. Ops always land in whichever home is currently bound, so
-// this is deliberately a contract about location rather than about a connection.
 protocol BrainHome {
     var url: URL { get }
     // One clock reading per home, so everything a test writes shares a timestamp.
@@ -20,22 +18,16 @@ protocol BrainHome {
 
 extension BrainHome {
     // MARK: - Public
-    var path: String { url.path }
-
-    // The store the services take, and the driver underneath it for the
-    // probes that want a connection rather than a transaction.
     var store: BrainStore { session.store }
 
     var storage: SQLiteStorage { session.store.driver }
 
-    // What the services take alongside the store — this home's brain.
     var brain: BrainContext { session.context }
 
     func database() throws -> Connection {
         try storage.connect()
     }
 
-    // What the lifecycle scopes take, where a test drives one of them directly.
     func connection() throws -> StoreConnection {
         StoreConnection(try database())
     }
@@ -44,8 +36,6 @@ extension BrainHome {
         try database().read(body)
     }
 
-    // The production shape — a read scope handed in, never hand-assembled
-    // at the call site. Raw `read` stays for SQL probes.
     func readScope<T>(_ body: (StoreTransaction) throws -> T) throws -> T {
         try connection().read(body)
     }
@@ -54,14 +44,7 @@ extension BrainHome {
         try readScope { db in try IndexVerifier().verify(db, brain, level: level) }
     }
 
-    // No fence around it: a fixture owns its own temporary brain, so there is
-    // nothing to be exclusive against. The fence a production write takes is
-    // `BrainStore.exclusive`, and the suites that drive it go through the store.
-    //
-    // The caches are reloaded on the way out, which is what the store's
-    // announcement does for a production write. Without it a fixture that
-    // wrote a config or gene row would go on reading the value the process
-    // warmed with.
+    /// The caches are read again on the way out, as the store has them read after a write of its own.
     func write<T>(_ body: (Database) throws -> T) throws -> T {
         try database().write { database in
             let result = try body(database)
@@ -74,11 +57,7 @@ extension BrainHome {
 
     var container: Container { Container(storage: store, brain: brain, recordsUse: true) }
 
-    // Concrete services, for the tests that drive a scope-taking core
-    // directly. The container hands out contracts, and those contracts carry
-    // only what a production collaborator calls — so a test that wants the
-    // sync core inside an open scope assembles the implementation itself
-    // rather than widening the contract until the test fits through it.
+    // The container gives contracts, which do not have what runs inside an open scope.
     var retrievalService: RetrievalService { RetrievalService(storage: store, brain: brain, keywords: FrequencyKeywordExtractor(), entities: PatternEntityHinter()) }
 
     var lintScanner: LintScanner { LintScanner(rules: LintRuleRegistry(), brain: brain) }
@@ -86,9 +65,6 @@ extension BrainHome {
     var candidateDetector: CandidateDetector { CandidateDetector(brain: brain, keywords: FrequencyKeywordExtractor()) }
     var neighborFinder: NeighborFinder { NeighborFinder(keywords: FrequencyKeywordExtractor(), tuning: retrievalTuning, layout: brain.layout) }
 
-    // The tuning an operation would otherwise have read off the brain — the
-    // production values, so a test that does not care about a threshold gets
-    // the same one the service would have passed.
     var retrievalTuning: RetrievalTuning { RetrievalTuning(brain.genes) }
 
     var plasticity: LinkPlasticity { LinkPlasticity(brain.genes) }
@@ -96,8 +72,6 @@ extension BrainHome {
     var activationTuning: ActivationTuning { ActivationTuning(brain) }
 
     var lintTuning: LintTuning { LintTuning(brain) }
-
-    var lintService: LintService { LintService(storage: store, brain: brain, scanner: lintScanner) }
 
     var genomeService: GenomeService {
         GenomeService(storage: store, brain: brain, keywords: FrequencyKeywordExtractor(), entities: PatternEntityHinter())
@@ -127,6 +101,19 @@ extension BrainHome {
         OperationsEngine.dryRun(storage, brain, ["ops": operations, "rationale": "test"])
     }
 
+    /// The operations a test gives as JSON, which an argument of a test can hold.
+    func operations(_ json: String) throws -> [[String: Any]] {
+        guard let operations = try JSONSerialization.jsonObject(with: Data(json.utf8)) as? [[String: Any]] else {
+            throw TestFailure("not a list of operations: \(json)")
+        }
+
+        return operations
+    }
+
+    func noteExists(_ id: String) throws -> Bool {
+        try read { database in try NoteExistsOperation(nid: id).execute(database) }
+    }
+
     @discardableResult
     func createNote(
         id: String,
@@ -141,8 +128,6 @@ extension BrainHome {
             "id": id,
             "title": title,
             "summary": summary,
-            // One tag by default so fixtures read the way the corpus does — nothing
-            // requires it, so a test that cares passes its own tags.
             "tags": tags ?? ["flow"],
             "content": content
         ]
@@ -153,11 +138,7 @@ extension BrainHome {
     }
 
     func indexedPath(of id: String) throws -> URL {
-        let known = try read { database in
-            try Int.fetchOne(database, sql: "SELECT 1 FROM notes WHERE id = ?", arguments: [id])
-        }
-
-        guard known != nil else { throw TestFailure("no indexed path for \(id)") }
+        guard try noteExists(id) else { throw TestFailure("no indexed path for \(id)") }
 
         return url.appendingPathComponent(session.context.layout.relativeFile(forId: id))
     }
@@ -166,9 +147,7 @@ extension BrainHome {
         try String(contentsOf: try indexedPath(of: id), encoding: .utf8)
     }
 
-    // Replaces a note's body on disk, keeping its frontmatter and going around the ops layer. Some
-    // states — a duplicate heading, say — are exactly what ops refuses to create, and a test about
-    // living with such a note has to be able to produce one.
+    /// Writes a note's text as a user would, past the operations that refuse some of them.
     func overwriteBody(of id: String, with body: String) throws {
         let file = try indexedPath(of: id)
         let (fields, _) = try Frontmatter().parse(try String(contentsOf: file, encoding: .utf8))
@@ -176,8 +155,7 @@ extension BrainHome {
         try (Frontmatter().dump(fields) + body).write(to: file, atomically: true, encoding: .utf8)
     }
 
-    // Writes a whole note file directly, then leaves indexing to the caller. Reference markers and
-    // entity rows are derived at index time, so a test about them needs the file to exist first.
+    /// Writes a note's file and does not index it.
     @discardableResult
     func writeNoteFile(
         id: String,
@@ -207,8 +185,7 @@ extension BrainHome {
         return file
     }
 
-    // Inserts catalog rows with no file behind them, for tests whose subject is the graph or the
-    // ranking over it — there a note only needs to exist as a row.
+    /// Makes rows of notes that have no file.
     func seedBareNotes(ids: [String]) throws {
         try write { database in
             for noteId in ids {

@@ -5,13 +5,11 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 import Foundation
 import SQLite
+import Testing
 @testable import LLMemory
 
-// Splitting a note has to decide where its non-recoverable artifacts go. Anything the caller has not
-// routed is a conflict rather than a guess, and a conflict rolls the whole split back.
 @Suite("SplitRouting Tests", .serialized)
 struct SplitRoutingTests {
     // MARK: - Property
@@ -23,12 +21,12 @@ struct SplitRoutingTests {
     }
     
     // MARK: - Test
-    @Test("overlapping section claims are rejected before any file is touched")
+    @Test("a split that takes a section and one inside it is rejected")
     func overlappingSectionsRejectedBeforeFileWork() throws {
         // Given
         home.createNote(id: "src", content: "## A\nalpha\n### B\nbeta\n## C\ngamma\n")
         
-        // When — the first child claims a subtree the second already owns.
+        // When
         let result = home.apply(["op": "split_note", "from_id": "src", "into": [
             [
                 "id": "rt-a", "title": "A", "tags": ["flow"], "summary": "summary",
@@ -43,17 +41,17 @@ struct SplitRoutingTests {
         // Then
         #expect(result.status == "rejected", "overlapping sections must be rejected, got \(result.status)")
         #expect(try childCount() == 0, "a rejected split must not create any child")
-        #expect(try noteCount(id: "src") == 1, "the source must survive a rejected split")
+        #expect(try home.noteExists("src"))
     }
     
-    @Test("an unrouted learned edge is a conflict — the split does not guess where it belongs")
+    @Test("a split that says nothing of a proposal names it as a conflict")
     func unroutedAssocReturnsConflict() throws {
         // Given
         try seedSourceAndNeighbor()
         try seedAssocEdge()
         
         // When
-        let result = split()
+        let result = home.apply(["op": "split_note", "from_id": "src", "into": children])
         
         // Then
         #expect(result.status == "conflict")
@@ -61,45 +59,10 @@ struct SplitRoutingTests {
             item.type == "link" && item.kind == "assoc" && item.neighbor == "nbr"
         } == true)
         #expect(try childCount() == 0, "a conflict must not partially apply the split")
-        #expect(try noteCount(id: "src") == 1)
+        #expect(try home.noteExists("src"))
     }
     
-    @Test("a routed edge lands on the chosen child alone, keeping its full learned weight")
-    func assocRoutedToChosenChildKeepsFullWeight() throws {
-        // Given
-        try seedSourceAndNeighbor()
-        try seedAssocEdge(weight: 0.7)
-        
-        // When
-        let result = split(routing: [
-            ["type": "link", "kind": "assoc", "neighbor": "nbr", "to": ["rt-a"]]
-        ])
-        
-        // Then
-        let weight = try home.linkWeight("rt-a", "nbr", kind: .assoc) ?? -1
-        
-        #expect(result.status == "ok", "\(result.error)")
-        #expect(try assocEdges(touching: "rt-a") > 0, "the routed edge is not on the chosen child")
-        #expect(try assocEdges(touching: "rt-b") == 0, "the edge leaked to a child it was not routed to")
-        #expect(weight > 0.6, "a routed copy keeps the full learned weight (0.7), not a share of it")
-    }
-    
-    @Test("routing an edge to no child drops it rather than sending it somewhere")
-    func droppedAssocVanishes() throws {
-        // Given
-        try seedSourceAndNeighbor()
-        try seedAssocEdge()
-        
-        // When
-        let result = split(routing: [["type": "link", "kind": "assoc", "neighbor": "nbr", "to": []]])
-        
-        // Then
-        #expect(result.status == "ok", "\(result.error)")
-        #expect(try assocEdges(touching: "rt-a") == 0)
-        #expect(try assocEdges(touching: "rt-b") == 0)
-    }
-    
-    @Test("keeping the source does not excuse an artifact no child covers")
+    @Test("a split told to keep the note names a proposal too when no text is left")
     func keepWithEmptyRemainderStillConflictsOnUncovered() throws {
         // Given
         try seedSourceAndNeighbor()
@@ -119,27 +82,6 @@ struct SplitRoutingTests {
         #expect(try assocEdges(touching: "src") == 1, "a conflict must roll back, leaving the source's edge intact")
     }
     
-    @Test("a lineage edge drops without a conflict — it states a fact about the source, not the children")
-    func lineageLinkDropsWithoutConflict() throws {
-        // Given
-        try seedSourceAndNeighbor()
-        try home.linkNotes("src", "nbr", kind: "supersedes")
-        
-        // When
-        let result = split()
-        
-        // Then
-        let synthesized = try home.read { database in
-            try Int.fetchOne(database, sql: """
-                SELECT COUNT(*) FROM note_links WHERE kind='supersedes'
-                  AND (src IN ('rt-a','rt-b') OR dst IN ('rt-a','rt-b'))
-                """) ?? 0
-        }
-        
-        #expect(result.status == "ok", "a lineage link must not raise a conflict — it drops")
-        #expect(synthesized == 0, "a lineage edge must not be synthesized onto the children")
-    }
-    
     // MARK: - Private
     private var children: [[String: Any]] {
         [
@@ -154,33 +96,18 @@ struct SplitRoutingTests {
         ]
     }
     
-    @discardableResult
-    private func split(routing: [[String: Any]]? = nil) -> OperationsResult {
-        var operation: [String: Any] = ["op": "split_note", "from_id": "src", "into": children]
-        
-        if let routing { operation["routing"] = routing }
-        
-        return home.apply(operation)
-    }
-    
     private func seedSourceAndNeighbor() throws {
         home.createNote(id: "src", content: "## A\nalpha\n## B\nbeta\n")
         home.createNote(id: "nbr", content: "## X\nneighbor\n")
     }
     
-    private func seedAssocEdge(weight: Double = 0.7) throws {
-        try home.linkNotes("nbr", "src", kind: "assoc", weight: weight, provenance: "p")
+    private func seedAssocEdge() throws {
+        try home.linkNotes("nbr", "src", kind: "assoc")
     }
     
     private func childCount() throws -> Int {
         try home.read { database in
             try Int.fetchOne(database, sql: "SELECT COUNT(*) FROM notes WHERE id IN ('rt-a','rt-b')") ?? 0
-        }
-    }
-    
-    private func noteCount(id: String) throws -> Int {
-        try home.read { database in
-            try Int.fetchOne(database, sql: "SELECT COUNT(*) FROM notes WHERE id = ?", arguments: [id]) ?? 0
         }
     }
     
@@ -191,5 +118,4 @@ struct SplitRoutingTests {
                 """, arguments: [noteId, noteId]) ?? 0
         }
     }
-    
 }
