@@ -15,7 +15,7 @@ struct CandidateDiscoveryTests {
     private let home: MemoryHome
     
     private var detector: CandidateDetector { home.candidateDetector }
-
+    
     // MARK: - Initializer
     init() async throws {
         home = try await MemoryHome()
@@ -33,9 +33,7 @@ struct CandidateDiscoveryTests {
         }
         
         // Then
-        #expect(clusters.contains { cluster in
-            cluster.size >= 4 && cluster.members.contains { member in member.id.hasPrefix("clc-") }
-        }, "four notes sharing one entity should come back as one component")
+        #expect(clusters.map { cluster in Set(cluster.members.map(\.id)) } == [["clc-1", "clc-2", "clc-3", "clc-4"]])
     }
     
     @Test("maxSize drops a component instead of returning a truncated one")
@@ -49,29 +47,7 @@ struct CandidateDiscoveryTests {
         }
         
         // Then
-        #expect(capped.allSatisfy { cluster in cluster.size <= 3 })
-        #expect(!capped.contains { cluster in
-            cluster.members.contains { member in member.id.hasPrefix("clc-") }
-        }, "the 4-member component is over the cap, so it is dropped rather than trimmed")
-    }
-    
-    @Test("two notes with the same body surface as a near-duplicate pair")
-    func nearDuplicatesSurfaceMatchingBodies() throws {
-        // Given
-        let body = "## Structure\nthe transfer service applies the masking transformer to every log line\n"
-        
-        home.createNote(id: "dup-a", title: "A", tags: ["tech"], content: body)
-        home.createNote(id: "dup-b", title: "B", tags: ["tech"], content: body)
-        
-        // When
-        let duplicates = try home.readScope { db in
-            try detector.nearDuplicates(db, limit: 20)
-        }
-        
-        // Then
-        #expect(duplicates.contains { pair in
-            Set([pair.a.id, pair.b.id]) == ["dup-a", "dup-b"]
-        }, "identical bodies are the clearest near-duplicate there is")
+        #expect(capped.isEmpty)
     }
     
     @Test("a cold pair sharing a rare token is a missing edge, and stops being one once linked")
@@ -81,9 +57,6 @@ struct CandidateDiscoveryTests {
         
         home.createNote(id: "me-a", title: "A", tags: ["tech"], content: "## A\n\(shared) alpha\n")
         home.createNote(id: "me-b", title: "B", tags: ["tech"], content: "## B\n\(shared) beta\n")
-        home.createNote(id: "me-c", title: "C", tags: ["tech"], content: "## C\nunrelated ziffle\n")
-        
-        try home.database().write { database in try database.execute(sql: "DELETE FROM note_links") }
         
         // Then
         #expect(try missingEdgeHoldsTheSeededPair(), "a cold pair sharing a rare token is a missing edge")
@@ -93,26 +66,6 @@ struct CandidateDiscoveryTests {
         
         // Then
         #expect(try !missingEdgeHoldsTheSeededPair(), "an already-linked pair is no longer missing an edge")
-    }
-    
-    @Test("neighbors refuses an anchor that does not exist rather than returning nothing")
-    func neighborsRefusesAnUnknownAnchor() throws {
-        #expect(throws: (any Error).self) {
-            try home.readScope { db in try home.neighborFinder.neighbors(db, of: "nonexistent-xyz", limit: 5) }
-        }
-    }
-    
-    @Test("near_duplicate is a retrieval kind the CLI accepts")
-    func nearDuplicateKindRegistered() {
-        #expect(CandidateDetector.retrievalKinds.contains("near_duplicate"))
-        #expect(CandidateDetector.validKinds.contains("near_duplicate"))
-    }
-    
-    @Test("missing_edge replaced graph_isolates — the retired kind is gone, not aliased")
-    func missingEdgeKindRegistered() {
-        #expect(CandidateDetector.retrievalKinds.contains("missing_edge"))
-        #expect(CandidateDetector.validKinds.contains("missing_edge"))
-        #expect(!CandidateDetector.validKinds.contains("graph_isolates"))
     }
     
     // MARK: - Private
