@@ -170,7 +170,7 @@ struct SourceVerifyInvariantTests {
         priority: lazy
         tags: [flow]
         summary: s
-        source: ["https://tossbank.slack.com/archives/C0/p1", "2026-06-25", "app/runner/x.py"]
+        source: ["https://example.slack.com/archives/C0/p1", "2026-06-25", "app/runner/x.py"]
         ---
 
         # body

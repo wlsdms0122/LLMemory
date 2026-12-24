@@ -25,7 +25,7 @@ struct ReadsTests {
     @Test("the catalog carries the usage columns the read surfaces report")
     func catalogReturnsUsageColumns() throws {
         // Given
-        home.createNote(id: "cat-a", title: "Title A", content: "## S\nthe TossDIContainer body.\n")
+        home.createNote(id: "cat-a", title: "Title A", content: "## S\nthe SampleDIContainer body.\n")
         
         let queue = try home.storage.connect()
         

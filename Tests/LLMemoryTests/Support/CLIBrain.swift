@@ -87,10 +87,10 @@ final class CLIBrain {
     private func applyFixtures() throws {
         try apply("""
         {"ops":[
-          {"op":"create_note","id":"tech.di-container","title":"TossDI Container 설계",
+          {"op":"create_note","id":"tech.di-container","title":"SampleDI Container 설계",
            "summary":"의존성 주입 컨테이너","tags":["tech","swift"],
-           "entities":["TossDIContainer","PIIMaskingTransformer"],
-           "content":"## 구조\\nTossDIContainer 가 PIIMaskingTransformer 를 주입 한다.\\n## 비고\\nresolve 시점 캐싱.\\n"},
+           "entities":["SampleDIContainer","PIIMaskingTransformer"],
+           "content":"## 구조\\nSampleDIContainer 가 PIIMaskingTransformer 를 주입 한다.\\n## 비고\\nresolve 시점 캐싱.\\n"},
           {"op":"create_note","id":"tech.log-masking","title":"iOS 로그 마스킹 Transformer",
            "summary":"민감정보 마스킹","tags":["tech","ios"],
            "entities":["PIIMaskingTransformer"],
