@@ -100,8 +100,8 @@ struct QueryEnrichment: AsyncParsableCommand {
                                   regressions when the capture model changes.
             
             EXAMPLES
-                llmemory query enrichment --home brain
-                llmemory query enrichment --json --home brain
+                llmemory query enrichment --home brain.llmemory
+                llmemory query enrichment --json --home brain.llmemory
             """
     )
     

@@ -48,8 +48,8 @@ struct OperationsVocab: AsyncParsableCommand {
             summary and required fields.
             
             EXAMPLES
-                llmemory operations vocab --home brain
-                llmemory operations vocab --verbose --home brain
+                llmemory operations vocab --home brain.llmemory
+                llmemory operations vocab --verbose --home brain.llmemory
             
             SEE ALSO
                 operations describe

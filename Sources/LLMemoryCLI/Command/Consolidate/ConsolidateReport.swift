@@ -45,7 +45,7 @@ struct ConsolidateReport: AsyncParsableCommand {
             branch holding one note is normal now, not a finding.
             
             EXAMPLES
-                llmemory consolidate report --home brain
+                llmemory consolidate report --home brain.llmemory
             """
     )
     

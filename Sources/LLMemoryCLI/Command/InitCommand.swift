@@ -40,25 +40,22 @@ struct InitCommand: AsyncParsableCommand {
     // MARK: - Property
     static let configuration = CommandConfiguration(
         commandName: "init",
-        abstract: "Initialize a brain home (data/, cortex/, memory.db).",
+        abstract: "Make a brain: a bundle with cortex/ and data/memory.db.",
         discussion: """
             Idempotent — existing state is preserved and only missing pieces are
             created. A fresh brain starts with no notes and no tag vocabulary —
             everything grows through ops.
             
-            Also writes <home>/README.md from the embedded agent guide
-            (document/GUIDE.md) — a derived copy, refreshed on every init — and
-            plants the seed notes (document/cortex/**/*.md) as `locked: true`
-            notes at the addresses that tree gives them. A seed id always carries
-            the shipped copy, so an existing one — a note carrying `seed: true` —
-            is restated. An address held by a note that does not claim to hold a
-            seeded copy is a conflict: nothing is planted, the ids are listed, and
-            init exits 1 unless `--force` is given. `--no-seed` skips them
-            entirely — a brain born with nothing at all.
+            Plants the seed notes, the knowledge this binary ships with, as
+            `locked: true` notes. A seed id always carries the shipped copy, so an
+            existing one, a note carrying `seed: true`, is restated. An address
+            held by a note that does not claim to hold a seeded copy is a
+            conflict: nothing is planted, the ids are listed, and init exits 1
+            unless `--force` is given. `--no-seed` leaves them out.
             
             EXAMPLES
-                llmemory init --home brain
-                llmemory init --no-seed --home brain
+                llmemory init --home brain.llmemory
+                llmemory init --no-seed --home brain.llmemory
             """
     )
     

@@ -14,12 +14,12 @@ struct GlobalHomeOptions: ParsableArguments {
     @Option(
         name: .long,
         help: ArgumentHelp(
-            "Brain home path (must contain data/ and cortex/).",
+            "The brain's bundle, such as brain.llmemory.",
             discussion: """
                 Required. Place AFTER the leaf subcommand (e.g. \
-                `llmemory query stats --home brain`).
+                `llmemory query stats --home brain.llmemory`).
                 """,
-            valueName: "state-root"
+            valueName: "bundle"
         )
     )
     var home: String = ""
@@ -50,7 +50,7 @@ struct GlobalHomeOptions: ParsableArguments {
     // MARK: - Public
     func validate() throws {
         if home.isEmpty {
-            throw ValidationError("--home <path> required (place after the leaf subcommand)")
+            throw ValidationError("--home <bundle> required (place after the leaf subcommand)")
         }
     }
     

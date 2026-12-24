@@ -35,12 +35,12 @@ struct QueryLint: AsyncParsableCommand {
                 1   one or more errors in the returned set
             
             EXAMPLES
-                llmemory query lint --home brain
-                llmemory query lint --severity error --home brain        # integrity gate
-                llmemory query lint --code enrich-thin --limit 10 --home brain
-                llmemory query lint --id principles --home brain
-                llmemory query lint --rules --home brain                 # rule catalog
-                llmemory query lint --include-dismissed --home brain     # incl. kept warns
+                llmemory query lint --home brain.llmemory
+                llmemory query lint --severity error --home brain.llmemory        # integrity gate
+                llmemory query lint --code enrich-thin --limit 10 --home brain.llmemory
+                llmemory query lint --id principles --home brain.llmemory
+                llmemory query lint --rules --home brain.llmemory                 # rule catalog
+                llmemory query lint --include-dismissed --home brain.llmemory     # incl. kept warns
             """
     )
     

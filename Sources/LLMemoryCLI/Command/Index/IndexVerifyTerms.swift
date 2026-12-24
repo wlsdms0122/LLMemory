@@ -66,8 +66,8 @@ struct IndexVerifyTerms: AsyncParsableCommand {
             force a pass (e.g. after a bulk reindex changed the corpus).
             
             EXAMPLES
-                llmemory index verify terms --home brain
-                llmemory index verify terms --reject-stale --home brain
+                llmemory index verify terms --home brain.llmemory
+                llmemory index verify terms --reject-stale --home brain.llmemory
             """
     )
     

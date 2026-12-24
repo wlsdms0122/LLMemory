@@ -82,8 +82,8 @@ struct QueryStructure: AsyncParsableCommand {
             one branch of the address space.
             
             EXAMPLES
-                llmemory query structure --home brain
-                llmemory query structure --prefix flow --home brain
+                llmemory query structure --home brain.llmemory
+                llmemory query structure --prefix flow --home brain.llmemory
             """
     )
     

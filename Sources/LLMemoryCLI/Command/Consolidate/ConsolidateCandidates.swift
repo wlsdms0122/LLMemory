@@ -238,8 +238,8 @@ struct ConsolidateCandidates: AsyncParsableCommand {
             what its openings no longer give.
             
             EXAMPLES
-                llmemory consolidate candidates --kind split --home brain
-                llmemory consolidate candidates --kind all --limit 30 --home brain
+                llmemory consolidate candidates --kind split --home brain.llmemory
+                llmemory consolidate candidates --kind all --limit 30 --home brain.llmemory
             """
     )
     

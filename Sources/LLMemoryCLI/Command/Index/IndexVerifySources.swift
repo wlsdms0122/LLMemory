@@ -52,7 +52,7 @@ struct IndexVerifySources: AsyncParsableCommand {
             exists to raise, and raising it is success.
             
             EXAMPLES
-                llmemory index verify sources --home brain
+                llmemory index verify sources --home brain.llmemory
             """
     )
     

@@ -42,7 +42,7 @@ struct QueryEntity: AsyncParsableCommand {
             overlap is low.
             
             EXAMPLES
-                llmemory query entity TossDI --home brain
+                llmemory query entity TossDI --home brain.llmemory
             """
     )
     

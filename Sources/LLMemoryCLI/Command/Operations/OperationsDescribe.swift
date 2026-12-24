@@ -44,8 +44,8 @@ struct OperationsDescribe: AsyncParsableCommand {
             are about to write.
             
             EXAMPLES
-                llmemory operations describe patch_section --home brain
-                llmemory operations describe patch_section --json --home brain
+                llmemory operations describe patch_section --home brain.llmemory
+                llmemory operations describe patch_section --json --home brain.llmemory
             
             SEE ALSO
                 operations apply, operations vocab

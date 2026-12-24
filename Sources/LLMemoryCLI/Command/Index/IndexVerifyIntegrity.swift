@@ -40,7 +40,7 @@ struct IndexVerifyIntegrity: AsyncParsableCommand {
                 1   FAIL
             
             EXAMPLES
-                llmemory index verify integrity --level 2 --home brain
+                llmemory index verify integrity --level 2 --home brain.llmemory
             """
     )
     

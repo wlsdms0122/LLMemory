@@ -20,8 +20,8 @@ struct ConsolidateIntegrate: AsyncParsableCommand {
             Default output is plain text; --json emits the typed summary.
             
             EXAMPLES
-                llmemory consolidate integrate --home brain
-                llmemory consolidate integrate --json --home brain
+                llmemory consolidate integrate --home brain.llmemory
+                llmemory consolidate integrate --json --home brain.llmemory
             """
     )
     
