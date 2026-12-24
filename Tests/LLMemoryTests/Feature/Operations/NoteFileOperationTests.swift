@@ -197,7 +197,7 @@ struct NoteFileOperationTests {
         ###"[{"op":"delete_note","id":"c","reason":"r"},{"op":"migrate_note","id":"a","new_id":"c"}]"###,
         ###"[{"op":"create_note","id":"k","title":"t","summary":"s","tags":["t"],"content":"x","locked":true},{"op":"flag","id":"k","kind":"reconsolidate","reason":"r"}]"###
     ])
-    func laterSeesEarlier(operations: String) throws {
+    func laterSeesEarlier(operations: String) async throws {
         // Given
         home.createNote(id: "a")
         home.createNote(id: "c")
@@ -205,7 +205,7 @@ struct NoteFileOperationTests {
         let payload = try home.operations(operations)
         
         // Then
-        #expect(home.dryRun(payload).status == "ok")
+        #expect(try await home.dryRun(payload).status == "ok")
         #expect(home.apply(payload).status == "ok")
         #expect(try home.verify(level: .l2).ok)
     }
@@ -214,15 +214,84 @@ struct NoteFileOperationTests {
         ###"[{"op":"migrate_note","id":"a","new_id":"b"},{"op":"set_frontmatter","id":"a","fields":{"title":"x"}}]"###,
         ###"[{"op":"delete_note","id":"a","reason":"r"},{"op":"delete_note","id":"a","reason":"r"}]"###
     ])
-    func laterMissesWhatIsGone(operations: String) throws {
+    func laterMissesWhatIsGone(operations: String) async throws {
         // Given
         home.createNote(id: "a")
         
         let payload = try home.operations(operations)
         
         // Then
-        #expect(home.dryRun(payload).status == "rejected")
+        #expect(try await home.dryRun(payload).status == "rejected")
         #expect(home.apply(payload).status == "rejected")
+    }
+    
+    @Test("an operation is refused after another in one request as it is in a request of its own", arguments: [
+        ###"[{"op":"set_frontmatter","id":"a","fields":{"priority":"eager"}},{"op":"invalidate","id":"a","reason":"r"}]"###,
+        ###"[{"op":"migrate_note","id":"a","new_id":"b"},{"op":"delete_note","id":"b","reason":"r"}]"###,
+        ###"[{"op":"rename_tag","from_tag":"x","to_tag":"y"},{"op":"rename_tag","from_tag":"x","to_tag":"z"}]"###
+    ])
+    func refusedAsAlone(operations: String) throws {
+        // Given
+        home.createNote(id: "a", tags: ["x"])
+        home.createNote(id: "c", tags: ["x"], content: "see [[a]]\n")
+        
+        let before = try home.bodyText(of: "a")
+        
+        // When
+        let result = home.apply(try home.operations(operations))
+        
+        // Then
+        #expect(result.status == "rejected")
+        #expect(result.rejectedIndex == 1)
+        #expect(try home.bodyText(of: "a") == before)
+    }
+    
+    @Test("an operation is done after another in one request as it is in a request of its own", arguments: [
+        ###"[{"op":"delete_note","id":"a","reason":"r"},{"op":"restore","id":"a"}]"###,
+        ###"[{"op":"delete_note","id":"c","reason":"r"},{"op":"delete_note","id":"cited","reason":"r"}]"###,
+        ###"[{"op":"set_frontmatter","id":"a","fields":{"tags":["y"]}},{"op":"rename_tag","from_tag":"y","to_tag":"z"}]"###
+    ])
+    func doneAsAlone(operations: String) throws {
+        // Given
+        home.createNote(id: "a", tags: ["x"])
+        home.createNote(id: "cited")
+        home.createNote(id: "c", content: "see [[cited]]\n")
+        
+        // When
+        let result = home.apply(try home.operations(operations))
+        
+        // Then
+        #expect(result.status == "ok", "\(result.error)")
+        #expect(try home.verify(level: .l2).ok)
+    }
+    
+    @Test("a dry run gives the answer applying would, and changes nothing where the cortex is a link either", arguments: [
+        ###"[{"op":"rename_section","id":"a","section":"## None","new_title":"x"}]"###,
+        ###"[{"op":"rename_section","id":"a","section":"## A","new_title":"x"},{"op":"delete_note","id":"c","reason":"r"}]"###
+    ])
+    func dryRunAnswersAsApplying(operations: String) async throws {
+        // Given
+        home.createNote(id: "a")
+        home.createNote(id: "c")
+        
+        let moved = home.url.appendingPathComponent("elsewhere")
+        let payload = try home.operations(operations)
+        
+        try FileManager.default.moveItem(at: home.layout.cortexRoot, to: moved)
+        try FileManager.default.createSymbolicLink(at: home.layout.cortexRoot, withDestinationURL: moved)
+        
+        let before = try ["a", "c"].map { id in try home.bodyText(of: id) }
+        
+        // When
+        let dryRun = try await home.dryRun(payload)
+        let after = try ["a", "c"].map { id in try home.bodyText(of: id) }
+        let applied = home.apply(payload)
+        
+        // Then
+        #expect(after == before)
+        #expect(dryRun.status == applied.status)
+        #expect((dryRun.error ?? "") == applied.error)
+        #expect(dryRun.rejectedIndex == applied.rejectedIndex)
     }
     
     @Test("a note that came to be locked in the same request is changed by nothing after it", arguments: [
@@ -237,7 +306,7 @@ struct NoteFileOperationTests {
         let result = home.apply(try home.operations(operations))
         
         // Then
-        #expect(result.status == "failed")
+        #expect(result.status == "rejected")
         #expect(result.error.contains("locked"))
         #expect(result.recoveryFailed.isEmpty)
         #expect(!FileManager.default.fileExists(atPath: home.layout.file(forId: "k").path))
@@ -247,12 +316,12 @@ struct NoteFileOperationTests {
         ###"{"op":"relocate_section","from_id":"a","to_id":"k","section":"## A"}"###,
         ###"{"op":"merge_notes","into_id":"a","from_ids":["k"],"merged_content":"x","summary":"s","tags":["t"]}"###
     ])
-    func dryRunFindsTheLock(operation: String) throws {
+    func dryRunFindsTheLock(operation: String) async throws {
         // Given
         home.createNote(id: "a", content: "## A\nx\n## B\ny\n")
         
         // When
-        let result = home.dryRun(try home.operations(###"""
+        let result = try await home.dryRun(try home.operations(###"""
             [{"op":"create_note","id":"k","title":"t","summary":"s","tags":["t"],"content":"x","locked":true},\###(operation)]
             """###))
         
@@ -283,7 +352,7 @@ struct NoteFileOperationTests {
         // Then
         let attributes = try FileManager.default.attributesOfItem(atPath: plain.path)
         
-        #expect(result.status == "failed")
+        #expect(result.status == "rejected")
         #expect(result.recoveryFailed.isEmpty)
         #expect(try FileManager.default.destinationOfSymbolicLink(atPath: link.path) == outside.path)
         #expect(try Data(contentsOf: plain) == contents)
@@ -300,7 +369,7 @@ struct NoteFileOperationTests {
         ###"[{"op":"rename_tag","to_tag":"y"}]"###,
         ###"[{"op":"split_note","from_id":"cited","into":[{"id":5},{"id":"b"}]}]"###
     ])
-    func dryRunFinds(operations: String) throws {
+    func dryRunFinds(operations: String) async throws {
         // Given
         home.createNote(id: "cited")
         home.createNote(id: "gone", content: "[[cited]]\n")
@@ -316,7 +385,7 @@ struct NoteFileOperationTests {
         let payload = try home.operations(operations)
         
         // Then
-        #expect(home.dryRun(payload).status == "rejected")
+        #expect(try await home.dryRun(payload).status == "rejected")
         #expect(home.apply(payload).status == "rejected")
     }
     

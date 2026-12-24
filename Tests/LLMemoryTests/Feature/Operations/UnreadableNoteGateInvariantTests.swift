@@ -44,7 +44,7 @@ struct UnreadableNoteGateInvariantTests {
     }
     
     @Test("a dry run refuses a file with a fault, and names the line")
-    func dryRunNamesTheFault() throws {
+    func dryRunNamesTheFault() async throws {
         // Given
         home.createNote(id: "harbor")
         
@@ -52,7 +52,7 @@ struct UnreadableNoteGateInvariantTests {
             .write(to: try home.indexedPath(of: "harbor"), atomically: true, encoding: .utf8)
         
         // When
-        let result = home.dryRun([["op": "set_frontmatter", "id": "harbor", "fields": ["title": "u"]]])
+        let result = try await home.dryRun([["op": "set_frontmatter", "id": "harbor", "fields": ["title": "u"]]])
         
         // Then
         #expect(result.status == "rejected")

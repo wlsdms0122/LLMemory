@@ -32,7 +32,7 @@ struct SectionCollisionTests {
         #expect(!FileManager.default.fileExists(atPath: home.layout.file(forId: "harbor").path))
     }
     
-    @Test("a patch that would put two sections on one path is refused before anything is written")
+    @Test("a patch that would put two sections on one path is refused")
     func patchIsRefused() throws {
         // Given
         home.createNote(id: "harbor", content: "## A\n### X\nbody\n")
@@ -46,7 +46,7 @@ struct SectionCollisionTests {
         ])
         
         // Then
-        #expect(result.status == "rejected")
+        #expect(result.status == "failed")
         #expect(result.error.contains("section invariant violated"))
         #expect(try home.bodyText(of: "harbor") == before)
     }

@@ -53,9 +53,9 @@ struct TransactionTests {
     }
     
     @Test("dry-run validates without writing anything to disk")
-    func dryRunDoesNotPersist() {
+    func dryRunDoesNotPersist() async throws {
         // When
-        let result = home.dryRun([createOp(id: "tx-dry-1")])
+        let result = try await home.dryRun([createOp(id: "tx-dry-1")])
         
         // Then
         #expect(result.status == "ok")
@@ -63,7 +63,7 @@ struct TransactionTests {
     }
     
     @Test("a later op sees the section an earlier op in the same batch created")
-    func stagedSectionIsVisibleToTheNextOp() {
+    func stagedSectionIsVisibleToTheNextOp() async throws {
         // Given
         #expect(home.createNote(id: "tx-staged-1", content: "## A\nbody\n").status == "ok")
         
@@ -76,17 +76,17 @@ struct TransactionTests {
         ]
         
         // Then
-        #expect(home.dryRun(staged).status == "ok")
+        #expect(try await home.dryRun(staged).status == "ok")
         #expect(home.apply(staged).status == "ok")
     }
     
     @Test("a database-only op earlier in the batch does not suppress the section check")
-    func dbOnlyOpDoesNotSuppressSectionCheck() {
+    func dbOnlyOpDoesNotSuppressSectionCheck() async throws {
         // Given
         #expect(home.createNote(id: "tx-dbo-1", content: "## A\nbody\n").status == "ok")
         
         // When
-        let result = home.dryRun([
+        let result = try await home.dryRun([
                 [
                     "op": "flag", "id": "tx-dbo-1", "kind": "reconsolidate",
                     "reason": "probe"
@@ -100,12 +100,12 @@ struct TransactionTests {
     }
     
     @Test("a bad target later in a same-note chain is caught at dry-run, not at apply")
-    func sameNoteChainWithBadSecondTargetRejectedAtDryRun() {
+    func sameNoteChainWithBadSecondTargetRejectedAtDryRun() async throws {
         // Given
         #expect(home.createNote(id: "tx-chn-1", content: "## A\nbody\n").status == "ok")
         
         // When
-        let result = home.dryRun([
+        let result = try await home.dryRun([
                 patchOp(id: "tx-chn-1", section: "## A", content: "- fine"),
                 patchOp(id: "tx-chn-1", section: "## NOPE")
             ])
@@ -116,13 +116,13 @@ struct TransactionTests {
     }
     
     @Test("dry-run simulates a create the next op patches, and still catches a bad target")
-    func createThenPatchChainSimulated() {
+    func createThenPatchChainSimulated() async throws {
         // Given
         let create = createOp(id: "tx-cp-1")
         
         // When
-        let good = home.dryRun([create, patchOp(id: "tx-cp-1", section: "## A", content: "- ok")])
-        let bad = home.dryRun([create, patchOp(id: "tx-cp-1", section: "## NOPE")])
+        let good = try await home.dryRun([create, patchOp(id: "tx-cp-1", section: "## A", content: "- ok")])
+        let bad = try await home.dryRun([create, patchOp(id: "tx-cp-1", section: "## NOPE")])
         
         // Then
         #expect(good.status == "ok", "the created note must be visible to the patch that follows it")
