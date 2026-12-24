@@ -9,7 +9,7 @@
 # then every non-projection table — the semantic layer and history that exist
 # only in the DB — is carried over from the old file.
 #
-#   tool/migrate-legacy.sh <state-root> [path-to-llmemory]
+#   tool/migrate-legacy.sh <bundle> [path-to-llmemory]
 #
 # All or nothing: the DB, cortex/ and README.md are copied to
 # data/pre-migrate-<ts>/ before anything moves, and a run that fails puts them
@@ -38,13 +38,13 @@ restore() {
 }
 
 if [ "${1:-}" = "--undo" ]; then
-  copy="${2:?usage: migrate-legacy.sh --undo <state-root>/data/pre-migrate-<ts>}"
+  copy="${2:?usage: migrate-legacy.sh --undo <bundle>/data/pre-migrate-<ts>}"
   [ -f "$copy/memory.db" ] && [ -d "$copy/cortex" ] || { echo "not a copy to go back to: $copy" >&2; exit 1; }
   restore "$copy"
   exit 0
 fi
 
-ROOT="${1:?usage: migrate-legacy.sh <state-root> [path-to-llmemory]}"
+ROOT="${1:?usage: migrate-legacy.sh <bundle> [path-to-llmemory]}"
 LLMEMORY="${2:-llmemory}"
 DB="$ROOT/data/memory.db"
 STAMP="$(date +%Y%m%d-%H%M%S)"
@@ -425,7 +425,7 @@ PY
 
 # 3. Fresh canonical DB + markdown reprojection (notes/tags/entities/fts/ref markers).
 #    `--no-seed` because the corpus already holds the previous release's copies
-#    and step 5 restates them. Planting here would mean deciding their provenance
+#    and step 6 restates them. Planting here would mean deciding their provenance
 #    twice, in the step whose job is reprojection rather than seeding.
 "$LLMEMORY" init --no-seed --home "$ROOT"
 
@@ -609,7 +609,10 @@ indexed=$(sqlite3 -bail "$DB" "SELECT COUNT(*) FROM notes_fts WHERE enrich <> ''
 flag=""; [ "$terms" != "$indexed" ] && flag="  <- CHECK"
 printf '  %-24s %6s -> %-6s%s\n' "notes found by terms" "$terms" "$indexed" "$flag"
 
-# 5. Restate the seeded notes.
+# 5. The manual the old version kept in the brain describes the old version.
+rm -f "$ROOT/README.md"
+
+# 6. Restate the seeded notes.
 #    `--force` is correct here and only here. The seeded notes carried over from
 #    the legacy corpus predate the `seed: true` mark, so `update` would see them
 #    as authored notes holding a seed address and refuse. They are not: the old
@@ -618,7 +621,7 @@ printf '  %-24s %6s -> %-6s%s\n' "notes found by terms" "$terms" "$indexed" "$fl
 #    moment that fact is still available.
 "$LLMEMORY" update --force --home "$ROOT"
 
-# 6. Learn the links from the carried-over record and build the vectors on them.
+# 7. Learn the links from the carried-over record and build the vectors on them.
 "$LLMEMORY" consolidate integrate --home "$ROOT"
 
 echo "links (asserted ones carried or reprojected, learned ones earned from the record):"
