@@ -26,7 +26,7 @@ struct VocabPruneTests {
     @Test("a vocabulary tag no note carries any more is pruned")
     func pruneDropsUnusedVocabularyTag() throws {
         // Given
-        lifecycle.create("tdb-v1", extraTags: ["onlyhere"])
+        lifecycle.create("tdb-v1", tags: ["onlyhere"])
         
         #expect(try lifecycle.vocabularyContains("onlyhere"))
         
@@ -45,7 +45,7 @@ struct VocabPruneTests {
     @Test("a tag still carried by a note survives pruning")
     func pruneKeepsUsedVocabularyTag() throws {
         // Given
-        lifecycle.create("tdb-v2", extraTags: ["stillused"])
+        lifecycle.create("tdb-v2", tags: ["stillused"])
         
         // When
         let result = try home.write { database in

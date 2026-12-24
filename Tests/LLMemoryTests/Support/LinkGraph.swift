@@ -13,10 +13,10 @@ import SQLite
 // from, and the flags raised when the two stop agreeing.
 struct LinkGraph {
     // MARK: - Property
-    private let home: any BrainHome
+    private let home: MemoryHome
     
     // MARK: - Initializer
-    init(_ home: any BrainHome) {
+    init(_ home: MemoryHome) {
         self.home = home
     }
     

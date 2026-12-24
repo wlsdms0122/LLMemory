@@ -12,27 +12,23 @@ import SQLite
 /// Makes notes with tags, and reads what is kept of the tags.
 struct NoteLifecycle {
     // MARK: - Property
-    private let home: any BrainHome
+    private let home: MemoryHome
     
     private let frontmatter = Frontmatter()
 
     // MARK: - Initializer
-    init(_ home: any BrainHome) {
+    init(_ home: MemoryHome) {
         self.home = home
     }
     
     // MARK: - Public
     @discardableResult
-    func create(
-        _ noteId: String,
-        tag: String = "flow",
-        extraTags: [String] = []
-    ) -> OperationsResult {
+    func create(_ noteId: String, tags: [String] = ["flow"]) -> OperationsResult {
         home.createNote(
             id: noteId,
             title: "test \(noteId)",
             summary: "test note \(noteId)",
-            tags: [tag] + extraTags,
+            tags: tags,
             content: "# \(noteId)\n\nbody for \(noteId)\n"
         )
     }
