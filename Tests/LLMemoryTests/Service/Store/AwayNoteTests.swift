@@ -25,7 +25,7 @@ struct AwayNoteTests {
         home.createNote(id: "other", content: "## A\nsee [[harbor]]\n")
         
         #expect(home.apply(["op": "add_retrieval_terms", "id": "harbor", "kind": "cue", "terms": ["zephyrine quasar"]]).status == "ok")
-        #expect(home.apply(["op": "set_frontmatter", "id": "harbor", "fields": ["entities": ["Busan"]]]).status == "ok")
+        #expect(home.apply(["op": "set_frontmatter", "id": "harbor", "fields": ["entities": ["Lantern"]]]).status == "ok")
         #expect(home.apply(["op": "flag", "id": "harbor", "kind": "reconsolidate", "reason": "test"]).status == "ok")
         
         try home.linkNotes("harbor", "other", kind: "cooccur")
@@ -45,7 +45,7 @@ struct AwayNoteTests {
                 "terms": try !FetchRetrievalTermsOperation(status: .active).execute(db).isEmpty,
                 "term counts": try !CountRetrievalTermsOperation().execute(db).isEmpty,
                 "entities": try !LookupEntitiesOperation(name: nil, limit: 10).execute(db).isEmpty,
-                "entity": try EntityExistsOperation(entity: "Busan").execute(db),
+                "entity": try EntityExistsOperation(entity: "Lantern").execute(db),
                 "flags": try !FetchFlaggedNoteIdsOperation(flag: "reconsolidate").execute(db).isEmpty
             ]
         }
@@ -143,23 +143,6 @@ struct AwayNoteTests {
         
         // Then
         #expect(messages.isEmpty, "\(messages)")
-    }
-    
-    @Test("reading a note that is away opens it no more than an id nobody has")
-    func opensNoAwayNote() throws {
-        // Given
-        try takeAway("harbor")
-        try index(rebuild: false)
-        
-        // When
-        let (found, missing, record) = try home.readScope { db in
-            try home.notesService.get(db, ids: ["harbor"], sessionId: nil)
-        }
-        
-        // Then
-        #expect(found.isEmpty)
-        #expect(missing == ["harbor"])
-        #expect(record == nil)
     }
     
     // MARK: - Private

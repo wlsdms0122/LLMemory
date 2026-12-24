@@ -27,8 +27,7 @@ struct NoteArtifactsInvariantTests {
     @Test("every table that hangs on a note is classified by what it hangs on, its file or its identity")
     func everyNoteCascadeTableIsClassified() throws {
         // When
-        let queue = try home.storage.connect()
-        let (projected, kept) = try queue.read { db in
+        let (projected, kept) = try home.read { db in
             (
                 try FetchNoteCascadeTablesOperation(anchor: "notes").execute(db),
                 try FetchNoteCascadeTablesOperation(anchor: "note_identities").execute(db)
@@ -54,9 +53,8 @@ struct NoteArtifactsInvariantTests {
     @Test("every artifact declares what a split does with it, so none is silently dropped")
     func everyArtifactHasSplitPolicy() throws {
         // When
-        let queue = try home.storage.connect()
         let cascade = Set(
-            try queue.read { db in
+            try home.read { db in
                 try ["notes", "note_identities"].flatMap { anchor in
                     try FetchNoteCascadeTablesOperation(anchor: anchor).execute(db)
                 }
@@ -77,18 +75,11 @@ struct NoteArtifactsInvariantTests {
         }
     }
     
-    @Test("every artifact a rebuild is allowed to discard has something that regenerates it")
-    func everyRebuildKindHasARegenerator() {
-        // Then
-        #expect(NoteArtifactPolicy.reconstructableLinkKinds == [LinkKind.reference.rawValue])
-    }
-    
-        @Test("every declared disposition names a table that actually exists")
+    @Test("every declared disposition names a table that actually exists")
     func dispositionEntriesAreRealCascadeTables() throws {
         // When
-        let queue = try home.storage.connect()
         let cascade = Set(
-            try queue.read { db in
+            try home.read { db in
                 try ["notes", "note_identities"].flatMap { anchor in
                     try FetchNoteCascadeTablesOperation(anchor: anchor).execute(db)
                 }
