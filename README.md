@@ -22,7 +22,7 @@ $ llmemory query related --home brain.llmemory --input '{"text":"start a build"}
 $ llmemory query get env.build-lock --home brain.llmemory
 ```
 
-`llmemory --help` is the guide, and an agent that keeps its memory here reads it when it starts. `llmemory <subcommand> --help` and `llmemory operations describe <op>` say the rest. What LLMemory decides, and why, is in [the specification](spec/README.md).
+`llmemory --help` is the guide, and an agent that keeps its memory here reads it when it starts. `llmemory <subcommand> --help` and `llmemory operations describe <op>` say the rest. [Integration](document/INTEGRATION.md) is how to give an agent a brain, and what LLMemory decides, and why, is in [the specification](spec/README.md).
 
 ## Build
 
@@ -51,7 +51,8 @@ Sources/LLMemoryCLI/   the command line
 Tests/                 unit tests, the specification's cases, and tests that run the binary
 spec/                  the specification, LLMEMORY-N
 document/cortex/       the notes a brain starts with, laid out as in cortex/
-document/MIGRATION.md  moving a brain made before 0.1.0
+document/forge/        upkeep that needs judgment, as forge workflows
+document/*.md          giving an agent a brain, and moving one made before 0.1.0
 tool/                  set-up, checks, deployment, migration
 ```
 
