@@ -11,7 +11,7 @@ import SQLite
 @testable import LLMemory
 
 // The genome holds this brain's plasticity parameters. Values resolve through a fixed precedence,
-// writes go through exactly two doors, and the homeostatic tick may only react to measured waste.
+// and a value changes only through `set_gene`.
 @Suite("Genome Tests", .serialized)
 struct GenomeTests {
     // MARK: - Property
@@ -135,214 +135,6 @@ struct GenomeTests {
         #expect(zero.status == "ok", "unexpected: \(zero.error)")
     }
     
-    @Test("the homeostatic tick cannot move a gene that is not mutable")
-    func lockedGeneGuard() throws {
-        try home.write { database in
-            #expect(throws: GenomeWriteError.self) {
-                try GenomeWriter(config: home.config).set(
-                StoreTransaction(database),
-                    geneId: "links.half_life_days", value: 14,
-                    cause: "homeostasis:test", requireMutable: true, ts: 1
-                )
-            }
-        }
-    }
-    
-    @Test("expansion that never lands narrows the hop count, and each window is consumed exactly once")
-    func homeostasisNarrows() async throws {
-        // Given
-        home.createNote(id: "seed")
-        home.createNote(id: "dead-expand")
-        
-        try await Config.set(home.session, "homeostasis.min_sample", value: 10)
-        
-        let base = home.now - 50_000
-        
-        try home.write { database in
-            // One get before the window, so the cohort is not blind to whether expansion lands.
-            try recordRetrieval(database, timestamp: base - 7200, hitIds: ["seed"], command: "get")
-            
-            for index in 0 ..< 12 {
-                try recordRetrieval(
-                    database, timestamp: base + index * 3600,
-                    hitIds: ["seed"], expandIds: ["dead-expand"]
-                )
-            }
-            
-            _ = try ActivityWindowDeriver(windowGapSec: home.activationTuning.windowGapSec).derive(StoreTransaction(database))
-            
-            // When
-            let report = try home.consolidateService.homeostasisTick(StoreTransaction(database), now: home.now)
-            
-            // Then
-            #expect(report.evaluated)
-            #expect(report.adjustedGene == "related.expand_hops")
-            #expect(report.newValue == 0)
-        }
-        
-        #expect(home.genes.int("related.expand_hops") == 0)
-        
-        // When — a second tick over the same history.
-        try home.write { database in
-            let again = try home.consolidateService.homeostasisTick(StoreTransaction(database), now: home.now)
-            
-            // Then
-            #expect(again.windowsProcessed == 0, "a window must not be counted twice")
-            #expect(again.adjustedGene == nil)
-        }
-        
-        let history = try await home.genomeService.history(gene: "related.expand_hops", limit: 5)
-        
-        #expect(history.first?.cause == "homeostasis:expand_landing")
-    }
-    
-    @Test("windows recorded before landing was tracked are not evidence — zero there means unmeasured")
-    func blindCohortGuard() async throws {
-        // Given — the same shape as the narrowing case, minus the get that makes landing observable.
-        home.createNote(id: "seed")
-        home.createNote(id: "dead-expand")
-        
-        try await Config.set(home.session, "homeostasis.min_sample", value: 10)
-        
-        let base = home.now - 50_000
-        
-        try home.write { database in
-            for index in 0 ..< 12 {
-                try recordRetrieval(
-                    database, timestamp: base + index * 3600,
-                    hitIds: ["seed"], expandIds: ["dead-expand"]
-                )
-            }
-            
-            _ = try ActivityWindowDeriver(windowGapSec: home.activationTuning.windowGapSec).derive(StoreTransaction(database))
-            
-            // When
-            let report = try home.consolidateService.homeostasisTick(StoreTransaction(database), now: home.now)
-            
-            // Then
-            #expect(!report.evaluated)
-            #expect(report.adjustedGene == nil)
-            #expect(report.expandSeen == 0)
-        }
-        
-        #expect(home.genes.int("related.expand_hops") == 1, "the gene must stay at wild-type")
-    }
-    
-    @Test("expansion that lands restores the hop count toward wild-type, and stops there")
-    func homeostasisRestores() async throws {
-        // Given
-        home.createNote(id: "seed")
-        home.createNote(id: "landed-expand")
-        
-        try await Config.set(home.session, "homeostasis.min_sample", value: 10)
-        
-        let base = home.now - 50_000
-        
-        try home.write { database in
-            try GenomeWriter(config: home.config).set(
-                StoreTransaction(database),
-                geneId: "related.expand_hops", value: 0, cause: "set_gene",
-                detail: "test setup", ts: home.now
-            )
-            
-            for index in 0 ..< 12 {
-                let timestamp = base + index * 3600
-                
-                try recordRetrieval(database, timestamp: timestamp, hitIds: ["seed"], expandIds: ["landed-expand"])
-                try recordRetrieval(database, timestamp: timestamp + 30, hitIds: ["landed-expand"], command: "get")
-            }
-            
-            _ = try ActivityWindowDeriver(windowGapSec: home.activationTuning.windowGapSec).derive(StoreTransaction(database))
-            
-            // When
-            let report = try home.consolidateService.homeostasisTick(StoreTransaction(database), now: home.now)
-            
-            // Then
-            #expect(report.evaluated)
-            #expect(report.adjustedGene == "related.expand_hops")
-            #expect(report.newValue == 1)
-        }
-        
-        // When — more healthy evidence arrives after the gene is already back at wild-type.
-        try home.write { database in
-            for index in 12 ..< 24 {
-                let timestamp = base + index * 1800
-                
-                try recordRetrieval(database, timestamp: timestamp, hitIds: ["seed"], expandIds: ["landed-expand"])
-                try recordRetrieval(database, timestamp: timestamp + 30, hitIds: ["landed-expand"], command: "get")
-            }
-            
-            _ = try ActivityWindowDeriver(windowGapSec: home.activationTuning.windowGapSec).derive(StoreTransaction(database))
-            
-            let report = try home.consolidateService.homeostasisTick(StoreTransaction(database), now: home.now)
-            
-            // Then
-            #expect(report.adjustedGene == nil, "wild-type is the ceiling — restoration does not overshoot")
-        }
-        
-        #expect(home.genes.int("related.expand_hops") == 1)
-    }
-    
-    @Test("the report states the sample the verdict used, not what happens to be left after it")
-    func reportStatesEvaluatedSample() async throws {
-        // Given
-        home.createNote(id: "seed")
-        home.createNote(id: "dead-expand")
-        
-        try await Config.set(home.session, "homeostasis.min_sample", value: 10)
-        
-        let base = home.now - 50_000
-        
-        try home.write { database in
-            try recordRetrieval(database, timestamp: base - 7200, hitIds: ["seed"], command: "get")
-            
-            for index in 0 ..< 6 {
-                try recordRetrieval(
-                    database, timestamp: base + index * 3600,
-                    hitIds: ["seed"], expandIds: ["dead-expand"]
-                )
-            }
-            
-            _ = try ActivityWindowDeriver(windowGapSec: home.activationTuning.windowGapSec).derive(StoreTransaction(database))
-            
-            // When — below the minimum sample.
-            let first = try home.consolidateService.homeostasisTick(StoreTransaction(database), now: home.now)
-            
-            // Then
-            #expect(!first.evaluated)
-            #expect(first.sampleSeen == 6)
-        }
-        
-        // When — the evidence accumulates past the minimum.
-        try home.write { database in
-            for index in 6 ..< 11 {
-                try recordRetrieval(
-                    database, timestamp: base + index * 3600,
-                    hitIds: ["seed"], expandIds: ["dead-expand"]
-                )
-            }
-            
-            _ = try ActivityWindowDeriver(windowGapSec: home.activationTuning.windowGapSec).derive(StoreTransaction(database))
-            
-            let second = try home.consolidateService.homeostasisTick(StoreTransaction(database), now: home.now)
-            
-            // Then
-            #expect(second.evaluated)
-            #expect(second.expandSeen == 5, "the cohort this tick consumed")
-            #expect(second.sampleSeen == 11, "the whole sample the verdict was made on")
-            #expect(second.sampleLanded == 0)
-            #expect(second.landingRate == 0)
-        }
-        
-        // When — nothing new since.
-        try home.write { database in
-            let third = try home.consolidateService.homeostasisTick(StoreTransaction(database), now: home.now)
-            
-            // Then
-            #expect(third.sampleSeen == 0)
-        }
-    }
-    
     @Test("a stale watermark cache cannot cause a second derivation of the same events")
     func crossProcessWatermark() throws {
         // Given
@@ -410,11 +202,9 @@ struct GenomeTests {
         _ database: Database,
         timestamp: Int,
         hitIds: [String],
-        expandIds: [String] = [],
-        command: String = "search",
         query: String? = nil
     ) throws {
-        var payload: [String: Any] = ["cmd": command, "hit_ids": hitIds, "expand_ids": expandIds]
+        var payload: [String: Any] = ["cmd": "search", "hit_ids": hitIds, "expand_ids": [String]()]
         
         if let query {
             payload["query"] = query

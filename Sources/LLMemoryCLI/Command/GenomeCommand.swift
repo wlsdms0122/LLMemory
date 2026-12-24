@@ -16,19 +16,16 @@ struct GenomeCommand: ParsableCommand {
         abstract: "Plasticity-parameter catalog — per-brain values, history, shadow introspection.",
         discussion: """
             The genome is the substrate's parameter layer made data. The
-            *declaration* (which genes exist, bounds, wild-type, mutability) is
-            code — species-level and versioned with the binary. The *per-brain
+            *declaration* (which genes exist, bounds, wild-type) is code —
+            species-level and versioned with the binary. The *per-brain
             current value* (epigenome) lives in the genome table; a gene without
             a row runs at wild-type.
             
-            Two write doors only:
-              · set_gene op (`operations apply`) — direct value set, all genes.
-              · consolidate homeostasis — deterministic loop, mutable
-                (read-path) genes only.
+            A value changes only through the set_gene op (`operations apply`).
             
             SEE ALSO
                 genome list, genome history, genome shadow
-                consolidate homeostasis, operations describe set_gene
+                operations describe set_gene
             """,
         subcommands: [GenomeList.self, GenomeHistory.self, GenomeShadow.self]
     )

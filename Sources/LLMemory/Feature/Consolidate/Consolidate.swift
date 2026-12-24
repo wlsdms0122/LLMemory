@@ -20,11 +20,6 @@ public struct Consolidate {
         try await service.integrate()
     }
 
-    public func homeostasis() async throws -> HomeostasisReport {
-        try await service.homeostasis()
-    }
-
-
     public func report() async throws -> ConsolidateTagReport {
         try await service.report()
     }

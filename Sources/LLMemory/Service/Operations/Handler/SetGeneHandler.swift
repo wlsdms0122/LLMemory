@@ -10,8 +10,7 @@ import Foundation
 struct SetGeneHandler: OperationHandling {
     // MARK: - Property
     let schema = OperationSchema(
-        summary: "set a gene's per-brain value directly. Works on every cataloged gene (locked "
-        + "write-path genes included; the lock only bars the homeostasis loop). Bounds-checked; "
+        summary: "set a gene's per-brain value directly. Works on every cataloged gene. Bounds-checked; "
         + "recorded in genome_events with provenance. Pass value=null to reset to wild-type.",
         fields: [
             .required("gene", role: .text, "gene id from `genome list`"),

@@ -15,16 +15,10 @@ struct ConsolidateCommand: ParsableCommand {
         commandName: "consolidate",
         abstract: "Consolidation domain — mutating upkeep + read-only planning (LLM-free).",
         discussion: """
-            The consolidation domain has two halves. The MUTATING ops are two
-            independent upkeep passes, each its own concern and cadence — never
-            bundled at the engine level (the caller composes them):
-              
-              · integrate (A) — non-destructive upkeep: events compaction,
-                source verify, hygiene, integrity L1, term validation, enrich
-                review, vector rebuild. Idempotent, safe to run often.
-              · homeostasis (H) — deterministic meta-plasticity: consumes
-                closed activity windows exactly once and may adjust ONE
-                mutable read-path gene within bounds (see `genome list`).
+            The consolidation domain has two halves. The MUTATING one is
+            integrate, non-destructive upkeep: events compaction, source
+            verify, hygiene, integrity L1, term validation, enrich review,
+            vector rebuild. Idempotent, safe to run often.
             
             The READ-ONLY surfaces plan and inspect that upkeep (no writes):
             candidates (restructure/cleanup candidates the agent acts on) and
@@ -45,13 +39,12 @@ struct ConsolidateCommand: ParsableCommand {
                 Observe runtime state with `query enrichment`.
             
             SEE ALSO
-                consolidate integrate, consolidate homeostasis
-                consolidate candidates, consolidate report
+                consolidate integrate, consolidate candidates
+                consolidate report
                 query enrichment, index vector, index verify terms
             """,
         subcommands: [
             ConsolidateIntegrate.self,
-            ConsolidateHomeostasis.self,
             ConsolidateCandidates.self,
             ConsolidateReport.self
         ]

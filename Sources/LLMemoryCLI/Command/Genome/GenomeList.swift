@@ -26,10 +26,7 @@ struct GenomeList: AsyncParsableCommand {
         discussion: """
             `source` says where each effective value comes from: genome (a
             per-brain row), config (legacy config.* meta override), or
-            wild_type. `mutable` marks the genes homeostasis may adjust —
-            locked genes are write-path: their past effect is baked into
-            persistent structure, so reverting the value does not revert the
-            brain; only the direct set_gene op may move them.
+            wild_type.
             
             EXAMPLES
                 llmemory genome list --home brain
@@ -56,13 +53,12 @@ struct GenomeList: AsyncParsableCommand {
                             String(format: "%g", gene.value),
                             String(format: "%g", gene.wildType),
                             "[\(String(format: "%g", gene.min)), \(String(format: "%g", gene.max))]",
-                            gene.mutable ? "mutable" : "locked",
                             gene.source,
                             gene.summary
                         ]
                     },
                     headers: [
-                        "gene", "value", "wild", "bounds", "plasticity", "source", "summary"
+                        "gene", "value", "wild", "bounds", "source", "summary"
                     ]
                 )
             ]

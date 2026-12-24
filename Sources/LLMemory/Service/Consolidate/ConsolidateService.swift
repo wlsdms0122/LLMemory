@@ -10,23 +10,6 @@ import Foundation
 // Consolidation-domain service — the periodic hygiene passes.
 public struct ConsolidateService: ConsolidateServiceable {
     // MARK: - Property
-    let homeostasisWatermarkKey = "homeostasis.window_watermark"
-    let homeostasisSeenKey = "homeostasis.expand_seen"
-    let homeostasisLandedKey = "homeostasis.expand_landed"
-
-    // The thresholds the tick judges by, read off the brain being adjusted.
-    func homeostasisMinSample(_ config: Config) -> Int {
-        config.getInt("homeostasis.min_sample", default: 50)
-    }
-
-    func homeostasisLowRate(_ config: Config) -> Double {
-        config.getDouble("homeostasis.low_rate", default: 0.02)
-    }
-
-    func homeostasisHighRate(_ config: Config) -> Double {
-        config.getDouble("homeostasis.high_rate", default: 0.15)
-    }
-
     // Candidate-kind catalog — code-owned vocabulary for the surfacing CLI.
     public let candidateRetrievalKinds = CandidateDetector.retrievalKinds
     public let candidateStructuralKinds = CandidateDetector.structuralKinds
@@ -125,32 +108,6 @@ public struct ConsolidateService: ConsolidateServiceable {
 
             return result
         }
-    }
-
-    public func homeostasis() async throws -> HomeostasisReport {
-        let now = Int(Date().timeIntervalSince1970)
-        let report = try await storage.write { db in
-            try ActivityWindowDeriver(windowGapSec: ActivationTuning(brain).windowGapSec).derive(db)
-
-            let report = try homeostasisTick(db, now: now)
-
-            // The run happened whether or not its trace lands — losing the
-            // trace must not undo the consolidation it describes.
-            try? RecordEventOperation(
-                kind: .consolidation,
-                payload: EventPayload([
-                    "action": "homeostasis",
-                    "windows_processed": .integer(report.windowsProcessed),
-                    "adjusted_gene": report.adjustedGene.map { gene in .string(gene) },
-                    "note": .string(report.note)
-                ]).json,
-                ts: now
-            ).execute(db)
-
-            return report
-        }
-
-        return report
     }
 
     public func report() async throws -> ConsolidateTagReport {
@@ -269,120 +226,6 @@ public struct ConsolidateService: ConsolidateServiceable {
                 tagVocab: .init(pruned: prunedTags, count: prunedTags.count)
             ),
             integrityL1: IntegrateResult.IntegrityReport(checked: 0, issues: [])
-        )
-    }
-
-    // The deterministic metaplasticity tick — reacts only to measured waste
-    // (expand hits that never land), one step, within bounds, wild-type as
-    // the ceiling. Windows are consumed exactly once via the watermark.
-    func homeostasisTick(_ db: StoreTransaction, now: Int) throws -> HomeostasisReport {
-        let watermark = Int(
-            try FetchConfigValueOperation(key: homeostasisWatermarkKey, default: "0").execute(db)
-        ) ?? 0
-        let closedBefore = now - brain.genes.int("activation.window_gap_sec")
-        let windows = try FetchActivityWindowsOperation(afterId: watermark).execute(db)
-            .prefix { window in window.endedAt < closedBefore }
-        // A window from before reads were recorded has no landings to show, which is no evidence of waste.
-        let sightedSince = try FetchFirstHitTimeOperation(command: RetrievalCommand.get.rawValue).execute(db) ?? .max
-
-        let minSample = homeostasisMinSample(brain.config)
-        let lowRate = homeostasisLowRate(brain.config)
-        let highRate = homeostasisHighRate(brain.config)
-        var cohortSeen = 0
-        var cohortLanded = 0
-        var lastWindow = watermark
-
-        for window in windows {
-            lastWindow = window.id
-
-            guard window.startedAt >= sightedSince else { continue }
-
-            let hits = try CountFollowedHitsOperation(
-                windowId: window.id,
-                kind: .expand,
-                followedBy: RetrievalCommand.get.rawValue
-            )
-                .execute(db)
-
-            cohortSeen += hits.total
-            cohortLanded += hits.followed
-        }
-
-        let sampleSeen = (Int(
-            try FetchConfigValueOperation(key: homeostasisSeenKey, default: "0").execute(db)
-        ) ?? 0) + cohortSeen
-        let sampleLanded = (Int(
-            try FetchConfigValueOperation(key: homeostasisLandedKey, default: "0").execute(db)
-        ) ?? 0) + cohortLanded
-        var remainderSeen = sampleSeen
-        var remainderLanded = sampleLanded
-        var evaluated = false
-        var rate: Double? = nil
-        var adjustedGene: String? = nil
-        var oldValue: Double? = nil
-        var newValue: Double? = nil
-        var note = "accumulating (\(sampleSeen)/\(minSample) expand hits)"
-
-        if sampleSeen >= minSample {
-            evaluated = true
-
-            let landingRate = Double(sampleLanded) / Double(sampleSeen)
-            rate = landingRate
-
-            let gene = "related.expand_hops"
-            let bounds = Genes.gene(gene)!
-            let wildType = bounds.wildType
-            // From the row, not the process cache — the tick reads the value
-            // it is about to move, and it moves it in this same scope.
-            let current = try FetchGeneValueOperation(geneId: gene).execute(db)
-                ?? brain.config.getDouble(gene, default: wildType)
-            var target = current
-
-            if landingRate < lowRate && current > bounds.min {
-                target = current - 1
-                note = "expand landing rate \(String(format: "%.3f", landingRate)) < \(lowRate) — narrowing"
-            } else if landingRate > highRate && current < wildType {
-                target = current + 1
-                note = "expand landing rate \(String(format: "%.3f", landingRate)) > \(highRate) — restoring toward wild-type"
-            } else {
-                note = "expand landing rate \(String(format: "%.3f", landingRate)) — within band, no adjustment"
-            }
-
-            if target != current {
-                let result = try GenomeWriter(config: brain.config).set(
-                    db,
-                    geneId: gene,
-                    value: target,
-                    cause: "homeostasis:expand_landing",
-                    detail: "rate=\(String(format: "%.4f", landingRate)) n=\(sampleSeen)",
-                    requireMutable: true,
-                    ts: now
-                )
-                adjustedGene = gene
-                oldValue = result.old
-                newValue = result.new
-            }
-
-            remainderSeen = 0
-            remainderLanded = 0
-        }
-
-        try SetConfigValueOperation(key: homeostasisWatermarkKey, value: String(lastWindow)).execute(db)
-        try SetConfigValueOperation(key: homeostasisSeenKey, value: String(remainderSeen)).execute(db)
-        try SetConfigValueOperation(key: homeostasisLandedKey, value: String(remainderLanded)).execute(db)
-
-        return HomeostasisReport(
-            windowsProcessed: windows.count,
-            expandSeen: cohortSeen,
-            expandLanded: cohortLanded,
-            sampleSeen: sampleSeen,
-            sampleLanded: sampleLanded,
-            evaluated: evaluated,
-            landingRate: rate,
-            adjustedGene: adjustedGene,
-            oldValue: oldValue,
-            newValue: newValue,
-            note: note
         )
     }
 

@@ -24,9 +24,8 @@ struct GenomeHistory: AsyncParsableCommand {
         commandName: "history",
         abstract: "Gene change provenance — who moved what, when, and why.",
         discussion: """
-            Every genome write (set_gene / homeostasis) lands one event row.
-            cause is the door it came through; detail carries the reason or the
-            rule's evidence (rate, sample size).
+            Every genome write lands one event row. cause is the operation it
+            came through; detail carries the reason.
             
             EXAMPLES
                 llmemory genome history --home brain

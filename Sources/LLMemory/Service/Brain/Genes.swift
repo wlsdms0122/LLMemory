@@ -23,7 +23,6 @@ public struct Genes: Sendable {
         public let wildType: Double
         public let min: Double
         public let max: Double
-        public let mutable: Bool
         public let integer: Bool
         public let summary: String
 
@@ -33,7 +32,6 @@ public struct Genes: Sendable {
             wildType: Double,
             min: Double,
             max: Double,
-            mutable: Bool,
             integer: Bool = false,
             summary: String
         ) {
@@ -41,7 +39,6 @@ public struct Genes: Sendable {
             self.wildType = wildType
             self.min = min
             self.max = max
-            self.mutable = mutable
             self.integer = integer
             self.summary = summary
         }
@@ -52,29 +49,29 @@ public struct Genes: Sendable {
 
     // MARK: - Property
     public static let catalog: [Gene] = [
-        Gene(id: "links.sibling_rank_weight", wildType: 0.3, min: 0.0, max: 1.0, mutable: true,
+        Gene(id: "links.sibling_rank_weight", wildType: 0.3, min: 0.0, max: 1.0,
              summary: "sibling 엣지의 연상 랭킹 발언권 (사실성은 1.0 유지)"),
-        Gene(id: "priming.weight", wildType: 0.25, min: 0.0, max: 1.0, mutable: true,
+        Gene(id: "priming.weight", wildType: 0.25, min: 0.0, max: 1.0,
              summary: "같은 세션의 바로 앞 질문이 찾던 낱말의 무게 (이번 질문의 낱말은 1)"),
-        Gene(id: "related.similar_limit", wildType: 5, min: 2, max: 12, mutable: true, integer: true,
+        Gene(id: "related.similar_limit", wildType: 5, min: 2, max: 12, integer: true,
              summary: "related 의 similar/vector 확장 폭"),
-        Gene(id: "related.expand_hops", wildType: 1, min: 0, max: 2, mutable: true, integer: true,
+        Gene(id: "related.expand_hops", wildType: 1, min: 0, max: 2, integer: true,
              summary: "related 의 링크 확장 hop 수"),
-        Gene(id: "links.half_life_days", wildType: 7, min: 1, max: 90, mutable: false,
+        Gene(id: "links.half_life_days", wildType: 7, min: 1, max: 90,
              summary: "쓰이지 않은 학습 링크의 세기가 절반이 되는 날수"),
-        Gene(id: "links.read_gain", wildType: 3, min: 0.5, max: 6, mutable: false,
+        Gene(id: "links.read_gain", wildType: 3, min: 0.5, max: 6,
              summary: "활동 창 하나가 거기서 읽힌 노트마다 주는 증거의 양"),
-        Gene(id: "links.forget_floor", wildType: 0.05, min: 0.01, max: 0.1, mutable: false,
+        Gene(id: "links.forget_floor", wildType: 0.05, min: 0.01, max: 0.1,
              summary: "이 weight 아래로 내려간 학습 링크는 잊힌다"),
-        Gene(id: "links.neighbor_floor", wildType: 0.5, min: 0.1, max: 0.95, mutable: false,
+        Gene(id: "links.neighbor_floor", wildType: 0.5, min: 0.1, max: 0.95,
              summary: "이웃 확장에 참여하는 최소 엣지 weight"),
-        Gene(id: "links.proposed_initial_weight", wildType: 0.35, min: 0.1, max: 0.6, mutable: false,
+        Gene(id: "links.proposed_initial_weight", wildType: 0.35, min: 0.1, max: 0.6,
              summary: "propose_link(assoc) 초기 weight"),
-        Gene(id: "candidates.missing_edge.vec_cos", wildType: 0.9, min: 0.5, max: 0.99, mutable: false,
+        Gene(id: "candidates.missing_edge.vec_cos", wildType: 0.9, min: 0.5, max: 0.99,
              summary: "missing_edge 후보의 벡터 cosine 임계"),
-        Gene(id: "candidates.missing_edge.fts_bm25", wildType: -70.0, min: -200.0, max: -10.0, mutable: false,
+        Gene(id: "candidates.missing_edge.fts_bm25", wildType: -70.0, min: -200.0, max: -10.0,
              summary: "missing_edge 후보의 cold-노트 bm25 임계"),
-        Gene(id: "activation.window_gap_sec", wildType: 900, min: 60, max: 7200, mutable: false, integer: true,
+        Gene(id: "activation.window_gap_sec", wildType: 900, min: 60, max: 7200, integer: true,
              summary: "익명 활성화의 시간창 추정 gap (관측 정책 — 기록에 영구 반영)")
     ]
 
@@ -131,14 +128,8 @@ public struct Genes: Sendable {
     // that must refuse with a sentence before writing, and the shadow replay
     // that only borrows a value. Three copies of the same inequality drift
     // one bound at a time, and the copy that drifts is the one that refuses.
-    static func rejection(
-        _ id: String,
-        value: Double?,
-        requireMutable: Bool = false
-    ) -> GenomeWriteError? {
+    static func rejection(_ id: String, value: Double?) -> GenomeWriteError? {
         guard let gene = Self.gene(id) else { return .unknownGene(id) }
-
-        if requireMutable && !gene.mutable { return .locked(id) }
 
         guard let value else { return nil }
 

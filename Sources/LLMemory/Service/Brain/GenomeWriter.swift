@@ -28,10 +28,9 @@ struct GenomeWriter: Sendable {
         value: Double,
         cause: String,
         detail: String? = nil,
-        requireMutable: Bool = false,
         ts: Int
     ) throws -> (old: Double, new: Double) {
-        if let rejection = Genes.rejection(geneId, value: value, requireMutable: requireMutable) {
+        if let rejection = Genes.rejection(geneId, value: value) {
             throw rejection
         }
         
