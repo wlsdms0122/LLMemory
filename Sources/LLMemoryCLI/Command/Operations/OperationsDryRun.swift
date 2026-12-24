@@ -13,13 +13,14 @@ struct OperationsDryRun: AsyncParsableCommand {
     // MARK: - Property
     static let configuration = CommandConfiguration(
         commandName: "dry-run",
-        abstract: "Validate a transaction without persisting.",
+        abstract: "Say what applying a transaction would, and change nothing.",
         discussion: """
-            Runs the same validation as `apply` but commits nothing.
+            Applies the transaction to a copy of the brain and gives the answer
+            `apply` would.
             
             EXIT STATUS
-                0   validation passed
-                1   validation failed
+                0   it would be applied
+                1   it would not
                 2   missing or invalid JSON
             
             EXAMPLES
