@@ -22,8 +22,8 @@ struct GistMissingRule: CorpusDBLintRule {
             
             return .init(
                 "`\(stem)` family (\(family.members.count) members) has no index note — "
-                    + "분화는 아래로 낱개·위로 요지가 짝이다. 진입점이 없으면 어느 낱개로 들어갈지 "
-                    + "정할 수 없다: `\(stem)` 요지를 세우고 낱개가 그것을 참조하게 한다",
+                    + "a split family needs a note above that says which member to open. "
+                    + "Write `\(stem)` as that note and have the members cite it",
                 target: .note(family.key),
                 key: "gist:\(stem)"
             )

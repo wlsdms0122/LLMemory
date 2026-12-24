@@ -50,29 +50,29 @@ public struct Genes: Sendable {
     // MARK: - Property
     public static let catalog: [Gene] = [
         Gene(id: "links.sibling_rank_weight", wildType: 0.3, min: 0.0, max: 1.0,
-             summary: "sibling 엣지의 연상 랭킹 발언권 (사실성은 1.0 유지)"),
+             summary: "what a sibling link counts for in ranking (as a fact it stays 1)"),
         Gene(id: "priming.weight", wildType: 0.25, min: 0.0, max: 1.0,
-             summary: "같은 세션의 바로 앞 질문이 찾던 낱말의 무게 (이번 질문의 낱말은 1)"),
+             summary: "weight of the words the same session asked for just before (this query's are 1)"),
         Gene(id: "related.similar_limit", wildType: 5, min: 2, max: 12, integer: true,
-             summary: "related 의 similar/vector 확장 폭"),
+             summary: "how many rows `similar` and `vector_linked` of related have"),
         Gene(id: "related.expand_hops", wildType: 1, min: 0, max: 2, integer: true,
-             summary: "related 의 링크 확장 hop 수"),
+             summary: "how many links away `linked` of related reaches"),
         Gene(id: "links.half_life_days", wildType: 7, min: 1, max: 90,
-             summary: "쓰이지 않은 학습 링크의 세기가 절반이 되는 날수"),
+             summary: "days in which an unused learned link loses half its strength"),
         Gene(id: "links.read_gain", wildType: 3, min: 0.5, max: 6,
-             summary: "활동 창 하나가 거기서 읽힌 노트마다 주는 증거의 양"),
+             summary: "evidence one activity window gives to each note read in it"),
         Gene(id: "links.forget_floor", wildType: 0.05, min: 0.01, max: 0.1,
-             summary: "이 weight 아래로 내려간 학습 링크는 잊힌다"),
+             summary: "a learned link that weighs less is forgotten"),
         Gene(id: "links.neighbor_floor", wildType: 0.5, min: 0.1, max: 0.95,
-             summary: "이웃 확장에 참여하는 최소 엣지 weight"),
+             summary: "the least a link weighs to be followed"),
         Gene(id: "links.proposed_initial_weight", wildType: 0.35, min: 0.1, max: 0.6,
-             summary: "propose_link(assoc) 초기 weight"),
+             summary: "the least a proposed link (assoc) weighs at first"),
         Gene(id: "candidates.missing_edge.vec_cos", wildType: 0.9, min: 0.5, max: 0.99,
-             summary: "missing_edge 후보의 벡터 cosine 임계"),
+             summary: "cosine from which two linked notes are offered a missing_edge"),
         Gene(id: "candidates.missing_edge.fts_bm25", wildType: -70.0, min: -200.0, max: -10.0,
-             summary: "missing_edge 후보의 cold-노트 bm25 임계"),
+             summary: "bm25 from which a note with no links is offered a missing_edge"),
         Gene(id: "activation.window_gap_sec", wildType: 900, min: 60, max: 7200, integer: true,
-             summary: "익명 활성화의 시간창 추정 gap (관측 정책 — 기록에 영구 반영)")
+             summary: "seconds of silence that end an activity window; the record keeps what it was cut by")
     ]
 
     // This brain's committed genome state, warmed at boot and at the end of

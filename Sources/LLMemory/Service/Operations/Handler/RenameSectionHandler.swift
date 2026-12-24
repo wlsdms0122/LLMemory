@@ -14,10 +14,10 @@ struct RenameSectionHandler: OperationHandling {
         summary: "rename a section heading in place (level preserved)",
         fields: [
             .required("id", role: .noteId, "target note id"),
-            .required("section", ###"section path with heading marker, e.g. "## 옛제목""###),
+            .required("section", ###"section path with heading marker, e.g. "## Old title""###),
             .required("new_title", role: .text, "new heading text (no marker — level is preserved)")
         ],
-        example: ###"{"op":"rename_section","id":"my-note","section":"## 옛제목","new_title":"새제목"}"###
+        example: ###"{"op":"rename_section","id":"my-note","section":"## Old title","new_title":"New title"}"###
     )
     
     private let noteExistence = NoteExistence()

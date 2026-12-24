@@ -27,7 +27,7 @@ struct DismissalPolicy: Sendable {
         if dismissal.generation < globalGeneration {
             return DismissalVerdict(
                 surface: true,
-                annotation: "\(dismissal.dismissCount)회 기각됨 → corpus 재편으로 재개방"
+                annotation: "dismissed \(dismissal.dismissCount)x → reopened by a corpus reorg"
             )
         }
         
@@ -47,8 +47,8 @@ struct DismissalPolicy: Sendable {
             
             return DismissalVerdict(
                 surface: true,
-                annotation: "\(dismissal.dismissCount)회 기각(\(dismissal.wordCount)w/\(dismissal.sectionCount)s) → "
-                    + "현재 \(currentWords)w/\(currentSections)s (\(percent >= 0 ? "+" : "")\(percent)%w)"
+                annotation: "dismissed \(dismissal.dismissCount)x at \(dismissal.wordCount)w/\(dismissal.sectionCount)s → "
+                    + "now \(currentWords)w/\(currentSections)s (\(percent >= 0 ? "+" : "")\(percent)%w)"
             )
         }
         
@@ -61,7 +61,7 @@ struct DismissalPolicy: Sendable {
         if dismissal.generation < globalGeneration {
             return DismissalVerdict(
                 surface: true,
-                annotation: "\(dismissal.dismissCount)회 기각됨 → corpus 재편으로 재개방"
+                annotation: "dismissed \(dismissal.dismissCount)x → reopened by a corpus reorg"
             )
         }
         

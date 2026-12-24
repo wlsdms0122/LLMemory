@@ -101,7 +101,7 @@ public struct CandidateDetector: Sendable {
                     sectionCount: row.sectionCount,
                     tagCount: row.tagCount,
                     sections: sections,
-                    reason: verdict.annotation.map { note in "\(base) · 재부상: \(note)" } ?? base
+                    reason: verdict.annotation.map { note in "\(base) · back again: \(note)" } ?? base
                 )
             )
             
@@ -153,7 +153,7 @@ public struct CandidateDetector: Sendable {
                     wordsPerDay: ledger.decay.dailyRate(keeping: cost.words),
                     wordsPerOpening: cost.wordsPerOpening,
                     share: share,
-                    reason: verdict.annotation.map { note in "\(base) · 재부상: \(note)" } ?? base
+                    reason: verdict.annotation.map { note in "\(base) · back again: \(note)" } ?? base
                 )
             )
         }

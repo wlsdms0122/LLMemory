@@ -22,7 +22,7 @@ struct LinkLineageHandler: OperationHandling {
                 + "| 'merge_ancestor' (src=surviving note, dst=the note merged away)"),
             .optional("reason", role: .text, "why this lineage holds; recorded on src's lifecycle")
         ],
-        example: ##"{"op":"link_lineage","src":"bk-5262-rc1-260524","dst":"deploy-approval-policy","kind":"promoted_to","reason":"회차 반복 패턴을 원리로 추출"}"##
+        example: ##"{"op":"link_lineage","src":"bk-5262-rc1-260524","dst":"deploy-approval-policy","kind":"promoted_to","reason":"the recurring pattern, written as a principle"}"##
     )
     
     private let noteExistence = NoteExistence()

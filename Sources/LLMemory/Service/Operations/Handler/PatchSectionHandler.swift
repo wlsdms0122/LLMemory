@@ -14,12 +14,12 @@ struct PatchSectionHandler: OperationHandling {
         summary: "section-level surgical edit (replace/append/prepend/remove)",
         fields: [
             .required("id", role: .noteId, "target note id"),
-            .required("section", ###"section path with heading marker, e.g. "## 제목" or "## A > ### B" (level must strictly increase across ' > '). Use "(preamble)" to target the body before the first heading (the whole body when heading-free — e.g. an index/pointer note)."###),
+            .required("section", ###"section path with heading marker, e.g. "## Title" or "## A > ### B" (level must strictly increase across ' > '). Use "(preamble)" to target the body before the first heading (the whole body when heading-free — e.g. an index/pointer note)."###),
             .required("action", role: .text, "one of: replace | append | prepend | remove"),
             .optional("content", role: .text, "body text; required for all actions except 'remove'. For 'replace': body only — must NOT start with a heading at level ≤ leaf"),
-            .optional("subtree", ###"bool, default false. 'replace': false 면 직속 본문만 교체하고 하위 섹션 보존, true 면 서브트리 전체 교체. 'append': false 면 직속 본문 끝(첫 자식 heading 앞)에 삽입, true 면 서브트리 끝(마지막 자식 뒤)에 삽입. 'remove': 대상에 하위 섹션이 있으면 false 는 거부(동반 삭제 방지), true 면 서브트리째 삭제."###)
+            .optional("subtree", ###"bool, default false. 'replace': false replaces the section's own text and keeps the sections below it, true replaces all of it. 'append': false adds at the end of its own text, before the first section below it, true adds after the last one. 'remove': false refuses a section that has others below it, true deletes them with it."###)
         ],
-        example: ###"{"op":"patch_section","id":"my-note","section":"## 관련","action":"append","content":"- 새 항목"}"###
+        example: ###"{"op":"patch_section","id":"my-note","section":"## Related","action":"append","content":"- a new item"}"###
     )
     
     private let noteExistence = NoteExistence()

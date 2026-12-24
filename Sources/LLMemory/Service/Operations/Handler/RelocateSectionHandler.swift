@@ -15,10 +15,10 @@ struct RelocateSectionHandler: OperationHandling {
         fields: [
             .required("from_id", role: .noteId, "source note id"),
             .required("to_id", role: .noteId, "destination note id (must differ from from_id)"),
-            .required("section", ###"section path with heading marker, e.g. "## 제목""###),
+            .required("section", ###"section path with heading marker, e.g. "## Title""###),
             .optional("position", ###"insertion target in dst: "end" (default) | "start" | {"after": "## path"} | {"before": "## path"}"###)
         ],
-        example: ###"{"op":"relocate_section","from_id":"src-note","to_id":"dst-note","section":"## 부록","position":"end"}"###
+        example: ###"{"op":"relocate_section","from_id":"src-note","to_id":"dst-note","section":"## Appendix","position":"end"}"###
     )
     
     private let noteExistence = NoteExistence()
