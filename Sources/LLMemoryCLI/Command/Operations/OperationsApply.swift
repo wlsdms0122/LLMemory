@@ -31,9 +31,9 @@ struct OperationsApply: AsyncParsableCommand {
             
             EXAMPLES
                 echo '{"ops":[{"op":"invalidate","id":"old","reason":"superseded"}],"rationale":"stale"}' \\
-                    | llmemory operations apply --home brain
+                    | llmemory operations apply --home brain.llmemory
                 
-                llmemory operations apply --home brain --input "$(cat plan.json)"
+                llmemory operations apply --home brain.llmemory --input "$(cat plan.json)"
             
             SEE ALSO
                 operations dry-run, operations vocab, operations describe

@@ -103,8 +103,8 @@ struct QueryStats: AsyncParsableCommand {
                 (neither)       Overall stats.
             
             EXAMPLES
-                llmemory query stats --home brain
-                llmemory query stats --id principles --home brain
+                llmemory query stats --home brain.llmemory
+                llmemory query stats --id principles --home brain.llmemory
             """
     )
     

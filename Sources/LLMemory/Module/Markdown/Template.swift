@@ -138,7 +138,7 @@ public struct Template: Sendable {
         var seenNorm = Set<String>()
         
         for node in frame where !seenNorm.insert(node.norm).inserted {
-            return "템플릿 frame 오류: 같은 레벨에 중복 섹션 '\(pathPrefix)\(headingLabel(node))' — 제목을 구분하라"
+            return "the template's frame has '\(pathPrefix)\(headingLabel(node))' twice at one level — give them different titles"
         }
         
         var matched: [Int] = []
@@ -148,10 +148,10 @@ public struct Template: Sendable {
                 node.level == documentNode.level && node.title == documentNode.title
             }) else {
                 if let near = frame.first(where: { node in node.norm == documentNode.norm }) {
-                    return "외래 섹션: '\(pathPrefix)\(headingLabel(documentNode))' — frame 은 '\(pathPrefix)\(headingLabel(near))' (레벨·원문 완전일치 필요)"
+                    return "section not in the frame: '\(pathPrefix)\(headingLabel(documentNode))' — the frame has '\(pathPrefix)\(headingLabel(near))', and level and title must be the same"
                 }
                 
-                return "외래 섹션: '\(pathPrefix)\(headingLabel(documentNode))' 가 템플릿 frame 에 없음"
+                return "section not in the frame: '\(pathPrefix)\(headingLabel(documentNode))'"
             }
             
             matched.append(frameIndex)
@@ -161,7 +161,7 @@ public struct Template: Sendable {
         
         while position < matched.count {
             if matched[position] < matched[position - 1] {
-                return "섹션 순서가 frame 과 다름: '\(pathPrefix)\(headingLabel(doc[position]))'"
+                return "section out of the frame's order: '\(pathPrefix)\(headingLabel(doc[position]))'"
             }
             
             position += 1
@@ -173,11 +173,11 @@ public struct Template: Sendable {
         
         for (frameIndex, node) in frame.enumerated() {
             if counts[frameIndex] == 0 {
-                return "필수 섹션 누락: '\(pathPrefix)\(headingLabel(node))'"
+                return "required section missing: '\(pathPrefix)\(headingLabel(node))'"
             }
             
             if counts[frameIndex] > 1 {
-                return "필수 섹션 중복: '\(pathPrefix)\(headingLabel(node))' (\(counts[frameIndex])개)"
+                return "required section repeated: '\(pathPrefix)\(headingLabel(node))' (\(counts[frameIndex]) times)"
             }
         }
         

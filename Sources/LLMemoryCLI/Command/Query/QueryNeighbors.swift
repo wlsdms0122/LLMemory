@@ -36,7 +36,7 @@ struct QueryNeighbors: AsyncParsableCommand {
             Use when you have a known anchor; for free-form text use `related`.
             
             EXAMPLES
-                llmemory query neighbors --id principles --k 8 --home brain
+                llmemory query neighbors --id principles --k 8 --home brain.llmemory
             """
     )
     

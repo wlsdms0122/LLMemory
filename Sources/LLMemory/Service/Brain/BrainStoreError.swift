@@ -54,7 +54,7 @@ enum BrainStoreError: Error, CustomStringConvertible {
             
         case let .schemaMismatch(brainRoot, differences):
             let runbook = differences.contains(where: isLegacy)
-                ? "This looks like a legacy v1 brain — run 'tool/migrate-legacy.sh <state-root>' "
+                ? "This looks like a legacy v1 brain — run 'tool/migrate-legacy.sh <bundle>' "
                     + "(see document/MIGRATION.md); it backs up, rebuilds the canonical DB and "
                     + "carries the semantic layer over."
                 : "Follow the schema-mismatch runbook: back up with `sqlite3 data/memory.db "

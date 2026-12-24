@@ -53,14 +53,19 @@ struct QuerySearch: AsyncParsableCommand {
         discussion: """
             By default the query is tokenized and matched as an OR of its terms
             (recall-oriented, same model as `query related`); bm25 ranks notes
-            matching more/rarer terms first. This is what you want for natural
-            multi-keyword queries — wrapping the whole string as one phrase (the
-            old behavior) only matched notes containing those tokens contiguously,
-            so multi-word queries almost always returned nothing.
+            matching more/rarer terms first. A note is matched by its sections, and
+            `section` names the one that matched best; pass it to
+            `query get <id> --section`. It is empty for the title, the summary and
+            the text before the first heading.
             
             A term matches every word that starts with it. One that ends in Hangul
             is first cut by up to two syllables, two characters being kept, so a
             particle on either side does not hide a word.
+            
+            What the same session asked within the last 15 minutes
+            (`activation.window_gap_sec`) helps order the answer, at a quarter of
+            the weight (`priming.weight`). It brings in no note the query does not
+            match. Name the session with --session-id or MEMORY_SESSION_ID.
             
             Pass --raw to send the string verbatim as an FTS5 expression
             (AND/OR/NOT/"phrase"/prefix*). Note `-` is the NOT operator, so quote
@@ -70,9 +75,9 @@ struct QuerySearch: AsyncParsableCommand {
             retrieval.
             
             EXAMPLES
-                llmemory query search "ios log masking transformer" --home brain
-                llmemory query search "transfer" --tag tech --limit 10 --home brain
-                llmemory query search "transfer NOT giro" --raw --home brain
+                llmemory query search "ios log masking transformer" --home brain.llmemory
+                llmemory query search "transfer" --tag tech --limit 10 --home brain.llmemory
+                llmemory query search "transfer NOT giro" --raw --home brain.llmemory
             """
     )
     

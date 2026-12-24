@@ -18,7 +18,7 @@ struct QueryHistory: AsyncParsableCommand {
             Reads note_lifecycle_events newest first. Use for auditing changes.
             
             EXAMPLES
-                llmemory query history --id principles --limit 20 --home brain
+                llmemory query history --id principles --limit 20 --home brain.llmemory
             """
     )
     

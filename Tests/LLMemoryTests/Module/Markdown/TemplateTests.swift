@@ -123,7 +123,7 @@ struct TemplateTests {
         let numberedError = template.validate(documentBody: numbered, frame: frame)
         
         // Then
-        #expect(numberedError != nil && numberedError!.contains("완전일치"),
+        #expect(numberedError != nil && numberedError!.contains("must be the same"),
             "numbering is refused and the exact form is offered — got \(String(describing: numberedError))")
         
         let wrongLevel = """
@@ -186,7 +186,7 @@ struct TemplateTests {
         
         // Then
         #expect(error != nil)
-        #expect(error!.contains("외래"))
+        #expect(error!.contains("not in the frame"))
     }
     
     @Test("deeper headings and empty sections are the author's business, not the frame's")
@@ -217,7 +217,7 @@ struct TemplateTests {
         
         // Then
         #expect(error != nil)
-        #expect(error!.contains("중복 섹션"))
+        #expect(error!.contains("twice at one level"))
     }
     
     @Test("a scaffold emits every declared section and validates against the frame it came from")

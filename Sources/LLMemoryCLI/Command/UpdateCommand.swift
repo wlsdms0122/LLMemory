@@ -28,10 +28,10 @@ struct UpdateCommand: AsyncParsableCommand {
     // MARK: - Property
     static let configuration = CommandConfiguration(
         commandName: "update",
-        abstract: "Carry an existing brain forward to this binary — schema, manual, seed notes.",
+        abstract: "Carry an existing brain forward to this binary — schema, seed notes.",
         discussion: """
-            Applies any pending schema migrations, rewrites <home>/README.md from
-            the embedded guide, restates the seed notes, and reindexes.
+            Applies any pending schema migrations, restates the seed notes, and
+            reindexes.
             
             A seed id always carries the shipped copy — an edited one is rewritten
             and reported under `refreshed`, so a local fork belongs at its own id
@@ -41,7 +41,7 @@ struct UpdateCommand: AsyncParsableCommand {
             An id this release no longer ships, still held by a note carrying
             `seed: true`, is retired to cortex/.trash/ and reported — a release
             unowns its own copy rather than leaving it to claim a provenance
-            nothing backs. Authored notes are never in db.
+            nothing backs. Authored notes are never touched.
             
             A seeded note is one that carries `seed: true`. If a release adds an id
             an authored note already holds, that is a conflict: NOTHING is
@@ -49,9 +49,9 @@ struct UpdateCommand: AsyncParsableCommand {
             another id, or rerun with `--force` to replace it.
             
             EXAMPLES
-                llmemory update --home brain
-                llmemory update --no-seed --json --home brain
-                llmemory update --force --home brain
+                llmemory update --home brain.llmemory
+                llmemory update --no-seed --json --home brain.llmemory
+                llmemory update --force --home brain.llmemory
             """
     )
     

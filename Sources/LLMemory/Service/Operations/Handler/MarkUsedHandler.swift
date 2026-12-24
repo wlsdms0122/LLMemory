@@ -20,7 +20,7 @@ struct MarkUsedHandler: OperationHandling {
             .optional("response", role: .text, "the final response text — enables the content-overlap check; "
                 + "omit to record a bare caller report")
         ],
-        example: ##"{"op":"mark_used","ids":["transfer-flow","apigw-routing"],"response":"...최종 응답 본문..."}"##
+        example: ##"{"op":"mark_used","ids":["transfer-flow","apigw-routing"],"response":"...the final response..."}"##
     )
     
     // MARK: - Initializer

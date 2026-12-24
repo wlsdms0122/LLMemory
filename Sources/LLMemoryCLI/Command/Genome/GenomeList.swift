@@ -29,8 +29,8 @@ struct GenomeList: AsyncParsableCommand {
             wild_type.
             
             EXAMPLES
-                llmemory genome list --home brain
-                llmemory genome list --json --home brain
+                llmemory genome list --home brain.llmemory
+                llmemory genome list --json --home brain.llmemory
             """
     )
     

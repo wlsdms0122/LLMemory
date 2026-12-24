@@ -28,8 +28,8 @@ struct GenomeHistory: AsyncParsableCommand {
             came through; detail carries the reason.
             
             EXAMPLES
-                llmemory genome history --home brain
-                llmemory genome history --gene related.expand_hops --home brain
+                llmemory genome history --home brain.llmemory
+                llmemory genome history --gene related.expand_hops --home brain.llmemory
             """
     )
     

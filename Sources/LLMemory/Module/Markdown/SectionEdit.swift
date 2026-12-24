@@ -103,7 +103,7 @@ struct SectionEdit: Sendable {
         options: []
     )
     
-    private static let parsePathHint = ###"(hint: section path must start with a markdown heading marker (#..######), e.g. "## 제목" or "## A > ### B" — see `operations describe patch_section`)"###
+    private static let parsePathHint = ###"(hint: section path must start with a markdown heading marker (#..######), e.g. "## Title" or "## A > ### B" — see `operations describe patch_section`)"###
     
     // MARK: - Initializer
     // MARK: - Public
@@ -357,8 +357,8 @@ struct SectionEdit: Sendable {
                     .joined(separator: ", ")
                 
                 throw SectionError.guarded(
-                    "remove '\(headingLabel(section))' 는 하위 섹션 \(children.count)개를 함께 삭제함: [\(names)]. "
-                    + "의도한 거면 op 에 \"subtree\": true 를 명시."
+                    "remove '\(headingLabel(section))' would delete the \(children.count) section(s) below it too: [\(names)]. "
+                    + "If that is meant, give the op \"subtree\": true."
                 )
             }
         }

@@ -192,7 +192,7 @@ struct IndexVerifier: Sendable {
         
         return missing.map { id in "L2\tfts-missing\t\(id)" }
             + orphans.map { id in "L2\tfts-orphan\t\(id)" }
-            + headless.map { id in "L2\tfts-headless\t\(id)\t(head row 없음 — index build --rebuild 필요)" }
+            + headless.map { id in "L2\tfts-headless\t\(id)\t(no head row — run index build --rebuild)" }
     }
     
     private func verifyLinks(_ projection: IndexProjection) -> [String] {

@@ -25,8 +25,8 @@ struct QueryTree: AsyncParsableCommand {
             family kept its parent is the lint's.
             
             EXAMPLES
-                llmemory query tree --home brain
-                llmemory query tree --prefix journal --home brain
+                llmemory query tree --home brain.llmemory
+                llmemory query tree --prefix journal --home brain.llmemory
             """
     )
     

@@ -38,8 +38,8 @@ struct QueryTemplate: AsyncParsableCommand {
             (NFC, lowercase, leading numbering/bullets stripped).
             
             EXAMPLES
-                llmemory query template tpl-tech-spec --home brain
-                llmemory query template tpl-tech-spec --json --home brain
+                llmemory query template tpl-tech-spec --home brain.llmemory
+                llmemory query template tpl-tech-spec --json --home brain.llmemory
         """
     )
     

@@ -44,11 +44,11 @@ struct QueryList: AsyncParsableCommand {
             
             
             EXAMPLES
-                llmemory query list --priority eager --home brain
-                llmemory query list --stale --tag persona --home brain
-                llmemory query list --tag skill --json --home brain
-                llmemory query list --tag journal --field affect=high --home brain
-                llmemory query list --governs create_note --home brain
+                llmemory query list --priority eager --home brain.llmemory
+                llmemory query list --stale --tag persona --home brain.llmemory
+                llmemory query list --tag skill --json --home brain.llmemory
+                llmemory query list --tag journal --field affect=high --home brain.llmemory
+                llmemory query list --governs create_note --home brain.llmemory
             """
     )
     

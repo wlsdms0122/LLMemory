@@ -23,8 +23,8 @@ struct IndexCommand: ParsableCommand {
               VERIFY   verify  integrity / sources / terms (see `index verify`)
             
             EXAMPLES
-                llmemory index build --home brain
-                llmemory index verify integrity --level 2 --home brain
+                llmemory index build --home brain.llmemory
+                llmemory index verify integrity --level 2 --home brain.llmemory
             
             SEE ALSO
                 index build, index verify

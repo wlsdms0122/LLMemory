@@ -93,12 +93,6 @@ public struct Index {
         let result = try await session.bootstrap { db in
             if seed { seeding = try plant(force: force, db: db) }
         }
-
-        try Guide.markdown.write(
-            to: session.context.layout.brainRoot.appendingPathComponent("README.md"),
-            atomically: true,
-            encoding: .utf8
-        )
         
         return InitResult(
             homePath: session.context.layout.brainRoot.path,
@@ -121,12 +115,6 @@ public struct Index {
         let result = try await session.bootstrap { db in
             if seed { seeding = try plant(force: force, db: db) }
         }
-
-        try Guide.markdown.write(
-            to: session.context.layout.brainRoot.appendingPathComponent("README.md"),
-            atomically: true,
-            encoding: .utf8
-        )
         
         return UpdateResult(
             homePath: session.context.layout.brainRoot.path,

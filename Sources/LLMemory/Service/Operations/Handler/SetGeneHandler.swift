@@ -17,7 +17,7 @@ struct SetGeneHandler: OperationHandling {
             .optional("value", "new numeric value within the gene's bounds; null/absent resets to wild-type"),
             .optional("reason", role: .text, "why — recorded as event detail")
         ],
-        example: ##"{"op":"set_gene","gene":"links.sibling_rank_weight","value":0.2,"reason":"형제 도배 실측 완화"}"##
+        example: ##"{"op":"set_gene","gene":"links.sibling_rank_weight","value":0.2,"reason":"siblings crowd the answers"}"##
     )
     
     private let number = PayloadNumber()

@@ -132,23 +132,30 @@ struct QueryRelated: AsyncParsableCommand {
     // MARK: - Property
     static let configuration = CommandConfiguration(
         commandName: "related",
-        abstract: "Snapshot from free-form text — keywords, similar, links, entity hits, archive cues.",
+        abstract: "What a free-form text brings to mind — similar notes, linked ones, entity hits.",
         discussion: """
-            Primary entry point for capture and retrieval agents. Reads JSON
-            from --json or stdin.
+            The place to start from when what is at hand is a text and not a word to
+            look up. Reads JSON from --input or stdin.
             
             INPUT
                 text                  free-form input (preferred)
                 user_input            concatenated when `text` is empty
                 agent_output          concatenated when `text` is empty
-                kind                  optional link-kind hint (one of LinkKind)
                 include_bodies        bool; inline note body for each similar
-                include_candidates    bool; include local merge candidates
-                candidates_limit      int
+            
+            ANSWER
+                similar        notes that match the text, best first
+                linked         notes their links lead to: nearer first, then by
+                               `activation`, the sum of the links that lead there
+                vector_linked  notes near them by links and shared tags, whatever
+                               words they use
+            
+            What the same session asked just before helps order `similar`, as in
+            `query search`.
             
             EXAMPLES
                 echo '{"text":"slack auth issue"}' \\
-                    | llmemory query related --home brain
+                    | llmemory query related --home brain.llmemory
             """
     )
     
@@ -257,7 +264,7 @@ struct QueryRelated: AsyncParsableCommand {
             var blocks: [PlainBlock] = []
             
             if let degraded = output.degraded, !degraded.isEmpty {
-                blocks.append(.section("DEGRADED — 보강 실패 (빈 것 아님)"))
+                blocks.append(.section("DEGRADED — these parts failed, they are not empty"))
                 
                 for reason in degraded { blocks.append(.text("  " + reason)) }
             }

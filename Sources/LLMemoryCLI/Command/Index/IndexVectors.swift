@@ -60,7 +60,7 @@ struct IndexVectors: AsyncParsableCommand {
             enrichment changes). Also runs as a `consolidate integrate` hook.
             
             EXAMPLES
-                llmemory index vector --home brain
+                llmemory index vector --home brain.llmemory
             """
     )
     

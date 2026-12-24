@@ -97,8 +97,10 @@ struct QueryGet: AsyncParsableCommand {
         commandName: "get",
         abstract: "Fetch one or more notes by id — frontmatter, body, stats. Section-granular via --section/--toc.",
         discussion: """
-            The sanctioned way to read a note body — do not read cortex/
-            files directly.
+            The way to read a note body, rather than reading cortex/ files
+            directly: opening a note is what links and reading costs are learned
+            from. It shows the file as it is now, while search and list answer from
+            the last `index build`.
             
             Accepts multiple ids; notes are emitted in the order given.
             Unknown ids are reported on stderr and cause a non-zero exit,
@@ -120,11 +122,11 @@ struct QueryGet: AsyncParsableCommand {
                                cuts mid-section; a heading-free body ships whole.
             
             EXAMPLES
-                llmemory query get principles --home brain
-                llmemory query get identity principles tone --home brain
-                llmemory query get skill-forge-send --toc --home brain
-                llmemory query get skill-forge-send --section '## GitHub (`service=github`)' --home brain
-                llmemory query get code-audit-llmemory-history --budget 800 --home brain
+                llmemory query get principles --home brain.llmemory
+                llmemory query get identity principles tone --home brain.llmemory
+                llmemory query get skill-forge-send --toc --home brain.llmemory
+                llmemory query get skill-forge-send --section '## GitHub (`service=github`)' --home brain.llmemory
+                llmemory query get code-audit-llmemory-history --budget 800 --home brain.llmemory
             """
     )
     
@@ -309,11 +311,11 @@ struct QueryGet: AsyncParsableCommand {
                 
                 if let region = output.truncatedWithin {
                     blocks.append(
-                        .text("——— 잘림: `\(region)` 안(줄 경계)에서 예산 도달 · \(output.shownWords)/\(output.totalWords) words 출력 ———")
+                        .text("——— cut inside `\(region)`, at a line · \(output.shownWords)/\(output.totalWords) words shown ———")
                     )
                 } else {
                     blocks.append(
-                        .text("——— 잘림: \(output.shownSections.count)/\(output.shownSections.count + output.omittedSections.count) 섹션 · \(output.shownWords)/\(output.totalWords) words 출력 ———")
+                        .text("——— cut: \(output.shownSections.count)/\(output.shownSections.count + output.omittedSections.count) sections · \(output.shownWords)/\(output.totalWords) words shown ———")
                     )
                 }
                 
@@ -323,11 +325,11 @@ struct QueryGet: AsyncParsableCommand {
                     var listing = preview.joined(separator: "\n")
                     
                     if output.omittedSections.count > 10 {
-                        listing += "\n  … +\(output.omittedSections.count - 10) 섹션 (전체 목록: --toc)"
+                        listing += "\n  … +\(output.omittedSections.count - 10) more (all of them: --toc)"
                     }
                     
                     blocks.append(
-                        .text("생략된 섹션 (\(output.omittedSections.count)):\n" + listing)
+                        .text("omitted sections (\(output.omittedSections.count)):\n" + listing)
                     )
                 }
                 
@@ -335,18 +337,18 @@ struct QueryGet: AsyncParsableCommand {
                 
                 if let region = output.truncatedWithin, region != "(preamble)" {
                     hops.append(
-                        "잘린 영역 전체: llmemory query get \(output.id) --section '\(region)' --home \(global.home)"
+                        "the whole of the cut section: llmemory query get \(output.id) --section '\(region)' --home \(global.home)"
                     )
                 }
                 
                 if let first = output.omittedSections.first?.section {
                     hops.append(
-                        "이어 읽기: llmemory query get \(output.id) --section '\(first)' --home \(global.home)"
+                        "read on: llmemory query get \(output.id) --section '\(first)' --home \(global.home)"
                     )
                 }
                 
-                hops.append("구조 훑기: llmemory query get \(output.id) --toc --home \(global.home)")
-                hops.append("전문: llmemory query get \(output.id) --home \(global.home)")
+                hops.append("the sections: llmemory query get \(output.id) --toc --home \(global.home)")
+                hops.append("the whole note: llmemory query get \(output.id) --home \(global.home)")
                 blocks.append(.text(hops.joined(separator: "\n")))
             }
             
