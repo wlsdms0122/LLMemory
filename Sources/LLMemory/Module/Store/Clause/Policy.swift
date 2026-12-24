@@ -16,7 +16,9 @@ enum Policy {
     // MARK: - Public
     /// The notes these columns name are there, and none of them is away.
     static func present(_ columns: String...) -> String {
-        columns.map { column in "\(column) IN (SELECT id FROM notes)" }.joined(separator: " AND ")
+        // The `+` keeps this a filter. Without it SQLite may search by it, and with two columns that walks every pair of
+        // notes to find the few rows the other conditions name.
+        columns.map { column in "+\(column) IN (SELECT id FROM notes)" }.joined(separator: " AND ")
     }
     
     static func fresh(_ alias: String = "n") -> String {
