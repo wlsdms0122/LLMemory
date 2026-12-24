@@ -8,8 +8,7 @@
 import Foundation
 @testable import LLMemory
 
-// A deliberately broken corpus rule: two findings that claim the same identity. Used to check that
-// the lint surface reports the collision instead of quietly keeping one of them.
+/// A broken corpus rule: its two findings claim one identity.
 struct CollidingCorpusRule: CorpusDBLintRule {
     // MARK: - Property
     let code = "tag-near-duplicate"
