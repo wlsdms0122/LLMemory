@@ -7,8 +7,8 @@
 
 import Foundation
 import Testing
-import SQLite
 @testable import LLMemory
+
 @Suite("SectionRows Tests")
 struct SectionRowsTests {
     // MARK: - Property
@@ -16,6 +16,17 @@ struct SectionRowsTests {
 
     // MARK: - Initializer
     // MARK: - Test
+    @Test("lines that end with a carriage return and a line feed are parted the same way")
+    func carriageReturnsPartLines() {
+        // When
+        let (preamble, rows) = sectionEdit.sectionRows("intro\r\n## A\r\na-body\r\n## B\r\nb-body\r\n")
+        
+        // Then
+        #expect(preamble == "intro")
+        #expect(rows.map(\.path) == ["## A", "## B"])
+        #expect(rows[0].text.contains("a-body"))
+    }
+    
     @Test("text before the first heading is preamble, and each section owns only its own lines")
     func preambleAndDirectContentSplit() {
         // Given
@@ -29,6 +40,8 @@ struct SectionRowsTests {
         ## B
         b-body
         """
+        
+        // When
         let (preamble, rows) = sectionEdit.sectionRows(body)
         
         // Then
@@ -42,8 +55,10 @@ struct SectionRowsTests {
     
     @Test("every line lands in exactly one row — the decomposition loses nothing")
     func everyLineLandsInExactlyOneRow() {
-        // When
+        // Given
         let body = "pre\n## A\nx\n### B\ny\n#### C\nz\n## D\nw\n"
+        
+        // When
         let (preamble, rows) = sectionEdit.sectionRows(body)
         let reassembled = ([preamble] + rows.map { row in row.text })
             .filter { text in !text.isEmpty }
@@ -65,8 +80,10 @@ struct SectionRowsTests {
     
     @Test("a heading inside a fence stays inside the section that owns the fence")
     func fencedHeadingsStayInOwnerSection() {
-        // When
+        // Given
         let body = "## A\n```\n## not-a-heading\n```\n## B\nb\n"
+        
+        // When
         let (_, rows) = sectionEdit.sectionRows(body)
         
         // Then

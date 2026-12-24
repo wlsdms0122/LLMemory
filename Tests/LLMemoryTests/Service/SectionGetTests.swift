@@ -7,11 +7,8 @@
 
 import Foundation
 import Testing
-import SQLite
 @testable import LLMemory
 
-// Reading part of a note is how a long one stays affordable. The slice has to be the subtree the
-// caller named, and a path that does not exist has to say so rather than come back empty.
 @Suite("SectionGet Tests", .serialized)
 struct SectionGetTests {
     // MARK: - Property
