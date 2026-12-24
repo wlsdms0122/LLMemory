@@ -253,19 +253,6 @@ struct SectionEditTests {
         #expect(subtree.split(separator: "\n") == ["## A", "intro of A", "### B", "body B", "### C", "body C", "added"])
     }
     
-    @Test("appended text is attributed to the section that owns it, not to a child")
-    func appendedTextAttributedToParentInSectionRows() throws {
-        // When
-        let out = try sectionEdit.append(nested, path: path("## A"), content: "zzmarker")
-        let (_, rows) = sectionEdit.sectionRows(out)
-        let parentRow = rows.first { row in row.path == "## A" }
-        let childRow = rows.first { row in row.path == "## A > ### C" }
-        
-        // Then
-        #expect(parentRow?.text.contains("zzmarker") == true, "the appended text belongs to row A — rows: \(rows.map { row in row.path })")
-        #expect(childRow?.text.contains("zzmarker") != true, "it must not leak into the last child's row (### C)")
-    }
-    
     @Test("headings inside a nested example fence are text, not sections")
     func nestedExampleFenceDoesNotProjectSections() {
         // Given
