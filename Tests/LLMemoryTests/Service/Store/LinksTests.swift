@@ -120,6 +120,21 @@ struct LinksTests {
         )
     }
     
+    @Test("a link is given once, however many the notes whose links are asked for")
+    func linksOfManyNotesAreGivenOnce() throws {
+        // Given
+        let noteIds = (0 ..< 1_100).map { index in "many-\(index + 1_000)" }
+        
+        try home.seedBareNotes(ids: noteIds)
+        try home.linkNotes(noteIds[0], noteIds[1_099], kind: "cooccur")
+        
+        // When
+        let links = try home.read { db in try FetchLinksOperation(noteIds: noteIds).execute(db) }
+        
+        // Then
+        #expect(links.map { link in [link.src, link.dst] } == [[noteIds[0], noteIds[1_099]]])
+    }
+    
     @Test("asking for present notes only is never what a query searches by")
     func presenceIsNotSearchedBy() throws {
         // Given — enough notes, in order, for the planner to weigh a walk of the primary key.
