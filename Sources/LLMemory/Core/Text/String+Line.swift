@@ -1,21 +1,11 @@
 //
-//  String+Extension.swift
+//  String+Line.swift
 //  LLMemory
 //
 //  Created by JSilver on 8/7/26.
 //
 
-import Foundation
-
 extension String {
-    func unicodeScalarPrefix(_ count: Int) -> String {
-        let scalars = unicodeScalars.prefix(count)
-        var view = String.UnicodeScalarView()
-        view.append(contentsOf: scalars)
-        
-        return String(view)
-    }
-    
     /// The lines of a text, parted at each line feed, and at each carriage return with the line feed after it. The end
     /// of the last line starts no other.
     func textLines() -> [String] {
@@ -46,8 +36,4 @@ extension String {
         
         return string
     }
-}
-
-func intListLiteral(_ values: [Int]) -> String {
-    "[" + values.map(String.init).joined(separator: ", ") + "]"
 }
