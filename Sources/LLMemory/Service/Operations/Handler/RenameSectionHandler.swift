@@ -9,7 +9,6 @@ import Foundation
 
 struct RenameSectionHandler: OperationHandling {
     // MARK: - Property
-    let writesNotes = true
     let schema = OperationSchema(
         summary: "rename a section heading in place (level preserved)",
         fields: [
@@ -38,7 +37,7 @@ struct RenameSectionHandler: OperationHandling {
     ) throws -> String? {
         let noteId = op["id"] as? String ?? ""
         
-        if let rejection = try noteExistence.rejectionForUnknown(noteId, context: context, db: db) {
+        if let rejection = try noteExistence.rejectionForUnknown(noteId, db: db) {
             return rejection
         }
         

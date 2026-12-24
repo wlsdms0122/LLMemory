@@ -9,7 +9,6 @@ import Foundation
 
 struct DeleteNoteHandler: OperationHandling {
     // MARK: - Property
-    let writesNotes = true
     let schema = OperationSchema(
         summary: "soft-delete a note: file moves to cortex/.trash/, DB row removed; refuses if deliberate inbound links exist (reference/lineage — learned cooccur/assoc do not block). A note whose file is away can be named too, which ends what is kept of it",
         fields: [
@@ -77,8 +76,8 @@ struct DeleteNoteHandler: OperationHandling {
         ]
     }
     
-    func effect(_ op: [String: Any]) -> [String: [String]] {
-        ["removes": [op["id"] as? String ?? ""]]
+    func ends(_ op: [String: Any]) -> [String] {
+        [op["id"] as? String ?? ""]
     }
     
     func touches(

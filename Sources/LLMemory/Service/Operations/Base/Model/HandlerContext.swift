@@ -22,13 +22,6 @@ public struct HandlerContext {
     // knowing things only the domain should know.
     let brain: BrainContext
     
-    public var inFlightIds: Set<String> = []
-    public var invalidatedIds: Set<String> = []
-    public var removedIds: Set<String> = []
-    public var lockedInFlightIds: Set<String> = []
-    public var stagedBodies: [String: String] = [:]
-    public var opaqueBodyIds: Set<String> = []
-    
     // MARK: - Initializer
     init(sessionId: SessionId?, now: Int, brain: BrainContext) {
         self.sessionId = sessionId

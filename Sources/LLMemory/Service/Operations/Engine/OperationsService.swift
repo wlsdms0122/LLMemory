@@ -75,28 +75,27 @@ public struct OperationsService: OperationsServiceable {
         }
     }
     
+    /// The answer the request would have, from doing it to a copy of the brain.
     public func dryRun(
         payloadJSON: String,
         sessionId: SessionId?
     ) async -> OperationsDryRunResult {
         do {
-            var (result, actions) = try await storage.read { db in
-                guard let payload = engine.decodePayload(payloadJSON) else {
-                    return (
-                        OperationsDryRunResult(
-                            status: "rejected",
-                            opCount: nil,
-                            error: "payload must be a JSON object",
-                            rejectedIndex: nil
-                        ),
-                        [String]()
-                    )
-                }
-                
-                return (engine.dryRun(db, payload, sessionId: sessionId), engine.actions(of: payload))
-            }
+            let actions = engine.decodePayload(payloadJSON).map(engine.actions) ?? []
+            let governingNotes = try await remind(of: actions, sessionId: sessionId)
+            let copy = try await storage.exclusive { try BrainCopy(of: engine.brain.layout) }
             
-            result.governedBy = try await remind(of: actions, sessionId: sessionId)
+            defer { copy.remove() }
+            
+            let session = try await Session.open(home: copy.home.path)
+            let trial = OperationsService(
+                storage: session.store,
+                engine: engine.bound(to: session.context),
+                reminder: ActionReminder(session.context)
+            )
+            
+            var result = OperationsDryRunResult(await trial.apply(payloadJSON: payloadJSON, sessionId: sessionId))
+            result.governedBy = governingNotes
             
             return result
         } catch {

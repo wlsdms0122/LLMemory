@@ -32,7 +32,7 @@ struct FlagHandler: OperationHandling {
         
         if !OperationVocabulary.creatableFlagKinds.contains(kind) { return "invalid flag kind: \(kind)" }
         
-        return try noteExistence.rejectionForUnknown(op["id"] as? String ?? "", context: context, db: db)
+        return try noteExistence.rejectionForUnknown(op["id"] as? String ?? "", db: db)
     }
     
     func write(

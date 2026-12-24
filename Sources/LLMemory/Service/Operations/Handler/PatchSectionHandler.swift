@@ -9,7 +9,6 @@ import Foundation
 
 struct PatchSectionHandler: OperationHandling {
     // MARK: - Property
-    let writesNotes = true
     let schema = OperationSchema(
         summary: "section-level surgical edit (replace/append/prepend/remove)",
         fields: [
@@ -50,11 +49,11 @@ struct PatchSectionHandler: OperationHandling {
         
         let noteId = op["id"] as? String ?? ""
         
-        if let rejection = try noteExistence.rejectionForUnknown(noteId, context: context, db: db) {
+        if let rejection = try noteExistence.rejectionForUnknown(noteId, db: db) {
             return rejection
         }
         
-        if (op["section"] as? String) == SectionEdit.preambleToken { return nil }
+        if (op["section"] as? String) == SectionEdit.preambleToken { return try rejectionOfPatch(op, context, db) }
         
         let sectionPath: SectionEdit.SectionPath
         do {
@@ -90,7 +89,7 @@ struct PatchSectionHandler: OperationHandling {
             }
         }
         
-        return nil
+        return try rejectionOfPatch(op, context, db)
     }
     
     func write(
@@ -107,17 +106,9 @@ struct PatchSectionHandler: OperationHandling {
         }
         
         let (doc, body) = try noteFile.parse(at: path)
-        let section = op["section"] as! String
         let action = op["action"] as! String
-        let content = op["content"] as? String ?? ""
         let subtree = op["subtree"] as? Bool ?? false
-        let newBody = try sectionEdit.applyPatch(
-            body,
-            section: section,
-            action: action,
-            content: content,
-            subtree: subtree
-        )
+        let newBody = try patched(body, by: op)
         
         try (frontmatter.dump(doc) + newBody).write(to: path, atomically: true, encoding: .utf8)
         try noteIndexer.reindex(db, context.brain, file: path)
@@ -158,4 +149,31 @@ struct PatchSectionHandler: OperationHandling {
     }
     
     // MARK: - Private
+    private func patched(_ body: String, by op: [String: Any]) throws -> String {
+        try sectionEdit.applyPatch(
+            body,
+            section: op["section"] as? String ?? "",
+            action: op["action"] as? String ?? "",
+            content: op["content"] as? String ?? "",
+            subtree: op["subtree"] as? Bool ?? false
+        )
+    }
+    
+    private func rejectionOfPatch(
+        _ op: [String: Any],
+        _ context: HandlerContext,
+        _ db: StoreTransaction
+    ) throws -> String? {
+        let file = context.brain.layout.file(forId: op["id"] as? String ?? "")
+        
+        guard let body = try noteFile.readNoteIfPresent(at: file)?.body else { return nil }
+        
+        do {
+            _ = try patched(body, by: op)
+            
+            return nil
+        } catch {
+            return "\(error)"
+        }
+    }
 }

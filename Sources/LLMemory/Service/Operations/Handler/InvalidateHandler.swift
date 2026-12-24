@@ -9,7 +9,6 @@ import Foundation
 
 struct InvalidateHandler: OperationHandling {
     // MARK: - Property
-    let writesNotes = true
     let schema = OperationSchema(
         summary: "mark a note stale (frontmatter + DB) and ripple-flag inbound links",
         fields: [
@@ -34,7 +33,7 @@ struct InvalidateHandler: OperationHandling {
     ) throws -> String? {
         let noteId = op["id"] as? String ?? ""
         
-        if let rejection = try noteExistence.rejectionForUnknown(noteId, context: context, db: db) {
+        if let rejection = try noteExistence.rejectionForUnknown(noteId, db: db) {
             return rejection
         }
         
@@ -85,10 +84,6 @@ struct InvalidateHandler: OperationHandling {
         ).execute(db)
         
         return ["status": "ok", "path": path.path, "ids": [noteId], "note": "invalidated"]
-    }
-    
-    func effect(_ op: [String: Any]) -> [String: [String]] {
-        ["invalidates": [op["id"] as? String ?? ""]]
     }
     
     func touches(

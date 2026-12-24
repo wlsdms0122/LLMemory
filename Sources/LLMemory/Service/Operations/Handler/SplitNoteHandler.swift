@@ -9,7 +9,6 @@ import Foundation
 
 struct SplitNoteHandler: OperationHandling {
     // MARK: - Property
-    let writesNotes = true
     let schema = OperationSchema(
         summary: "split a note into ≥2 children by section paths; routes the source's links/aliases/meta across new ids",
         fields: [
@@ -41,7 +40,7 @@ struct SplitNoteHandler: OperationHandling {
     ) throws -> String? {
         let fromId = op["from_id"] as? String ?? ""
         
-        if let rejection = try noteExistence.rejectionForUnknown(fromId, context: context, db: db) {
+        if let rejection = try noteExistence.rejectionForUnknown(fromId, db: db) {
             return rejection
         }
         
@@ -317,20 +316,6 @@ struct SplitNoteHandler: OperationHandling {
             "ids": newIds,
             "note": "split \(fromId) -> \(newIds.count) children"
         ]
-    }
-    
-    func effect(_ op: [String: Any]) -> [String: [String]] {
-        let into = (op["into"] as? [[String: Any]]) ?? []
-        let newIds = into.compactMap { child in child["id"] as? String }
-        let keep = ((op["remainder"] as? [String: Any])?["keep"] as? Bool) ?? false
-        let fromId = op["from_id"] as? String ?? ""
-        var effects: [String: [String]] = ["creates": newIds]
-        
-        if !keep && !newIds.contains(fromId) {
-            effects["removes"] = [fromId]
-        }
-        
-        return effects
     }
     
     func touches(

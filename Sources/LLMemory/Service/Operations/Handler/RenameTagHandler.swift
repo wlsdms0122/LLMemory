@@ -9,7 +9,6 @@ import Foundation
 
 struct RenameTagHandler: OperationHandling {
     // MARK: - Property
-    let writesNotes = true
     let schema = OperationSchema(
         summary: "rename a tag across all notes",
         fields: [

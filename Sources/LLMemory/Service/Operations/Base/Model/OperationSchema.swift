@@ -17,38 +17,6 @@ public struct OperationSchema: Sendable, Encodable {
     
     // MARK: - Initializer
     // MARK: - Public
-    public func mentionedNoteIds(in op: [String: Any]) -> Set<String> {
-        var mentioned: Set<String> = []
-        
-        for field in fields {
-            switch field.role {
-            case .noteId:
-                if let noteId = op[field.name] as? String, !noteId.isEmpty {
-                    mentioned.insert(noteId)
-                }
-            
-            case .noteIdList:
-                for value in (op[field.name] as? [Any]) ?? [] {
-                    if let noteId = value as? String, !noteId.isEmpty {
-                        mentioned.insert(noteId)
-                    }
-                }
-            
-            case .childSpecs:
-                for spec in (op[field.name] as? [[String: Any]]) ?? [] {
-                    if let noteId = spec["id"] as? String, !noteId.isEmpty {
-                        mentioned.insert(noteId)
-                    }
-                }
-            
-            case .text, .plain:
-                break
-            }
-        }
-        
-        return mentioned
-    }
-    
     public func requiredNames(given op: [String: Any]) -> [String] {
         fields.filter { field in
             guard field.required else { return false }

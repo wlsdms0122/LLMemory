@@ -42,8 +42,7 @@ enum OperationError: Error, CustomStringConvertible {
             return "not in trash: \(id)"
 
         case .findingVanished(let code, let subject):
-            return "dismiss_candidate: '\(code)' finding on \(subject) is no longer present at write "
-                + "time — another op in this batch changed the note; dismiss it in a separate call"
+            return "dismiss_candidate: '\(code)' finding on \(subject) is no longer present"
 
         case .unreadablePosition(let position):
             return "position must be 'end'/'start' or {after|before: <path>}, got: \(position)"

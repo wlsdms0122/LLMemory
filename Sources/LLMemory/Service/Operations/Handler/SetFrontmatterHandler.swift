@@ -9,7 +9,6 @@ import Foundation
 
 struct SetFrontmatterHandler: OperationHandling {
     // MARK: - Property
-    let writesNotes = true
     let schema = OperationSchema(
         summary: "merge frontmatter fields (any field the note owns)",
         fields: [
@@ -37,7 +36,7 @@ struct SetFrontmatterHandler: OperationHandling {
     ) throws -> String? {
         let noteId = op["id"] as? String ?? ""
         
-        if let rejection = try noteExistence.rejectionForUnknown(noteId, context: context, db: db) {
+        if let rejection = try noteExistence.rejectionForUnknown(noteId, db: db) {
             return rejection
         }
         
