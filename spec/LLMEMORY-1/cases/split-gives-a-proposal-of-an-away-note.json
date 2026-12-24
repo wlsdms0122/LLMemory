@@ -1,0 +1,60 @@
+{
+  "note": "A caller may say where a proposal with a note that is away goes, and it goes there whole.",
+  "events": [
+    {
+      "at": 0,
+      "propose": [
+        "a",
+        "c"
+      ]
+    },
+    {
+      "at": 86400,
+      "remove": "cortex/c.md"
+    },
+    {
+      "at": 86400,
+      "reading": true
+    },
+    {
+      "at": 86400,
+      "split": "a",
+      "into": [
+        "x",
+        "y"
+      ],
+      "give": {
+        "c": [
+          "y"
+        ]
+      }
+    },
+    {
+      "at": 86409,
+      "write": "cortex/c.md",
+      "content": "---\ntitle: c\npriority: lazy\ntags: [tech]\nsummary: c\n---\n\nback\n"
+    },
+    {
+      "at": 86409,
+      "reading": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 86409,
+      "pair": [
+        "y",
+        "c"
+      ],
+      "weight": 0.451748687765796
+    },
+    {
+      "at": 86409,
+      "pair": [
+        "x",
+        "c"
+      ],
+      "weight": 0
+    }
+  ]
+}

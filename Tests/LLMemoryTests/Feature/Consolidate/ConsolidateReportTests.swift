@@ -15,31 +15,11 @@ struct ConsolidateReportTests {
     private let home: MemoryHome
     
     // MARK: - Initializer
-    init() throws {
-        home = try MemoryHome()
+    init() async throws {
+        home = try await MemoryHome()
     }
     
     // MARK: - Test
-    @Test("the axis report counts the notes filed on each axis and calls out the thin ones")
-    func axisReportCountsNotesPerAxis() throws {
-        // Given
-        home.createNote(id: "axis-flow-1", axis: "flow")
-        home.createNote(id: "axis-flow-2", axis: "flow")
-        home.createNote(id: "axis-tech-1", axis: "tech", tags: ["tech"])
-        
-        // When
-        let report = try home.read { database in try Consolidate.axisReport(database, low: 1, high: 2) }
-        
-        // Then
-        let counts = Dictionary(uniqueKeysWithValues: report.all.map { entry in (entry.axis, entry.count) })
-        
-        #expect(counts["flow"] == 2)
-        #expect(counts["tech"] == 1)
-        #expect(report.small.map(\.axis).contains("tech"), "an axis at or under `low` is small")
-        #expect(report.large.map(\.axis).contains("flow"), "an axis at or over `high` is large")
-        #expect(!report.small.map(\.axis).contains("flow"))
-    }
-    
     @Test("the tag report surfaces the tags carried by a single note")
     func tagReportSurfacesRareTags() throws {
         // Given
@@ -48,7 +28,7 @@ struct ConsolidateReportTests {
         home.createNote(id: "tag-common-2", tags: ["flow", "shared"])
         
         // When
-        let report = try home.read { database in try Consolidate.tagReport(database) }
+        let report = try home.read { database in try FetchTagReportOperation().execute(database) }
         
         // Then
         let rare = Set(report.rare.map(\.tag))
@@ -62,7 +42,7 @@ struct ConsolidateReportTests {
     func compactOldEventsKeepsEverythingInsideRetention() throws {
         // When
         let result = try home.database().write { database in
-            try Consolidate.compactOldEvents(database, now: home.now, retentionSec: 99_999_999)
+            try CompactOldEventsOperation(now: home.now, retentionSec: 99_999_999).execute(database)
         }
         
         // Then

@@ -1,0 +1,78 @@
+{
+  "note": "The faults of every file are named, by path and then by line.",
+  "notes": [],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/b.md",
+      "content": "---\nx\ntitle: T\ny\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "write": "cortex/a/z.md",
+      "content": "---\ntitle: T\nx\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "write": "cortex/a.md",
+      "content": "---\n"
+    },
+    {
+      "at": 0,
+      "write": "cortex/a-b.md",
+      "content": "---\ntags: x\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "write": "cortex/a/C.md",
+      "content": "x"
+    },
+    {
+      "at": 0,
+      "write": "cortex/D.md",
+      "content": "x"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [
+        [
+          "cortex/a-b.md",
+          2
+        ],
+        [
+          "cortex/a.md",
+          1
+        ],
+        [
+          "cortex/a/z.md",
+          3
+        ],
+        [
+          "cortex/b.md",
+          2
+        ],
+        [
+          "cortex/b.md",
+          4
+        ]
+      ],
+      "strays": [
+        "cortex/D.md",
+        "cortex/a/C.md"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "notes": [
+        "a",
+        "a-b",
+        "a.z",
+        "b"
+      ],
+      "known": true
+    }
+  ]
+}

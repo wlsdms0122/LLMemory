@@ -1,0 +1,36 @@
+{
+  "note": "What the request merges governs as the note that stands.",
+  "events": [
+    {
+      "at": 0,
+      "govern": "a",
+      "actions": [
+        "merge_notes"
+      ]
+    },
+    {
+      "at": 0,
+      "govern": "b",
+      "actions": [
+        "patch_section"
+      ]
+    },
+    {
+      "at": 5,
+      "merge": "a",
+      "into": "b",
+      "given": [
+        "b"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 10,
+      "take": [
+        "create_note"
+      ],
+      "given": []
+    }
+  ]
+}

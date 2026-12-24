@@ -1,0 +1,33 @@
+{
+  "note": "Nothing is cut from a word that ends in a letter that is not Hangul.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nlinking\n"
+    },
+    {
+      "id": "b",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nlink\n"
+    },
+    {
+      "id": "other",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it\n"
+    }
+  ],
+  "events": [],
+  "expect": [
+    {
+      "at": 0,
+      "text": "linking",
+      "matches": [
+        "a"
+      ]
+    }
+  ]
+}

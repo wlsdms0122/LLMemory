@@ -1,0 +1,62 @@
+{
+  "note": "The order is by what was given and not by how often.",
+  "notes": [
+    {
+      "id": "a-long",
+      "title": "a-long",
+      "summary": "s",
+      "text": "## A\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word \n## B\none two\n"
+    },
+    {
+      "id": "b-short",
+      "title": "b-short",
+      "summary": "s",
+      "text": "## A\nthree words here\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a-long"
+      ]
+    },
+    {
+      "at": 1,
+      "read": [
+        "b-short"
+      ]
+    },
+    {
+      "at": 2,
+      "read": [
+        "b-short"
+      ]
+    },
+    {
+      "at": 3,
+      "read": [
+        "b-short"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 4,
+      "costs": [
+        {
+          "note": "a-long",
+          "words_per_day": 6.535357742269058,
+          "words_per_opening": 65.99999999999999,
+          "share": 0.8148144689477348
+        },
+        {
+          "note": "b-short",
+          "words_per_day": 1.4853119823480438,
+          "words_per_opening": 5.000000000000001,
+          "share": 0.18518553105226523
+        }
+      ]
+    }
+  ]
+}

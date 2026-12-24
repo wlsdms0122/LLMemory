@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // Splitting a note has to decide where its non-recoverable artifacts go. Anything the caller has not
@@ -18,8 +18,8 @@ struct SplitRoutingTests {
     private let home: MemoryHome
     
     // MARK: - Initializer
-    init() throws {
-        home = try MemoryHome()
+    init() async throws {
+        home = try await MemoryHome()
     }
     
     // MARK: - Test
@@ -31,11 +31,11 @@ struct SplitRoutingTests {
         // When — the first child claims a subtree the second already owns.
         let result = home.apply(["op": "split_note", "from_id": "src", "into": [
             [
-                "id": "rt-a", "axis": "flow", "title": "A", "tags": ["flow"], "summary": "summary",
+                "id": "rt-a", "title": "A", "tags": ["flow"], "summary": "summary",
                 "sections": ["## A", "## A > ### B"]
             ],
             [
-                "id": "rt-b", "axis": "flow", "title": "C", "tags": ["flow"], "summary": "summary",
+                "id": "rt-b", "title": "C", "tags": ["flow"], "summary": "summary",
                 "sections": ["## C"]
             ]
         ]])
@@ -76,16 +76,12 @@ struct SplitRoutingTests {
         ])
         
         // Then
-        let weight = try home.read { database in
-            try Double.fetchOne(database, sql: """
-                SELECT weight FROM note_links WHERE kind='assoc' AND (src='rt-a' OR dst='rt-a')
-                """) ?? -1
-        }
+        let weight = try home.linkWeight("rt-a", "nbr", kind: .assoc) ?? -1
         
         #expect(result.status == "ok", "\(result.error)")
         #expect(try assocEdges(touching: "rt-a") > 0, "the routed edge is not on the chosen child")
         #expect(try assocEdges(touching: "rt-b") == 0, "the edge leaked to a child it was not routed to")
-        #expect(weight > 0.6, "a routed copy keeps the full learned weight (0.7), not weight/share (0.35)")
+        #expect(weight > 0.6, "a routed copy keeps the full learned weight (0.7), not a share of it")
     }
     
     @Test("routing an edge to no child drops it rather than sending it somewhere")
@@ -107,7 +103,7 @@ struct SplitRoutingTests {
     func keepWithEmptyRemainderStillConflictsOnUncovered() throws {
         // Given
         try seedSourceAndNeighbor()
-        try seedReviewMeta()
+        try seedAssocEdge()
         
         // When
         let result = home.apply([
@@ -118,21 +114,16 @@ struct SplitRoutingTests {
         #expect(result.status == "conflict",
             "keep:true with an empty remainder must still conflict on an uncovered artifact")
         #expect(result.conflict?.unresolved.contains { item in
-            item.type == "meta" && item.key == "status"
+            item.type == "link" && item.neighbor == "nbr"
         } == true)
-        #expect(try metaCount(noteId: "src") == 1, "a conflict must roll back, leaving the source's meta intact")
+        #expect(try assocEdges(touching: "src") == 1, "a conflict must roll back, leaving the source's edge intact")
     }
     
     @Test("a lineage edge drops without a conflict — it states a fact about the source, not the children")
     func lineageLinkDropsWithoutConflict() throws {
         // Given
         try seedSourceAndNeighbor()
-        try home.database().write { database in
-            try database.execute(sql: """
-                INSERT OR IGNORE INTO note_links (src, dst, kind, weight, created_at, last_activated_at)
-                VALUES ('src', 'nbr', 'supersedes', 1.0, 1, 1)
-                """)
-        }
+        try home.linkNotes("src", "nbr", kind: "supersedes")
         
         // When
         let result = split()
@@ -149,39 +140,22 @@ struct SplitRoutingTests {
         #expect(synthesized == 0, "a lineage edge must not be synthesized onto the children")
     }
     
-    @Test("routed metadata arrives verbatim on the chosen child and nowhere else")
-    func metaRoutedVerbatim() throws {
-        // Given
-        try seedSourceAndNeighbor()
-        try seedReviewMeta()
-        
-        // When
-        let result = split(routing: [
-            ["type": "meta", "namespace": "review", "key": "status", "to": ["rt-a"]]
-        ])
-        
-        // Then
-        #expect(result.status == "ok", "\(result.error)")
-        #expect(try reviewStatus(of: "rt-a") == "approved", "routed meta must arrive verbatim")
-        #expect(try reviewStatus(of: "rt-b") == nil, "meta must not appear on the unrouted child")
-    }
-    
     // MARK: - Private
     private var children: [[String: Any]] {
         [
             [
-                "id": "rt-a", "axis": "flow", "title": "A", "tags": ["flow"],
+                "id": "rt-a", "title": "A", "tags": ["flow"],
                 "summary": "summary", "sections": ["## A"]
             ],
             [
-                "id": "rt-b", "axis": "flow", "title": "B", "tags": ["flow"],
+                "id": "rt-b", "title": "B", "tags": ["flow"],
                 "summary": "summary", "sections": ["## B"]
             ]
         ]
     }
     
     @discardableResult
-    private func split(routing: [[String: Any]]? = nil) -> Transaction.Result {
+    private func split(routing: [[String: Any]]? = nil) -> OperationsResult {
         var operation: [String: Any] = ["op": "split_note", "from_id": "src", "into": children]
         
         if let routing { operation["routing"] = routing }
@@ -195,21 +169,7 @@ struct SplitRoutingTests {
     }
     
     private func seedAssocEdge(weight: Double = 0.7) throws {
-        try home.database().write { database in
-            try database.execute(sql: """
-                INSERT OR IGNORE INTO note_links
-                    (src, dst, kind, weight, created_at, last_activated_at, provenance)
-                VALUES ('nbr', 'src', 'assoc', ?, 1, 1, 'p')
-                """, arguments: [weight])
-        }
-    }
-    
-    private func seedReviewMeta() throws {
-        let result = home.apply([
-            "op": "set_note_meta", "id": "src", "namespace": "review", "key": "status", "value": "approved"
-        ])
-        
-        #expect(result.status == "ok", "\(result.error)")
+        try home.linkNotes("nbr", "src", kind: "assoc", weight: weight, provenance: "p")
     }
     
     private func childCount() throws -> Int {
@@ -232,21 +192,4 @@ struct SplitRoutingTests {
         }
     }
     
-    private func metaCount(noteId: String) throws -> Int {
-        try home.read { database in
-            try Int.fetchOne(
-                database,
-                sql: "SELECT COUNT(*) FROM note_meta WHERE note_id = ? AND key='status'",
-                arguments: [noteId]
-            ) ?? 0
-        }
-    }
-    
-    private func reviewStatus(of noteId: String) throws -> String? {
-        try home.read { database in
-            try String.fetchOne(database, sql: """
-                SELECT value FROM note_meta WHERE note_id = ? AND namespace='review' AND key='status'
-                """, arguments: [noteId])
-        }
-    }
 }

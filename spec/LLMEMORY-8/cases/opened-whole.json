@@ -1,0 +1,24 @@
+{
+  "note": "A note opened whole gives every word of its text, and nothing of its front matter.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "costs": [
+        {
+          "note": "a",
+          "words_per_day": 1.6833574385027241,
+          "words_per_opening": 17.0,
+          "share": 1.0
+        }
+      ]
+    }
+  ]
+}

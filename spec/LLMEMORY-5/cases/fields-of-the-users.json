@@ -1,0 +1,30 @@
+{
+  "note": "A field of any other key is the user's own, and is any text.",
+  "notes": [],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/a.md",
+      "content": "---\naffect: high\n_x9: [not, a list\nTitle: other\ngoverns_not: A B\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "open": "a",
+      "says": {
+        "affect": "high",
+        "_x9": "[not, a list",
+        "Title": "other",
+        "title": null,
+        "governs_not": "A B"
+      }
+    }
+  ]
+}

@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // A reference edge is derived from an explicit marker in the body. Prose that happens to contain a
@@ -19,8 +19,8 @@ struct ReferenceMarkerTests {
     private let links: LinkGraph
     
     // MARK: - Initializer
-    init() throws {
-        home = try MemoryHome()
+    init() async throws {
+        home = try await MemoryHome()
         links = LinkGraph(home)
     }
     
@@ -96,11 +96,11 @@ struct ReferenceMarkerTests {
         // When
         let result = home.apply([
             [
-                "op": "create_note", "id": "rm-first", "axis": "flow", "title": "title",
+                "op": "create_note", "id": "rm-first", "title": "title",
                 "summary": "summary", "tags": ["flow"], "content": "cites `rm-second`\n"
             ],
             [
-                "op": "create_note", "id": "rm-second", "axis": "flow", "title": "title",
+                "op": "create_note", "id": "rm-second", "title": "title",
                 "summary": "summary", "tags": ["flow"], "content": "# second\n"
             ]
         ])

@@ -7,7 +7,7 @@
 
 import Foundation
 import Testing
-import GRDB
+import SQLite
 @testable import LLMemory
 @Suite("BudgetGet Tests", .serialized)
 struct BudgetGetTests {
@@ -26,18 +26,18 @@ struct BudgetGetTests {
         """
     
     // MARK: - Initializer
-    init() throws {
-        home = try MemoryHome()
+    init() async throws {
+        home = try await MemoryHome()
     }
     
     // MARK: - Test
     @Test("a budget cut lands on a section boundary and keeps a prefix, never a half sentence")
     func budgetCutsAtTopLevelBoundaryPrefixOnly() throws {
         // Then
-        #expect(home.createNote(id: "bd", axis: "tech", title: "bd", tags: ["tech"],
+        #expect(home.createNote(id: "bd", title: "bd", tags: ["tech"],
             content: body).status == "ok")
         
-        let (_, cut) = try QueryFeature.getBudget(home: home.path, id: "bd", budget: 15)
+        let (_, _, cut) = try home.readScope { db in try home.notesService.getBudget(db, id: "bd", budget: 15, sessionId: nil) }
         
         #expect(cut.truncated)
         #expect(cut.shownSections.map { section in section.path } == ["## A"])
@@ -51,10 +51,10 @@ struct BudgetGetTests {
     @Test("the budget is a hard cap — even the head and the first unit are subject to it")
     func budgetIsAHardCapEvenForHeadAndFirstUnit() throws {
         // Then
-        #expect(home.createNote(id: "bd2", axis: "tech", title: "bd2", tags: ["tech"],
+        #expect(home.createNote(id: "bd2", title: "bd2", tags: ["tech"],
             content: body).status == "ok")
         
-        let (_, cut) = try QueryFeature.getBudget(home: home.path, id: "bd2", budget: 1)
+        let (_, _, cut) = try home.readScope { db in try home.notesService.getBudget(db, id: "bd2", budget: 1, sessionId: nil) }
         
         #expect(cut.truncated)
         #expect(cut.truncatedWithin == "(preamble)")
@@ -71,10 +71,10 @@ struct BudgetGetTests {
             + "\n## B\ntail words\n"
         
         // Then
-        #expect(home.createNote(id: "bd6", axis: "tech", title: "bd6", tags: ["tech"],
+        #expect(home.createNote(id: "bd6", title: "bd6", tags: ["tech"],
             content: big).status == "ok")
         
-        let (_, cut) = try QueryFeature.getBudget(home: home.path, id: "bd6", budget: 10)
+        let (_, _, cut) = try home.readScope { db in try home.notesService.getBudget(db, id: "bd6", budget: 10, sessionId: nil) }
         
         #expect(cut.truncated)
         #expect(cut.truncatedWithin == "## A")
@@ -86,10 +86,10 @@ struct BudgetGetTests {
     @Test("a budget wider than the note returns it whole, with nothing marked as omitted")
     func budgetLargeEnoughIsNotTruncated() throws {
         // Then
-        #expect(home.createNote(id: "bd3", axis: "tech", title: "bd3", tags: ["tech"],
+        #expect(home.createNote(id: "bd3", title: "bd3", tags: ["tech"],
             content: body).status == "ok")
         
-        let (note, cut) = try QueryFeature.getBudget(home: home.path, id: "bd3", budget: 10_000)
+        let (note, _, cut) = try home.readScope { db in try home.notesService.getBudget(db, id: "bd3", budget: 10_000, sessionId: nil) }
         
         #expect(!cut.truncated)
         #expect(cut.omitted.isEmpty)
@@ -113,10 +113,10 @@ struct BudgetGetTests {
             """
         
         // Then
-        #expect(home.createNote(id: "bd5", axis: "tech", title: "bd5", tags: ["tech"],
+        #expect(home.createNote(id: "bd5", title: "bd5", tags: ["tech"],
             content: wrapped).status == "ok")
         
-        let (_, cut) = try QueryFeature.getBudget(home: home.path, id: "bd5", budget: 16)
+        let (_, _, cut) = try home.readScope { db in try home.notesService.getBudget(db, id: "bd5", budget: 16, sessionId: nil) }
         
         #expect(cut.truncated)
         #expect(cut.shownSections.map { section in section.path } == ["# Report history > ## 2026-07-01"])
@@ -126,8 +126,9 @@ struct BudgetGetTests {
         #expect(cut.shown.contains("six"))
         #expect(!cut.shown.contains("seven"))
         
-        let (_, slices) = try QueryFeature.getSections(
-            home: home.path, id: "bd5", sections: [cut.omitted[0].path])
+        let (_, slices, _) = try home.readScope { db in
+            try home.notesService.getSections(db, id: "bd5", sections: [cut.omitted[0].path], sessionId: nil)
+        }
         
         #expect(slices[0].text.contains("seven eight"))
     }
@@ -140,10 +141,10 @@ struct BudgetGetTests {
         let wrapped = "# Report history\n" + ledger + "\n## 2026-07-01\ntail one\n## 2026-07-02\ntail two\n"
         
         // Then
-        #expect(home.createNote(id: "bd7", axis: "tech", title: "bd7", tags: ["tech"],
+        #expect(home.createNote(id: "bd7", title: "bd7", tags: ["tech"],
             content: wrapped).status == "ok")
         
-        let (_, cut) = try QueryFeature.getBudget(home: home.path, id: "bd7", budget: 30)
+        let (_, _, cut) = try home.readScope { db in try home.notesService.getBudget(db, id: "bd7", budget: 30, sessionId: nil) }
         
         #expect(cut.truncated)
         #expect(cut.truncatedWithin == "# Report history")
@@ -156,16 +157,16 @@ struct BudgetGetTests {
     @Test("a body with no headings has no boundary to cut on, so it is cut by line")
     func headingFreeBodyIsLineCutUnderBudget() throws {
         // Then
-        #expect(home.createNote(id: "bd4", axis: "tech", title: "bd4", tags: ["tech"],
+        #expect(home.createNote(id: "bd4", title: "bd4", tags: ["tech"],
             content: "three words here\nand five more words now\n").status == "ok")
         
-        let (_, cut) = try QueryFeature.getBudget(home: home.path, id: "bd4", budget: 3)
+        let (_, _, cut) = try home.readScope { db in try home.notesService.getBudget(db, id: "bd4", budget: 3, sessionId: nil) }
         
         #expect(cut.truncated)
         #expect(cut.truncatedWithin == "(preamble)")
         #expect(cut.shown == "three words here")
         
-        let (note, full) = try QueryFeature.getBudget(home: home.path, id: "bd4", budget: 100)
+        let (note, _, full) = try home.readScope { db in try home.notesService.getBudget(db, id: "bd4", budget: 100, sessionId: nil) }
         
         #expect(!full.truncated)
         #expect(full.shown == note.body)

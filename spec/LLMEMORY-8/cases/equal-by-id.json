@@ -1,0 +1,56 @@
+{
+  "note": "Between equals the id that comes first is first.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "b",
+        "a",
+        "c"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "costs": [
+        {
+          "note": "a",
+          "words_per_day": 1.6833574385027241,
+          "words_per_opening": 17.0,
+          "share": 0.3333333333333333
+        },
+        {
+          "note": "b",
+          "words_per_day": 1.6833574385027241,
+          "words_per_opening": 17.0,
+          "share": 0.3333333333333333
+        },
+        {
+          "note": "c",
+          "words_per_day": 1.6833574385027241,
+          "words_per_opening": 17.0,
+          "share": 0.3333333333333333
+        }
+      ]
+    },
+    {
+      "at": 5,
+      "limit": 2,
+      "costs": [
+        {
+          "note": "a",
+          "words_per_day": 1.6833477922467779,
+          "words_per_opening": 17.0,
+          "share": 0.33333333333333337
+        },
+        {
+          "note": "b",
+          "words_per_day": 1.6833477922467779,
+          "words_per_opening": 17.0,
+          "share": 0.33333333333333337
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "note": "Empty lines at the start of the text are dropped, and those inside it and lines of spaces stay.",
+  "notes": [],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: T\n---\n\n\n\n  \nwords\n\n\nmore\n\n"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "open": "a",
+      "says": {
+        "text": "  \nwords\n\n\nmore\n\n"
+      }
+    }
+  ]
+}

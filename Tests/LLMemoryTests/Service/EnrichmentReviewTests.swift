@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 @Suite("EnrichmentReview Tests", .serialized)
@@ -15,9 +15,15 @@ struct EnrichmentReviewTests {
     // MARK: - Property
     private let home: MemoryHome
     
+    private var detector: CandidateDetector { home.candidateDetector }
+    private var reviewer: DisagreementReviewer {
+        DisagreementReviewer(floor: EnrichmentTuning(home.config).disagreeFloor)
+    }
+    private var service: EnrichmentService { EnrichmentService(storage: home.session.store, brain: home.brain) }
+
     // MARK: - Initializer
-    init() throws {
-        home = try MemoryHome()
+    init() async throws {
+        home = try await MemoryHome()
     }
     
     // MARK: - Test
@@ -29,6 +35,10 @@ struct EnrichmentReviewTests {
             INSERT INTO note_vectors (note_id, dim, vec, built_at) VALUES (?, ?, ?, 0)
             ON CONFLICT(note_id) DO UPDATE SET dim = excluded.dim, vec = excluded.vec
             """, arguments: [id, vector.count, data])
+    }
+    
+    private func assocLinks(_ db: Database) throws -> [LinkRow] {
+        try FetchLinksOperation(kind: .assoc).execute(db)
     }
     
     private static func unresolvedReviewFlags(_ db: Database) throws -> Int {
@@ -52,8 +62,8 @@ struct EnrichmentReviewTests {
         ]])
         
         // When
-        let queue = try DB.connect()
-        let status = try queue.read { db in try EnrichmentReview.status(db) }
+        let queue = try home.storage.connect()
+        let status = try queue.read { db in try service.status(StoreTransaction(db)) }
         
         // Then
         #expect(status.assocTotal == 1)
@@ -83,21 +93,19 @@ struct EnrichmentReviewTests {
             "op": "propose_link", "src": "rev-alpha0", "dst": "rev-beta0",
             "provenance": "noisy:model"
         ]])
-        _ = try Vectors.build()
+        _ = try home.database().write { db in try VectorIndexer(dimension: EnrichmentTuning(home.config).vectorDimension, plasticity: home.plasticity).build(StoreTransaction(db)) }
         
         let now = home.now
-        let flagged = try DB.writeLock { () -> Int in
-            let queue = try DB.connect()
-        
+        let queue = try home.storage.connect()
+
         // When
-            return try queue.write { db in try EnrichmentReview.flagDisagreements(db, now: now).flagged }
-        }
+        let flagged = try queue.write { db in try reviewer.review(assocLinks(db), StoreTransaction(db), now: now).flagged }
         
         // Then
         #expect(flagged >= 0)
         
         if flagged > 0 {
-            let queue = try DB.connect()
+            let queue = try home.storage.connect()
             let reviewFlags = try queue.read { db in
                 try Int.fetchOne(db, sql: """
                     SELECT COUNT(*) FROM ripple_flags WHERE flag = 'enrich_review'
@@ -123,8 +131,8 @@ struct EnrichmentReviewTests {
         ]])
         
         // When
-        let queue = try DB.connect()
-        let stats = try queue.read { db in try EnrichmentReview.provenanceStats(db) }
+        let queue = try home.storage.connect()
+        let stats = try queue.read { db in try reviewer.provenanceStats(assocLinks(db), StoreTransaction(db)) }
         let modelX = stats.first { entry in entry.provenance == "modelX" }
         
         // Then
@@ -142,10 +150,10 @@ struct EnrichmentReviewTests {
         // Then
         #expect(home.apply([["op": "invalidate", "id": "cov-arch", "reason": "test"]]).status == "ok")
         
-        _ = try Vectors.build()
+        _ = try home.database().write { db in try VectorIndexer(dimension: EnrichmentTuning(home.config).vectorDimension, plasticity: home.plasticity).build(StoreTransaction(db)) }
         
-        let queue = try DB.connect()
-        let status = try queue.read { db in try EnrichmentReview.status(db) }
+        let queue = try home.storage.connect()
+        let status = try queue.read { db in try service.status(StoreTransaction(db)) }
         
         #expect(status.vectorCount == 2, "only surface notes get a vector row")
         #expect(status.noteCount == 2, "denominator must count the surface population, not off-surface notes")
@@ -162,15 +170,13 @@ struct EnrichmentReviewTests {
         _ = home.apply([["op": "propose_link", "src": "rev-h1", "dst": "rev-h2"]])
         
         let now = home.now
-        let queue = try DB.connect()
+        let queue = try home.storage.connect()
         
-        try DB.writeLock {
-            try queue.write { db in
-                try Self.putVector(db, id: "rev-h1", vector: [1, 0])
-                try Self.putVector(db, id: "rev-h2", vector: [0, 1])
-                
-                _ = try EnrichmentReview.flagDisagreements(db, now: now)
-            }
+        try queue.write { db in
+            try Self.putVector(db, id: "rev-h1", vector: [1, 0])
+            try Self.putVector(db, id: "rev-h2", vector: [0, 1])
+            
+            _ = try reviewer.review(assocLinks(db), StoreTransaction(db), now: now)
         }
         
         // When
@@ -179,12 +185,10 @@ struct EnrichmentReviewTests {
         // Then
         #expect(openBefore == 2)
         
-        try DB.writeLock {
-            try queue.write { db in
-                try Self.putVector(db, id: "rev-h2", vector: [1, 0])
-                
-                _ = try EnrichmentReview.flagDisagreements(db, now: now + 1)
-            }
+        try queue.write { db in
+            try Self.putVector(db, id: "rev-h2", vector: [1, 0])
+            
+            _ = try reviewer.review(assocLinks(db), StoreTransaction(db), now: now + 1)
         }
         
         let (openAfter, events) = try queue.read { db in
@@ -208,15 +212,13 @@ struct EnrichmentReviewTests {
         _ = home.apply([["op": "propose_link", "src": "rev-e1", "dst": "rev-e2"]])
         
         let now = home.now
-        let queue = try DB.connect()
+        let queue = try home.storage.connect()
         
-        try DB.writeLock {
-            try queue.write { db in
-                try Self.putVector(db, id: "rev-e1", vector: [1, 0])
-                try Self.putVector(db, id: "rev-e2", vector: [0, 1])
-                
-                _ = try EnrichmentReview.flagDisagreements(db, now: now)
-            }
+        try queue.write { db in
+            try Self.putVector(db, id: "rev-e1", vector: [1, 0])
+            try Self.putVector(db, id: "rev-e2", vector: [0, 1])
+            
+            _ = try reviewer.review(assocLinks(db), StoreTransaction(db), now: now)
         }
         
         // When
@@ -225,13 +227,11 @@ struct EnrichmentReviewTests {
         // Then
         #expect(openBefore == 2)
         
-        try DB.writeLock {
-            try queue.write { db in
-                try db.execute(sql: "DELETE FROM note_links WHERE kind = ?",
-                    arguments: [Links.kindAssoc])
-                
-                _ = try EnrichmentReview.flagDisagreements(db, now: now + 1)
-            }
+        try queue.write { db in
+            try db.execute(sql: "DELETE FROM note_links WHERE kind = ?",
+                arguments: [LinkKind.assoc.rawValue])
+            
+            _ = try reviewer.review(assocLinks(db), StoreTransaction(db), now: now + 1)
         }
         
         let openAfter = try queue.read { db in try Self.unresolvedReviewFlags(db) }
@@ -248,23 +248,19 @@ struct EnrichmentReviewTests {
         _ = home.apply([["op": "propose_link", "src": "rev-k1", "dst": "rev-k2"]])
         
         let now = home.now
-        let queue = try DB.connect()
+        let queue = try home.storage.connect()
         
-        try DB.writeLock {
-            try queue.write { db in
-                try Self.putVector(db, id: "rev-k1", vector: [1, 0])
-                try Self.putVector(db, id: "rev-k2", vector: [0, 1])
-                
-                _ = try EnrichmentReview.flagDisagreements(db, now: now)
-            }
+        try queue.write { db in
+            try Self.putVector(db, id: "rev-k1", vector: [1, 0])
+            try Self.putVector(db, id: "rev-k2", vector: [0, 1])
+            
+            _ = try reviewer.review(assocLinks(db), StoreTransaction(db), now: now)
         }
         
-        try DB.writeLock {
-            try queue.write { db in
-                try db.execute(sql: "DELETE FROM note_vectors")
-                
-                _ = try EnrichmentReview.flagDisagreements(db, now: now + 1)
-            }
+        try queue.write { db in
+            try db.execute(sql: "DELETE FROM note_vectors")
+            
+            _ = try reviewer.review(assocLinks(db), StoreTransaction(db), now: now + 1)
         }
         
         // When
@@ -284,19 +280,17 @@ struct EnrichmentReviewTests {
         _ = home.apply([["op": "propose_link", "src": "rev-j1", "dst": "rev-j2"]])
         
         let now = home.now
-        let queue = try DB.connect()
+        let queue = try home.storage.connect()
         
-        try DB.writeLock {
-            try queue.write { db in
-                try Self.putVector(db, id: "rev-j1", vector: [1, 0])
-                try Self.putVector(db, id: "rev-j2", vector: [0, 1])
-                
-                _ = try EnrichmentReview.flagDisagreements(db, now: now)
-            }
+        try queue.write { db in
+            try Self.putVector(db, id: "rev-j1", vector: [1, 0])
+            try Self.putVector(db, id: "rev-j2", vector: [0, 1])
+            
+            _ = try reviewer.review(assocLinks(db), StoreTransaction(db), now: now)
         }
         
         // When
-        let candidates = try queue.read { db in try Candidates.enrichReviewCandidates(db) }
+        let candidates = try queue.read { db in try detector.enrichReviewCandidates(StoreTransaction(db)) }
         
         // Then
         #expect(Set(candidates.map { candidate in candidate.id }) == ["rev-j1", "rev-j2"])
@@ -317,10 +311,8 @@ struct EnrichmentReviewTests {
         
         #expect(openAfterResolve == 1, "only rev-j1 closes — rev-j2 must stay open")
         
-        try DB.writeLock {
-            try queue.write { db in
-                _ = try EnrichmentReview.flagDisagreements(db, now: now + 1)
-            }
+        try queue.write { db in
+            _ = try reviewer.review(assocLinks(db), StoreTransaction(db), now: now + 1)
         }
         
         let openAfterReflag = try queue.read { db in try Self.unresolvedReviewFlags(db) }
@@ -359,12 +351,10 @@ struct EnrichmentReviewTests {
         ]])
         
         let now = home.now
-        let flagged = try DB.writeLock { () -> Int in
-            let queue = try DB.connect()
-        
+        let queue = try home.storage.connect()
+
         // When
-            return try queue.write { db in try EnrichmentReview.flagDisagreements(db, now: now).flagged }
-        }
+        let flagged = try queue.write { db in try reviewer.review(assocLinks(db), StoreTransaction(db), now: now).flagged }
         
         // Then
         #expect(flagged == 0)

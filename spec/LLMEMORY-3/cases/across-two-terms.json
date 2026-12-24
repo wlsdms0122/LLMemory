@@ -1,0 +1,59 @@
+{
+  "note": "Terms stand one after another by code point, so a stem of several words can occur across two of them.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nx\n",
+      "terms": [
+        "त ब zz",
+        "aa क"
+      ]
+    },
+    {
+      "id": "b",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nx\n",
+      "terms": [
+        "क ब zz",
+        "aa त"
+      ]
+    },
+    {
+      "id": "other",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it\n"
+    },
+    {
+      "id": "other-2",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing\n"
+    },
+    {
+      "id": "other-3",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing\n"
+    },
+    {
+      "id": "other-4",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing\n"
+    }
+  ],
+  "events": [],
+  "expect": [
+    {
+      "at": 0,
+      "text": "किताब",
+      "matches": [
+        "a"
+      ]
+    }
+  ]
+}

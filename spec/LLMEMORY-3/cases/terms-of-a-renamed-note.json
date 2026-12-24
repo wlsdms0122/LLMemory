@@ -1,0 +1,36 @@
+{
+  "note": "The retrieval terms of a note go with it when it is renamed.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nx\n",
+      "terms": [
+        "graph"
+      ]
+    },
+    {
+      "id": "b",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nx\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 1,
+      "rename": "a",
+      "into": "z"
+    }
+  ],
+  "expect": [
+    {
+      "at": 1,
+      "text": "graph",
+      "matches": [
+        "z"
+      ]
+    }
+  ]
+}

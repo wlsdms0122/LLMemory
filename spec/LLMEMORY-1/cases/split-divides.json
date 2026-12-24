@@ -1,0 +1,38 @@
+{
+  "note": "A split divides a strength among the notes that hold the text after it.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "c"
+      ]
+    },
+    {
+      "at": 86400,
+      "split": "a",
+      "into": [
+        "x",
+        "y"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 86400,
+      "pair": [
+        "x",
+        "c"
+      ],
+      "weight": 0.7429759185652285
+    },
+    {
+      "at": 86400,
+      "pair": [
+        "y",
+        "c"
+      ],
+      "weight": 0.7429759185652285
+    }
+  ]
+}

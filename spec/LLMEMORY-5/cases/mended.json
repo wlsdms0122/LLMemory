@@ -1,0 +1,51 @@
+{
+  "note": "A fault that was mended is not named, and the line says what it says.",
+  "notes": [],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: T\ntags: a\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [
+        [
+          "cortex/a.md",
+          3
+        ]
+      ],
+      "strays": []
+    },
+    {
+      "at": 1,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: T\ntags: [a]\n---\n\nwords\n"
+    },
+    {
+      "at": 1,
+      "reading": true,
+      "faults": [],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "note": "a",
+      "says": {
+        "tags": null
+      }
+    },
+    {
+      "at": 1,
+      "note": "a",
+      "says": {
+        "tags": [
+          "a"
+        ]
+      }
+    }
+  ]
+}

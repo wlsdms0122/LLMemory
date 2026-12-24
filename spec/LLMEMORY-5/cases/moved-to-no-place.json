@@ -1,0 +1,45 @@
+{
+  "note": "A file moved to where no id leads is a stray, and its note is gone.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n"
+    },
+    {
+      "id": "b",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "remove": "cortex/a.md"
+    },
+    {
+      "at": 0,
+      "write": "cortex/A.md",
+      "content": "---\ntitle: T\nsummary: S\ntags: [x, y]\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [],
+      "strays": [
+        "cortex/A.md"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "notes": [
+        "b"
+      ],
+      "known": true
+    }
+  ]
+}

@@ -7,7 +7,7 @@
 
 import Foundation
 import Testing
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // A meta-only projection keeps a note findable by title and summary while taking its body out of the
@@ -18,8 +18,8 @@ struct FtsMetaOnlyTests {
     private let home: MemoryHome
     
     // MARK: - Initializer
-    init() throws {
-        home = try MemoryHome()
+    init() async throws {
+        home = try await MemoryHome()
     }
     
     // MARK: - Test
@@ -28,7 +28,6 @@ struct FtsMetaOnlyTests {
         // Given
         #expect(home.createNote(
             id: "meta-note",
-            axis: "tech",
             tags: ["tech"],
             content: "## A\nbody\n"
         ).status == "ok")
@@ -57,7 +56,6 @@ struct FtsMetaOnlyTests {
         // Given
         #expect(home.createNote(
             id: "meta-note",
-            axis: "tech",
             title: "zephyrtitle",
             summary: "zephyrsummary",
             tags: ["tech"],
@@ -78,7 +76,7 @@ struct FtsMetaOnlyTests {
     // MARK: - Private
     private func projectMetaOnly(id: String, title: String = "title", summary: String = "summary") throws {
         try home.database().write { database in
-            try Notes.ftsSetMetaOnly(database, nid: id, title: title, summary: summary)
+            try SetNoteFTSMetaOnlyOperation(nid: id, title: title, summary: summary).execute(database)
         }
     }
     

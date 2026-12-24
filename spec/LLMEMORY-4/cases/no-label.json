@@ -1,0 +1,38 @@
+{
+  "note": "A request without a label is given every note each time.",
+  "events": [
+    {
+      "at": 0,
+      "govern": "a",
+      "actions": [
+        "create_note"
+      ]
+    },
+    {
+      "at": 0,
+      "read": [
+        "a"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "take": [
+        "create_note"
+      ],
+      "given": [
+        "a"
+      ]
+    },
+    {
+      "at": 10,
+      "take": [
+        "create_note"
+      ],
+      "given": [
+        "a"
+      ]
+    }
+  ]
+}

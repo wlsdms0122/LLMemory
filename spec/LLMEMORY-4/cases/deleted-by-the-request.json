@@ -1,0 +1,35 @@
+{
+  "note": "A note the request deletes is not given.",
+  "events": [
+    {
+      "at": 0,
+      "govern": "a",
+      "actions": [
+        "delete_note"
+      ]
+    },
+    {
+      "at": 0,
+      "govern": "b",
+      "actions": [
+        "delete_note"
+      ]
+    },
+    {
+      "at": 5,
+      "delete": "a",
+      "given": [
+        "b"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 10,
+      "take": [
+        "create_note"
+      ],
+      "given": []
+    }
+  ]
+}

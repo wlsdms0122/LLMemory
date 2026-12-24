@@ -1,0 +1,44 @@
+{
+  "note": "A name such as readme or index is an id like any other.",
+  "notes": [],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/readme.md",
+      "content": "---\ntitle: T\nsummary: S\ntags: [x, y]\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "write": "cortex/a/index.md",
+      "content": "---\ntitle: T\nsummary: S\ntags: [x, y]\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "write": "cortex/0.md",
+      "content": "---\ntitle: T\nsummary: S\ntags: [x, y]\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "write": "cortex/a-.md",
+      "content": "---\ntitle: T\nsummary: S\ntags: [x, y]\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "notes": [
+        "0",
+        "a-",
+        "a.index",
+        "readme"
+      ],
+      "known": true
+    }
+  ]
+}

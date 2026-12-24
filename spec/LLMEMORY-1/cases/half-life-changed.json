@@ -1,0 +1,28 @@
+{
+  "note": "The time before a half-life is changed passes under the old one.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 604800,
+      "parameters": {
+        "links.half_life_days": 14
+      }
+    }
+  ],
+  "expect": [
+    {
+      "at": 1814400,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0.5276334472589853
+    }
+  ]
+}

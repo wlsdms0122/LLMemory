@@ -1,0 +1,51 @@
+{
+  "note": "What is in the trash or the archive, or is not Markdown, is no note and is not named.",
+  "notes": [],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/.trash/a.md",
+      "content": "---\ntitle: T\nsummary: S\ntags: [x, y]\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "write": "cortex/.archive/A B.md",
+      "content": "x"
+    },
+    {
+      "at": 0,
+      "write": "cortex/a.txt",
+      "content": "x"
+    },
+    {
+      "at": 0,
+      "write": "cortex/b.MD",
+      "content": "x"
+    },
+    {
+      "at": 0,
+      "write": "cortex/c",
+      "content": "x"
+    },
+    {
+      "at": 0,
+      "write": "cortex/d.md",
+      "content": "---\ntitle: T\nsummary: S\ntags: [x, y]\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "notes": [
+        "d"
+      ],
+      "known": true
+    }
+  ]
+}

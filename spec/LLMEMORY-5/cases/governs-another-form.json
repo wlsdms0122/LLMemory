@@ -1,0 +1,32 @@
+{
+  "note": "A list with a name that is no action governs nothing.",
+  "notes": [],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: T\ngoverns: [commit, create-note]\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [
+        [
+          "cortex/a.md",
+          3
+        ]
+      ],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "open": "a",
+      "says": {
+        "title": "T",
+        "governs": null
+      }
+    }
+  ]
+}

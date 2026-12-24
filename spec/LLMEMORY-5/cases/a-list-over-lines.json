@@ -1,0 +1,37 @@
+{
+  "note": "A list written over several lines is none, and each of those lines is a fault.",
+  "notes": [],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: T\ntags:\n  - a\n  - b\nsummary: S\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [
+        [
+          "cortex/a.md",
+          4
+        ],
+        [
+          "cortex/a.md",
+          5
+        ]
+      ],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "open": "a",
+      "says": {
+        "title": "T",
+        "tags": null,
+        "summary": "S"
+      }
+    }
+  ]
+}

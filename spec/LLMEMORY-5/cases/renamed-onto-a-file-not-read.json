@@ -1,0 +1,47 @@
+{
+  "note": "A note is not renamed to where a file is, though the file was not read yet.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/z.md",
+      "content": "by hand\n"
+    },
+    {
+      "at": 0,
+      "rename": "a",
+      "into": "z",
+      "refused": true
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "notes": [
+        "a",
+        "z"
+      ],
+      "known": true
+    },
+    {
+      "at": 0,
+      "open": "z",
+      "says": {
+        "text": "by hand\n"
+      }
+    }
+  ]
+}

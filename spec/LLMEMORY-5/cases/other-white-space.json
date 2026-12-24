@@ -1,0 +1,27 @@
+{
+  "note": "What is not a space of category Zs or a tab is part of a value.",
+  "notes": [],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: ​T \nsummary: \u000bS\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "open": "a",
+      "says": {
+        "title": "​T ",
+        "summary": "\u000bS"
+      }
+    }
+  ]
+}

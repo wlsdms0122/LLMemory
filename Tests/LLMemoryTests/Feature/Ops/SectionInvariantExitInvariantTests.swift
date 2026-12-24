@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // The section-path invariant guards what a note becomes. A note that already carries a duplicate
@@ -18,8 +18,8 @@ struct SectionInvariantExitInvariantTests {
     private let home: MemoryHome
     
     // MARK: - Initializer
-    init() throws {
-        home = try MemoryHome()
+    init() async throws {
+        home = try await MemoryHome()
     }
     
     // MARK: - Test
@@ -48,18 +48,17 @@ struct SectionInvariantExitInvariantTests {
         
         // Then
         #expect(result.status == "ok", "soft delete turned out to be one-way: \(result.error)")
-        #expect(try home.read { database in try Notes.exists(database, nid: "cr-note") })
+        #expect(try home.read { database in try NoteExistsOperation(nid: "cr-note").execute(database) })
     }
     
-    @Test("a note that already has a duplicate heading can still be migrated to another axis")
+    @Test("a note that already has a duplicate heading can still be re-addressed")
     func aNoteWithADuplicateHeadingCanBeMigrated() throws {
         // Given
         try seedCollidingNote(id: "cm-note")
         
         // When
         let result = home.apply([
-            "op": "migrate_note", "id": "cm-note", "to_axis": "tech",
-            "axis_description": "tech", "reason": "test"
+            "op": "migrate_note", "id": "cm-note", "new_id": "tech.cm-note", "reason": "test"
         ])
         
         // Then

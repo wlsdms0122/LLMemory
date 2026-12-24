@@ -1,0 +1,28 @@
+{
+  "note": "A reference follows the citing text and does not go over in a merge.",
+  "events": [
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "c"
+      ],
+      "kind": "reference"
+    },
+    {
+      "at": 1,
+      "merge": "a",
+      "into": "b"
+    }
+  ],
+  "expect": [
+    {
+      "at": 1,
+      "pair": [
+        "b",
+        "c"
+      ],
+      "weight": 0
+    }
+  ]
+}

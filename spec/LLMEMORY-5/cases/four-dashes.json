@@ -1,0 +1,27 @@
+{
+  "note": "Four dashes are not three.",
+  "notes": [],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/a.md",
+      "content": "----\ntitle: T\n----\n"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "open": "a",
+      "says": {
+        "title": null,
+        "text": "----\ntitle: T\n----\n"
+      }
+    }
+  ]
+}

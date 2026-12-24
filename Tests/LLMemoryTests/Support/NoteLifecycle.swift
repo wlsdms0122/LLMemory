@@ -6,15 +6,17 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
-// Reads the catalog rows that axis and tag lifecycle work moves around, and creates the notes those
+// Reads the catalog rows that tag lifecycle work moves around, and creates the notes those
 // tests need. Kept apart from the tests so the assertions read as claims rather than as SQL.
 struct NoteLifecycle {
     // MARK: - Property
     private let home: any BrainHome
     
+    private let frontmatter = Frontmatter()
+
     // MARK: - Initializer
     init(_ home: any BrainHome) {
         self.home = home
@@ -24,43 +26,24 @@ struct NoteLifecycle {
     @discardableResult
     func create(
         _ noteId: String,
-        axis: String,
-        axisDescription: String = "(test axis)",
+        tag: String = "flow",
         extraTags: [String] = []
-    ) -> Transaction.Result {
+    ) -> OperationsResult {
         home.createNote(
             id: noteId,
-            axis: axis,
             title: "test \(noteId)",
             summary: "test note \(noteId)",
-            tags: [axis] + extraTags,
-            content: "# \(noteId)\n\nbody for \(noteId)\n",
-            fields: ["axis_description": axisDescription]
+            tags: [tag] + extraTags,
+            content: "# \(noteId)\n\nbody for \(noteId)\n"
         )
     }
     
-    func axisDescription(of axis: String) throws -> String? {
-        try home.read { database in
-            try String.fetchOne(
-                database,
-                sql: "SELECT description FROM axes WHERE axis = ?",
-                arguments: [axis]
-            )
-        }
-    }
-    
-    func axisExists(_ axis: String) throws -> Bool {
-        try home.read { database in
-            try Int.fetchOne(database, sql: "SELECT 1 FROM axes WHERE axis = ?", arguments: [axis]) != nil
-        }
-    }
-    
-    func noteCount(axis: String) throws -> Int {
+    func noteCount(prefix: String) throws -> Int {
         try home.read { database in
             try Int.fetchOne(
                 database,
-                sql: "SELECT COUNT(*) FROM notes WHERE axis = ?",
-                arguments: [axis]
+                sql: "SELECT COUNT(*) FROM notes WHERE id = ? OR id GLOB ?",
+                arguments: [prefix, prefix + ".*"]
             ) ?? 0
         }
     }
@@ -99,7 +82,7 @@ struct NoteLifecycle {
     
     func frontmatterTags(of noteId: String) throws -> [String] {
         let text = try home.bodyText(of: noteId)
-        let (fields, _) = try Frontmatter.parse(text)
+        let (fields, _) = try frontmatter.parse(text)
         
         return fields.tags
     }

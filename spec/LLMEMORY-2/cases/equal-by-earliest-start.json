@@ -1,0 +1,41 @@
+{
+  "note": "Between equals, the note joined to the earlier starting note comes first.",
+  "events": [
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "c"
+      ],
+      "kind": "reference"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "b",
+        "d"
+      ],
+      "kind": "reference"
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "from": [
+        "b",
+        "a"
+      ],
+      "hops": 1,
+      "answer": [
+        {
+          "note": "d",
+          "activation": 1.0
+        },
+        {
+          "note": "c",
+          "activation": 1.0
+        }
+      ]
+    }
+  ]
+}

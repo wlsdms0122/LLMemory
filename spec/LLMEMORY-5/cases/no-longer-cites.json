@@ -1,0 +1,40 @@
+{
+  "note": "A note known to cite the renamed one is asked for its file, though the file cites it no more.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n"
+    },
+    {
+      "id": "b",
+      "title": "T",
+      "summary": "S",
+      "text": "[[a]]\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/b.md",
+      "content": "---\ntitle: B\nx\n---\n\nnothing\n"
+    },
+    {
+      "at": 0,
+      "rename": "a",
+      "into": "z",
+      "refused": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "notes": [
+        "a",
+        "b"
+      ],
+      "known": true
+    }
+  ]
+}

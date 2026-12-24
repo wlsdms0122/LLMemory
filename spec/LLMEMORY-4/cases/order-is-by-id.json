@@ -1,0 +1,48 @@
+{
+  "note": "Notes are given in the order of ids by code point, not in the order of the actions.",
+  "events": [
+    {
+      "at": 0,
+      "govern": "a.b",
+      "actions": [
+        "patch_section"
+      ]
+    },
+    {
+      "at": 0,
+      "govern": "a-b",
+      "actions": [
+        "create_note"
+      ]
+    },
+    {
+      "at": 0,
+      "govern": "a0",
+      "actions": [
+        "create_note"
+      ]
+    },
+    {
+      "at": 0,
+      "govern": "a",
+      "actions": [
+        "patch_section"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "take": [
+        "create_note",
+        "patch_section"
+      ],
+      "given": [
+        "a",
+        "a-b",
+        "a.b",
+        "a0"
+      ]
+    }
+  ]
+}

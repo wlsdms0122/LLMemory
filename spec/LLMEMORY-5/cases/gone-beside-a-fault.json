@@ -1,0 +1,48 @@
+{
+  "note": "A fault in one file does not keep a note whose file is gone.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n"
+    },
+    {
+      "id": "b",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "remove": "cortex/a.md"
+    },
+    {
+      "at": 0,
+      "write": "cortex/b.md",
+      "content": "---\ntags: x\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [
+        [
+          "cortex/b.md",
+          2
+        ]
+      ],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "notes": [
+        "b"
+      ],
+      "known": true
+    }
+  ]
+}

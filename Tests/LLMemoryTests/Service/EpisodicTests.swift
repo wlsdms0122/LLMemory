@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // A note's lifecycle is recorded as events rather than inferred from its current row, so what happened
@@ -18,8 +18,8 @@ struct EpisodicTests {
     private let home: MemoryHome
     
     // MARK: - Initializer
-    init() throws {
-        home = try MemoryHome()
+    init() async throws {
+        home = try await MemoryHome()
     }
     
     // MARK: - Test
@@ -102,15 +102,11 @@ struct EpisodicTests {
     }
     
     @Test("the schema carries no leftover from the episodic-notes design", arguments: [
-        "episodic_notes", "axis_centroids", "tag_cooccur", "event_daily"
+        "episodic_notes", "axis_centroids", "tag_cooccur", "event_daily",
+        "ruleset", "rule", "note_meta"
     ])
     func retiredTablesAreGone(table: String) throws {
         #expect(try !tableExists(table), "\(table) is a retired table and must not exist")
-    }
-    
-    @Test("note_meta is the table that replaced them, and it is present")
-    func noteMetaTablePresent() throws {
-        #expect(try tableExists("note_meta"))
     }
     
     @Test("an axis has no kind column — an axis is not typed")
@@ -126,8 +122,8 @@ struct EpisodicTests {
     
     // MARK: - Private
     @discardableResult
-    private func create(_ noteId: String, content: String = "b") -> Transaction.Result {
-        home.createNote(id: noteId, axis: "tech", title: "x", tags: ["tech", "test"], content: content)
+    private func create(_ noteId: String, content: String = "b") -> OperationsResult {
+        home.createNote(id: noteId, title: "x", tags: ["tech", "test"], content: content)
     }
     
     private func lifecycleKinds(of noteId: String) throws -> [String] {

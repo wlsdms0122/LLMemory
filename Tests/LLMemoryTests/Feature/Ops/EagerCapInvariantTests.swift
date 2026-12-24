@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // Eager notes load on every boot, so their number is capped. The cap has to hold whichever door a
@@ -19,9 +19,9 @@ struct EagerCapInvariantTests {
     private let cap: Int
     
     // MARK: - Initializer
-    init() throws {
-        home = try MemoryHome()
-        cap = Config.getInt("eager.max_count", default: 20)
+    init() async throws {
+        home = try await MemoryHome()
+        cap = home.config.getInt("eager.max_count", default: 20)
     }
     
     // MARK: - Test
@@ -59,10 +59,8 @@ struct EagerCapInvariantTests {
         // Given — pushed over the cap behind the gate's back, the way a hand-edited brain would be.
         #expect(home.apply((0 ..< cap).map { index in eagerNote("cap-\(index)") }).status == "ok")
         
-        try DB.writeLock {
-            try home.database().write { database in
-                try database.execute(sql: "UPDATE notes SET priority = 'eager'")
-            }
+        try home.write { database in
+            try database.execute(sql: "UPDATE notes SET priority = 'eager'")
         }
         
         // When
@@ -79,12 +77,12 @@ struct EagerCapInvariantTests {
     // MARK: - Private
     private func eagerNote(_ id: String, priority: String = "eager") -> [String: Any] {
         [
-            "op": "create_note", "id": id, "axis": "flow", "title": "title",
+            "op": "create_note", "id": id, "title": "title",
             "tags": ["flow"], "summary": "summary", "content": "## A\nbody\n", "priority": priority
         ]
     }
     
     private func eagerCount() throws -> Int {
-        try home.read { database in try Notes.eagerCount(database) }
+        try home.read { database in try CountEagerNotesOperation().execute(database) }
     }
 }

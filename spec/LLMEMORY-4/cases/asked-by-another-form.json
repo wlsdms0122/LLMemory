@@ -1,0 +1,19 @@
+{
+  "note": "Asking by a name of another form is refused.",
+  "events": [
+    {
+      "at": 0,
+      "govern": "a",
+      "actions": [
+        "create_note"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "governs": "create-note",
+      "refused": true
+    }
+  ]
+}

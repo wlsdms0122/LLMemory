@@ -1,0 +1,37 @@
+{
+  "note": "A file moved by hand is a note that is away and another made.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "remove": "cortex/a.md"
+    },
+    {
+      "at": 0,
+      "write": "cortex/c/a.md",
+      "content": "---\ntitle: T\nsummary: S\ntags: [x, y]\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "notes": [
+        "c.a"
+      ],
+      "known": true
+    }
+  ]
+}

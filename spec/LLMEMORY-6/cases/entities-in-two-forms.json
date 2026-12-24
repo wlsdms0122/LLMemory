@@ -1,0 +1,31 @@
+{
+  "note": "Entities that look alike and differ in code points are two.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nworda\n",
+      "entities": [
+        "café"
+      ]
+    },
+    {
+      "id": "b",
+      "title": "t",
+      "summary": "s",
+      "text": "## B\nwordb\n",
+      "entities": [
+        "café"
+      ]
+    }
+  ],
+  "events": [],
+  "expect": [
+    {
+      "at": 0,
+      "near": "a",
+      "neighbors": []
+    }
+  ]
+}

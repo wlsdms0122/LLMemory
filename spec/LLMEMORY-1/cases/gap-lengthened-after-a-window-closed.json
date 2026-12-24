@@ -1,0 +1,42 @@
+{
+  "note": "A window that has closed is not continued under a longer gap, and gives its evidence once.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 950,
+      "parameters": {
+        "activation.window_gap_sec": 7200
+      }
+    },
+    {
+      "at": 1000,
+      "read": [
+        "c"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 8201,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0.9487958744057768
+    },
+    {
+      "at": 8201,
+      "pair": [
+        "a",
+        "c"
+      ],
+      "weight": 0
+    }
+  ]
+}

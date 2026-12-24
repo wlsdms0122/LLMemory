@@ -1,0 +1,40 @@
+{
+  "note": "A note that an asserted link leads to is not deleted unless the caller insists, and one it leads from is.",
+  "events": [
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "b"
+      ],
+      "kind": "supersedes"
+    },
+    {
+      "at": 0,
+      "delete": "b",
+      "refused": true
+    },
+    {
+      "at": 1,
+      "delete": "a"
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 1
+    },
+    {
+      "at": 1,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0
+    }
+  ]
+}

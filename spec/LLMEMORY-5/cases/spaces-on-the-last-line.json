@@ -1,0 +1,28 @@
+{
+  "note": "The spaces at the end of a text given whole are dropped, on its last line too.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "T",
+      "summary": "S",
+      "text": "words 　\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "open": "a",
+      "says": {
+        "text": "words\n"
+      }
+    }
+  ]
+}

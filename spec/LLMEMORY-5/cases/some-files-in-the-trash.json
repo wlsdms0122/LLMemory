@@ -1,0 +1,34 @@
+{
+  "note": "Reading a file in the trash is refused.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/.trash/b.md",
+      "content": "---\ntitle: T\nsummary: S\ntags: [x, y]\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "reading": [
+        "cortex/.trash/b.md"
+      ],
+      "refused": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "notes": [
+        "a"
+      ],
+      "known": true
+    }
+  ]
+}

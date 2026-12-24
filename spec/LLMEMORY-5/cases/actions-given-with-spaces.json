@@ -1,0 +1,33 @@
+{
+  "note": "Spaces at the ends of what an operation gives are no part of it, for the name of an action too.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "set": "a",
+      "fields": {
+        "governs": [
+          " commit\t"
+        ]
+      }
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "note": "a",
+      "says": {
+        "governs": [
+          "commit"
+        ]
+      }
+    }
+  ]
+}

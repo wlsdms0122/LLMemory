@@ -6,18 +6,20 @@
 //
 
 import Foundation
+@testable import LLMemory
 
-// A second state root, for the tests whose subject is moving the process from one home to another.
-// It deliberately does not take MemoryHome's exclusion lock and does not reset the global connection:
-// rebinding is exactly the thing that lock forbids everyone else from doing, and a test that verifies
-// rebinding has to be allowed to do it. It never binds itself — the test drives Session.configure.
+// A second state root, for the tests whose subject is running two sessions in one process.
+// It deliberately does not take MemoryHome's exclusion lock: coexistence is exactly the thing
+// that lock forbids everyone else from doing, and a test that verifies it has to be allowed to.
+// A brain of its own — nothing about it reaches the fixture that made it.
 final class SecondaryHome: BrainHome {
     // MARK: - Property
     let url: URL
     let now: Int
+    let session: Session
     
     // MARK: - Initializer
-    init(prefix: String = "llmemory-test-secondary") throws {
+    init(prefix: String = "llmemory-test-secondary") async throws {
         url = FileManager.default.temporaryDirectory
             .appendingPathComponent("\(prefix)-\(UUID().uuidString)")
         now = Int(Date().timeIntervalSince1970)
@@ -32,6 +34,8 @@ final class SecondaryHome: BrainHome {
             at: url.appendingPathComponent("cortex"),
             withIntermediateDirectories: true
         )
+        
+        session = try await Session.open(home: url.path)
     }
     
     deinit {

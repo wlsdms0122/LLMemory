@@ -1,0 +1,42 @@
+{
+  "note": "The links of a note go when it is deleted.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 1000,
+      "assert": [
+        "a",
+        "c"
+      ],
+      "kind": "supersedes"
+    },
+    {
+      "at": 1001,
+      "delete": "a"
+    }
+  ],
+  "expect": [
+    {
+      "at": 1001,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0
+    },
+    {
+      "at": 1001,
+      "pair": [
+        "a",
+        "c"
+      ],
+      "weight": 0
+    }
+  ]
+}

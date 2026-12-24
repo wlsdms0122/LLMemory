@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // When a note changes shape, the notes that cite it by name are now wrong and have to be told. A
@@ -19,8 +19,8 @@ struct RippleOpFlaggingTests {
     private let links: LinkGraph
     
     // MARK: - Initializer
-    init() throws {
-        home = try MemoryHome()
+    init() async throws {
+        home = try await MemoryHome()
         links = LinkGraph(home)
     }
     
@@ -35,8 +35,8 @@ struct RippleOpFlaggingTests {
         
         // When
         let result = home.apply(["op": "split_note", "from_id": "rof-src", "into": [
-            ["id": "rof-a", "axis": "flow", "title": "A", "tags": ["flow"], "summary": "summary", "sections": ["## A"]],
-            ["id": "rof-b", "axis": "flow", "title": "B", "tags": ["flow"], "summary": "summary", "sections": ["## B"]]
+            ["id": "rof-a", "title": "A", "tags": ["flow"], "summary": "summary", "sections": ["## A"]],
+            ["id": "rof-b", "title": "B", "tags": ["flow"], "summary": "summary", "sections": ["## B"]]
         ]])
         
         // Then
@@ -100,11 +100,6 @@ struct RippleOpFlaggingTests {
         ))
         try home.reindexFile(at: try home.writeNoteFile(id: neighbor, body: "## N\nneighbor\n"))
         
-        try home.database().write { database in
-            try database.execute(sql: """
-                INSERT OR IGNORE INTO note_links (src, dst, kind, weight, created_at, last_activated_at)
-                VALUES (?, ?, 'cooccur', 0.5, 1, 1)
-                """, arguments: [neighbor, neighborOf ?? target])
-        }
+        try home.linkNotes(neighbor, neighborOf ?? target, kind: "cooccur", weight: 0.5)
     }
 }

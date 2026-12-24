@@ -17,8 +17,8 @@ struct OpsRequiredEnforcementTests {
     private let home: MemoryHome
     
     // MARK: - Initializer
-    init() throws {
-        home = try MemoryHome()
+    init() async throws {
+        home = try await MemoryHome()
     }
     
     // MARK: - Test
@@ -51,10 +51,10 @@ struct OpsRequiredEnforcementTests {
         #expect(field?.requiredUnless == "template", "the waiver must be declared, not hand-rolled")
     }
     
-    @Test("every id- or axis-shaped field declares its role, so scope extraction can see it")
+    @Test("every id- or axis-shaped field declares its role, so db extraction can see it")
     func fieldRoleIsDeclared() {
         // When
-        let violations = Handlers.registry.flatMap { opName, handler in
+        let violations = home.operationsEngine.registry.handlers.flatMap { opName, handler in
             handler.schema.fields
                 .filter { field in field.role == .plain && Self.carriesScope(field.name) }
                 .map { field in "\(opName).\(field.name)" }
@@ -62,12 +62,11 @@ struct OpsRequiredEnforcementTests {
         
         // Then
         #expect(violations.isEmpty, """
-            an id/axis-shaped field with no declared role is a blind spot for targetIds and ruleset \
-            axis extraction: \(violations.sorted().joined(separator: ", "))
+            an id/axis-shaped field with no declared role is a blind spot for targetIds: \(violations.sorted().joined(separator: ", "))
             """)
     }
     
-    @Test("derived scope covers where an op sends things, not only where it reads them")
+    @Test("derived db covers where an op sends things, not only where it reads them")
     func derivedScopeCoversDestinations() throws {
         // Given
         let relocate = try schema(of: "relocate_section")
@@ -75,18 +74,13 @@ struct OpsRequiredEnforcementTests {
         
         // When
         let relocateIds = relocate.mentionedNoteIds(in: ["from_id": "a", "to_id": "b", "section": "## s"])
-        let splitAxes = split.mentionedAxes(in: [
-            "from_id": "a",
-            "into": [["id": "c1", "axis": "tech"], ["id": "c2", "axis": "flow"]]
-        ])
         let splitIds = split.mentionedNoteIds(in: [
             "from_id": "a",
             "into": [["id": "c1", "axis": "tech"]]
         ])
         
         // Then
-        #expect(relocateIds == ["a", "b"], "the destination must be in scope — got \(relocateIds)")
-        #expect(splitAxes == ["tech", "flow"], "the children's arrival axes must be in scope — got \(splitAxes)")
+        #expect(relocateIds == ["a", "b"], "the destination must be in db — got \(relocateIds)")
         #expect(splitIds == ["a", "c1"])
     }
     
@@ -94,14 +88,13 @@ struct OpsRequiredEnforcementTests {
     private static func carriesScope(_ name: String) -> Bool {
         let identifiers = ["id", "ids", "src", "dst"]
         let isIdShaped = identifiers.contains(name) || name.hasSuffix("_id") || name.hasSuffix("_ids")
-        let isAxisShaped = name == "axis" || name.hasSuffix("_axis")
         let isSpecShaped = name == "into"
         
-        return isIdShaped || isAxisShaped || isSpecShaped
+        return isIdShaped || isSpecShaped
     }
     
-    private func schema(of op: String) throws -> OpSchema {
-        guard let handler = Handlers.registry[op] else { throw TestFailure("no handler registered for \(op)") }
+    private func schema(of op: String) throws -> OperationSchema {
+        guard let handler = home.operationsEngine.registry[op] else { throw TestFailure("no handler registered for \(op)") }
         
         return handler.schema
     }

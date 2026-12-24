@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 @Suite("Reads Tests", .serialized)
@@ -16,8 +16,8 @@ struct ReadsTests {
     private let home: MemoryHome
     
     // MARK: - Initializer
-    init() throws {
-        home = try MemoryHome()
+    init() async throws {
+        home = try await MemoryHome()
     }
     
     // MARK: - Test
@@ -27,11 +27,11 @@ struct ReadsTests {
         // Given
         home.createNote(id: "cat-a", title: "Title A", content: "## S\nthe TossDIContainer body.\n")
         
-        let queue = try DB.connect()
+        let queue = try home.storage.connect()
         
         // When
         try queue.read { db in
-            let map = try Reads.catalog(db, ids: ["cat-a", "nope"])
+            let map = try FetchNoteCatalogOperation(ids: ["cat-a", "nope"]).execute(db)
         
         // Then
             #expect(map["cat-a"] != nil)
@@ -39,7 +39,6 @@ struct ReadsTests {
             
             let note = map["cat-a"]!
             
-            #expect(note.axis == "flow")
             #expect(note.title == "Title A")
             #expect(note.createdAt > 0)
             #expect(note.hitCount == 0)
@@ -50,11 +49,11 @@ struct ReadsTests {
     @Test("asking the catalog for no ids returns nothing rather than everything")
     func catalogEmptyIdsIsEmpty() throws {
         // Given
-        let queue = try DB.connect()
+        let queue = try home.storage.connect()
         
         // When
         try queue.read { db in
-            let empty = try Reads.catalog(db, ids: [])
+            let empty = try FetchNoteCatalogOperation(ids: []).execute(db)
         
         // Then
             #expect(empty.isEmpty)
@@ -66,7 +65,7 @@ struct ReadsTests {
         // Given
         home.createNote(id: "cat-hit", content: "## S\nbody\n")
         
-        let queue = try DB.connect()
+        let queue = try home.storage.connect()
         
         try queue.write { db in
             try db.execute(sql: """
@@ -77,7 +76,7 @@ struct ReadsTests {
         
         // When
         try queue.read { db in
-            let note = try Reads.catalog(db, ids: ["cat-hit"])["cat-hit"]
+            let note = try FetchNoteCatalogOperation(ids: ["cat-hit"]).execute(db)["cat-hit"]
         
         // Then
             #expect(note?.hitCount == 7)
@@ -91,14 +90,14 @@ struct ReadsTests {
         home.createNote(id: "list-lazy", content: "## S\nb\n")
         home.createNote(id: "list-eager", content: "## S\nb\n")
         
-        _ = Transaction.apply(["ops": [["op": "set_frontmatter", "id": "list-eager",
+        _ = OperationsEngine.apply(home.storage, home.brain, ["ops": [["op": "set_frontmatter", "id": "list-eager",
             "fields": ["priority": "eager"]]], "rationale": "t"])
         
-        let queue = try DB.connect()
+        let queue = try home.storage.connect()
         
         // When
         try queue.read { db in
-            let eager = try Reads.list(db, .init(priority: "eager")).map { row in row.id }
+            let eager = try ListNoteRowsOperation(.init(priority: "eager")).execute(db).map { row in row.id }
         
         // Then
             #expect(eager.contains("list-eager"))
@@ -113,7 +112,7 @@ struct ReadsTests {
         
         // When
         let row = try home.read { database in
-            try Reads.list(database, .init()).first { row in row.id == "ls-a" }
+            try ListNoteRowsOperation(.init()).execute(database).first { row in row.id == "ls-a" }
         }
         
         // Then
@@ -123,14 +122,14 @@ struct ReadsTests {
     @Test("list filters on axis")
     func listFiltersByAxis() throws {
         // Given
-        home.createNote(id: "ax-flow", axis: "flow", tags: ["flow"], content: "## S\nb\n")
-        home.createNote(id: "ax-tech", axis: "tech", tags: ["tech"], content: "## S\nb\n")
+        home.createNote(id: "ax-flow", tags: ["flow"], content: "## S\nb\n")
+        home.createNote(id: "ax-tech", tags: ["tech"], content: "## S\nb\n")
         
-        let queue = try DB.connect()
+        let queue = try home.storage.connect()
         
         // When
         try queue.read { db in
-            let tech = try Reads.list(db, .init(axis: "tech")).map { row in row.id }
+            let tech = try ListNoteRowsOperation(.init(tags: ["tech"])).execute(db).map { row in row.id }
         
         // Then
             #expect(tech == ["ax-tech"])
@@ -142,16 +141,16 @@ struct ReadsTests {
         // Given
         home.createNote(id: "ss-note", content: "## S\nb\n")
         
-        let queue = try DB.connect()
+        let queue = try home.storage.connect()
         
         // When
         try queue.read { db in
-            let staleOnly = try Reads.list(db, .init(sourceStale: true))
+            let staleOnly = try ListNoteRowsOperation(.init(sourceStale: true)).execute(db)
         
         // Then
             #expect(staleOnly.isEmpty)
             
-            let all = try Reads.list(db, .init())
+            let all = try ListNoteRowsOperation(.init()).execute(db)
             
             #expect(all.first { row in row.id == "ss-note" }?.sourceStale == false)
         }
@@ -162,11 +161,11 @@ struct ReadsTests {
         // Given
         for index in 0..<5 { home.createNote(id: "lim-\(index)", content: "## S\nb\n") }
         
-        let queue = try DB.connect()
+        let queue = try home.storage.connect()
         
         // When
         try queue.read { db in
-            let capped = try Reads.list(db, .init(limit: 2))
+            let capped = try ListNoteRowsOperation(.init(limit: 2)).execute(db)
         
         // Then
             #expect(capped.count == 2)
@@ -180,16 +179,15 @@ struct ReadsTests {
         createWithEntities(id: "ent-a", entities: ["PIIMaskingTransformer"])
         createWithEntities(id: "ent-b", entities: ["PIIMaskingTransformer"])
         
-        let queue = try DB.connect()
+        let queue = try home.storage.connect()
         
         // When
         try queue.read { db in
-            let hits = try Reads.entityLookup(db, name: "PIIMaskingTransformer", limit: 30)
+            let hits = try LookupEntitiesOperation(name: "PIIMaskingTransformer", limit: 30).execute(db)
             let ids = Set(hits.map { hit in hit.noteId })
         
         // Then
             #expect(ids.contains("ent-a") && ids.contains("ent-b"))
-            #expect(hits.allSatisfy { hit in hit.axis == "flow" })
         }
     }
     
@@ -198,11 +196,11 @@ struct ReadsTests {
         // Given
         createWithEntities(id: "ent-c", entities: ["TransferService"])
         
-        let queue = try DB.connect()
+        let queue = try home.storage.connect()
         
         // When
         try queue.read { db in
-            let all = try Reads.entityLookup(db, name: nil, limit: 30)
+            let all = try LookupEntitiesOperation(name: nil, limit: 30).execute(db)
         
         // Then
             #expect(all.count >= 1)
@@ -215,11 +213,11 @@ struct ReadsTests {
         // Given
         home.createNote(id: "hist-a", content: "## S\nb\n")
         
-        let queue = try DB.connect()
+        let queue = try home.storage.connect()
         
         // When
         try queue.read { db in
-            let events = try Reads.history(db, noteId: "hist-a", limit: 50)
+            let events = try FetchNoteHistoryOperation(noteId: "hist-a", limit: 50).execute(db)
         
         // Then
             #expect(events.contains { event in event.kind == "created" })
@@ -231,14 +229,14 @@ struct ReadsTests {
         // Given
         home.createNote(id: "hist-b", content: "## S\nb\n")
         
-        _ = Transaction.apply(["ops": [["op": "flag", "id": "hist-b", "kind": "reconsolidate",
+        _ = OperationsEngine.apply(home.storage, home.brain, ["ops": [["op": "flag", "id": "hist-b", "kind": "reconsolidate",
             "reason": "x"]], "rationale": "t"])
         
-        let queue = try DB.connect()
+        let queue = try home.storage.connect()
         
         // When
         try queue.read { db in
-            let one = try Reads.history(db, noteId: "hist-b", limit: 1)
+            let one = try FetchNoteHistoryOperation(noteId: "hist-b", limit: 1).execute(db)
         
         // Then
             #expect(one.count == 1)
@@ -247,7 +245,7 @@ struct ReadsTests {
     
     // MARK: - Private
     @discardableResult
-    private func createWithEntities(id: String, entities: [String]) -> Transaction.Result {
+    private func createWithEntities(id: String, entities: [String]) -> OperationsResult {
         home.createNote(id: id, content: "## S\nbody\n", fields: ["entities": entities])
     }
 }

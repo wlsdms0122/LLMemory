@@ -1,0 +1,30 @@
+{
+  "note": "A note that is no longer eager when the window closes is counted.",
+  "events": [
+    {
+      "at": 0,
+      "eager": "c"
+    },
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "c"
+      ]
+    },
+    {
+      "at": 100,
+      "lazy": "c"
+    }
+  ],
+  "expect": [
+    {
+      "at": 901,
+      "pair": [
+        "a",
+        "c"
+      ],
+      "weight": 0.9500585397067751
+    }
+  ]
+}

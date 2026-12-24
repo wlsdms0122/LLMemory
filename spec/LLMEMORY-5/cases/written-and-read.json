@@ -1,0 +1,82 @@
+{
+  "note": "What an operation gives is what the file says, and a reading right after changes nothing.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "set": "a",
+      "fields": {
+        "title": "  T: [x] #  y ",
+        "summary": "---",
+        "tags": [
+          "a b",
+          "[c]",
+          "a b",
+          "d:e"
+        ],
+        "entities": [
+          " e "
+        ],
+        "source": [
+          "[x]",
+          " a\nb "
+        ],
+        "own": "[1, 2",
+        "n": "3"
+      }
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "note": "a",
+      "says": {
+        "title": "T: [x] #  y",
+        "summary": "---",
+        "tags": [
+          "a b",
+          "[c]",
+          "d:e"
+        ],
+        "own": "[1, 2",
+        "n": "3"
+      }
+    },
+    {
+      "at": 0,
+      "open": "a",
+      "says": {
+        "title": "T: [x] #  y",
+        "summary": "---",
+        "tags": [
+          "a b",
+          "[c]",
+          "d:e"
+        ],
+        "entities": [
+          "e"
+        ],
+        "source": [
+          "[x]",
+          " a\nb "
+        ],
+        "own": "[1, 2",
+        "n": "3",
+        "text": "words\n"
+      }
+    }
+  ]
+}

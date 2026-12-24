@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // An empty result and a brain that could not be read look identical to the caller unless the second
@@ -18,60 +18,58 @@ struct RelatedFailLoudTests {
     private let home: MemoryHome
     
     // MARK: - Initializer
-    init() throws {
-        home = try MemoryHome()
+    init() async throws {
+        home = try await MemoryHome()
     }
     
     // MARK: - Test
-    @Test("related on a home that was never initialized throws instead of returning nothing")
+    @Test("a home that was never initialized refuses to connect instead of returning nothing")
     func relatedThrowsOnMissingBrain() {
-        // Given
+        // Given — every query surface reaches the database through connect, so the
+        // gate that used to live inside `related` now fires before it is even reachable.
         let uninitialized = FileManager.default.temporaryDirectory
-            .appendingPathComponent("llmemory-related-ghost-\(UUID().uuidString)").path
+            .appendingPathComponent("llmemory-related-ghost-\(UUID().uuidString)")
+        let ghost = SQLiteStorage(
+            databaseURL: uninitialized.appendingPathComponent("data/memory.db")
+        )
         
         // Then
-        #expect(throws: (any Error).self) {
-            _ = try QueryFeature.related(
-                home: uninitialized,
-                text: "transfer flow",
-                kind: nil,
-                cliSessionId: "",
-                includeBodies: false
-            )
+        #expect(throws: DBError.self) {
+            _ = try ghost.connect()
         }
-        
-        // The call above rebinds the process to the ghost home; put it back for the fixture's teardown.
-        Session.configure(home: home.path)
     }
     
     @Test("related on a brain whose schema does not match the binary throws")
     func relatedThrowsOnSchemaMismatch() throws {
-        // Given
+        // Given — a migration ledger that predates every registered migration.
         home.createNote(id: "gate-note")
-        
+
         try home.database().write { database in
-            try database.execute(sql: "PRAGMA user_version = 1")
+            try database.execute(sql: "PRAGMA user_version = 0")
         }
-        
-        DB.queue = nil
-        DB.versionChecked = false
-        
+
+        home.storage.disconnect()
+
         // Then
         #expect(throws: DBError.self) {
-            _ = try QueryFeature.related(
-                home: home.path,
-                text: "gate note",
-                kind: nil,
-                cliSessionId: "",
-                includeBodies: false
-            )
+            _ = try home.readScope { db in
+                try home.retrievalService.related(
+                    db,
+                    text: "gate note",
+                    kind: nil,
+                    sessionId: nil,
+                    includeBodies: false
+                )
+            }
         }
-        
-        // Restore the stamp so the fixture can tear the home down through a working connection.
-        let raw = try DatabaseQueue(path: Paths.db.path)
-        
+
+        // Restore the ledger so the fixture can tear the home down through a working connection.
+        let raw = try Connection(path: home.layout.db.path)
+
         try raw.write { database in
-            try database.execute(sql: "PRAGMA user_version = \(DB.schemaVersion)")
+            try database.execute(
+                sql: "PRAGMA user_version = 1"
+            )
         }
     }
 }

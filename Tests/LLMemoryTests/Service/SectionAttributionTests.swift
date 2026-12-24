@@ -7,7 +7,7 @@
 
 import Foundation
 import Testing
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // A hit says which section matched, so the caller can read that part instead of the whole note. The
@@ -18,8 +18,8 @@ struct SectionAttributionTests {
     private let home: MemoryHome
     
     // MARK: - Initializer
-    init() throws {
-        home = try MemoryHome()
+    init() async throws {
+        home = try await MemoryHome()
     }
     
     // MARK: - Test
@@ -46,7 +46,7 @@ struct SectionAttributionTests {
     func headOnlyMatchHasNilSection() throws {
         // Given
         #expect(home.createNote(
-            id: "head-note", axis: "tech", title: "wibblezork special title",
+            id: "head-note", title: "wibblezork special title",
             tags: ["tech"], content: "## A\nplain body\n"
         ).status == "ok")
         
@@ -119,7 +119,13 @@ struct SectionAttributionTests {
         
         // When
         let hit = try home.read { database in
-            try Framing.similar(database, keywords: ["qwombat"], limit: 5)
+            try FramingBuilder(
+                keywords: FrequencyKeywordExtractor(),
+                entities: PatternEntityHinter(),
+                tuning: home.retrievalTuning
+            )
+                .snapshot(StoreTransaction(database), text: "qwombat")
+                .similar
                 .first { similar in similar.id == "sim-note" }
         }
         
@@ -130,15 +136,16 @@ struct SectionAttributionTests {
     
     // MARK: - Private
     @discardableResult
-    private func create(_ id: String, title: String, body: String) -> Transaction.Result {
-        home.createNote(id: id, axis: "tech", title: title, tags: ["tech"], content: body)
+    private func create(_ id: String, title: String, body: String) -> OperationsResult {
+        home.createNote(id: id, title: title, tags: ["tech"], content: body)
     }
     
-    private func search(_ query: String) throws -> [Search.SearchRow] {
-        try home.read { database in try Search.fts(database, query: query) }
+    private func search(_ query: String) throws -> [SearchRow] {
+        try home.read { database in try NoteSearcher(keywords: FrequencyKeywordExtractor(), tuning: home.retrievalTuning)
+                .search(StoreTransaction(database), query: query) }
     }
     
-    private func hit(for query: String, in noteId: String) throws -> Search.SearchRow? {
+    private func hit(for query: String, in noteId: String) throws -> SearchRow? {
         try search(query).first { hit in hit.id == noteId }
     }
 }

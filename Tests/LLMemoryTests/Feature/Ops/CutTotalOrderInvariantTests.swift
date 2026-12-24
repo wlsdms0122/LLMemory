@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import GRDB
+import SQLite
 import Testing
 @testable import LLMemory
 
@@ -18,9 +18,14 @@ struct CutTotalOrderInvariantTests {
     // MARK: - Property
     private let home: MemoryHome
     
+
+    private let frontmatter = Frontmatter()
+
+    private var detector: CandidateDetector { home.candidateDetector }
+
     // MARK: - Initializer
-    init() throws {
-        home = try MemoryHome()
+    init() async throws {
+        home = try await MemoryHome()
     }
     
     // MARK: - Test
@@ -34,7 +39,7 @@ struct CutTotalOrderInvariantTests {
         
         // When
         let hits = try home.read { database in
-            try Entities.hits(database, entities: ["acme"], limitPerEntity: 3)
+            try FetchEntityHitsOperation(entities: ["acme"], limitPerEntity: 3).execute(database)
         }
         
         // Then
@@ -50,8 +55,8 @@ struct CutTotalOrderInvariantTests {
         try seedEntityIndex(ids: ids)
         
         // When
-        let named = try home.read { database in try Reads.entityLookup(database, name: "acme", limit: 3) }
-        let all = try home.read { database in try Reads.entityLookup(database, name: nil, limit: 3) }
+        let named = try home.read { database in try LookupEntitiesOperation(name: "acme", limit: 3).execute(database) }
+        let all = try home.read { database in try LookupEntitiesOperation(name: nil, limit: 3).execute(database) }
         
         // Then
         #expect(named.map(\.noteId) == ["lk-n1", "lk-n2", "lk-n3"])
@@ -74,7 +79,7 @@ struct CutTotalOrderInvariantTests {
         }
         
         // When
-        let rows = try home.read { database in try Candidates.reconsolidateCandidates(database, limit: 3) }
+        let rows = try home.readScope { db in try detector.reconsolidateCandidates(db, limit: 3) }
         
         // Then
         #expect(rows.map(\.id) == ["fl-n1", "fl-n2", "fl-n3"])
@@ -89,35 +94,10 @@ struct CutTotalOrderInvariantTests {
         try seedTags(ids: ids) { _ in ["ta", "tb", "tc"] }
         
         // When
-        let rows = try home.read { database in try Candidates.splitCandidates(database, limit: 3) }
+        let rows = try home.readScope { db in try detector.splitCandidates(db, limit: 3) }
         
         // Then
         #expect(rows.map(\.id) == ["sp-n1", "sp-n2", "sp-n3"])
-    }
-    
-    @Test("initial link seeding cuts deterministically when every sibling shares the same tag")
-    func seedInitialLinksCutIsDeterministicOnSharedTies() throws {
-        // Given
-        let siblings = (1 ... 7).map { index in "sd-n\(index)" }
-        
-        try seedNotes(ids: siblings + ["sd-new"])
-        try seedTags(ids: siblings + ["sd-new"]) { _ in ["shared"] }
-        
-        // When
-        try home.database().write { database in
-            try Handlers.seedInitialLinks(database, nid: "sd-new", tags: ["shared"])
-        }
-        
-        // Then
-        let linked = try home.read { database in
-            try String.fetchAll(database, sql: """
-                SELECT CASE WHEN src = 'sd-new' THEN dst ELSE src END
-                FROM note_links WHERE src = 'sd-new' OR dst = 'sd-new'
-                ORDER BY 1
-                """)
-        }
-        
-        #expect(linked == ["sd-n1", "sd-n2", "sd-n3", "sd-n4", "sd-n5"])
     }
     
     @Test("tag co-occurrence cuts deterministically when every pair has the same count")
@@ -129,7 +109,7 @@ struct CutTotalOrderInvariantTests {
         try seedTags(ids: ids) { offset in ["hub", "x\(offset + 1)"] }
         
         // When
-        let pairs = try home.read { database in try Vocab.cooccurFor(database, tags: ["hub"], limit: 3) }
+        let pairs = try home.read { database in try FetchTagCooccurrenceOperation(tags: ["hub"], limit: 3).execute(database) }
         
         // Then
         #expect(pairs.map { pair in "\(pair.tagA)|\(pair.tagB)" } == ["hub|x1", "hub|x2", "hub|x3"])
@@ -142,17 +122,11 @@ struct CutTotalOrderInvariantTests {
         let ids = ["cl-a", "cl-b", "cl-c"]
         
         try seedNotes(ids: ids)
-        try home.database().write { database in
-            for (source, destination) in [("cl-a", "cl-b"), ("cl-b", "cl-c")] {
-                try database.execute(sql: """
-                    INSERT INTO note_links (src, dst, kind, weight, created_at, last_activated_at)
-                    VALUES (?, ?, 'cooccur', 1.0, ?, ?)
-                    """, arguments: [source, destination, home.now, home.now])
-            }
-        }
+        try home.linkNotes("cl-a", "cl-b", kind: "cooccur")
+        try home.linkNotes("cl-b", "cl-c", kind: "cooccur")
         
         // When
-        let clusters = try home.read { database in try Candidates.clusters(database) }
+        let clusters = try home.readScope { db in try detector.clusters(db) }
         
         // Then
         #expect(clusters.count == 1)
@@ -175,7 +149,8 @@ struct CutTotalOrderInvariantTests {
         }
         
         // When
-        let rows = try home.read { database in try Search.fts(database, query: "zebra", limit: 3) }
+        let rows = try home.read { database in try NoteSearcher(keywords: FrequencyKeywordExtractor(), tuning: home.retrievalTuning)
+                .search(StoreTransaction(database), query: "zebra", limit: 3) }
         
         // Then
         #expect(rows.map(\.id) == ["se-n1", "se-n2", "se-n3"])
@@ -186,27 +161,22 @@ struct CutTotalOrderInvariantTests {
     // that leans on insertion order fails here instead of passing by luck.
     private func seedNotes(ids: [String], wordCount: Int = 0, sectionCount: Int = 0) throws {
         try home.database().write { database in
-            try database.execute(
-                sql: "INSERT OR IGNORE INTO axes (axis, description, created_at) VALUES ('flow','flow',?)",
-                arguments: [home.now]
-            )
             
             for noteId in ids.sorted(by: >) {
+                try database.execute(sql: "INSERT INTO note_identities (id) VALUES (?)", arguments: [noteId])
                 try database.execute(sql: """
-                    INSERT INTO notes (id, axis, path, title, summary, priority, file_mtime, indexed_at,
+                    INSERT INTO notes (id, title, summary, priority,
                                        word_count, section_count)
-                    VALUES (?, 'flow', ?, ?, '', 'lazy', ?, ?, ?, ?)
-                    """, arguments: [
-                        noteId, "tmp/\(noteId).md", noteId, home.now, home.now, wordCount, sectionCount
-                    ])
+                    VALUES (?, ?, '', 'lazy', ?, ?)
+                    """, arguments: [noteId, noteId, wordCount, sectionCount])
                 
-                let file = home.url.appendingPathComponent("tmp/\(noteId).md")
+                let file = home.url.appendingPathComponent(home.layout.relativeFile(forId: noteId))
                 
                 try FileManager.default.createDirectory(
                     at: file.deletingLastPathComponent(),
                     withIntermediateDirectories: true
                 )
-                try (Frontmatter.dump(FrontmatterDoc(id: noteId, title: noteId, axis: "flow"))
+                try (frontmatter.dump(FrontmatterDocument(title: noteId))
                     + "## A\nx\n## B\ny\n").write(to: file, atomically: true, encoding: .utf8)
             }
         }

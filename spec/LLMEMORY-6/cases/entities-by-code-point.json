@@ -1,0 +1,31 @@
+{
+  "note": "Entities that differ in case are two.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nworda\n",
+      "entities": [
+        "Atlas"
+      ]
+    },
+    {
+      "id": "b",
+      "title": "t",
+      "summary": "s",
+      "text": "## B\nwordb\n",
+      "entities": [
+        "atlas"
+      ]
+    }
+  ],
+  "events": [],
+  "expect": [
+    {
+      "at": 0,
+      "near": "a",
+      "neighbors": []
+    }
+  ]
+}

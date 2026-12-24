@@ -1,0 +1,34 @@
+{
+  "note": "A refused operation changes nothing, and is given the notes as they stay.",
+  "events": [
+    {
+      "at": 0,
+      "govern": "a",
+      "actions": [
+        "set_frontmatter"
+      ]
+    },
+    {
+      "at": 5,
+      "govern": "a",
+      "actions": [
+        "No"
+      ],
+      "refused": true,
+      "session": "x",
+      "given": [
+        "a"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 10,
+      "session": "x",
+      "take": [
+        "set_frontmatter"
+      ],
+      "given": []
+    }
+  ]
+}

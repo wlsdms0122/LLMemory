@@ -1,0 +1,40 @@
+{
+  "note": "A window that closed before the reading that finds a file gone gives its evidence first.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
+      "at": 901,
+      "remove": "cortex/a.md"
+    },
+    {
+      "at": 901,
+      "reading": true
+    },
+    {
+      "at": 86400,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: a\npriority: lazy\ntags: [tech]\nsummary: a\n---\n\nback\n"
+    },
+    {
+      "at": 86400,
+      "reading": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 86400,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0.7429759185652285
+    }
+  ]
+}

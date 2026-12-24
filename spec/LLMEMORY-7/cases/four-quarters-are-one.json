@@ -1,0 +1,83 @@
+{
+  "note": "Four stems of the query before count as one of this query, so the two notes score the same and the id decides. Any weight but a quarter parts them one way or the other.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\ngraph node red red red blue blue blue blue blue blue blue blue\n"
+    },
+    {
+      "id": "b",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\ngraph one1 two2 three3 four4 blue blue blue blue blue blue blue blue\n"
+    },
+    {
+      "id": "z0",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it 0\n"
+    },
+    {
+      "id": "z1",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it 1\n"
+    },
+    {
+      "id": "z2",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it 2\n"
+    },
+    {
+      "id": "z3",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it 3\n"
+    },
+    {
+      "id": "z4",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it 4\n"
+    },
+    {
+      "id": "z5",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it 5\n"
+    },
+    {
+      "id": "z6",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it 6\n"
+    },
+    {
+      "id": "z7",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it 7\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "ask": "one1 two2 three3 four4",
+      "session": "s"
+    }
+  ],
+  "expect": [
+    {
+      "at": 1,
+      "text": "graph node",
+      "session": "s",
+      "matches": [
+        "a",
+        "b"
+      ]
+    }
+  ]
+}

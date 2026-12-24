@@ -1,0 +1,27 @@
+{
+  "note": "A word need not be Latin or Hangul.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\n検索する\n"
+    },
+    {
+      "id": "other",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it\n"
+    }
+  ],
+  "events": [],
+  "expect": [
+    {
+      "at": 0,
+      "text": "検索",
+      "matches": [
+        "a"
+      ]
+    }
+  ]
+}

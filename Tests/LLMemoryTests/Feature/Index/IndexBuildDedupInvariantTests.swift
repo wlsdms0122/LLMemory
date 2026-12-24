@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 @Suite("IndexBuildDedupInvariant Tests", .serialized)
@@ -15,44 +15,41 @@ struct IndexBuildDedupInvariantTests {
     // MARK: - Property
     private let home: MemoryHome
     
+    private let indexer = Indexer()
+
     // MARK: - Initializer
-    init() throws {
-        home = try MemoryHome()
+    init() async throws {
+        home = try await MemoryHome()
     }
     
     // MARK: - Test
-    @Test("a duplicate id is refused even when the copy is scanned before the original")
-    func duplicateIdFailsLoudWhateverTheScanOrder() throws {
+    // Two files are two locations, and a location is an id — so a copy of a note
+    // is simply another note, not a contested id. The gate that used to refuse
+    // duplicates has nothing left to refuse.
+    @Test("a copied file is its own note, addressed by where the copy sits")
+    func aCopyIsAnotherNoteNotADuplicate() throws {
         // Given
-        home.createNote(id: "dupx", content: "## A\nbody one\n")
+        home.createNote(id: "dupx", content: "## A\nbody\n")
         
-        let originalURL = try home.indexedPath(of: "dupx")
-        let copyURL = originalURL.deletingLastPathComponent().appendingPathComponent("dupx-copy.md")
+        let original = try home.indexedPath(of: "dupx")
+        let copyURL = home.url.appendingPathComponent("cortex/elsewhere/dupx.md")
         
-        try FileManager.default.copyItem(at: originalURL, to: copyURL)
+        try FileManager.default.createDirectory(
+            at: copyURL.deletingLastPathComponent(),
+            withIntermediateDirectories: true
+        )
+        try FileManager.default.copyItem(at: original, to: copyURL)
         
-        let original = try pendingNote(at: originalURL)
-        let copy = try pendingNote(at: copyURL)
-        
-        // When — the copy first, so the original arrives on the unchanged-mtime fast path.
-        let result = try home.database().write { database in
-            try Index.reconcile(
-                database,
-                pending: [copy, original],
-                scannedRels: [original.rel, copy.rel],
-                rebuild: false,
-                now: home.now
-            )
-        }
+        // When
+        let result = try indexer.buildLocked(home.connection(), home.brain, rebuild: false)
         
         // Then
-        let rows = try home.read { database in
-            try Int.fetchOne(database, sql: "SELECT COUNT(*) FROM notes WHERE id = 'dupx'") ?? -1
+        let ids = try home.read { database in
+            try String.fetchAll(database, sql: "SELECT id FROM notes ORDER BY id")
         }
         
-        #expect(result.errors.contains { error in error.contains("duplicate id dupx") },
-            "the duplicate was dropped silently — reconcile skipped the gate on the fast path")
-        #expect(rows == 1)
+        #expect(result.errors.isEmpty, "\(result.errors)")
+        #expect(ids.contains("dupx") && ids.contains("elsewhere.dupx"), "\(ids)")
     }
     
     @Test("a rebuild wires a reference even when the referring note is scanned before its target")
@@ -61,15 +58,17 @@ struct IndexBuildDedupInvariantTests {
         home.createNote(id: "idx-src", content: "## A\nsee `idx-dst` for detail\n")
         home.createNote(id: "idx-dst", content: "## A\nthe target\n")
         
-        let source = try pendingNote(at: try home.indexedPath(of: "idx-src"))
-        let destination = try pendingNote(at: try home.indexedPath(of: "idx-dst"))
+        let scan = try indexer.scan(home.brain)
+        let sourceFirst = CorpusScan(notes: scan.notes.reversed(), strays: [])
+        
+        #expect(sourceFirst.notes.map(\.id) == ["idx-src", "idx-dst"])
         
         // When
         _ = try home.database().write { database in
-            try Index.reconcile(
-                database,
-                pending: [source, destination],
-                scannedRels: [source.rel, destination.rel],
+            try indexer.reconcile(
+                home.brain,
+                StoreTransaction(database),
+                scan: sourceFirst,
                 rebuild: true,
                 now: home.now
             )
@@ -102,7 +101,7 @@ struct IndexBuildDedupInvariantTests {
             .write(to: file, atomically: true, encoding: .utf8)
         try fileManager.setAttributes([.modificationDate: frozen as Any], ofItemAtPath: file.path)
         
-        let result = try Index.build(rebuild: false)
+        let result = try indexer.buildLocked(home.connection(), home.brain, rebuild: false)
         
         // Then
         let indexedRows = try home.read { database in
@@ -131,7 +130,7 @@ struct IndexBuildDedupInvariantTests {
             .write(to: file, atomically: true, encoding: .utf8)
         try fileManager.setAttributes([.modificationDate: frozen as Any], ofItemAtPath: file.path)
         
-        let (passed, messages) = try Index.check(level: .l2)
+        let (passed, messages) = try home.verify(level: .l2)
         
         // Then
         #expect(!passed)
@@ -141,20 +140,4 @@ struct IndexBuildDedupInvariantTests {
     }
     
     // MARK: - Private
-    
-    private func pendingNote(at url: URL) throws -> Index.PendingNote {
-        let resolved = url.resolvingSymlinksInPath().standardizedFileURL
-        let relativePath = resolved.path.replacingOccurrences(of: Paths.brainRoot.path + "/", with: "")
-        let text = try String(contentsOf: resolved, encoding: .utf8)
-        let (fields, body) = try Frontmatter.parse(text)
-        
-        return Index.PendingNote(
-            file: resolved,
-            rel: relativePath,
-            raw: text,
-            contentHash: Notes.contentHash(text),
-            fields: fields,
-            body: body
-        )
-    }
 }

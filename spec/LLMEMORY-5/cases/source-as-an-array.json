@@ -1,0 +1,31 @@
+{
+  "note": "A source that begins with a bracket is an array of texts.",
+  "notes": [],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/a.md",
+      "content": "---\nsource: [\"\\/a\", \"[b]\", \"\\ub178\\ud2b8\" , \"c, d\"]\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "open": "a",
+      "says": {
+        "source": [
+          "/a",
+          "[b]",
+          "노트",
+          "c, d"
+        ]
+      }
+    }
+  ]
+}

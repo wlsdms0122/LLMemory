@@ -1,0 +1,48 @@
+{
+  "note": "A note that is away when a window closes is not counted in it.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
+      "at": 100,
+      "remove": "cortex/a.md"
+    },
+    {
+      "at": 100,
+      "reading": true
+    },
+    {
+      "at": 86400,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: a\npriority: lazy\ntags: [tech]\nsummary: a\n---\n\nback\n"
+    },
+    {
+      "at": 86400,
+      "reading": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 86400,
+      "pair": [
+        "b",
+        "c"
+      ],
+      "weight": 0.933938621562612
+    },
+    {
+      "at": 86400,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0
+    }
+  ]
+}

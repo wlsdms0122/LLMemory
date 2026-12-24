@@ -1,0 +1,28 @@
+{
+  "note": "Front matter ends at the first line of dashes after its start.",
+  "notes": [],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: T\n---\nsummary: S\n---\nwords\n"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "open": "a",
+      "says": {
+        "title": "T",
+        "summary": null,
+        "text": "summary: S\n---\nwords\n"
+      }
+    }
+  ]
+}

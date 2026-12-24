@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // Splitting knowledge only helps if the pieces stay reachable. These rules watch for the two ways it
@@ -17,17 +17,24 @@ struct FragmentationLintTests {
     // MARK: - Property
     private let home: MemoryHome
     
+    private let indexer = Indexer()
+
     // MARK: - Initializer
-    init() throws {
-        home = try MemoryHome()
+    init() async throws {
+        home = try await MemoryHome()
     }
     
     // MARK: - Test
-    @Test("an oversized note is reported, and the message hands over the command to read it in parts")
+    @Test("a long note that is opened whole is reported, and the message hands over the command to read it in parts")
     func oversizedFiresOnLargeNoteAndCarriesNextHop() throws {
         // Given
         #expect(create("frag-big", content: Self.longBody()).status == "ok")
         #expect(create("frag-small", content: "## A\ntiny body\n").status == "ok")
+        #expect(create("frag-unread", content: Self.longBody()).status == "ok")
+        #expect(create("frag-by-parts", content: Self.longBody() + "## Part\nshort\n").status == "ok")
+        try open("frag-big")
+        try open("frag-small")
+        try open("frag-by-parts", sections: ["## Part"])
         
         // When
         let issues = try lint(code: "note-oversized")
@@ -41,7 +48,7 @@ struct FragmentationLintTests {
     @Test("a note that accumulates dated sections is a growing buffer, whatever its current size")
     func growthFiresOnDatedSectionBuffer() throws {
         // Given
-        #expect(create("frag-log", content: Self.datedSections(count: 10), axis: "journal").status == "ok")
+        #expect(create("frag-log", content: Self.datedSections(count: 10)).status == "ok")
         
         // Then
         #expect(try subjects(of: "growth-unbounded") == ["frag-log"])
@@ -50,7 +57,7 @@ struct FragmentationLintTests {
     @Test("growth is judged on structure, not on size — a small buffer trips growth but not size")
     func growthIsIndependentOfSize() throws {
         // Given
-        #expect(create("frag-tinylog", content: Self.datedSections(count: 9, body: "x"), axis: "journal")
+        #expect(create("frag-tinylog", content: Self.datedSections(count: 9, body: "x"))
             .status == "ok")
         
         // Then
@@ -62,7 +69,7 @@ struct FragmentationLintTests {
     func growthSkipsAlreadyRolledPeriodNotes() throws {
         // Given
         for noteId in ["frag-log-260701", "frag-log-260701-06", "frag-log-260701-06-am"] {
-            #expect(create(noteId, content: Self.datedSections(count: 12), axis: "journal").status == "ok")
+            #expect(create(noteId, content: Self.datedSections(count: 12)).status == "ok")
         }
         
         // Then
@@ -113,12 +120,12 @@ struct FragmentationLintTests {
             "a missing gist is a different failure from being isolated")
     }
     
-    @Test("a name prefix shared across axes is coincidence, not a family")
-    func fragmentIgnoresCrossAxisPrefixCoincidence() throws {
+    @Test("a name prefix shared across branches is coincidence, not a family")
+    func fragmentIgnoresCrossBranchPrefixCoincidence() throws {
         // Given
-        #expect(create("shared-name-one", content: "## A\nb\n", axis: "tech").status == "ok")
-        #expect(create("shared-name-two", content: "## A\nb\n", axis: "journal").status == "ok")
-        #expect(create("shared-name-three", content: "## A\nb\n", axis: "flow").status == "ok")
+        #expect(create("tech.shared-name-one", content: "## A\nb\n").status == "ok")
+        #expect(create("flow.shared-name-two", content: "## A\nb\n").status == "ok")
+        #expect(create("persona.shared-name-three", content: "## A\nb\n").status == "ok")
         
         // Then
         #expect(try subjects(of: "fragment-unlinked").isEmpty)
@@ -206,7 +213,7 @@ struct FragmentationLintTests {
         #expect(result.status == "ok", "\(result.error)")
         
         // When
-        let families = try home.read { database in try FamilyView.families(database) }
+        let families = try home.readScope { db in try NoteFamilyIndex().families(db, minFamily: home.lintTuning.fragmentMinFamily) }
         
         // Then
         #expect(families.contains { family in
@@ -218,7 +225,7 @@ struct FragmentationLintTests {
     func linkLineageRecordsPromotionAsFact() throws {
         // Given
         #expect(create("frag-principle", content: "## A\nthe principle\n").status == "ok")
-        #expect(create("frag-episode", content: "## A\nthe run log\n", axis: "journal").status == "ok")
+        #expect(create("frag-episode", content: "## A\nthe run log\n").status == "ok")
         
         // When
         let result = home.apply([
@@ -230,11 +237,7 @@ struct FragmentationLintTests {
         ])
         
         // Then
-        let weight = try home.read { database in
-            try Double.fetchOne(database, sql: """
-                SELECT weight FROM note_links WHERE src = ? AND dst = ? AND kind = 'promoted_to'
-                """, arguments: ["frag-episode", "frag-principle"])
-        }
+        let weight = try home.linkWeight("frag-episode", "frag-principle", kind: .promotedTo)
         
         #expect(result.status == "ok", "\(result.error)")
         #expect(weight == 1.0, "lineage is a fact — full weight, not a decaying proposal")
@@ -268,13 +271,13 @@ struct FragmentationLintTests {
         #expect(try siblingEdgeCount() == 1)
         
         // When
-        _ = try Index.build(rebuild: true)
+        _ = try indexer.buildLocked(home.connection(), home.brain, rebuild: true)
         
         // Then
         #expect(try siblingEdgeCount() == 1, "a rebuild must not erase sibling edges")
     }
     
-    @Test("a corpus-scope warn can be reviewed and closed like any other")
+    @Test("a corpus-db warn can be reviewed and closed like any other")
     func corpusScopeWarnIsDismissible() throws {
         // Given
         for suffix in ["one", "two", "three"] {
@@ -316,6 +319,7 @@ struct FragmentationLintTests {
     func dismissedWarnIsSuppressedUntilShapeDiverges() throws {
         // Given
         #expect(create("frag-keep", content: Self.longBody()).status == "ok")
+        try open("frag-keep")
         #expect(try subjects(of: "note-oversized") == ["frag-keep"])
         
         // When
@@ -382,7 +386,7 @@ struct FragmentationLintTests {
         
         // When
         let result = home.apply([
-            "op": "dismiss_candidate", "id": "frag-e", "kind": "lint:axis-mismatch", "reason": "nope"
+            "op": "dismiss_candidate", "id": "frag-e", "kind": "lint:fence-unclosed", "reason": "nope"
         ])
         
         // Then
@@ -405,6 +409,18 @@ struct FragmentationLintTests {
     }
     
     // MARK: - Private
+    private func open(_ id: String, sections: [String] = []) throws {
+        try home.write { database in
+            let db = StoreTransaction(database)
+            let record = try sections.isEmpty
+                ? home.notesService.get(db, ids: [id], sessionId: nil).record
+                : home.notesService.getSections(db, id: id, sections: sections, sessionId: nil).record
+            
+            _ = try RetrievalRecorder(learner: LinkLearner(home.brain), ledger: ReadingLedger(home.brain))
+                .record(db, #require(record))
+        }
+    }
+    
     private static func longBody() -> String {
         "## A\n" + Array(repeating: "word", count: 2500).joined(separator: " ") + "\n"
     }
@@ -416,26 +432,34 @@ struct FragmentationLintTests {
     }
     
     @discardableResult
-    private func create(_ id: String, content: String, axis: String = "tech") -> Transaction.Result {
-        home.createNote(id: id, axis: axis, tags: [axis, "frag"], content: content)
+    private func create(_ id: String, content: String, tag: String = "tech") -> OperationsResult {
+        home.createNote(id: id, tags: [tag, "frag"], content: content)
     }
     
     @discardableResult
-    private func split(from source: String, into children: [(id: String, section: String)]) -> Transaction.Result {
+    private func split(from source: String, into children: [(id: String, section: String)]) -> OperationsResult {
         home.apply([
             "op": "split_note",
             "from_id": source,
             "into": children.map { child in
                 [
-                    "id": child.id, "axis": "tech", "title": child.id, "tags": ["tech"],
+                    "id": child.id, "title": child.id, "tags": ["tech"],
                     "summary": "summary", "sections": [child.section]
                 ] as [String: Any]
             }
         ])
     }
     
-    private func lint(id: String? = nil, code: String, includeDismissed: Bool = false) throws -> [Lint.Issue] {
-        try QueryFeature.lint(home: home.path, id: id, code: code, includeDismissed: includeDismissed)
+    private func lint(id: String? = nil, code: String, includeDismissed: Bool = false) throws -> [LintIssue] {
+        try home.readScope { db in try home.lintScanner.scan(
+                db,
+                id: id,
+                code: code,
+                severity: nil,
+                limit: nil,
+                includeDismissed: includeDismissed
+            )
+        }
     }
     
     private func subjects(of code: String) throws -> [String] {
@@ -447,7 +471,7 @@ struct FragmentationLintTests {
             try Int.fetchOne(
                 database,
                 sql: "SELECT COUNT(*) FROM note_links WHERE kind = ?",
-                arguments: [Links.kindSibling]
+                arguments: [LinkKind.sibling.rawValue]
             ) ?? 0
         }
     }

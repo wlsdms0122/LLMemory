@@ -1,0 +1,55 @@
+{
+  "note": "A split divides a strength with a note that is away.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 86400,
+      "remove": "cortex/a.md"
+    },
+    {
+      "at": 86400,
+      "reading": true
+    },
+    {
+      "at": 86400,
+      "split": "b",
+      "into": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "at": 259200,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: a\npriority: lazy\ntags: [tech]\nsummary: a\n---\n\nback\n"
+    },
+    {
+      "at": 259200,
+      "reading": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 259200,
+      "pair": [
+        "a",
+        "x"
+      ],
+      "weight": 0.671919317249842
+    },
+    {
+      "at": 259200,
+      "pair": [
+        "a",
+        "y"
+      ],
+      "weight": 0.671919317249842
+    }
+  ]
+}

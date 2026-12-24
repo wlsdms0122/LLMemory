@@ -7,7 +7,7 @@
 
 import Foundation
 import Testing
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // Reading part of a note is how a long one stays affordable. The slice has to be the subtree the
@@ -18,8 +18,8 @@ struct SectionGetTests {
     private let home: MemoryHome
     
     // MARK: - Initializer
-    init() throws {
-        home = try MemoryHome()
+    init() async throws {
+        home = try await MemoryHome()
     }
     
     // MARK: - Test
@@ -27,12 +27,12 @@ struct SectionGetTests {
     func getSectionsSlicesSubtree() throws {
         // Given
         #expect(home.createNote(
-            id: "doc", axis: "tech", title: "doc", tags: ["tech"],
+            id: "doc", title: "doc", tags: ["tech"],
             content: "## A\na-body\n### A1\na1-body\n## B\nb-body\n"
         ).status == "ok")
         
         // When
-        let (note, slices) = try QueryFeature.getSections(home: home.path, id: "doc", sections: ["## A"])
+        let (note, slices, _) = try home.readScope { db in try home.notesService.getSections(db, id: "doc", sections: ["## A"], sessionId: nil) }
         
         // Then
         #expect(note.id == "doc")
@@ -45,12 +45,12 @@ struct SectionGetTests {
     @Test("asking for a section that does not exist throws instead of returning nothing")
     func getSectionsUnknownPathFailsLoud() throws {
         // Given
-        #expect(home.createNote(id: "doc2", axis: "tech", tags: ["tech"], content: "## A\nbody\n")
+        #expect(home.createNote(id: "doc2", tags: ["tech"], content: "## A\nbody\n")
             .status == "ok")
         
         // Then
         #expect(throws: SectionError.self) {
-            _ = try QueryFeature.getSections(home: home.path, id: "doc2", sections: ["## Nope"])
+            _ = try home.readScope { db in try home.notesService.getSections(db, id: "doc2", sections: ["## Nope"], sessionId: nil) }
         }
     }
     
@@ -58,12 +58,12 @@ struct SectionGetTests {
     func tocListsPathsAndWords() throws {
         // Given
         #expect(home.createNote(
-            id: "doc3", axis: "tech", tags: ["tech"],
+            id: "doc3", tags: ["tech"],
             content: "## A\none two three\n### A1\nfour\n"
         ).status == "ok")
         
         // When
-        let (_, entries) = try QueryFeature.toc(home: home.path, id: "doc3")
+        let (_, entries, _) = try home.readScope { db in try home.notesService.toc(db, id: "doc3", sessionId: nil) }
         
         // Then
         #expect(entries.map(\.path) == ["## A", "## A > ### A1"])

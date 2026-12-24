@@ -1,0 +1,63 @@
+{
+  "note": "A stale note is no neighbor by its links or its entities.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nworda\n",
+      "entities": [
+        "Atlas"
+      ]
+    },
+    {
+      "id": "b",
+      "title": "t",
+      "summary": "s",
+      "text": "## B\nwordb\n",
+      "entities": [
+        "Atlas"
+      ]
+    },
+    {
+      "id": "c",
+      "title": "t",
+      "summary": "s",
+      "text": "## C\nwordc\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "b"
+      ],
+      "kind": "promoted_to"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "c"
+      ],
+      "kind": "promoted_to"
+    },
+    {
+      "at": 0,
+      "stale": "b"
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "near": "a",
+      "neighbors": [
+        {
+          "note": "c",
+          "score": 1
+        }
+      ]
+    }
+  ]
+}

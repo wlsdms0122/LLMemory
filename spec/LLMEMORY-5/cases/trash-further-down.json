@@ -1,0 +1,39 @@
+{
+  "note": "Only the folders right under cortex are the trash and the archive.",
+  "notes": [],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/a/.trash/b.md",
+      "content": "---\ntitle: T\nsummary: S\ntags: [x, y]\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "write": "cortex/a/.archive/b.md",
+      "content": "---\ntitle: T\nsummary: S\ntags: [x, y]\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "write": "cortex/d.md",
+      "content": "---\ntitle: T\nsummary: S\ntags: [x, y]\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [],
+      "strays": [
+        "cortex/a/.archive/b.md",
+        "cortex/a/.trash/b.md"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "notes": [
+        "d"
+      ],
+      "known": true
+    }
+  ]
+}

@@ -1,128 +1,59 @@
-# llmemory
+# LLMemory
 
-A memory CLI for self-growing agents. llmemory keeps a *brain* — markdown
-notes under `cortex/` — in sync with a SQLite + FTS5 database
-(`data/memory.db`), and provides search, associative exploration, and
-restructuring over it.
+The memory of one agent, kept as notes. The notes are Markdown files, and `llmemory` works out from them, and from how they have been used, which of them come to mind. Every answer is computed: no language model takes part.
 
-**Usage (the agent guide) lives in [`document/embed/GUIDE.md`](document/embed/GUIDE.md)** —
-this README covers the package itself: what it is, the philosophy it is built
-on, and the basics of building and deploying it. The GUIDE is embedded in the
-binary and copied to `<state-root>/README.md` on `llmemory init` — every brain
-carries its own manual. For installing the binary and wiring it into an agent
-environment, see [`document/INTEGRATION.md`](document/INTEGRATION.md). The
-judgment-driven maintenance loops (consolidate / cleaner / enrich) ship as
-forge workflows under [`document/forge/`](document/forge/).
+A brain is one folder, its bundle, named such as `brain.llmemory`:
 
-## Philosophy
+```
+brain.llmemory/
+  cortex/          the notes, a Markdown file each: a/b/c.md is the note a.b.c
+  data/memory.db   the index, and what is learned from use
+```
 
-llmemory is built on a neuroscience foundation — it mimics how a brain holds
-and recalls knowledge rather than how a database stores records. The design
-principles below all follow from that stance.
+## Use
 
-**The agent grows; the tool only provides the substrate.** A freshly
-initialized brain is almost empty: one axis (`innate`) and the innate
-knowledge under `cortex/.innate/`. Axes, tags, notes, and links all come into
-being through use. llmemory knows things about *itself* (its operating policy,
-its plasticity parameters, its lint rules) and nothing about *the world* — no
-domain vocabulary, no seeded taxonomy. Hardcoded world-knowledge would
-contradict the tool's own nature.
+```
+$ llmemory init --home brain.llmemory
+$ llmemory operations apply --home brain.llmemory --input '{"ops":[{"op":"create_note",
+    "id":"env.build-lock","title":"One build at a time","tags":["env"],
+    "summary":"Builds share the machine, so take the lock first",
+    "content":"Run a build through the lock."}],"rationale":"learned today"}'
+$ llmemory query related --home brain.llmemory --input '{"text":"start a build"}'
+$ llmemory query get env.build-lock --home brain.llmemory
+```
 
-**Markdown is the truth; the database is derived.** Notes are plain files a
-human can read and edit. The DB is an index over them — but note that the
-*semantic layer* (association edges, retrieval terms, dismissals, activation
-traces) lives only in the DB and is not reconstructible from markdown, so the
-DB is disposable only for the note catalog, not for what the brain has
-learned. Deleting `data/memory.db` discards that learning.
+`llmemory --help` is the guide, and an agent that keeps its memory here reads it when it starts. `llmemory <subcommand> --help` and `llmemory operations describe <op>` say the rest. [Integration](document/INTEGRATION.md) is how to give an agent a brain, and what LLMemory decides, and why, is in [the specification](spec/README.md).
 
-**Retrieval is association, not lookup.** The primary read surface is a
-*descent*: enter with a cue (`query related`), read candidates (`query get`),
-follow neighbors (`query neighbors`), repeat. Every hit on an associative
-surface carries a summary — output is not the answer but a waypoint for
-deciding the next hop.
+## Build
 
-**Forgetting is not the tool for retrieval quality; fragmentation is.** There
-is no activity ladder and no archive tier. A note that is never recalled
-creates no retrieval cost, so there is no reason to hide it. Bloated knowledge
-is split (gist/facet/piece), not buried. Disposal is always an explicit
-judgment (`delete_note` → `.trash/`).
-
-**LLM 0.** Every query and every consolidation pass is algorithmic. LLMs
-produce artifacts (captured notes, aliases, proposed links) as replaceable
-outside clients; llmemory owns the slots, the validation, and the retrieval.
-A weak model feeding noise cannot pollute the index — the worst case is a
-no-op.
-
-**Guidance over enforcement.** Operation is entirely the agent's. What the
-tool can do is observe deterministically (`query lint`), say "this looks like
-a problem" with the numbers behind the verdict, and put the next command in
-the agent's hand. Warnings can be dismissed per finding (habituation);
-integrity errors cannot.
-
-**Anchor-free.** State location comes only from `--home <state-root>`. The
-binary is a single file with its documents embedded — no sidecar resources,
-no assumptions about where it or anything else lives.
-
-**Mutation is transactional and never wholesale.** All writes go through the
-op vocabulary of `ops apply`; the coarsest unit is `patch_section`. Multiple
-ops bundle into one atomic transaction — validate → snapshot → apply →
-rollback, with cleanup covering even newly created files and DB rows.
-
-## Setup
-
-Once after cloning (like tuist `generate`):
+Run once after cloning, and again after editing `document/cortex/`:
 
 ```
 tool/set-up.sh
 ```
 
-Embeds the markdown under `document/embed/` into
-`Sources/LLMemory/Resource/{Guide,Innate}.swift`. `Resource/` is a gitignored
-local artifact (same nature as `.build`), so **the package does not compile
-without setup.** Re-run it after editing `document/embed/` — the rest of
-`document/` is plain documentation with no pipeline attached. Drift between the
-markdown and the embedded copies is caught fail-loud by byte-equality tests.
-
-## Structure
+It writes the notes under `document/cortex/`, which every new brain starts with, into `Sources/LLMemory/Resource/`. The package does not compile without them.
 
 ```
-Sources/
-  LLMemory/           — core library (Feature: Query/Ops/Index/Consolidate/…, Service, Module)
-    Resource/         — set-up.sh artifacts (gitignored): Guide.swift, Innate.swift
-  LLMemoryCLI/        — CLI (swift-argument-parser), executable llmemory
-Tests/
-  LLMemoryTests/      — unit + real-binary CLI integration tests
-document/
-  INTEGRATION.md      — installing and wiring llmemory into an environment
-  forge/              — maintenance workflows + prompts (consolidate/cleaner/enrich) for forge
-  embed/              — sources embedded into the binary (editing requires tool/set-up.sh)
-    GUIDE.md          — agent-facing usage guide (SSoT)
-    innate/*.md       — innate knowledge (SSoT) — planted into cortex/.innate/ on init/update
-tool/
-  set-up.sh           — document/embed/ → Sources/LLMemory/Resource/ embed generation
-  deploy.sh           — setup → release build → build/llmemory
-```
-
-## Build / test
-
-```
-tool/set-up.sh   # once after clone (or after editing document/embed/)
 swift build
 swift test
+tool/lint-sql.py     what the SQL has to keep to
+tool/deploy.sh       a release build, at build/llmemory
 ```
 
-Dependencies: GRDB (SQLite), swift-argument-parser, Yams. `note_vectors`
-(PPMI+SVD) links Accelerate (LAPACK).
+The binary is one file and needs nothing beside it.
 
-## Deploy
+## Layout
 
 ```
-tool/deploy.sh   # → build/llmemory
+Sources/LLMemory/      Feature, Service and Module, each using only what is below it
+Sources/LLMemoryCLI/   the command line
+Tests/                 unit tests, the specification's cases, and tests that run the binary
+spec/                  the specification, LLMEMORY-N
+document/cortex/       the notes a brain starts with, laid out as in cortex/
+document/forge/        upkeep that needs judgment, as forge workflows
+document/*.md          giving an agent a brain, and moving one made before 0.1.0
+tool/                  set-up, checks, deployment, migration
 ```
 
-Runs setup first so the embeds are current, then release-builds. The binary
-ships as a single file (no sidecar resources — which is why the guide is
-embedded). Where `build/llmemory` goes from there is the consumer's business.
-
-For detailed contracts, each command's `--help` and `ops describe <op>` are
-the SSoT.
+Dependencies: swift-argument-parser, Yams, Storage, and Accelerate for the vectors.

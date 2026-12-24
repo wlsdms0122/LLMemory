@@ -1,0 +1,35 @@
+{
+  "note": "A field of the user's own may hold any character but a line feed and a carriage return.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "set": "a",
+      "fields": {
+        "own": "​a bc\u000bd"
+      }
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "open": "a",
+      "says": {
+        "own": "​a bc\u000bd"
+      }
+    }
+  ]
+}

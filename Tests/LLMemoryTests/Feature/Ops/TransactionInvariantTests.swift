@@ -17,8 +17,8 @@ struct TransactionInvariantTests {
     private let home: MemoryHome
     
     // MARK: - Initializer
-    init() throws {
-        home = try MemoryHome()
+    init() async throws {
+        home = try await MemoryHome()
     }
     
     // MARK: - Test
@@ -82,7 +82,7 @@ struct TransactionInvariantTests {
     
     // MARK: - Private
     @discardableResult
-    private func createNote(id: String, content: String) -> Transaction.Result {
-        home.createNote(id: id, axis: "tech", tags: ["tech", "test"], content: content)
+    private func createNote(id: String, content: String) -> OperationsResult {
+        home.createNote(id: id, tags: ["tech", "test"], content: content)
     }
 }

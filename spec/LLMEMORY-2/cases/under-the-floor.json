@@ -1,0 +1,35 @@
+{
+  "note": "A pair under the neighbor floor is not walked, however many starting notes it could be added over.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "b"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 1278383,
+      "from": [
+        "a"
+      ],
+      "hops": 1,
+      "answer": [
+        {
+          "note": "b",
+          "activation": 0.5000000884934547
+        }
+      ]
+    },
+    {
+      "at": 1278384,
+      "from": [
+        "a"
+      ],
+      "hops": 1,
+      "answer": []
+    }
+  ]
+}

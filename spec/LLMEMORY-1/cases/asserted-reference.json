@@ -1,0 +1,31 @@
+{
+  "note": "A `reference` link weighs 1.",
+  "events": [
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "b"
+      ],
+      "kind": "reference"
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 1
+    },
+    {
+      "at": 0,
+      "pair": [
+        "b",
+        "a"
+      ],
+      "weight": 1
+    }
+  ]
+}

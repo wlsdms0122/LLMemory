@@ -1,0 +1,43 @@
+{
+  "note": "Names are told apart by their code points.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/a.md",
+      "content": "---\ntags: [café, café]\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [],
+      "strays": []
+    },
+    {
+      "at": 0,
+      "set": "a",
+      "fields": {
+        "title": "x"
+      }
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "open": "a",
+      "says": {
+        "tags": [
+          "café",
+          "café"
+        ]
+      }
+    }
+  ]
+}

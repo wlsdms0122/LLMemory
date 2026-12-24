@@ -1,0 +1,36 @@
+{
+  "note": "The notes made by splitting a stale note are not stale, and govern what it named.",
+  "events": [
+    {
+      "at": 0,
+      "govern": "a",
+      "actions": [
+        "create_note"
+      ]
+    },
+    {
+      "at": 0,
+      "stale": "a"
+    },
+    {
+      "at": 0,
+      "split": "a",
+      "into": [
+        "b",
+        "c"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "take": [
+        "create_note"
+      ],
+      "given": [
+        "b",
+        "c"
+      ]
+    }
+  ]
+}

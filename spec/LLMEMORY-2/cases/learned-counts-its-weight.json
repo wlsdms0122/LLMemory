@@ -1,0 +1,39 @@
+{
+  "note": "A learned link counts for its weight, and comes after an asserted one.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "z"
+      ],
+      "kind": "reference"
+    }
+  ],
+  "expect": [
+    {
+      "at": 901,
+      "from": [
+        "a"
+      ],
+      "hops": 1,
+      "answer": [
+        {
+          "note": "z",
+          "activation": 1.0
+        },
+        {
+          "note": "b",
+          "activation": 0.9500585397067751
+        }
+      ]
+    }
+  ]
+}

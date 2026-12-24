@@ -1,0 +1,56 @@
+{
+  "note": "A note whose file is gone is gone after the reading, and not before.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n"
+    },
+    {
+      "id": "b",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 1,
+      "remove": "cortex/a.md"
+    },
+    {
+      "at": 2,
+      "reading": true,
+      "faults": [],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 1,
+      "notes": [
+        "a",
+        "b"
+      ],
+      "known": true
+    },
+    {
+      "at": 1,
+      "open": "a",
+      "refused": true
+    },
+    {
+      "at": 2,
+      "notes": [
+        "b"
+      ],
+      "known": true
+    },
+    {
+      "at": 2,
+      "open": "a",
+      "refused": true
+    }
+  ]
+}

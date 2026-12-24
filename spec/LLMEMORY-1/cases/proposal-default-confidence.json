@@ -1,0 +1,22 @@
+{
+  "note": "A confidence that is not given is 1, which still weighs less than the neighbor floor.",
+  "events": [
+    {
+      "at": 0,
+      "propose": [
+        "a",
+        "b"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0.485
+    }
+  ]
+}

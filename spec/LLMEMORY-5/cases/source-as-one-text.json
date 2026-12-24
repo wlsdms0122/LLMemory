@@ -1,0 +1,28 @@
+{
+  "note": "A source that does not begin with a bracket is one source, whatever it holds.",
+  "notes": [],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/a.md",
+      "content": "---\nsource: note, of \"2026\" ]\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "open": "a",
+      "says": {
+        "source": [
+          "note, of \"2026\" ]"
+        ]
+      }
+    }
+  ]
+}

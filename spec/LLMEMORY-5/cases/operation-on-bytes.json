@@ -1,0 +1,47 @@
+{
+  "note": "A file with bytes that are not UTF-8 is not written over.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/a.md",
+      "base64": "LS0tCnRpdGxlOiBUCi0tLQoK/wo="
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [
+        [
+          "cortex/a.md",
+          5
+        ]
+      ],
+      "strays": []
+    },
+    {
+      "at": 0,
+      "set": "a",
+      "fields": {
+        "title": "other"
+      },
+      "refused": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "open": "a",
+      "says": {
+        "title": "T",
+        "text": "�\n"
+      }
+    }
+  ]
+}

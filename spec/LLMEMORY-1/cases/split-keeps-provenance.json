@@ -1,0 +1,44 @@
+{
+  "note": "The shares of a divided proposal have its provenance. The text does not say so. Were they without it, the pair would weigh its share.",
+  "events": [
+    {
+      "at": 0,
+      "propose": [
+        "a",
+        "c"
+      ],
+      "provenance": "p"
+    },
+    {
+      "at": 1,
+      "split": "a",
+      "into": [
+        "x",
+        "y"
+      ],
+      "keep": true
+    },
+    {
+      "at": 1,
+      "withdraw": "p"
+    }
+  ],
+  "expect": [
+    {
+      "at": 1,
+      "pair": [
+        "x",
+        "c"
+      ],
+      "weight": 0.0
+    },
+    {
+      "at": 1,
+      "pair": [
+        "a",
+        "c"
+      ],
+      "weight": 0.0
+    }
+  ]
+}

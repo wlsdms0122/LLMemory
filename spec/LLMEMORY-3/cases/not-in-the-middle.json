@@ -1,0 +1,25 @@
+{
+  "note": "A word that holds the stem but does not start with it is not met.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\n가중치\n"
+    },
+    {
+      "id": "other",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it\n"
+    }
+  ],
+  "events": [],
+  "expect": [
+    {
+      "at": 0,
+      "text": "중치",
+      "matches": []
+    }
+  ]
+}

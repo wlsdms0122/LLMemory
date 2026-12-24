@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 @Suite("Search Tests", .serialized)
@@ -15,26 +15,27 @@ struct SearchTests {
     // MARK: - Property
     private let home: MemoryHome
     
+
     // MARK: - Initializer
-    init() throws {
-        home = try MemoryHome()
+    init() async throws {
+        home = try await MemoryHome()
     }
     
     // MARK: - Test
-    @Test("a plain query becomes an OR over its tokens, so any one of them can match")
-    func matchExprTokenizesToOR() {
-        #expect(Search.ftsMatchExpr("alpha beta", raw: false) == "\"alpha\" OR \"beta\"")
+    @Test("prefixes become an OR, so any one of them can match")
+    func matchExprJoinsPrefixesWithOR() {
+        #expect(FTSMatch.prefixes(["alpha", "beta"]).expression == "\"alpha\"* OR \"beta\"*")
     }
     
     @Test("a raw query is handed to FTS5 verbatim, operators and all")
     func matchExprRawPassesVerbatim() {
-        #expect(Search.ftsMatchExpr("transfer NOT giro", raw: true) == "transfer NOT giro")
+        #expect(FTSMatch.raw("transfer NOT giro").expression == "transfer NOT giro")
     }
     
-    @Test("a query with no tokens is nil rather than an expression that matches everything")
+    @Test("a query with nothing in it is nil rather than an expression that matches everything")
     func matchExprEmptyIsNil() {
-        #expect(Search.ftsMatchExpr("   ", raw: false) == nil)
-        #expect(Search.ftsMatchExpr("", raw: true) == nil)
+        #expect(FTSMatch.prefixes([""]).expression == nil)
+        #expect(FTSMatch.raw("").expression == nil)
     }
     
     @Test("a multi-keyword query matches a note carrying any keyword, not the phrase")
@@ -48,7 +49,8 @@ struct SearchTests {
         
         // When
         let hits = try home.read { database in
-            try Search.fts(database, query: "log masking transformer")
+            try NoteSearcher(keywords: FrequencyKeywordExtractor(), tuning: home.retrievalTuning)
+                .search(StoreTransaction(database), query: "log masking transformer")
         }
         
         // Then
@@ -63,7 +65,8 @@ struct SearchTests {
         
         // When
         let hits = try home.read { database in
-            try Search.fts(database, query: "transfer NOT giro", raw: true)
+            try NoteSearcher(keywords: FrequencyKeywordExtractor(), tuning: home.retrievalTuning)
+                .search(StoreTransaction(database), query: "transfer NOT giro", raw: true)
         }
         
         // Then
@@ -82,18 +85,12 @@ struct SearchTests {
         
         // When
         let hits = try home.read { database in
-            try Search.fts(database, query: "quixotic pool", limit: 40)
+            try NoteSearcher(keywords: FrequencyKeywordExtractor(), tuning: home.retrievalTuning)
+                .search(StoreTransaction(database), query: "quixotic pool", limit: 40)
         }
         
         // Then
         #expect(hits.count == 35)
-    }
-    
-    @Test("the fetch pool is wide enough to rerank, and exactly the limit when there is nothing to rerank")
-    func fetchPoolSizeFollowsTheRerankNeed() {
-        #expect(Search.fetchPoolSize(limit: 40, needsRerank: true) >= 40)
-        #expect(Search.fetchPoolSize(limit: 5, needsRerank: true) == 15)
-        #expect(Search.fetchPoolSize(limit: 40, needsRerank: false) == 40)
     }
     
     @Test("a malformed raw query throws a named error instead of leaking the SQLite one")
@@ -103,8 +100,9 @@ struct SearchTests {
         
         // Then
         try home.read { database in
-            #expect(throws: Search.SearchError.self) {
-                _ = try Search.fts(database, query: "transfer \"", raw: true)
+            #expect(throws: FTSMatchError.self) {
+                _ = try NoteSearcher(keywords: FrequencyKeywordExtractor(), tuning: home.retrievalTuning)
+                .search(StoreTransaction(database), query: "transfer \"", raw: true)
             }
         }
     }
@@ -115,14 +113,35 @@ struct SearchTests {
         #expect(create(id: "safe-note", title: "transfer", body: "## A\ntransfer\n").status == "ok")
         
         // When
-        let hits = try home.read { database in try Search.fts(database, query: "transfer \"") }
+        let hits = try home.read { database in try NoteSearcher(keywords: FrequencyKeywordExtractor(), tuning: home.retrievalTuning)
+                .search(StoreTransaction(database), query: "transfer \"") }
         
         // Then
         #expect(hits.contains { hit in hit.id == "safe-note" })
     }
-    
+
+    @Test("the search reads its cues through whichever reader it was given")
+    func searchUsesTheInjectedKeywordReader() throws {
+        // Given — the note is findable only by a word the query never contains,
+        // so a hit proves the substituted reader is the one that was consulted.
+        #expect(create(id: "swap-note", title: "quokka", body: "## A\nquokka\n").status == "ok")
+
+        struct FixedKeywords: KeywordExtracting {
+            func keywords(in text: String, limit: Int) -> [String] { ["quokka"] }
+        }
+
+        // When
+        let hits = try home.read { database in
+            try NoteSearcher(keywords: FixedKeywords(), tuning: home.retrievalTuning)
+                .search(StoreTransaction(database), query: "nothing to do with it")
+        }
+
+        // Then
+        #expect(hits.contains { hit in hit.id == "swap-note" })
+    }
+
     // MARK: - Private
-    private func create(id: String, title: String, body: String) -> Transaction.Result {
-        home.createNote(id: id, axis: "tech", title: title, tags: ["tech"], content: body)
+    private func create(id: String, title: String, body: String) -> OperationsResult {
+        home.createNote(id: id, title: title, tags: ["tech"], content: body)
     }
 }

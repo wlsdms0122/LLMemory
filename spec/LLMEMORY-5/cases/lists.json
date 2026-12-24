@@ -1,0 +1,38 @@
+{
+  "note": "Names in a list are parted by commas, less the spaces around them.",
+  "notes": [],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/a.md",
+      "content": "---\ntags: [ a b ,\tc,d　]\nentities: [[e], f]]\npromoted_from: [\"g\", 'h']\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "open": "a",
+      "says": {
+        "tags": [
+          "a b",
+          "c",
+          "d"
+        ],
+        "entities": [
+          "[e]",
+          "f]"
+        ],
+        "promoted_from": [
+          "\"g\"",
+          "'h'"
+        ]
+      }
+    }
+  ]
+}

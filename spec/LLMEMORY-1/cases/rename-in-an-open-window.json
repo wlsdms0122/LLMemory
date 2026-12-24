@@ -1,0 +1,32 @@
+{
+  "note": "A note renamed while a window is open was read in it all the same.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a"
+      ]
+    },
+    {
+      "at": 100,
+      "rename": "a",
+      "into": "x"
+    },
+    {
+      "at": 200,
+      "read": [
+        "b"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 1101,
+      "pair": [
+        "x",
+        "b"
+      ],
+      "weight": 0.9500585397067751
+    }
+  ]
+}

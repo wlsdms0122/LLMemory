@@ -1,0 +1,28 @@
+{
+  "note": "An asserted link goes with a renamed note.",
+  "events": [
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "b"
+      ],
+      "kind": "supersedes"
+    },
+    {
+      "at": 1,
+      "rename": "a",
+      "into": "x"
+    }
+  ],
+  "expect": [
+    {
+      "at": 1,
+      "pair": [
+        "x",
+        "b"
+      ],
+      "weight": 1
+    }
+  ]
+}

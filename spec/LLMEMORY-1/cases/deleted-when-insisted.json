@@ -1,0 +1,28 @@
+{
+  "note": "A caller who insists deletes a note that is led to, and its links go.",
+  "events": [
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "b"
+      ],
+      "kind": "supersedes"
+    },
+    {
+      "at": 0,
+      "delete": "b",
+      "insist": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0
+    }
+  ]
+}

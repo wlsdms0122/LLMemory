@@ -1,0 +1,45 @@
+{
+  "note": "A rename leaves a note that cited the renamed one citing it, whichever way it was cited.",
+  "notes": [
+    {
+      "id": "abc",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n"
+    },
+    {
+      "id": "b",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/b.md",
+      "content": "---\ntitle: B\n---\n\n`abc`\n"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [],
+      "strays": []
+    },
+    {
+      "at": 0,
+      "rename": "abc",
+      "into": "z"
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "pair": [
+        "b",
+        "z"
+      ],
+      "weight": 1
+    }
+  ]
+}

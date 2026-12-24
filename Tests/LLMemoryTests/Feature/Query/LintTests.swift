@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // Lint is an observation layer, not an enforcement one. An error names a broken invariant; a warning
@@ -18,8 +18,8 @@ struct LintTests {
     private let home: MemoryHome
     
     // MARK: - Initializer
-    init() throws {
-        home = try MemoryHome()
+    init() async throws {
+        home = try await MemoryHome()
     }
     
     // MARK: - Test
@@ -118,10 +118,42 @@ struct LintTests {
         try home.overwriteBody(of: "lf-broken", with: "## A\nx\n## A\ny\n")
         
         // When
-        let all = try QueryFeature.lint(home: home.path)
-        let errors = try QueryFeature.lint(home: home.path, severity: "error")
-        let onlyEnrich = try QueryFeature.lint(home: home.path, code: "enrich-thin")
-        let capped = try QueryFeature.lint(home: home.path, limit: 1)
+        let all = try home.readScope { db in try home.lintScanner.scan(
+                db,
+                id: nil,
+                code: nil,
+                severity: nil,
+                limit: nil,
+                includeDismissed: false
+            )
+        }
+        let errors = try home.readScope { db in try home.lintScanner.scan(
+                db,
+                id: nil,
+                code: nil,
+                severity: "error",
+                limit: nil,
+                includeDismissed: false
+            )
+        }
+        let onlyEnrich = try home.readScope { db in try home.lintScanner.scan(
+                db,
+                id: nil,
+                code: "enrich-thin",
+                severity: nil,
+                limit: nil,
+                includeDismissed: false
+            )
+        }
+        let capped = try home.readScope { db in try home.lintScanner.scan(
+                db,
+                id: nil,
+                code: nil,
+                severity: nil,
+                limit: 1,
+                includeDismissed: false
+            )
+        }
         
         // Then
         #expect(all.contains { issue in issue.severity == "error" })
@@ -236,6 +268,43 @@ struct LintTests {
         #expect(found[0].message.contains("skill-forge-dispatch-basic"))
     }
     
+    @Test("a citation that misses an id by a branch, a letter or a cut is reported with the note it means", arguments: [
+        ("`env.tone-exemplars`", "persona.tone-exemplars"),
+        ("`tone-exemplars`", "persona.tone-exemplars"),
+        ("[[tone-exemplars]]", "persona.tone-exemplars"),
+        ("`persona.tone-exemplar`", "persona.tone-exemplars"),
+        ("`persna.tone-exemplars`", "persona.tone-exemplars"),
+        ("`tone-exemplar`", "persona.tone-exemplars"),
+        ("`persona.tone-mimic`", "persona.tone-mimic-procedure")
+    ])
+    func danglingNoteRefReadsAddresses(citation: String, meant: String) throws {
+        // Given
+        create("persona.tone-exemplars", content: "## A\nbody\n")
+        create("persona.tone-mimic-procedure", content: "## A\nbody\n")
+        create("env.cites", content: "## A\nsee \(citation) for detail.\n")
+        
+        // When
+        let found = try issues(of: "env.cites").filter { issue in issue.code == "dangling-note-ref" }
+        
+        // Then
+        #expect(found.count == 1)
+        #expect(found.first?.message.hasSuffix("nearest id: \(meant)") == true, "\(found.map(\.message))")
+    }
+    
+    @Test("a dotted name of something else, and a note's own name, are no dangling references", arguments: [
+        "`config.toml`", "`main.tone-exemplars`", "`links.half-life-days`", "`cites-itself`", "`tone`"
+    ])
+    func danglingNoteRefLeavesOtherDottedNames(citation: String) throws {
+        // Given
+        create("persona.tone-exemplars", content: "## A\nbody\n")
+        create("persona.tone", content: "## A\nbody\n")
+        create("skill.skill-cites-itself", content: "## A\nbody\n")
+        create("env.cites-itself", content: "## A\nsee \(citation) for detail.\n")
+        
+        // Then
+        #expect(!(try codes(of: "env.cites-itself").contains("dangling-note-ref")))
+    }
+    
     @Test("a backticked token that resembles no note id is code, not a dangling reference")
     func danglingNoteRefIgnoresUnrelatedTokens() throws {
         // Given
@@ -252,23 +321,25 @@ struct LintTests {
         
         // Then
         for _ in 0 ..< 50 {
-            #expect(DanglingNoteRefRule.nearestId("ref-target", candidates, excluding: "self-note") == "ref-targe",
+            #expect(DanglingNoteRefRule().nearestId("ref-target", candidates, excluding: "self-note") == "ref-targe",
                 "an edit-distance-1 candidate must beat an extension, and must do so every call")
         }
         
-        #expect(DanglingNoteRefRule.nearestId("ref-target", ["ref-target-aa"], excluding: "x") == "ref-target-aa")
-        #expect(DanglingNoteRefRule.nearestId("ref-target", ["ref-target-aa", "ref-target-ab"], excluding: "x") == nil,
+        #expect(DanglingNoteRefRule().nearestId("ref-target", ["ref-target-aa"], excluding: "x") == "ref-target-aa")
+        #expect(DanglingNoteRefRule().nearestId("ref-target", ["ref-target-aa", "ref-target-ab"], excluding: "x") == nil,
             "two equally near candidates is not an answer")
-        #expect(DanglingNoteRefRule.nearestId("ref-targex", ["ref-targea", "ref-targeb"], excluding: "x") == "ref-targea")
+        #expect(DanglingNoteRefRule().nearestId("ref-targex", ["ref-targea", "ref-targeb"], excluding: "x") == "ref-targea")
     }
     
-    @Test("a document-scope warning is dismissible like any other warning")
+    @Test("a document-db warning is dismissible like any other warning")
     func documentWarnIsDismissible() throws {
         // Given
         create("doc-target", content: "## A\nbody\n")
         create("doc-src", content: "## A\nsee [[doc-target]]\n")
+        create("env.doc-src", content: "## A\nsee [[env.doc-target]]\n")
         
         #expect(try codes(of: "doc-src").contains("wikilink-style"))
+        #expect(try codes(of: "env.doc-src").contains("wikilink-style"))
         
         // When
         let result = home.apply([
@@ -278,18 +349,18 @@ struct LintTests {
         
         // Then
         #expect(result.status == "ok",
-            "a document-scope warn was refused as an unknown kind — \(result.error)")
+            "a document-db warn was refused as an unknown kind — \(result.error)")
     }
     
     @Test("the catalog's warnings and the dismissal gate come from the same registration")
     func catalogAndDismissGateAgree() {
         // When
         let catalogWarns = Set(
-            Lint.ruleCatalog().filter { rule in rule.severity == "warn" }.map(\.code)
+            home.lintScanner.ruleCatalog().filter { rule in rule.severity == "warn" }.map(\.code)
         )
         
         // Then
-        #expect(catalogWarns == LintRules.dismissibleCodes,
+        #expect(catalogWarns == home.lintScanner.dismissibleCodes,
             "the catalog advertises a warning the dismissal gate does not accept, or the reverse")
     }
     
@@ -323,11 +394,12 @@ struct LintTests {
     func isolatedLintSeesThroughDeadEdges() throws {
         // Given
         for noteId in ["iso-x", "iso-y"] {
-            let result = home.createNote(id: noteId, axis: "tech", tags: ["tech"], content: "## A\nbody\n")
+            let result = home.createNote(id: noteId, tags: ["tech"], content: "## A\nbody\n")
             
             #expect(result.status == "ok", "failed to create \(noteId): \(result.error)")
         }
         
+        try home.linkNotes("iso-x", "iso-y", kind: "cooccur")
         try home.database().write { database in
             try database.execute(sql: "DELETE FROM entity_index WHERE note_id = 'iso-x'")
         }
@@ -348,28 +420,36 @@ struct LintTests {
     
     // MARK: - Private
     @discardableResult
-    private func create(_ id: String, content: String, axis: String = "tech") -> Transaction.Result {
-        home.createNote(id: id, axis: axis, tags: [axis, "test"], content: content)
+    private func create(_ id: String, content: String, tag: String = "tech") -> OperationsResult {
+        home.createNote(id: id, tags: [tag, "test"], content: content)
     }
     
     @discardableResult
-    private func createTagged(_ id: String, tags: [String]) -> Transaction.Result {
-        home.createNote(id: id, axis: "tech", tags: ["tech"] + tags, content: "## A\nx body\n")
+    private func createTagged(_ id: String, tags: [String]) -> OperationsResult {
+        home.createNote(id: id, tags: ["tech"] + tags, content: "## A\nx body\n")
     }
     
-    private func issues(of noteId: String) throws -> [Lint.Issue] {
-        try home.read { database in try Lint.lintNote(database, nid: noteId) }
+    private func issues(of noteId: String) throws -> [LintIssue] {
+        try home.readScope { db in try home.lintScanner.lintNote(db, nid: noteId) }
     }
     
     private func codes(of noteId: String) throws -> Set<String> {
         Set(try issues(of: noteId).map(\.code))
     }
     
-    private func allIssues() throws -> [Lint.Issue] {
-        try home.read { database in try Lint.lintAll(database) }
+    private func allIssues() throws -> [LintIssue] {
+        try home.readScope { db in try home.lintScanner.lintAll(db) }
     }
     
     private func isolatedSubjects() throws -> [String] {
-        try QueryFeature.lint(home: home.path, code: "isolated").map(\.target.subject)
+        try home.readScope { db in try home.lintScanner.scan(
+                db,
+                id: nil,
+                code: "isolated",
+                severity: nil,
+                limit: nil,
+                includeDismissed: false
+            )
+        }.map(\.target.subject)
     }
 }

@@ -1,116 +1,66 @@
 # Integration
 
-How to install llmemory and wire it into an agent environment. This document
-is for the person setting things up; the agent-facing usage guide is
-[`embed/GUIDE.md`](embed/GUIDE.md) (planted into every brain as its README).
+How to install llmemory and give an agent a brain. This is for the person who sets it up. The agent's own guide is `llmemory --help`.
 
 ## 1. Install the binary
 
 ```
-git clone <repo> && cd llmemory
-tool/set-up.sh      # once after clone — embeds document/ into sources
-tool/deploy.sh      # → build/llmemory
+tool/set-up.sh
+tool/deploy.sh       a release build, at build/llmemory
 ```
 
-`build/llmemory` is a single self-contained file. Put it wherever suits your
-setup — on your `PATH`, or in a project-local `bin/`. llmemory is anchor-free:
-the binary's location carries no meaning, and every invocation names its state
-location explicitly with `--home`.
+`build/llmemory` is one file and needs nothing beside it. Put it anywhere, on the `PATH` or in the project's own `bin/`. Where it is means nothing to it: every call names the brain with `--home`.
 
-## 2. Create a brain
+## 2. Make a brain
 
 ```
-llmemory init --home <state-root>
+llmemory init --home brain.llmemory
+llmemory query stats --home brain.llmemory
 ```
 
-`<state-root>` is a directory you choose — typically something like `brain/`
-inside the agent's project. Init creates `cortex/` (markdown notes, the source
-of truth) and `data/memory.db` (the derived index), plants the innate
-operating-policy notes under `cortex/.innate/`, and copies the usage guide to
-`<state-root>/README.md`. It is idempotent; existing state is preserved.
+The folder is the brain's bundle, and the name is yours. `init` makes `cortex/` for the notes and `data/memory.db` for the index and what is learned, and plants the notes this binary ships with. Running it again keeps what is there.
 
-Sanity check:
+Back up the bundle, not only `cortex/`. What the brain learned from use is in `data/memory.db` alone.
 
-```
-llmemory query stats --home <state-root>
-```
+## 3. Wire it into the agent
 
-## 3. Wire it into the agent environment
+A brain works when it is the only memory the agent has. Four things have to hold, whatever the harness:
 
-A brain only works if it is the agent's *single* memory module. Three things
-need to hold, whatever harness you use:
+1. **The guide at the start.** A session runs `llmemory --help` once and knows how to find and write.
+2. **The standing notes at the start.** `llmemory query list --priority eager --json --home brain.llmemory`, and then `query get` on the ids it gives.
+3. **Finding before work.** The agent asks the brain before it starts a task, with `query related`, `query get` and `query neighbors`, and not only when it is stuck.
+4. **Everything worth keeping goes to the brain.** It is written with `operations apply`, and the harness's own memory is pointed away, so that knowledge does not live in two places.
 
-1. **Boot** — at session start the agent loads its standing knowledge:
-   `llmemory query list --priority eager --json --home <state-root>`, then
-   `query get` on the returned ids.
-2. **Retrieval before work** — the agent runs the descent loop
-   (`query related` → `query get` → `query neighbors`, see GUIDE.md) before
-   starting a task, not only when it feels stuck.
-3. **Capture routed to brain** — anything worth remembering is written via
-   `ops apply`, and the harness's own memory feature (if it has one) is
-   pointed away so knowledge does not fork across two stores.
+Give each conversation its own name, with `--session-id` or `MEMORY_SESSION_ID`. The order of an answer takes in what the same session asked just before, and the notes it reads together become linked.
 
-How you express these depends on the harness. The common pattern is a short
-instruction block in whatever file the harness injects into every session
-(`CLAUDE.md`, `AGENTS.md`, a system prompt, a boot skill) stating the three
-rules above and the `--home` path.
-
-### Claude Code
-
-Claude Code has its own auto-memory (a per-project `MEMORY.md` index plus note
-files) that it loads and writes on its own initiative. Redirect it by
-replacing `MEMORY.md`'s content with a stub:
-
-```markdown
-# MEMORY
-
-This project routes all memory through brain (`llmemory --home <state-root>`),
-not this harness auto-memory system. Do not write new entries here — capture
-in brain instead.
-```
-
-If `MEMORY.md` already has content, don't just overwrite it: have the agent
-read it, capture what is still valuable into the brain (`ops apply`), and
-then replace the file with the stub. Judging which entries are worth keeping
-is exactly the kind of work the agent does better than a migration script.
-
-For boot and retrieval, add the three rules to the project's `CLAUDE.md`, or
-— if you want boot to be an explicit, versioned procedure — wrap it in a
-skill/slash command the session runs on start.
-
-### Codex (and other AGENTS.md-based harnesses)
-
-There is no auto-memory to redirect; add a short section to `AGENTS.md`
-stating the three rules and the `--home` path, e.g.:
+Write these where the harness reads its instructions at the start of every session: `CLAUDE.md`, `AGENTS.md`, a system prompt or a skill.
 
 ```markdown
 ## Memory
 
-All memory goes through `llmemory --home <state-root>`. On session start,
-load eager notes (`query list --priority eager`). Before a task, retrieve
-context (`query related` → `query get` → `query neighbors`). Capture new
-knowledge with `ops apply` — do not keep knowledge in this file.
+All memory is in `brain.llmemory`, reached with `llmemory`. At the start of a session run `llmemory --help`, list the eager notes (`query list --priority eager --json`) and read them (`query get`). Before a task, look for what the brain knows about it (`query related`). Write what is worth keeping with `operations apply`, and keep no knowledge in this file.
 ```
 
-## 4. Periodic maintenance
+### Claude Code
 
-The deterministic passes (`consolidate integrate` / `prune`, `index build`)
-can go straight into cron. The judgment passes — restructuring, in-note
-cleaning, semantic enrichment — ship as forge workflows with their prompts
-under [`forge/`](forge/); see its README for wiring and scheduling.
+Claude Code keeps a memory of its own, a `MEMORY.md` for each project with notes beside it, and writes to it unasked. Let the agent read what is there and write what is still worth keeping into the brain, and then leave only this in `MEMORY.md`:
 
-## 5. Upgrading the binary
-
-Rebuild (`tool/deploy.sh`), replace the binary, then re-plant the shipped
-knowledge into each existing brain:
-
-```
-llmemory update --check --home <state-root>   # dry-run: what would change
-llmemory update --home <state-root>
+```markdown
+All memory of this project is in `brain.llmemory`, reached with `llmemory`. Write nothing here.
 ```
 
-`update` touches only the shipped seed ids — authored notes are never
-touched. If `cortex/.innate/` has drifted from the shipped copy (edited
-content, missing files, foreign files), update warns and stops instead of
-overwriting; `update --override` restores the shipped state. Deleting the
-`.innate/` directory entirely opts the brain out of seeding.
+## 4. Look after it
+
+`llmemory consolidate integrate --home brain.llmemory` changes no answer and can run on a schedule by itself. What needs judgment, such as merging notes or mending one that no longer holds, is an agent's work. [`forge/`](forge/README.md) has workflows for it.
+
+## 5. Update the binary
+
+Put the new binary in place of the old one and run it once on each brain:
+
+```
+llmemory update --home brain.llmemory
+```
+
+It carries the database forward and restates the notes the binary ships with. Notes written here are left alone. If one of them holds the id of a shipped note, nothing is planted and the ids are listed.
+
+A brain made before 0.1.0 is moved as [`MIGRATION.md`](MIGRATION.md) says.

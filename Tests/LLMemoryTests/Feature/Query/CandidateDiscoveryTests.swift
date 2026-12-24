@@ -14,9 +14,11 @@ struct CandidateDiscoveryTests {
     // MARK: - Property
     private let home: MemoryHome
     
+    private var detector: CandidateDetector { home.candidateDetector }
+
     // MARK: - Initializer
-    init() throws {
-        home = try MemoryHome()
+    init() async throws {
+        home = try await MemoryHome()
     }
     
     // MARK: - Test
@@ -26,8 +28,8 @@ struct CandidateDiscoveryTests {
         seedEntityGroup(count: 4)
         
         // When
-        let clusters = try home.read { database in
-            try Candidates.clusters(database, minSize: 2, maxSize: 50, limit: 20)
+        let clusters = try home.readScope { db in
+            try detector.clusters(db, minSize: 2, maxSize: 50, limit: 20)
         }
         
         // Then
@@ -42,8 +44,8 @@ struct CandidateDiscoveryTests {
         seedEntityGroup(count: 4)
         
         // When
-        let capped = try home.read { database in
-            try Candidates.clusters(database, maxSize: 3, limit: 20)
+        let capped = try home.readScope { db in
+            try detector.clusters(db, maxSize: 3, limit: 20)
         }
         
         // Then
@@ -58,12 +60,12 @@ struct CandidateDiscoveryTests {
         // Given
         let body = "## Structure\nthe transfer service applies the masking transformer to every log line\n"
         
-        home.createNote(id: "dup-a", axis: "tech", title: "A", tags: ["tech"], content: body)
-        home.createNote(id: "dup-b", axis: "tech", title: "B", tags: ["tech"], content: body)
+        home.createNote(id: "dup-a", title: "A", tags: ["tech"], content: body)
+        home.createNote(id: "dup-b", title: "B", tags: ["tech"], content: body)
         
         // When
-        let duplicates = try home.read { database in
-            try Candidates.nearDuplicates(database, limit: 20)
+        let duplicates = try home.readScope { db in
+            try detector.nearDuplicates(db, limit: 20)
         }
         
         // Then
@@ -77,9 +79,9 @@ struct CandidateDiscoveryTests {
         // Given
         let shared = "zalgonics qwertium flibberwock"
         
-        home.createNote(id: "me-a", axis: "tech", title: "A", tags: ["tech"], content: "## A\n\(shared) alpha\n")
-        home.createNote(id: "me-b", axis: "tech", title: "B", tags: ["tech"], content: "## B\n\(shared) beta\n")
-        home.createNote(id: "me-c", axis: "tech", title: "C", tags: ["tech"], content: "## C\nunrelated ziffle\n")
+        home.createNote(id: "me-a", title: "A", tags: ["tech"], content: "## A\n\(shared) alpha\n")
+        home.createNote(id: "me-b", title: "B", tags: ["tech"], content: "## B\n\(shared) beta\n")
+        home.createNote(id: "me-c", title: "C", tags: ["tech"], content: "## C\nunrelated ziffle\n")
         
         try home.database().write { database in try database.execute(sql: "DELETE FROM note_links") }
         
@@ -87,12 +89,7 @@ struct CandidateDiscoveryTests {
         #expect(try missingEdgeHoldsTheSeededPair(), "a cold pair sharing a rare token is a missing edge")
         
         // When
-        try home.database().write { database in
-            try database.execute(sql: """
-                INSERT INTO note_links (src, dst, kind, weight, created_at, last_activated_at)
-                VALUES ('me-a','me-b','assoc',0.5,?,?)
-                """, arguments: [home.now, home.now])
-        }
+        try home.linkNotes("me-a", "me-b", kind: "assoc", weight: 0.4)
         
         // Then
         #expect(try !missingEdgeHoldsTheSeededPair(), "an already-linked pair is no longer missing an edge")
@@ -101,21 +98,21 @@ struct CandidateDiscoveryTests {
     @Test("neighbors refuses an anchor that does not exist rather than returning nothing")
     func neighborsRefusesAnUnknownAnchor() throws {
         #expect(throws: (any Error).self) {
-            try home.read { database in try Candidates.neighbors(database, noteId: "nonexistent-xyz", k: 5) }
+            try home.readScope { db in try home.neighborFinder.neighbors(db, of: "nonexistent-xyz", limit: 5) }
         }
     }
     
     @Test("near_duplicate is a retrieval kind the CLI accepts")
     func nearDuplicateKindRegistered() {
-        #expect(Candidates.retrievalKinds.contains("near_duplicate"))
-        #expect(Candidates.validKinds.contains("near_duplicate"))
+        #expect(CandidateDetector.retrievalKinds.contains("near_duplicate"))
+        #expect(CandidateDetector.validKinds.contains("near_duplicate"))
     }
     
     @Test("missing_edge replaced graph_isolates — the retired kind is gone, not aliased")
     func missingEdgeKindRegistered() {
-        #expect(Candidates.retrievalKinds.contains("missing_edge"))
-        #expect(Candidates.validKinds.contains("missing_edge"))
-        #expect(!Candidates.validKinds.contains("graph_isolates"))
+        #expect(CandidateDetector.retrievalKinds.contains("missing_edge"))
+        #expect(CandidateDetector.validKinds.contains("missing_edge"))
+        #expect(!CandidateDetector.validKinds.contains("graph_isolates"))
     }
     
     // MARK: - Private
@@ -131,8 +128,8 @@ struct CandidateDiscoveryTests {
     }
     
     private func missingEdgeHoldsTheSeededPair() throws -> Bool {
-        try home.read { database in
-            let edges = try Candidates.missingEdges(database, limit: 20, ftsBm25: 0.0)
+        try home.readScope { db in
+            let edges = try detector.missingEdges(db, limit: 20, ftsBm25: 0.0)
             
             return edges.contains { edge in Set([edge.a.id, edge.b.id]) == ["me-a", "me-b"] }
         }

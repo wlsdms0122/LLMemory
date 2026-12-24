@@ -1,0 +1,47 @@
+{
+  "note": "Any name of the form may be given, and is asked for by it.",
+  "events": [
+    {
+      "at": 0,
+      "govern": "a",
+      "actions": [
+        "commit"
+      ]
+    },
+    {
+      "at": 0,
+      "govern": "b",
+      "actions": [
+        "commit_message"
+      ]
+    },
+    {
+      "at": 0,
+      "govern": "c",
+      "actions": [
+        "x9_"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "governs": "commit",
+      "governing": [
+        "a"
+      ]
+    },
+    {
+      "at": 0,
+      "governs": "x9_",
+      "governing": [
+        "c"
+      ]
+    },
+    {
+      "at": 0,
+      "governs": "deploy",
+      "governing": []
+    }
+  ]
+}

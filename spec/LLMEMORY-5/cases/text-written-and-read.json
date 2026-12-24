@@ -1,0 +1,41 @@
+{
+  "note": "The text an operation gives is what the file says after its front matter, less the empty lines at its start.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "T",
+      "summary": "S",
+      "text": "\n\n---\ntitle: X\n---\nwords\n"
+    },
+    {
+      "id": "b",
+      "title": "T",
+      "summary": "S",
+      "text": "a\r\nb\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "open": "a",
+      "says": {
+        "text": "---\ntitle: X\n---\nwords\n"
+      }
+    },
+    {
+      "at": 0,
+      "open": "b",
+      "says": {
+        "text": "a\nb\n"
+      }
+    }
+  ]
+}

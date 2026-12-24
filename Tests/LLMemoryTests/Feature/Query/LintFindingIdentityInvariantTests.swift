@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // A finding is addressed by its identity, and dismissing one must not silence another. Two findings
@@ -18,8 +18,8 @@ struct LintFindingIdentityInvariantTests {
     private let home: MemoryHome
     
     // MARK: - Initializer
-    init() throws {
-        home = try MemoryHome()
+    init() async throws {
+        home = try await MemoryHome()
     }
     
     // MARK: - Test
@@ -71,13 +71,13 @@ struct LintFindingIdentityInvariantTests {
         let result = home.createNote(
             id: "identity-3",
             content: Self.opsSafeRepeatingBody,
-            fields: ["axis_description": "(test)"]
+            fields: [:]
         )
         
         #expect(result.status == "ok", "setup: \(result.error)")
         
         // When
-        let issues = try home.read { database in try Lint.lintAll(database) }
+        let issues = try home.readScope { db in try home.lintScanner.lintAll(db) }
         
         // Then
         #expect(issues.contains { issue in issue.target.subject == "identity-3" },
@@ -97,9 +97,9 @@ struct LintFindingIdentityInvariantTests {
         """
         
         // When
-        let outputs = LintEngine.run(
-            LintRules.documentRules,
-            over: LintRules.document(nid: "identity-4", body: body)
+        let outputs = LintEngine().run(
+            LintRuleRegistry().documentRules,
+            over: LintRuleRegistry().document(nid: "identity-4", body: body)
         )
         
         // Then
@@ -123,11 +123,13 @@ struct LintFindingIdentityInvariantTests {
     @Test("a corpus rule that collides with itself is reported as an error, not run anyway")
     func duplicateCorpusIdentitiesAreReportedNotFatal() throws {
         // When
-        let collided = try home.read { database in
-            try Lint.lintAll(database, corpusRules: [CollidingCorpusRule()])
+        let collided = try home.readScope { db in
+            try LintScanner(rules: LintRuleRegistry(corpusDBRules: [CollidingCorpusRule()]), brain: home.brain)
+                .lintAll(db)
         }
-        let clean = try home.read { database in
-            try Lint.lintAll(database, corpusRules: [DistinctCorpusRule()])
+        let clean = try home.readScope { db in
+            try LintScanner(rules: LintRuleRegistry(corpusDBRules: [DistinctCorpusRule()]), brain: home.brain)
+                .lintAll(db)
         }
         
         // Then
@@ -137,7 +139,7 @@ struct LintFindingIdentityInvariantTests {
         #expect(!clean.contains { issue in issue.code == "lint-rule-identity-collision" })
     }
     
-    @Test("two unknown fields on one note stay two findings — one review must not close both")
+    @Test("two mistyped fields on one note stay two findings — one review must not close both")
     func aCollidingRuleDoesNotSilenceTheRestOfTheSurface() throws {
         // Given
         home.createNote(id: "blast-note")
@@ -148,15 +150,13 @@ struct LintFindingIdentityInvariantTests {
         try text.replacingOccurrences(of: "summary:", with: "priorty: x\nsumary: y\nsummary:")
             .write(to: file, atomically: true, encoding: .utf8)
         
-        _ = try DB.writeLock {
-            try home.database().write { database in try Notes.reindexFile(database, path: file) }
-        }
+        _ = try home.database().write { database in try NoteIndexer().reindex(StoreTransaction(database), home.brain, file: file) }
         
         // When
-        let issues = try home.read { database in try Lint.lintAll(database) }
+        let issues = try home.readScope { db in try home.lintScanner.lintAll(db) }
         
         // Then
-        #expect(issues.filter { issue in issue.code == "unknown-field" }.count == 2,
+        #expect(issues.filter { issue in issue.code == "field-typo" }.count == 2,
             "the two mistyped fields collapsed onto one identity")
         #expect(!issues.contains { issue in issue.code == "lint-rule-identity-collision" })
     }
@@ -164,11 +164,11 @@ struct LintFindingIdentityInvariantTests {
     @Test("a note subject and a corpus subject spelled the same are still two subjects")
     func noteAndCorpusSubjectsWithTheSameSpellingDoNotCollide() {
         // Given
-        let noteIssue = Lint.Issue("warn", "isolated", "n", .note("alpha"), key: nil)
-        let corpusIssue = Lint.Issue("warn", "isolated", "c", .corpus("alpha"), key: nil)
+        let noteIssue = LintIssue("warn", "isolated", "n", .note("alpha"), key: nil)
+        let corpusIssue = LintIssue("warn", "isolated", "c", .corpus("alpha"), key: nil)
         
         // Then
-        #expect(Lint.checked([noteIssue, corpusIssue]).count == 2)
+        #expect(home.lintScanner.checked([noteIssue, corpusIssue]).count == 2)
     }
     
     // MARK: - Private
@@ -204,7 +204,7 @@ struct LintFindingIdentityInvariantTests {
 
     """
     
-    private static func documentFindings(nid: String) -> [LintEngine.Output] {
-        LintEngine.run(LintRules.documentRules, over: LintRules.document(nid: nid, body: repeatingBody))
+    private static func documentFindings(nid: String) -> [LintOutput] {
+        LintEngine().run(LintRuleRegistry().documentRules, over: LintRuleRegistry().document(nid: nid, body: repeatingBody))
     }
 }

@@ -1,0 +1,105 @@
+{
+  "note": "A stale note is no neighbor and takes no place.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\ngraph graph graph\n"
+    },
+    {
+      "id": "b",
+      "title": "t",
+      "summary": "s",
+      "text": "## B\ngraph x x x \n"
+    },
+    {
+      "id": "c",
+      "title": "t",
+      "summary": "s",
+      "text": "## C\ngraph graph x x x \n"
+    },
+    {
+      "id": "d",
+      "title": "t",
+      "summary": "s",
+      "text": "## D\ngraph graph graph graph x x x \n"
+    },
+    {
+      "id": "z0",
+      "title": "t",
+      "summary": "s",
+      "text": "## Z\nwordz0\n"
+    },
+    {
+      "id": "z1",
+      "title": "t",
+      "summary": "s",
+      "text": "## Z\nwordz1\n"
+    },
+    {
+      "id": "z2",
+      "title": "t",
+      "summary": "s",
+      "text": "## Z\nwordz2\n"
+    },
+    {
+      "id": "z3",
+      "title": "t",
+      "summary": "s",
+      "text": "## Z\nwordz3\n"
+    },
+    {
+      "id": "z4",
+      "title": "t",
+      "summary": "s",
+      "text": "## Z\nwordz4\n"
+    },
+    {
+      "id": "z5",
+      "title": "t",
+      "summary": "s",
+      "text": "## Z\nwordz5\n"
+    },
+    {
+      "id": "z6",
+      "title": "t",
+      "summary": "s",
+      "text": "## Z\nwordz6\n"
+    },
+    {
+      "id": "z7",
+      "title": "t",
+      "summary": "s",
+      "text": "## Z\nwordz7\n"
+    },
+    {
+      "id": "z8",
+      "title": "t",
+      "summary": "s",
+      "text": "## Z\nwordz8\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "stale": "d"
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "near": "a",
+      "neighbors": [
+        {
+          "note": "c",
+          "score": 1.0
+        },
+        {
+          "note": "b",
+          "score": 0.966666667
+        }
+      ]
+    }
+  ]
+}

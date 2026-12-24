@@ -1,0 +1,28 @@
+{
+  "note": "Tabs and spaces of any kind at the ends of a value are no part of it.",
+  "notes": [],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/a.md",
+      "content": "---\ntitle:\t  T  t　\nsummary:S\npriority: \teager\t\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "open": "a",
+      "says": {
+        "title": "T  t",
+        "summary": "S",
+        "priority": "eager"
+      }
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "note": "A note whose file is gone adds nothing to the one it is merged into, before the reading that finds it gone as after it.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nx\n",
+      "governs": [
+        "create_note"
+      ]
+    },
+    {
+      "id": "b",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nx\n",
+      "governs": [
+        "patch_section"
+      ]
+    }
+  ],
+  "events": [
+    {
+      "at": 10,
+      "remove": "cortex/a.md"
+    },
+    {
+      "at": 11,
+      "merge": "a",
+      "into": "b"
+    }
+  ],
+  "expect": [
+    {
+      "at": 11,
+      "governs": "create_note",
+      "governing": []
+    },
+    {
+      "at": 11,
+      "governs": "patch_section",
+      "governing": [
+        "b"
+      ]
+    }
+  ]
+}

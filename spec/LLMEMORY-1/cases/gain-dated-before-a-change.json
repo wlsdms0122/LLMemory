@@ -1,0 +1,35 @@
+{
+  "note": "A gain dated before the strength was last set counts for what is left of it then.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 259200,
+      "read": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 259700,
+      "parameters": {
+        "links.sibling_rank_weight": 0.4
+      }
+    }
+  ],
+  "expect": [
+    {
+      "at": 260101,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0.9946120736246039
+    }
+  ]
+}

@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 @Suite("Enrichment Tests", .serialized)
@@ -15,9 +15,11 @@ struct EnrichmentTests {
     // MARK: - Property
     private let home: MemoryHome
     
+    private let indexer = Indexer()
+
     // MARK: - Initializer
-    init() throws {
-        home = try MemoryHome()
+    init() async throws {
+        home = try await MemoryHome()
     }
     
     // MARK: - Test
@@ -99,7 +101,7 @@ struct EnrichmentTests {
         // Then
         #expect(result.status == "ok")
         
-        let queue = try DB.connect()
+        let queue = try home.storage.connect()
         let status = try queue.read { db in
             try String.fetchOne(db, sql: """
                 SELECT status FROM note_retrieval_terms
@@ -128,16 +130,14 @@ struct EnrichmentTests {
             "kind": "alias", "terms": ["xylophonic gradient"], "provenance": "gen1"
         ]]).status == "ok")
         
-        let queue = try DB.connect()
+        let queue = try home.storage.connect()
         
-        try DB.writeLock {
-            try queue.write { db in
-                try db.execute(sql: """
-                    UPDATE note_retrieval_terms
-                    SET status='rejected', reject_reason='round-trip-stale', validated_at=1
-                    WHERE note_id='enr-ro1'
-                    """)
-            }
+        try queue.write { db in
+            try db.execute(sql: """
+                UPDATE note_retrieval_terms
+                SET status='rejected', reject_reason='round-trip-stale', validated_at=1
+                WHERE note_id='enr-ro1'
+                """)
         }
         
         #expect(home.apply([[
@@ -188,10 +188,10 @@ struct EnrichmentTests {
             "provenance": "test:capture"
         ]]).status == "ok")
         
-        _ = try Index.build(rebuild: true)
+        _ = try indexer.buildLocked(home.connection(), home.brain, rebuild: true)
         
-        let queue = try DB.connect()
-        let (status, hit) = try queue.read { db -> (String?, Bool) in
+        let queue = try home.storage.connect()
+        let (status, hit) = try home.read { db -> (String?, Bool) in
             let status = try String.fetchOne(db, sql: """
                 SELECT status FROM note_retrieval_terms
                 WHERE note_id = 'enr-rb1' AND kind = 'alias'
@@ -212,21 +212,19 @@ struct EnrichmentTests {
         home.createNote(id: "mts-into", content: "## Body\ntarget body\n")
         home.createNote(id: "mts-from", content: "## Body\nother body\n")
         
-        let queue = try DB.connect()
+        let queue = try home.storage.connect()
         let now = home.now
         
         // When
-        try DB.writeLock {
-            try queue.write { db in
-                try db.execute(sql: """
-                    INSERT INTO note_retrieval_terms (note_id, kind, term, status, created_at, reject_reason, validated_at)
-                    VALUES ('mts-into', 'alias', 'xylophone', 'rejected', ?, 'idf', ?)
-                    """, arguments: [now - 86400 * 60, now - 86400 * 59])
-                try db.execute(sql: """
-                    INSERT INTO note_retrieval_terms (note_id, kind, term, status, created_at)
-                    VALUES ('mts-from', 'alias', 'xylophone', 'pending', ?)
-                    """, arguments: [now])
-            }
+        try queue.write { db in
+            try db.execute(sql: """
+                INSERT INTO note_retrieval_terms (note_id, kind, term, status, created_at, reject_reason, validated_at)
+                VALUES ('mts-into', 'alias', 'xylophone', 'rejected', ?, 'idf', ?)
+                """, arguments: [now - 86400 * 60, now - 86400 * 59])
+            try db.execute(sql: """
+                INSERT INTO note_retrieval_terms (note_id, kind, term, status, created_at)
+                VALUES ('mts-from', 'alias', 'xylophone', 'pending', ?)
+                """, arguments: [now])
         }
         
         // Then
@@ -267,7 +265,7 @@ struct EnrichmentTests {
         
         #expect(result.status == "ok")
         
-        let queue = try DB.connect()
+        let queue = try home.storage.connect()
         let (onInto, fromGone, hit) = try queue.read { db -> (String?, Bool, Bool) in
             let status = try String.fetchOne(db, sql:
                 "SELECT status FROM note_retrieval_terms WHERE note_id='mrg-into' AND kind='alias'")
@@ -296,8 +294,8 @@ struct EnrichmentTests {
         ]]).status == "ok")
         
         let into: [[String: Any]] = [
-            ["id": "spl-a", "axis": "flow", "title": "A", "tags": ["flow"], "summary": "s", "sections": ["## A"]],
-            ["id": "spl-b", "axis": "flow", "title": "B", "tags": ["flow"], "summary": "s", "sections": ["## B"]]
+            ["id": "spl-a", "title": "A", "tags": ["flow"], "summary": "s", "sections": ["## A"]],
+            ["id": "spl-b", "title": "B", "tags": ["flow"], "summary": "s", "sections": ["## B"]]
         ]
         let conflict = home.apply([["op": "split_note", "from_id": "spl-src", "into": into]])
         
@@ -310,7 +308,7 @@ struct EnrichmentTests {
         
         #expect(home.apply([["op": "split_note", "from_id": "spl-src", "into": into, "routing": routing]]).status == "ok")
         
-        let queue = try DB.connect()
+        let queue = try home.storage.connect()
         let (onChild, provenance) = try queue.read { db -> (Bool, String?) in
             let count = try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM note_retrieval_terms WHERE note_id='spl-a' AND term='zephyrine quasar'") ?? 0
             let provenance = try String.fetchOne(db, sql: "SELECT provenance FROM note_retrieval_terms WHERE note_id='spl-a' AND term='zephyrine quasar'")
@@ -322,7 +320,7 @@ struct EnrichmentTests {
         #expect(provenance == "test:capture", "routed alias lost its provenance")
     }
     
-    // NoteArtifacts generalization — not just alias, but all non-restorable authored artifacts
+    // NoteArtifactPolicy generalization — not just alias, but all non-restorable authored artifacts
     @Test("renaming a note carries its authored artifacts to the new id")
     func migrateReparentsAuthoredArtifacts() throws {
         // When
@@ -331,41 +329,36 @@ struct EnrichmentTests {
         // Then
         #expect(home.apply([["op": "add_retrieval_terms", "id": "mig-src",
             "kind": "alias", "terms": ["zephyrine quasar"], "provenance": "t"]]).status == "ok")
-        #expect(home.apply([["op": "set_note_meta", "id": "mig-src",
-            "namespace": "test", "key": "k1", "value": "v1"]]).status == "ok")
         #expect(home.apply([["op": "migrate_note", "id": "mig-src", "new_id": "mig-dst"]]).status == "ok")
         
-        let queue = try DB.connect()
-        let (term, meta, sourceGone, hit) = try queue.read { db -> (String?, String?, Bool, Bool) in
+        let queue = try home.storage.connect()
+        let (term, sourceGone, hit) = try queue.read { db -> (String?, Bool, Bool) in
             let term = try String.fetchOne(db, sql: "SELECT status FROM note_retrieval_terms WHERE note_id='mig-dst'")
-            let meta = try String.fetchOne(db, sql: "SELECT value FROM note_meta WHERE note_id='mig-dst' AND key='k1'")
             let sourceGone = (try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM notes WHERE id='mig-src'") ?? 0) == 0
             let hit = try String.fetchAll(db, sql: "SELECT id FROM notes_fts WHERE notes_fts MATCH ?",
                 arguments: ["\"zephyrine\""]).contains("mig-dst")
             
-            return (term, meta, sourceGone, hit)
+            return (term, sourceGone, hit)
         }
         
         #expect(term == "active")
-        #expect(meta == "v1")
         #expect(sourceGone)
         #expect(hit)
     }
     
-    @Test("a rebuild preserves note metadata")
-    func rebuildPreservesNoteMeta() throws {
+    @Test("a rebuild preserves ripple flags")
+    func rebuildPreservesRippleFlags() throws {
         // When
         home.createNote(id: "rbm-note", content: "## Body\nbody here\n")
         
         // Then
-        #expect(home.apply([["op": "set_note_meta", "id": "rbm-note",
-            "namespace": "test", "key": "k", "value": "preserved"]]).status == "ok")
+        #expect(home.apply([["op": "flag", "id": "rbm-note",
+            "kind": "reconsolidate", "reason": "preserved"]]).status == "ok")
         
-        _ = try Index.build(rebuild: true)
+        _ = try indexer.buildLocked(home.connection(), home.brain, rebuild: true)
         
-        let queue = try DB.connect()
-        let value = try queue.read { db in
-            try String.fetchOne(db, sql: "SELECT value FROM note_meta WHERE note_id='rbm-note' AND key='k'")
+        let value = try home.read { db in
+            try String.fetchOne(db, sql: "SELECT reason FROM ripple_flags WHERE note_id='rbm-note' AND flag='reconsolidate'")
         }
         
         #expect(value == "preserved")
@@ -376,16 +369,16 @@ struct EnrichmentTests {
         // Given
         home.createNote(id: "usage-note", content: "## a\nbody here\n")
         
-        let queue = try DB.connect()
+        let queue = try home.storage.connect()
         
-        try queue.write { db in
+        try home.write { db in
             try db.execute(sql: "UPDATE note_usage SET hit_count=7, last_retrieved_at=1700000000 WHERE note_id='usage-note'")
         }
         
-        _ = try Index.build(rebuild: true)
+        _ = try indexer.buildLocked(home.connection(), home.brain, rebuild: true)
         
         // When
-        let (hitCount, lastRetrieved) = try queue.read { db -> (Int, Int) in
+        let (hitCount, lastRetrieved) = try home.read { db -> (Int, Int) in
             (try Int.fetchOne(db, sql: "SELECT hit_count FROM note_usage WHERE note_id='usage-note'") ?? -1,
                 try Int.fetchOne(db, sql: "SELECT last_retrieved_at FROM note_usage WHERE note_id='usage-note'") ?? -1)
         }
@@ -401,7 +394,7 @@ struct EnrichmentTests {
         home.createNote(id: "lc-note", content: "## a\nb\n")
         
         // When
-        let queue = try DB.connect()
+        let queue = try home.storage.connect()
         let before = try queue.read { db in
             try Int.fetchOne(db, sql: "SELECT count(*) FROM note_lifecycle_events WHERE note_id='lc-note'") ?? 0
         }
@@ -412,7 +405,7 @@ struct EnrichmentTests {
         try queue.write { db in
             try db.execute(sql: "UPDATE note_lifecycle_events SET created_at = 1 WHERE note_id='lc-note'")
             
-            _ = try Consolidate.pruneOldLifecycleEvents(db, now: 1_000_000_000, retentionDays: 180)
+            _ = try PruneOldLifecycleEventsOperation(now: 1_000_000_000, retentionDays: 180).execute(db)
         }
         
         let after = try queue.read { db in
@@ -429,18 +422,17 @@ struct EnrichmentTests {
             "title": "t", "tags": ["tech"], "summary": "s",
             "content": "## a\nb\n", "entities": ["BAR-9"]]]).status == "ok")
         
-        let queue = try DB.connect()
-        let path = try queue.read { db in
-            try String.fetchOne(db, sql: "SELECT path FROM notes WHERE id='rc-note'") ?? ""
+        let path = try home.read { db in
+            home.layout.relativeFile(forId: "rc-note")
         }
         
-        try queue.write { db in
+        try home.write { db in
             try db.execute(sql: "UPDATE entity_index SET hit_count=5 WHERE note_id='rc-note' AND entity='BAR-9'")
         }
         
-        _ = try Index.reindex(filePaths: [path])
+        _ = try home.database().write { db in try indexer.reindexFiles(StoreTransaction(db), home.brain, filePaths: [path]) }
         
-        let hitCount = try queue.read { db in
+        let hitCount = try home.read { db in
             try Int.fetchOne(db, sql: "SELECT hit_count FROM entity_index WHERE note_id='rc-note' AND entity='BAR-9'") ?? -1
         }
         
@@ -454,15 +446,15 @@ struct EnrichmentTests {
             "title": "t", "tags": ["tech"], "summary": "s",
             "content": "## a\nb\n", "entities": ["FOO-1"]]]).status == "ok")
         
-        let queue = try DB.connect()
+        let queue = try home.storage.connect()
         
-        try queue.write { db in
+        try home.write { db in
             try db.execute(sql: "UPDATE entity_index SET hit_count=9 WHERE note_id='eh-note' AND entity='FOO-1'")
         }
         
-        _ = try Index.build(rebuild: true)
+        _ = try indexer.buildLocked(home.connection(), home.brain, rebuild: true)
         
-        let hitCount = try queue.read { db in
+        let hitCount = try home.read { db in
             try Int.fetchOne(db, sql: "SELECT hit_count FROM entity_index WHERE note_id='eh-note' AND entity='FOO-1'") ?? -1
         }
         
@@ -476,16 +468,16 @@ struct EnrichmentTests {
             "title": "t", "tags": ["tech"], "summary": "s",
             "content": "## a\nbody\n", "entities": ["BKIOS-999", "kim-cs"]]]).status == "ok")
         
-        let queue = try DB.connect()
-        let before = try queue.read { db in
+        let queue = try home.storage.connect()
+        let before = try home.read { db in
             try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM entity_index WHERE note_id='ent-note'") ?? 0
         }
         
         #expect(before == 2)
         
-        _ = try Index.build(rebuild: true)
+        _ = try indexer.buildLocked(home.connection(), home.brain, rebuild: true)
         
-        let after = try queue.read { db in
+        let after = try home.read { db in
             try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM entity_index WHERE note_id='ent-note'") ?? 0
         }
         
@@ -498,19 +490,14 @@ struct EnrichmentTests {
         home.createNote(id: "co-a", content: "## Body\nalpha body\n")
         home.createNote(id: "co-b", content: "## Body\nbravo body\n")
         
-        let queue = try DB.connect()
+        let queue = try home.storage.connect()
         
-        try queue.write { db in
-            try db.execute(sql: """
-                INSERT OR IGNORE INTO note_links (src, dst, kind, weight, created_at, last_activated_at)
-                VALUES ('co-a','co-b','cooccur', 1.0, 1700000000, 1700000000)
-                """)
-        }
+        try home.linkNotes("co-a", "co-b", kind: "cooccur")
         
-        _ = try Index.build(rebuild: true)
+        _ = try indexer.buildLocked(home.connection(), home.brain, rebuild: true)
         
         // When
-        let survived = try queue.read { db in
+        let survived = try home.read { db in
             (try Int.fetchOne(db, sql:
                 "SELECT COUNT(*) FROM note_links WHERE kind='cooccur' AND src='co-a' AND dst='co-b'") ?? 0) > 0
         }
@@ -525,12 +512,13 @@ struct EnrichmentTests {
         home.createNote(id: "spm-src", content: "## A\nalpha content\n## B\nbravo content\n")
         
         // Then
-        #expect(home.apply([["op": "set_note_meta", "id": "spm-src",
-            "namespace": "test", "key": "k", "value": "v"]]).status == "ok")
+        home.createNote(id: "spm-nbr", content: "## N\nneighbor content\n")
+        #expect(home.apply([["op": "propose_link", "src": "spm-src", "dst": "spm-nbr",
+            "kind": "assoc", "confidence": 0.9, "provenance": "t"]]).status == "ok")
         
         let into: [[String: Any]] = [
-            ["id": "spm-a", "axis": "flow", "title": "A", "tags": ["flow"], "summary": "s", "sections": ["## A"]],
-            ["id": "spm-b", "axis": "flow", "title": "B", "tags": ["flow"], "summary": "s", "sections": ["## B"]]
+            ["id": "spm-a", "title": "A", "tags": ["flow"], "summary": "s", "sections": ["## A"]],
+            ["id": "spm-b", "title": "B", "tags": ["flow"], "summary": "s", "sections": ["## B"]]
         ]
         
         #expect(home.apply([["op": "split_note", "from_id": "spm-src", "into": into]]).status != "ok")
@@ -550,7 +538,7 @@ struct EnrichmentTests {
         // Then
         #expect(result.status == "ok")
         
-        let queue = try DB.connect()
+        let queue = try home.storage.connect()
         let row = try queue.read { db in
             try Row.fetchOne(db, sql: """
                 SELECT status, reject_reason FROM note_retrieval_terms
@@ -584,7 +572,7 @@ struct EnrichmentTests {
         // Then
         #expect(result.status == "ok")
         
-        let queue = try DB.connect()
+        let queue = try home.storage.connect()
         let status = try queue.read { db in
             try String.fetchOne(db, sql: """
                 SELECT status FROM note_retrieval_terms WHERE note_id = 'enr-syn-a'
@@ -617,7 +605,7 @@ struct EnrichmentTests {
         // Then
         #expect(result.status == "ok")
         
-        let queue = try DB.connect()
+        let queue = try home.storage.connect()
         let row = try queue.read { db in
             try Row.fetchOne(db, sql: """
                 SELECT status, reject_reason FROM note_retrieval_terms
@@ -642,7 +630,7 @@ struct EnrichmentTests {
             home.createNote(id: "sg-stale\(index)", content: "## Body\nsurfacetoken stale body \(index)\n")
         }
         
-        let queue = try DB.connect()
+        let queue = try home.storage.connect()
         
         try queue.write { db in
             for index in 0..<10 {
@@ -670,7 +658,57 @@ struct EnrichmentTests {
     }
     
     // propose_link
-    @Test("a proposed edge enters dormant, so the decay loop is its validator")
+    // JSONSerialization decodes `true` to an NSNumber, and `NSNumber as? Double`
+    // succeeds with 1.0 — so a hand-rolled cast records maximum confidence for a
+    // caller who never named a number.
+    @Test("a bool is not a confidence — `true` is refused, not read as 1.0")
+    func proposeLinkRefusesBoolConfidence() throws {
+        // Given
+        home.createNote(id: "enr-pl-bool-a")
+        home.createNote(id: "enr-pl-bool-b")
+
+        // When
+        let result = home.apply([[
+            "op": "propose_link", "src": "enr-pl-bool-a", "dst": "enr-pl-bool-b",
+            "confidence": true, "provenance": "test:capture"
+        ]])
+
+        // Then
+        #expect(result.status == "rejected", "a bool confidence must not be read as a number")
+        #expect(result.error.contains("confidence must be a number"), "unexpected: \(result.error)")
+
+        let queue = try home.storage.connect()
+        let count = try queue.read { db in
+            try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM note_links WHERE kind = 'assoc'") ?? 0
+        }
+
+        #expect(count == 0, "a refused op must leave no edge behind")
+    }
+
+    // The refusal above must not reach past bools. `raw is Bool` answers by
+    // value, so an NSNumber holding 1 satisfies it — and 1 is exactly the
+    // upper bound the schema states.
+    @Test("the integer 1 is a confidence — the bool refusal does not reach it")
+    func proposeLinkAcceptsIntegerConfidence() throws {
+        // Given
+        home.createNote(id: "enr-pl-int-a")
+        home.createNote(id: "enr-pl-int-b")
+
+        // When
+        let result = home.apply([[
+            "op": "propose_link", "src": "enr-pl-int-a", "dst": "enr-pl-int-b",
+            "confidence": 1, "provenance": "test:capture"
+        ]])
+
+        // Then
+        #expect(result.status == "ok", "unexpected: \(result.error)")
+
+        let weight = try home.linkWeight("enr-pl-int-a", "enr-pl-int-b", kind: .assoc) ?? 0
+
+        #expect(weight > 0.45, "confidence 1 must position the edge at the top of the dormant band")
+    }
+
+    @Test("a proposed edge enters dormant, so being read together is what validates it")
     func proposeLinkInsertsDormantAssocEdge() throws {
         // Given
         home.createNote(id: "enr-pl-a")
@@ -685,24 +723,34 @@ struct EnrichmentTests {
         // Then
         #expect(result.status == "ok")
         
-        let queue = try DB.connect()
+        let queue = try home.storage.connect()
         let row = try queue.read { db in
-            try Row.fetchOne(db, sql: """
-                SELECT weight, provenance FROM note_links WHERE kind = 'assoc'
-                """)
+            try Row.fetchOne(db, sql: "SELECT provenance FROM note_links WHERE kind = 'assoc'")
         }
-        let weight = row?["weight"] as Double? ?? 0
+        let weight = try home.linkWeight("enr-pl-a", "enr-pl-b", kind: .assoc) ?? 0
         
-        #expect(abs(weight - 0.454) < 0.001)
+        #expect(abs(weight - 0.458) < 0.001)
         #expect((row?["provenance"] as String?) == "test:capture")
         
-        let assocExpanded = try Links.expand(noteIds: ["enr-pl-a"], hops: 1, kind: Links.kindAssoc)
+        let assocExpanded = try home.database().read { db in
+            try LinkExpander(
+                plasticity: home.plasticity,
+                siblingDiscount: home.retrievalTuning.siblingDiscount
+            )
+                .expand(StoreTransaction(db), from: ["enr-pl-a"], hops: 1, kind: .assoc)
+        }
         
         #expect(!assocExpanded.contains { hit in hit.id == "enr-pl-b" })
         
-        _ = try Links.strengthen(pairs: [("enr-pl-a", "enr-pl-b")], kind: Links.kindAssoc, step: 0.3)
+        try home.linkNotes("enr-pl-a", "enr-pl-b", kind: "cooccur", weight: 0.3)
         
-        let after = try Links.expand(noteIds: ["enr-pl-a"], hops: 1, kind: Links.kindAssoc)
+        let after = try home.database().read { db in
+            try LinkExpander(
+                plasticity: home.plasticity,
+                siblingDiscount: home.retrievalTuning.siblingDiscount
+            )
+                .expand(StoreTransaction(db), from: ["enr-pl-a"], hops: 1)
+        }
         
         #expect(after.contains { hit in hit.id == "enr-pl-b" })
     }
@@ -746,7 +794,7 @@ struct EnrichmentTests {
         // Then
         #expect(result.status == "ok")
         
-        let queue = try DB.connect()
+        let queue = try home.storage.connect()
         let termStatus = try queue.read { db in
             try String.fetchOne(db, sql: """
                 SELECT status FROM note_retrieval_terms WHERE provenance = 'noisy:model'
@@ -774,7 +822,7 @@ struct EnrichmentTests {
         ]])
         
         // When
-        let queue = try DB.connect()
+        let queue = try home.storage.connect()
         let status = try queue.read { db in
             try String.fetchOne(db, sql: """
                 SELECT status FROM note_retrieval_terms WHERE note_id = 'enr-pd1'
@@ -784,11 +832,8 @@ struct EnrichmentTests {
         // Then
         #expect(status == "pending")
         
-        let rejected = try DB.writeLock { () -> Int in
-            let writeQueue = try DB.connect()
-            
-            return try writeQueue.write { db in try Validation.rejectStalePending(db, maxAgeSec: 0) }
-        }
+        let writeQueue = try home.storage.connect()
+        let rejected = try writeQueue.write { db in try TermValidator(keywords: FrequencyKeywordExtractor(), tuning: EnrichmentTuning(home.config)).rejectStale(StoreTransaction(db), maxAgeSec: 0) }
         
         #expect(rejected >= 1)
     }
@@ -800,14 +845,9 @@ struct EnrichmentTests {
         home.createNote(id: "ued-m", content: "## Body\nmiddle body\n")
         home.createNote(id: "ued-z", content: "## Body\nzulu body\n")
         
-        let queue = try DB.connect()
+        let queue = try home.storage.connect()
         
-        try queue.write { db in
-            try db.execute(sql: """
-                INSERT OR IGNORE INTO note_links (src, dst, kind, weight, created_at, last_activated_at)
-                VALUES ('ued-a','ued-m','cooccur',1.0,1700000000,1700000000)
-                """)
-        }
+        try home.linkNotes("ued-a", "ued-m", kind: "cooccur")
         
         // When
         let result = home.apply([[
@@ -832,22 +872,17 @@ struct EnrichmentTests {
         #expect(denormalized == 0)
     }
     
-    @Test("when both notes knew the same neighbour, their weights add rather than one replacing the other")
+    @Test("when both notes knew the same neighbour, their strengths add rather than one replacing the other")
     func mergeAccumulatesSharedNeighborWeight() throws {
         // Given
-        home.createNote(id: "mwa-from", axis: "tech", tags: ["tech"], content: "## Body\nalpha body\n")
-        home.createNote(id: "mwa-into", axis: "persona", tags: ["persona"], content: "## Body\ninto body\n")
-        home.createNote(id: "mwa-nbr", axis: "env", tags: ["env"], content: "## Body\nneighbor body\n")
+        home.createNote(id: "mwa-from", tags: ["tech"], content: "## Body\nalpha body\n")
+        home.createNote(id: "mwa-into", tags: ["persona"], content: "## Body\ninto body\n")
+        home.createNote(id: "mwa-nbr", tags: ["env"], content: "## Body\nneighbor body\n")
         
-        let queue = try DB.connect()
+        let queue = try home.storage.connect()
         
-        try queue.write { db in
-            try db.execute(sql: """
-                INSERT INTO note_links (src, dst, kind, weight, created_at, last_activated_at)
-                VALUES ('mwa-from','mwa-nbr','cooccur',0.5,1700000000,1700000000),
-                       ('mwa-into','mwa-nbr','cooccur',0.3,1700000000,1700000000)
-                """)
-        }
+        try home.linkNotes("mwa-from", "mwa-nbr", kind: "cooccur", weight: 0.5)
+        try home.linkNotes("mwa-into", "mwa-nbr", kind: "cooccur", weight: 0.3)
         
         // When
         let result = home.apply([[
@@ -859,18 +894,13 @@ struct EnrichmentTests {
         // Then
         #expect(result.status == "ok")
         
-        let (weight, fromEdges) = try queue.read { db -> (Double, Int) in
-            let weight = try Double.fetchOne(db, sql: """
-                SELECT weight FROM note_links WHERE kind='cooccur'
-                  AND ((src='mwa-into' AND dst='mwa-nbr') OR (src='mwa-nbr' AND dst='mwa-into'))
-                """) ?? -1
-            let fromEdges = try Int.fetchOne(db,
-                sql: "SELECT COUNT(*) FROM note_links WHERE src='mwa-from' OR dst='mwa-from'") ?? -1
-            
-            return (weight, fromEdges)
+        let weight = try home.linkWeight("mwa-into", "mwa-nbr", kind: .cooccur) ?? -1
+        let fromEdges = try queue.read { db in
+            try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM note_links WHERE src='mwa-from' OR dst='mwa-from'") ?? -1
         }
         
-        #expect(abs(weight - 0.8) < 1e-9, "shared-neighbor weight not accumulated (0.3 + 0.5 = 0.8)")
+        // Strengths add, so the chance neither note was needed with the neighbour multiplies: 1 - 0.5 * 0.7.
+        #expect(abs(weight - 0.65) < 1e-4)
         #expect(fromEdges == 0, "merged-away source still has edges")
     }
     
@@ -880,7 +910,7 @@ struct EnrichmentTests {
         home.createNote(id: "nrt-from", content: "## Body\nfrom body\n")
         home.createNote(id: "nrt-into", content: "## Body\ninto body\n")
         
-        let queue = try DB.connect()
+        let queue = try home.storage.connect()
         
         try queue.write { db in
             try db.execute(sql: """
@@ -927,7 +957,7 @@ struct EnrichmentTests {
         home.createNote(id: "rpf-from", content: "## Body\nfrom body\n")
         home.createNote(id: "rpf-into", content: "## Body\ninto body\n")
         
-        let queue = try DB.connect()
+        let queue = try home.storage.connect()
         
         try queue.write { db in
             try db.execute(sql: """
@@ -975,7 +1005,7 @@ struct EnrichmentTests {
         home.createNote(id: "rpf2-from", content: "## Body\nfrom body\n")
         home.createNote(id: "rpf2-into", content: "## Body\ninto body\n")
         
-        let queue = try DB.connect()
+        let queue = try home.storage.connect()
         
         try queue.write { db in
             try db.execute(sql: """
@@ -1017,7 +1047,7 @@ struct EnrichmentTests {
         home.createNote(id: "cds-from", content: "## Body\nfrom body\n")
         home.createNote(id: "cds-into", content: "## Body\ninto body\n")
         
-        let queue = try DB.connect()
+        let queue = try home.storage.connect()
         
         try queue.write { db in
             try db.execute(sql: """
@@ -1054,7 +1084,7 @@ struct EnrichmentTests {
         #expect((row["reason"] as String) == "from reason", "reason must follow the freshest dismissal (from)")
     }
     
-    // Entities.hits — archived/stale surfacing gate
+    // FetchEntityHitsOperation — archived/stale surfacing gate
     @Test("a stale note is left off the entity hit surface")
     func entityHitsExcludesStale() throws {
         // Given
@@ -1064,7 +1094,7 @@ struct EnrichmentTests {
             home.createNote(id: id, content: "## body\ntest entity EH-99 content\n")
         }
         
-        let queue = try DB.connect()
+        let queue = try home.storage.connect()
         
         try queue.write { db in
             for id in ids {
@@ -1079,7 +1109,7 @@ struct EnrichmentTests {
         }
         
         // When
-        let hits = try queue.read { db in try Entities.hits(db, entities: ["EH-99"], limitPerEntity: 10) }
+        let hits = try queue.read { db in try FetchEntityHitsOperation(entities: ["EH-99"], limitPerEntity: 10).execute(db) }
         
         // Then
         #expect(hits.count == 3)

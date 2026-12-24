@@ -1,0 +1,118 @@
+//
+//  RippleTests.swift
+//  LLMemoryTests
+//
+//  Created by JSilver on 8/8/26.
+//
+
+import Testing
+import Foundation
+import SQLite
+@testable import LLMemory
+
+// When a note changes, the notes that cite it need to hear about it. Only a written citation counts —
+// a co-occurrence is a statistic, and flagging on it would bury the real signal.
+@Suite("Ripple Tests", .serialized)
+struct RippleTests {
+    // MARK: - Property
+    private let home: MemoryHome
+    
+    private var detector: CandidateDetector { home.candidateDetector }
+
+    // MARK: - Initializer
+    init() async throws {
+        home = try await MemoryHome()
+    }
+    
+    // MARK: - Test
+    @Test("only an inbound reference is flagged — not an outbound one, and not a co-occurrence")
+    func flagInboundReferrersFlagsOnlyInboundReference() throws {
+        // Given
+        try seedThreeNotes()
+        try link("tmp-ripple-b", "tmp-ripple-a", kind: LinkKind.reference.rawValue)
+        try link("tmp-ripple-a", "tmp-ripple-c", kind: LinkKind.reference.rawValue)
+        try link("tmp-ripple-a", "tmp-ripple-c", kind: LinkKind.cooccur.rawValue)
+        
+        // When
+        let flagged = try home.database().write { database in
+            try FlagInboundReferrersOperation(targetId: "tmp-ripple-a", reason: "test", now: home.now).execute(database)
+        }
+        
+        // Then
+        let ids = try home.read { database in
+            Set(try String.fetchAll(
+                database,
+                sql: "SELECT note_id FROM ripple_flags WHERE note_id LIKE 'tmp-ripple%'"
+            ))
+        }
+        
+        #expect(flagged == 1)
+        #expect(ids == ["tmp-ripple-b"], "only the inbound reference referrer is flagged — got \(ids)")
+    }
+    
+    @Test("a flagged note surfaces as a reconsolidation candidate")
+    func rippleCandidatesReturned() throws {
+        // Given
+        try seedThreeNotes()
+        try link("tmp-ripple-b", "tmp-ripple-a", kind: LinkKind.reference.rawValue)
+        try flagReferrers(of: "tmp-ripple-a")
+        
+        // When
+        let ids = try candidateIds()
+        
+        // Then
+        #expect(ids.contains("tmp-ripple-b"))
+    }
+    
+    @Test("a stale note stays off the reconsolidation surface even while flagged")
+    func rippleCandidatesExcludeStaleNotes() throws {
+        // Given
+        try seedThreeNotes()
+        try link("tmp-ripple-b", "tmp-ripple-a", kind: LinkKind.reference.rawValue)
+        try link("tmp-ripple-c", "tmp-ripple-a", kind: LinkKind.reference.rawValue)
+        try flagReferrers(of: "tmp-ripple-a")
+        
+        try home.database().write { database in
+            try SetNoteStaleOperation(nid: "tmp-ripple-c", stale: true).execute(database)
+        }
+        
+        // When
+        let ids = try candidateIds()
+        
+        // Then
+        #expect(ids.contains("tmp-ripple-b"), "a fresh flagged note should still surface")
+        #expect(!ids.contains("tmp-ripple-c"), "a stale flagged note must not surface")
+    }
+    
+    // MARK: - Private
+    // Rows are written straight in: the subject is which edges cause a flag, so the notes need to
+    // exist but their bodies do not matter.
+    private func seedThreeNotes() throws {
+        try home.database().write { database in
+            
+            for noteId in ["tmp-ripple-a", "tmp-ripple-b", "tmp-ripple-c"] {
+                try database.execute(sql: "INSERT INTO note_identities (id) VALUES (?)", arguments: [noteId])
+                try database.execute(sql: """
+                    INSERT INTO notes (id, title, summary, priority)
+                    VALUES (?, ?, '', 'lazy')
+                    """, arguments: [noteId, noteId])
+            }
+        }
+    }
+    
+    private func link(_ source: String, _ destination: String, kind: String) throws {
+        try home.linkNotes(source, destination, kind: kind)
+    }
+    
+    private func flagReferrers(of noteId: String) throws {
+        _ = try home.database().write { database in
+            try FlagInboundReferrersOperation(targetId: noteId, reason: "test", now: home.now).execute(database)
+        }
+    }
+    
+    private func candidateIds() throws -> Set<String> {
+        try home.readScope { db in
+            Set(try detector.rippleCandidates(db, limit: 50).map(\.id))
+        }
+    }
+}

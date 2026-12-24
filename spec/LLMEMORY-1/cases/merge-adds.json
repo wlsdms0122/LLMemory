@@ -1,0 +1,41 @@
+{
+  "note": "Merging adds what is left of two strengths.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "c"
+      ]
+    },
+    {
+      "at": 172800,
+      "read": [
+        "b",
+        "c"
+      ]
+    },
+    {
+      "at": 345600,
+      "read": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 432000,
+      "merge": "a",
+      "into": "b"
+    }
+  ],
+  "expect": [
+    {
+      "at": 432000,
+      "pair": [
+        "b",
+        "c"
+      ],
+      "weight": 0.9827080104242263
+    }
+  ]
+}

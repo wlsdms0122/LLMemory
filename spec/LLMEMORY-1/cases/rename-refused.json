@@ -1,0 +1,28 @@
+{
+  "note": "A note is not renamed to another note's id, nor to what is no id.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 0,
+      "rename": "a",
+      "into": "B b",
+      "refused": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0
+    }
+  ]
+}

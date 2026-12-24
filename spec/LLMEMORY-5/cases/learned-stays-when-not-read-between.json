@@ -1,0 +1,51 @@
+{
+  "note": "A file that was away between two readings, and at neither, is nothing to LLMemory.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n"
+    },
+    {
+      "id": "b",
+      "title": "T",
+      "summary": "S",
+      "text": "words\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 2000,
+      "remove": "cortex/a.md"
+    },
+    {
+      "at": 2001,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: T\nsummary: S\ntags: [x, y]\n---\n\nwords\n"
+    },
+    {
+      "at": 2001,
+      "reading": true,
+      "faults": [],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 2001,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0.949869615839562
+    }
+  ]
+}

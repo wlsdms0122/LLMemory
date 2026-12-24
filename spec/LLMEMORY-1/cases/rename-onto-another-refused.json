@@ -1,0 +1,36 @@
+{
+  "note": "A note is not renamed to the id of another.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 0,
+      "rename": "a",
+      "into": "c",
+      "refused": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 901,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0.9500585397067751
+    },
+    {
+      "at": 901,
+      "pair": [
+        "c",
+        "b"
+      ],
+      "weight": 0
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "note": "What a stale note named goes over to the note it is merged into.",
+  "events": [
+    {
+      "at": 0,
+      "govern": "a",
+      "actions": [
+        "create_note"
+      ]
+    },
+    {
+      "at": 0,
+      "govern": "b",
+      "actions": [
+        "patch_section"
+      ]
+    },
+    {
+      "at": 0,
+      "stale": "a"
+    },
+    {
+      "at": 0,
+      "merge": "a",
+      "into": "b"
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "take": [
+        "create_note"
+      ],
+      "given": [
+        "b"
+      ]
+    }
+  ]
+}

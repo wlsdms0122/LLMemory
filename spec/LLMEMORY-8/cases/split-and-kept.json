@@ -1,0 +1,63 @@
+{
+  "note": "A note that keeps some of its text has a part like each of the notes made.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a"
+      ]
+    },
+    {
+      "at": 0,
+      "read": [
+        "c"
+      ]
+    },
+    {
+      "at": 86400,
+      "split": "a",
+      "into": [
+        "x",
+        "y"
+      ],
+      "keep": true
+    },
+    {
+      "at": 86400,
+      "read": [
+        "a"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 86400,
+      "costs": [
+        {
+          "note": "c",
+          "words_per_day": 1.5246566674665913,
+          "words_per_opening": 17.0,
+          "share": 0.4301570717434453
+        },
+        {
+          "note": "a",
+          "words_per_day": 1.0033240181269198,
+          "words_per_opening": 7.782758050860531,
+          "share": 0.28307154709425775
+        },
+        {
+          "note": "x",
+          "words_per_day": 0.5082188891555304,
+          "words_per_opening": 17.0,
+          "share": 0.14338569058114842
+        },
+        {
+          "note": "y",
+          "words_per_day": 0.5082188891555304,
+          "words_per_opening": 17.0,
+          "share": 0.14338569058114842
+        }
+      ]
+    }
+  ]
+}

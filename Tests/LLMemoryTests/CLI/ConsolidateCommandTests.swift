@@ -29,16 +29,6 @@ struct ConsolidateCommandTests {
         #expect(!result.standardError.contains("no such column"), "\(result.standardError)")
     }
     
-    @Test("prune runs against every table it joins")
-    func pruneRunsClean() {
-        // When
-        let result = brain.run(["consolidate", "prune", "--json"])
-        
-        // Then
-        #expect(result.succeeded, "\(result.standardError)")
-        #expect(!result.standardError.contains("no such column"), "\(result.standardError)")
-    }
-    
     @Test("report runs against every table it joins")
     func reportRunsClean() {
         // When
@@ -64,33 +54,14 @@ struct ConsolidateCommandTests {
             "expected a 0-valued numeric summary line:\n\(result.standardOutput)")
     }
     
-    @Test("decay belongs to prune — integrate is non-destructive and may run often")
-    func integrateDoesNotDecayButPruneDoes() {
-        // Given
-        brain.run(["query", "search", "PIIMaskingTransformer", "--json"])
-        brain.run(["query", "search", "PIIMaskingTransformer", "--json"])
-        
-        // When
-        let integrated = brain.run(["consolidate", "integrate", "--json"])
-        let pruned = brain.run(["consolidate", "prune", "--json"])
-        
-        // Then
-        #expect(integrated.succeeded, "\(integrated.standardError)")
-        #expect(integrated.jsonObject()?["links_decayed"] as? Int == 0,
-            "integrate must not decay links: \(integrated.standardOutput)")
-        #expect(pruned.succeeded, "\(pruned.standardError)")
-        #expect((pruned.jsonObject()?["links_decayed"] as? Int ?? 0) > 0,
-            "prune must decay learned links: \(pruned.standardOutput)")
-    }
-    
-    @Test("reference links are facts derived from the body — repeated prune must not erode them")
-    func pruneKeepsReferenceLinks() {
+    @Test("reference links are facts derived from the body — repeated upkeep must not erode them")
+    func integrateKeepsReferenceLinks() {
         // Given
         brain.applyOps("""
             {"ops":[
-              {"op":"create_note","id":"ref-dst","axis":"tech","title":"D","summary":"summary",\
+              {"op":"create_note","id":"ref-dst","title":"D","summary":"summary",\
             "tags":["tech"],"content":"## A\\nbody\\n"},
-              {"op":"create_note","id":"ref-src","axis":"tech","title":"S","summary":"summary",\
+              {"op":"create_note","id":"ref-src","title":"S","summary":"summary",\
             "tags":["tech"],"content":"## A\\nsee `ref-dst` here\\n"}
             ],"rationale":"test"}
             """)
@@ -100,10 +71,10 @@ struct ConsolidateCommandTests {
         #expect(before > 0, "an explicit body reference should have produced a reference link")
         
         // When
-        for _ in 0 ..< 15 { brain.run(["consolidate", "prune"]) }
+        for _ in 0 ..< 3 { brain.run(["consolidate", "integrate"]) }
         
         // Then
-        #expect(referenceLinkCount() == before, "reference links must survive repeated prune")
+        #expect(referenceLinkCount() == before, "reference links must survive repeated upkeep")
     }
     
     // MARK: - Private

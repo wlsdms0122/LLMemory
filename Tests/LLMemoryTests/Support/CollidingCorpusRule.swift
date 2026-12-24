@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import GRDB
 @testable import LLMemory
 
 // A deliberately broken corpus rule: two findings that claim the same identity. Used to check that
@@ -14,11 +13,11 @@ import GRDB
 struct CollidingCorpusRule: CorpusDBLintRule {
     // MARK: - Property
     let code = "tag-near-duplicate"
-    let severity = LintEngine.Severity.warn
+    let severity = LintSeverity.warn
     
     // MARK: - Initializer
     // MARK: - Public
-    func check(_ database: Database) throws -> [LintEngine.Finding] {
+    func check(_ db: StoreTransaction, _ tuning: LintTuning) throws -> [LintFinding] {
         [
             .init("one", target: .corpus("tag-pair:a|b"), key: "pair:a|b"),
             .init("two", target: .corpus("tag-pair:a|b"), key: "pair:a|b")

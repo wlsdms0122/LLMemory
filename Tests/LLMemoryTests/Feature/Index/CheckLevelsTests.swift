@@ -15,15 +15,15 @@ struct CheckLevelsTests {
     private let home: MemoryHome
     
     // MARK: - Initializer
-    init() throws {
-        home = try MemoryHome()
+    init() async throws {
+        home = try await MemoryHome()
     }
     
     // MARK: - Test
     @Test("every message a level emits is tagged with the level that produced it")
     func messagesCarryTheirLevelPrefix() throws {
         // When
-        let (_, messages) = try Index.check(level: .l1)
+        let (_, messages) = try home.verify(level: .l1)
         
         // Then
         for message in messages {
@@ -37,8 +37,8 @@ struct CheckLevelsTests {
         try writeUnindexedNote(id: "l0-orphan")
         
         // When
-        let (passedLevel0, messagesAtLevel0) = try Index.check(level: .l0)
-        let (passedLevel1, messagesAtLevel1) = try Index.check(level: .l1)
+        let (passedLevel0, messagesAtLevel0) = try home.verify(level: .l0)
+        let (passedLevel1, messagesAtLevel1) = try home.verify(level: .l1)
         
         // Then
         #expect(passedLevel0, "the file's shape is intact, so L0 must pass — got \(messagesAtLevel0)")
@@ -49,14 +49,14 @@ struct CheckLevelsTests {
     }
     
     @Test("each level carries every finding of the level below it", arguments: [
-        (Index.IntegrityLevel.l2, Index.IntegrityLevel.l1, ["L1"]),
-        (Index.IntegrityLevel.l3, Index.IntegrityLevel.l2, ["L1", "L2"]),
-        (Index.IntegrityLevel.l4, Index.IntegrityLevel.l3, ["L1", "L2", "L3"])
+        (IntegrityLevel.l2, IntegrityLevel.l1, ["L1"]),
+        (IntegrityLevel.l3, IntegrityLevel.l2, ["L1", "L2"]),
+        (IntegrityLevel.l4, IntegrityLevel.l3, ["L1", "L2", "L3"])
     ])
-    func aLevelCarriesTheOneBelowIt(level: Index.IntegrityLevel, below: Index.IntegrityLevel, prefixes: [String]) throws {
+    func aLevelCarriesTheOneBelowIt(level: IntegrityLevel, below: IntegrityLevel, prefixes: [String]) throws {
         // When
-        let (_, deeper) = try Index.check(level: level)
-        let (_, shallower) = try Index.check(level: below)
+        let (_, deeper) = try home.verify(level: level)
+        let (_, shallower) = try home.verify(level: below)
         
         // Then
         let carried = deeper.filter { message in
@@ -72,7 +72,7 @@ struct CheckLevelsTests {
         let levelPrefix = try NSRegularExpression(pattern: #"^L[1-4]$"#)
         
         // When
-        let (_, messages) = try Index.check(level: .l4)
+        let (_, messages) = try home.verify(level: .l4)
         
         // Then
         for message in messages {
@@ -90,14 +90,12 @@ struct CheckLevelsTests {
     // MARK: - Private
     // Written straight to disk so the note exists as a file without ever reaching the index.
     private func writeUnindexedNote(id: String) throws {
-        let directory = Paths.notes.appendingPathComponent("flow")
+        let directory = home.layout.notes
         
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         try """
         ---
-        id: \(id)
         title: title
-        axis: flow
         priority: lazy
         tags: [flow]
         summary: summary

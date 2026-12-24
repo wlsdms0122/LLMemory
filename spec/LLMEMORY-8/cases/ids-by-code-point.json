@@ -1,0 +1,58 @@
+{
+  "note": "Ids are compared by code point.",
+  "notes": [
+    {
+      "id": "a-b",
+      "title": "a-b",
+      "summary": "s",
+      "text": "## A\nsame words\n"
+    },
+    {
+      "id": "a0",
+      "title": "a0",
+      "summary": "s",
+      "text": "## A\nsame words\n"
+    },
+    {
+      "id": "ab",
+      "title": "ab",
+      "summary": "s",
+      "text": "## A\nsame words\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a-b",
+        "a0",
+        "ab"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "costs": [
+        {
+          "note": "a-b",
+          "words_per_day": 0.39608410317711157,
+          "words_per_opening": 4.0,
+          "share": 0.3333333333333333
+        },
+        {
+          "note": "a0",
+          "words_per_day": 0.39608410317711157,
+          "words_per_opening": 4.0,
+          "share": 0.3333333333333333
+        },
+        {
+          "note": "ab",
+          "words_per_day": 0.39608410317711157,
+          "words_per_opening": 4.0,
+          "share": 0.3333333333333333
+        }
+      ]
+    }
+  ]
+}

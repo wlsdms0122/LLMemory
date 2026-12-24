@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 @Suite("LiveNoteGateInvariant Tests", .serialized)
@@ -15,9 +15,11 @@ struct LiveNoteGateInvariantTests {
     // MARK: - Property
     private let home: MemoryHome
     
+    private let indexer = Indexer()
+
     // MARK: - Initializer
-    init() throws {
-        home = try MemoryHome()
+    init() async throws {
+        home = try await MemoryHome()
     }
     
     // MARK: - Test
@@ -28,7 +30,7 @@ struct LiveNoteGateInvariantTests {
         
         // When
         #expect(throws: (any Error).self, "a trashed file was reindexed back into live notes") {
-            _ = try home.database().write { database in try Notes.reindexFile(database, path: trashed) }
+            _ = try home.database().write { database in try NoteIndexer().reindex(StoreTransaction(database), home.brain, file: trashed) }
         }
         
         // Then
@@ -36,16 +38,28 @@ struct LiveNoteGateInvariantTests {
         #expect(try indexedRows(id: "live-1") == 0, "the trashed note came back in FTS")
     }
     
+    // Sync by fixture contract — MemoryHome holds its exclusion for the
+    // fixture's lifetime, so no test may suspend under it (an await here
+    // starves the pool and hangs the run). The locked write goes through
+    // writeLock; the async storage.write + exit-code surface is covered
+    // end-to-end by IndexCommandTests against the real binary.
     @Test("index reindex reports failure for a trashed path instead of quietly doing nothing")
     func indexReindexReportsFailureForATrashedPath() throws {
         // Given
         let trashed = try trashNote(id: "live-2")
-        
+
         // When
-        let returnCode = try Index.reindex(filePaths: [trashed.path])
-        
+        let outcomes = try home.write { db in
+            try indexer.reindexFiles(StoreTransaction(db), home.brain, filePaths: [trashed.path])
+        }
+        let failed = outcomes.contains { outcome in
+            if case .failure = outcome.result { return true }
+
+            return false
+        }
+
         // Then
-        #expect(returnCode == 1, "index reindex reported success for a trashed path")
+        #expect(failed, "index reindex reported success for a trashed path")
         #expect(try noteRows(id: "live-2") == 0, "the trashed note came back as a live row")
     }
     
@@ -69,7 +83,7 @@ struct LiveNoteGateInvariantTests {
         // Given
         _ = try trashNote(id: "live-3")
         
-        let cortex = Paths.notes
+        let cortex = home.layout.notes
         let fileManager = FileManager.default
         
         try fileManager.createDirectory(
@@ -92,7 +106,7 @@ struct LiveNoteGateInvariantTests {
         }
         
         // When
-        let walked = Set(Paths.scanNotes().map { url in url.standardized.path })
+        let walked = Set(try home.layout.scanNotes().map { found in home.layout.canonicalPath(found.file) })
         let enumerator = fileManager.enumerator(at: cortex, includingPropertiesForKeys: [.isRegularFileKey])!
         
         // Then
@@ -101,25 +115,32 @@ struct LiveNoteGateInvariantTests {
             
             let resolved = url.standardized
             
-            guard Paths.liveNoteRejection(of: resolved) == nil else { continue }
+            guard home.layout.liveNoteRejection(of: resolved) == nil else { continue }
             
-            #expect(walked.contains(resolved.path),
+            #expect(walked.contains(home.layout.canonicalPath(resolved)),
                 "the gate admits a file the walk never discovers: \(resolved.path)")
         }
         
-        for relativePath in ["flow/README.md", "flow/_draft.md", "flow/notes.txt", ".trash/flow/live-3.md"] {
-            #expect(Paths.liveNoteRejection(of: cortex.appendingPathComponent(relativePath)) != nil,
+        // No file name under cortex/ is reserved — only a non-note extension and
+        // the trash are refused, so README.md and _draft.md are ordinary notes.
+        for relativePath in ["flow/notes.txt", ".trash/live-3.md"] {
+            #expect(home.layout.liveNoteRejection(of: cortex.appendingPathComponent(relativePath)) != nil,
                 "the gate admits \(relativePath)")
         }
         
-        #expect(Paths.liveNoteRejection(of: cortex.appendingPathComponent("tech/plain.md")) == nil,
+        for relativePath in ["flow/README.md", "flow/_draft.md"] {
+            #expect(home.layout.liveNoteRejection(of: cortex.appendingPathComponent(relativePath)) == nil,
+                "the gate still treats \(relativePath) as reserved")
+        }
+        
+        #expect(home.layout.liveNoteRejection(of: cortex.appendingPathComponent("tech/plain.md")) == nil,
             "the gate refuses an ordinary note")
     }
     
     // MARK: - Private
     @discardableResult
     private func trashNote(id: String) throws -> URL {
-        let created = home.createNote(id: id, content: "# body", fields: ["axis_description": "(test)"])
+        let created = home.createNote(id: id, content: "# body", fields: [:])
         
         #expect(created.status == "ok", "setup: create failed — \(created.error)")
         
@@ -127,7 +148,7 @@ struct LiveNoteGateInvariantTests {
         
         #expect(deleted.status == "ok", "setup: delete failed — \(deleted.error)")
         
-        let trashed = Paths.trash.appendingPathComponent("flow/\(id).md")
+        let trashed = home.layout.trash.appendingPathComponent("\(id).md")
         
         guard FileManager.default.fileExists(atPath: trashed.path) else {
             throw TestFailure("setup: no trashed file at \(trashed.path)")

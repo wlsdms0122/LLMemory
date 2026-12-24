@@ -1,13 +1,13 @@
 {
-  "originHash" : "58fa9429cadf04ed583c07b7c22ef6f0940eae5db282a2589a730d102f8d0854",
+  "originHash" : "ac0365fb0bc518ca967ca89f3adaf4fc7784f1ec6aeb9fd25c856ac0749db4f6",
   "pins" : [
     {
-      "identity" : "grdb.swift",
+      "identity" : "storage",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/groue/GRDB.swift",
+      "location" : "https://github.com/wlsdms0122/Storage",
       "state" : {
-        "revision" : "2cf6c756e1e5ef6901ebae16576a7e4e4b834622",
-        "version" : "6.29.3"
+        "branch" : "develop",
+        "revision" : "89b6649219efb4f7c650fac1aec4d8c0f2da84b4"
       }
     },
     {

@@ -1,0 +1,59 @@
+{
+  "note": "In one long activity window a note comes again once the gap has passed since it was opened.",
+  "events": [
+    {
+      "at": 0,
+      "govern": "a",
+      "actions": [
+        "create_note"
+      ]
+    },
+    {
+      "at": 0,
+      "read": [
+        "a"
+      ],
+      "session": "x"
+    },
+    {
+      "at": 500,
+      "read": [
+        "b"
+      ],
+      "session": "x"
+    },
+    {
+      "at": 1000,
+      "read": [
+        "b"
+      ],
+      "session": "x"
+    },
+    {
+      "at": 1500,
+      "read": [
+        "b"
+      ],
+      "session": "x"
+    },
+    {
+      "at": 2000,
+      "read": [
+        "b"
+      ],
+      "session": "x"
+    }
+  ],
+  "expect": [
+    {
+      "at": 2000,
+      "session": "x",
+      "take": [
+        "create_note"
+      ],
+      "given": [
+        "a"
+      ]
+    }
+  ]
+}

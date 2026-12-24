@@ -1,0 +1,142 @@
+{
+  "note": "What a text is related to starts from the notes in this order.",
+  "notes": [
+    {
+      "id": "b0",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\ndefault size\n"
+    },
+    {
+      "id": "b1",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\ndefault size\n"
+    },
+    {
+      "id": "b2",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\ndefault size\n"
+    },
+    {
+      "id": "b3",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\ndefault size\n"
+    },
+    {
+      "id": "b4",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\ndefault size\n"
+    },
+    {
+      "id": "m-link",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\ndefault walk\n"
+    },
+    {
+      "id": "q-end",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing here\n"
+    },
+    {
+      "id": "z0",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it 0\n"
+    },
+    {
+      "id": "z1",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it 1\n"
+    },
+    {
+      "id": "z2",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it 2\n"
+    },
+    {
+      "id": "z3",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it 3\n"
+    },
+    {
+      "id": "z4",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it 4\n"
+    },
+    {
+      "id": "z5",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it 5\n"
+    },
+    {
+      "id": "z6",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it 6\n"
+    },
+    {
+      "id": "z7",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it 7\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "ask": "walk",
+      "session": "s"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "m-link",
+        "q-end"
+      ],
+      "kind": "promoted_to"
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "related": "default",
+      "matches": [
+        "b0",
+        "b1",
+        "b2",
+        "b3",
+        "b4"
+      ],
+      "answer": []
+    },
+    {
+      "at": 1,
+      "related": "default",
+      "session": "s",
+      "matches": [
+        "m-link",
+        "b0",
+        "b1",
+        "b2",
+        "b3"
+      ],
+      "answer": [
+        {
+          "note": "q-end",
+          "activation": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "note": "Nothing but its end can be asked of a note that is away.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 1000,
+      "remove": "cortex/a.md"
+    },
+    {
+      "at": 1000,
+      "reading": true
+    },
+    {
+      "at": 1001,
+      "eager": "a",
+      "refused": true
+    },
+    {
+      "at": 1001,
+      "rename": "a",
+      "into": "x",
+      "refused": true
+    },
+    {
+      "at": 1001,
+      "split": "a",
+      "into": [
+        "x",
+        "y"
+      ],
+      "refused": true
+    },
+    {
+      "at": 1001,
+      "merge": "b",
+      "into": "a",
+      "refused": true
+    },
+    {
+      "at": 1001,
+      "propose": [
+        "a",
+        "b"
+      ],
+      "refused": true
+    },
+    {
+      "at": 1001,
+      "assert": [
+        "b",
+        "a"
+      ],
+      "kind": "supersedes",
+      "refused": true
+    },
+    {
+      "at": 1002,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: a\npriority: lazy\ntags: [tech]\nsummary: a\n---\n\nback\n"
+    },
+    {
+      "at": 1002,
+      "reading": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 1002,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0.9500412128703084
+    }
+  ]
+}

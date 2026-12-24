@@ -1,0 +1,33 @@
+{
+  "note": "Only the Hangul syllables a word ends with are cut.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nllmemory\n"
+    },
+    {
+      "id": "b",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nllmemo\n"
+    },
+    {
+      "id": "other",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it\n"
+    }
+  ],
+  "events": [],
+  "expect": [
+    {
+      "at": 0,
+      "text": "llmemory는",
+      "matches": [
+        "a"
+      ]
+    }
+  ]
+}

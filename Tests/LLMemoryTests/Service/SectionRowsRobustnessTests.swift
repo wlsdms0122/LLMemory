@@ -7,16 +7,18 @@
 
 import Foundation
 import Testing
-import GRDB
+import SQLite
 @testable import LLMemory
 @Suite("SectionRowsRobustness Tests", .serialized)
 struct SectionRowsRobustnessTests {
     // MARK: - Property
     private let home: MemoryHome
     
+    private let sectionEdit = SectionEdit()
+    
     // MARK: - Initializer
-    init() throws {
-        home = try MemoryHome()
+    init() async throws {
+        home = try await MemoryHome()
     }
     
     // MARK: - Test
@@ -24,7 +26,7 @@ struct SectionRowsRobustnessTests {
     func crlfBodySplitsIntoSections() {
         // When
         let body = "intro\r\n## A\r\na-body\r\n## B\r\nb-body\r\n"
-        let (preamble, rows) = SectionEdit.sectionRows(body)
+        let (preamble, rows) = sectionEdit.sectionRows(body)
         
         // Then
         #expect(preamble == "intro")
@@ -35,16 +37,14 @@ struct SectionRowsRobustnessTests {
     @Test("a note whose head row is missing from the index is reported at level 2")
     func verifyL2DetectsHeadlessFts() throws {
         // Given
-        #expect(home.createNote(id: "hl-note", axis: "tech", tags: ["tech"], content: "## A\nbody\n")
+        #expect(home.createNote(id: "hl-note", tags: ["tech"], content: "## A\nbody\n")
             .status == "ok")
         
-        let queue = try DB.connect()
-        
-        try queue.write { db in
+        try home.write { db in
             try db.execute(sql: "DELETE FROM notes_fts WHERE id = 'hl-note' AND section = ''")
         }
         
-        let (ok, messages) = try Index.check(level: .l2)
+        let (ok, messages) = try home.verify(level: .l2)
         
         #expect(!ok)
         #expect(messages.contains { message in message.contains("fts-headless") && message.contains("hl-note") })

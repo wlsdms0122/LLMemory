@@ -1,0 +1,49 @@
+{
+  "note": "A note that two starting notes lead to comes before one that a single note leads to, whatever their ids.",
+  "events": [
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "c"
+      ],
+      "kind": "reference"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "a",
+        "z"
+      ],
+      "kind": "reference"
+    },
+    {
+      "at": 0,
+      "assert": [
+        "b",
+        "z"
+      ],
+      "kind": "reference"
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "from": [
+        "a",
+        "b"
+      ],
+      "hops": 1,
+      "answer": [
+        {
+          "note": "z",
+          "activation": 2.0
+        },
+        {
+          "note": "c",
+          "activation": 1.0
+        }
+      ]
+    }
+  ]
+}

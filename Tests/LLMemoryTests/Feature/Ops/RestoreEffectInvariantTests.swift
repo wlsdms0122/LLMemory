@@ -16,9 +16,11 @@ struct RestoreEffectInvariantTests {
     // MARK: - Property
     private let home: MemoryHome
     
+    private var trashLookup: TrashedNoteLookup { TrashedNoteLookup(layout: home.layout) }
+
     // MARK: - Initializer
-    init() throws {
-        home = try MemoryHome()
+    init() async throws {
+        home = try await MemoryHome()
     }
     
     // MARK: - Test
@@ -31,14 +33,14 @@ struct RestoreEffectInvariantTests {
         let result = home.apply([
             ["op": "restore", "id": "rb-note"],
             [
-                "op": "create_note", "id": "rb-note", "axis": "flow", "title": "title",
+                "op": "create_note", "id": "rb-note", "title": "title",
                 "summary": "summary", "tags": ["flow"], "content": "## A\nclobber\n"
             ]
         ])
         
         // Then
         #expect(result.status != "ok", "a batched create overwrote the note restore had just brought back")
-        #expect(try Handlers.findTrashedFile("rb-note") != nil, "the original was lost")
+        #expect(try trashLookup.findTrashedFile("rb-note") != nil, "the original was lost")
     }
     
     @Test("a patch batched after a restore succeeds — restore's creation is visible to the next op")

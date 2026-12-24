@@ -1,0 +1,28 @@
+{
+  "note": "A text that cites a renamed note cites it by its new id.",
+  "events": [
+    {
+      "at": 0,
+      "assert": [
+        "c",
+        "a"
+      ],
+      "kind": "reference"
+    },
+    {
+      "at": 1,
+      "rename": "a",
+      "into": "x"
+    }
+  ],
+  "expect": [
+    {
+      "at": 1,
+      "pair": [
+        "c",
+        "x"
+      ],
+      "weight": 1
+    }
+  ]
+}

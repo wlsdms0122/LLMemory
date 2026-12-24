@@ -1,0 +1,32 @@
+{
+  "note": "A time is at most 2^63 - 1.",
+  "notes": [],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/a.md",
+      "content": "---\ninvalidated_at: 9223372036854775808\ntrashed_at: 9223372036854775807\n---\n\nwords\n"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [
+        [
+          "cortex/a.md",
+          2
+        ]
+      ],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "open": "a",
+      "says": {
+        "invalidated_at": null,
+        "trashed_at": 9223372036854775807
+      }
+    }
+  ]
+}

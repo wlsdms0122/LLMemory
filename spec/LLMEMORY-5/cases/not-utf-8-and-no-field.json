@@ -1,0 +1,36 @@
+{
+  "note": "A line is one fault however many ways it is one.",
+  "notes": [],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/a.md",
+      "base64": "LS0tCnRpdGxlOiBUCv//CnRhZ3M6IP8KLS0tCg=="
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [
+        [
+          "cortex/a.md",
+          3
+        ],
+        [
+          "cortex/a.md",
+          4
+        ]
+      ],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "open": "a",
+      "says": {
+        "title": "T",
+        "tags": null
+      }
+    }
+  ]
+}

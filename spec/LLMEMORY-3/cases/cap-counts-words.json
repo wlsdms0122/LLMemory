@@ -1,0 +1,33 @@
+{
+  "note": "Two cues with one stem take two of the 15 places.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nwmm\n"
+    },
+    {
+      "id": "b",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nwnn\n"
+    },
+    {
+      "id": "other",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it\n"
+    }
+  ],
+  "events": [],
+  "expect": [
+    {
+      "at": 0,
+      "text": "가중치가 가중치를 waa wbb wcc wdd wee wff wgg whh wii wjj wkk wll wmm wnn",
+      "matches": [
+        "a"
+      ]
+    }
+  ]
+}

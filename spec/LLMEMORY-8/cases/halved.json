@@ -1,0 +1,35 @@
+{
+  "note": "What an opening gave halves every seven days, and the words an opening stay.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 604800,
+      "costs": [
+        {
+          "note": "a",
+          "words_per_day": 0.8416787192513621,
+          "words_per_opening": 17.0,
+          "share": 1.0
+        }
+      ]
+    },
+    {
+      "at": 1814400,
+      "costs": [
+        {
+          "note": "a",
+          "words_per_day": 0.21041967981284052,
+          "words_per_opening": 17.0,
+          "share": 1.0
+        }
+      ]
+    }
+  ]
+}

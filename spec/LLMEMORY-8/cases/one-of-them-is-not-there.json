@@ -1,0 +1,30 @@
+{
+  "note": "A note that is not there gives nothing, and the others give theirs.",
+  "events": [
+    {
+      "at": 0,
+      "delete": "z",
+      "insist": true
+    },
+    {
+      "at": 1,
+      "read": [
+        "a",
+        "z"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 1,
+      "costs": [
+        {
+          "note": "a",
+          "words_per_day": 1.6833574385027241,
+          "words_per_opening": 17.0,
+          "share": 1.0
+        }
+      ]
+    }
+  ]
+}

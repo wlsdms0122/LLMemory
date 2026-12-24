@@ -1,0 +1,35 @@
+{
+  "note": "An empty list names nothing.",
+  "events": [
+    {
+      "at": 0,
+      "govern": "a",
+      "actions": [
+        "create_note"
+      ]
+    },
+    {
+      "at": 10,
+      "govern": "a",
+      "actions": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 5,
+      "take": [
+        "create_note"
+      ],
+      "given": [
+        "a"
+      ]
+    },
+    {
+      "at": 10,
+      "take": [
+        "create_note"
+      ],
+      "given": []
+    }
+  ]
+}

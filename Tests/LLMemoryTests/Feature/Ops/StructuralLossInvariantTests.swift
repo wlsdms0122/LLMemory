@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import GRDB
+import SQLite
 @testable import LLMemory
 
 // Structural ops rewrite what a note is. Every one of them can lose something markdown cannot restate
@@ -17,9 +17,13 @@ struct StructuralLossInvariantTests {
     // MARK: - Property
     private let home: MemoryHome
     
+    private var trashLookup: TrashedNoteLookup { TrashedNoteLookup(layout: home.layout) }
+
+    private var trash: Trash { Trash(layout: home.layout) }
+
     // MARK: - Initializer
-    init() throws {
-        home = try MemoryHome()
+    init() async throws {
+        home = try await MemoryHome()
     }
     
     // MARK: - Test
@@ -29,7 +33,7 @@ struct StructuralLossInvariantTests {
         #expect(home.createNote(id: "trsh-dup", content: "## A\nFIRST_BODY_alpha\n").status == "ok")
         #expect(home.apply(["op": "delete_note", "id": "trsh-dup", "reason": "first"]).status == "ok")
         
-        guard let firstTrash = try Handlers.findTrashedFile("trsh-dup")?.url else {
+        guard let firstTrash = try trashLookup.findTrashedFile("trsh-dup")?.url else {
             throw TestFailure("setup: the first incarnation was not trashed")
         }
         
@@ -53,7 +57,7 @@ struct StructuralLossInvariantTests {
         #expect(preserved.count == 2,
             "expected both incarnations preserved, found \(preserved.map(\.lastPathComponent))")
         
-        let latest = try Handlers.findTrashedFile("trsh-dup")?.url
+        let latest = try trashLookup.findTrashedFile("trsh-dup")?.url
         
         #expect(latest != nil)
         #expect(try String(contentsOf: latest!, encoding: .utf8).contains("SECOND_BODY_beta"),
@@ -68,14 +72,14 @@ struct StructuralLossInvariantTests {
         #expect(home.createNote(id: "trsh-snap", content: "## A\nsecond\n").status == "ok")
         
         // When
-        let source = try home.read { database in try Notes.pathOf(database, nid: "trsh-snap") }
+        let source = try home.read { database in try home.brain.notePath(StoreTransaction(database), "trsh-snap") }
         
-        guard let source, let predicted = Handlers.trashDestination(source) else {
+        guard let source, let predicted = trash.destination(of: source) else {
             throw TestFailure("setup: no trash destination for the live note")
         }
         
         // Then
-        #expect(predicted.path != (try Handlers.trashPathFor("cortex/flow/trsh-snap.md")).path,
+        #expect(predicted.path != (try trash.pathFor("cortex/trsh-snap.md")).path,
             "a collision must resolve to a suffixed path, not the occupied base")
         #expect(home.apply(["op": "delete_note", "id": "trsh-snap", "reason": "second"]).status == "ok")
         #expect(FileManager.default.fileExists(atPath: predicted.path),
@@ -147,28 +151,47 @@ struct StructuralLossInvariantTests {
         #expect(try edges(touching: "bbb-src") == 0, "an edge still points at the deleted source")
     }
     
-    @Test("migrate's predicted destination is where it writes, and it defaults the axis rather than losing it")
+    // A batch is one transaction, so an id an earlier op created is taken. Asking
+    // the catalog alone let migrate move a note onto that id: the note created
+    // moments earlier lost its file and its row with nothing reported.
+    @Test("migrate refuses an id another op in the same batch just created")
+    func migrateRefusesInFlightDestination() throws {
+        // Given
+        home.createNote(id: "mig-batch-src", content: "## A\nsource body\n")
+
+        // When
+        let result = home.apply([
+            ["op": "create_note", "id": "mig-batch-dst", "title": "Fresh",
+             "tags": ["tech"], "summary": "a note this batch creates",
+             "content": "# Fresh\n\nthe body that must survive\n"],
+            ["op": "migrate_note", "id": "mig-batch-src", "new_id": "mig-batch-dst"]
+        ])
+
+        // Then
+        #expect(result.status != "ok", "migrating onto an in-flight id must be refused")
+        #expect(result.error.contains("collision"), "unexpected: \(result.error)")
+    }
+
+    @Test("migrate's predicted destination is where it writes — the id alone decides it")
     func migrateTouchesMatchesWriteDestination() throws {
         // Given
         home.createNote(id: "mig-src", content: "## A\nbody\n")
         
-        let operation: [String: Any] = ["op": "migrate_note", "id": "mig-src", "new_id": "mig-dst"]
-        let expected = Handlers.pathFor(axis: "flow", nid: "mig-dst")
-        let axisless = Handlers.pathFor(axis: "", nid: "mig-dst")
+        let operation: [String: Any] = ["op": "migrate_note", "id": "mig-src", "new_id": "mig.dst"]
+        let expected = home.layout.file(forId: "mig.dst")
         
         // When
-        let resolved = try home.read { database in
-            try HandlersStructural.migrateDestination(operation, database).path
-        }
-        let touched = try home.read { database in
-            try HandlersStructural.migrateNote.touches(operation, database)
+        let touched = try home.readScope { db in
+            try MigrateNoteHandler().touches(
+                operation,
+                HandlerContext(sessionId: nil, now: home.now, brain: home.brain),
+                db
+            )
         }
         
         // Then
-        #expect(resolved == expected, "the destination did not default new_axis to the current axis")
         #expect(touched.contains(expected),
             "touches omits the real write destination, so a snapshot would not back it up")
-        #expect(!touched.contains(axisless), "touches still reports the axis-less path")
     }
     
     @Test("a routed learned edge keeps its provenance, or it escapes provenance-scoped purges")
@@ -177,13 +200,7 @@ struct StructuralLossInvariantTests {
         home.createNote(id: "bbb-src", content: "## A\nalpha\n## B\nbeta\n")
         home.createNote(id: "ccc-nbr", content: "## X\nneighbor\n")
         
-        try home.database().write { database in
-            try database.execute(sql: """
-                INSERT OR IGNORE INTO note_links
-                    (src, dst, kind, weight, created_at, last_activated_at, provenance)
-                VALUES ('bbb-src', 'ccc-nbr', 'assoc', 0.4, 1, 1, 'forge:capture:test-model')
-                """)
-        }
+        try home.linkNotes("bbb-src", "ccc-nbr", kind: "assoc", weight: 0.4, provenance: "forge:capture:test-model")
         
         // When
         let result = home.apply([
@@ -209,13 +226,13 @@ struct StructuralLossInvariantTests {
     func mergeFileRemovalFailureRollsBackAtomically() throws {
         // Given
         #expect(home.createNote(
-            id: "zomb-into", axis: "persona", tags: ["persona"], content: "## Body\ntarget body\n"
+            id: "zomb-into", tags: ["persona"], content: "## Body\ntarget body\n"
         ).status == "ok")
         #expect(home.createNote(
-            id: "zomb-from", axis: "tech", tags: ["tech"], content: "## Body\nsource body merged in\n"
+            id: "zomb-from", tags: ["tech"], content: "## Body\nsource body merged in\n"
         ).status == "ok")
         
-        let fromPath = Handlers.pathFor(axis: "tech", nid: "zomb-from")
+        let fromPath = home.layout.file(forId: "zomb-from")
         
         // When — the directory is read-only, so removing the absorbed file must fail.
         try Self.withReadOnlyDirectory(fromPath.deletingLastPathComponent()) {
@@ -236,20 +253,20 @@ struct StructuralLossInvariantTests {
     func splitFileRemovalFailureRollsBackAtomically() throws {
         // Given
         #expect(home.createNote(
-            id: "zomb-ssrc", axis: "tech", tags: ["tech"], content: "## A\nalpha body\n## B\nbeta body\n"
+            id: "zomb-ssrc", tags: ["tech"], content: "## A\nalpha body\n## B\nbeta body\n"
         ).status == "ok")
         
-        let sourcePath = Handlers.pathFor(axis: "tech", nid: "zomb-ssrc")
+        let sourcePath = home.layout.file(forId: "zomb-ssrc")
         
         // When
         try Self.withReadOnlyDirectory(sourcePath.deletingLastPathComponent()) {
             let result = home.apply(["op": "split_note", "from_id": "zomb-ssrc", "into": [
                 [
-                    "id": "zomb-c1", "axis": "persona", "title": "C1", "tags": ["persona"],
+                    "id": "zomb-c1", "title": "C1", "tags": ["persona"],
                     "summary": "summary", "sections": ["## A"]
                 ],
                 [
-                    "id": "zomb-c2", "axis": "persona", "title": "C2", "tags": ["persona"],
+                    "id": "zomb-c2", "title": "C2", "tags": ["persona"],
                     "summary": "summary", "sections": ["## B"]
                 ]
             ]])
@@ -276,7 +293,7 @@ struct StructuralLossInvariantTests {
         ]).status == "ok")
         
         // Then
-        #expect(try Handlers.findTrashedFile("trsh-from")?.url != nil,
+        #expect(try trashLookup.findTrashedFile("trsh-from")?.url != nil,
             "the merge hard-deleted the source instead of trashing it")
         #expect(home.apply(["op": "restore", "id": "trsh-from"]).status == "ok")
         #expect(try noteCount(id: "trsh-from") == 1, "the trashed merge source was not restorable")
@@ -290,17 +307,17 @@ struct StructuralLossInvariantTests {
         // When
         #expect(home.apply(["op": "split_note", "from_id": "trsh-ssrc", "into": [
             [
-                "id": "trsh-sc1", "axis": "flow", "title": "C1", "tags": ["flow"],
+                "id": "trsh-sc1", "title": "C1", "tags": ["flow"],
                 "summary": "summary", "sections": ["## A"]
             ],
             [
-                "id": "trsh-sc2", "axis": "flow", "title": "C2", "tags": ["flow"],
+                "id": "trsh-sc2", "title": "C2", "tags": ["flow"],
                 "summary": "summary", "sections": ["## B"]
             ]
         ]]).status == "ok")
         
         // Then
-        #expect(try Handlers.findTrashedFile("trsh-ssrc")?.url != nil,
+        #expect(try trashLookup.findTrashedFile("trsh-ssrc")?.url != nil,
             "the split hard-deleted the source instead of trashing it")
     }
     
@@ -310,11 +327,11 @@ struct StructuralLossInvariantTests {
     private func splitInto() -> [[String: Any]] {
         [
             [
-                "id": "zzz-child", "axis": "flow", "title": "Z", "tags": ["flow"],
+                "id": "zzz-child", "title": "Z", "tags": ["flow"],
                 "summary": "summary", "sections": ["## A"]
             ],
             [
-                "id": "ddd-child", "axis": "flow", "title": "D", "tags": ["flow"],
+                "id": "ddd-child", "title": "D", "tags": ["flow"],
                 "summary": "summary", "sections": ["## B"]
             ]
         ]
@@ -324,12 +341,7 @@ struct StructuralLossInvariantTests {
         home.createNote(id: "bbb-src", content: "## A\nalpha body\n## B\nbeta body\n")
         home.createNote(id: "ccc-nbr", content: "## X\nneighbor body\n")
         
-        try home.database().write { database in
-            try database.execute(sql: """
-                INSERT OR IGNORE INTO note_links (src, dst, kind, weight, created_at, last_activated_at)
-                VALUES ('bbb-src', 'ccc-nbr', 'cooccur', 1.0, 1, 1)
-                """)
-        }
+        try home.linkNotes("bbb-src", "ccc-nbr", kind: "cooccur")
     }
     
     private func edges(touching noteId: String) throws -> Int {

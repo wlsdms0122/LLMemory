@@ -1,0 +1,29 @@
+{
+  "note": "Notes shown in one answer are not evidence.",
+  "events": [
+    {
+      "at": 0,
+      "show": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 9,
+      "show": [
+        "a",
+        "b"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 910,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0
+    }
+  ]
+}

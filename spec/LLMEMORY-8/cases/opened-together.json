@@ -1,0 +1,38 @@
+{
+  "note": "Each of several notes opened by one retrieval gives its own words, whole.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "b",
+        "c"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "costs": [
+        {
+          "note": "a",
+          "words_per_day": 1.6833574385027241,
+          "words_per_opening": 17.0,
+          "share": 0.3333333333333333
+        },
+        {
+          "note": "b",
+          "words_per_day": 1.6833574385027241,
+          "words_per_opening": 17.0,
+          "share": 0.3333333333333333
+        },
+        {
+          "note": "c",
+          "words_per_day": 1.6833574385027241,
+          "words_per_opening": 17.0,
+          "share": 0.3333333333333333
+        }
+      ]
+    }
+  ]
+}

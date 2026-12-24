@@ -1,0 +1,48 @@
+{
+  "note": "What is kept of a note that is away with another goes when that is deleted.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 1000,
+      "remove": "cortex/a.md"
+    },
+    {
+      "at": 1000,
+      "reading": true
+    },
+    {
+      "at": 1001,
+      "delete": "b"
+    },
+    {
+      "at": 1002,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: a\npriority: lazy\ntags: [tech]\nsummary: a\n---\n\nback\n"
+    },
+    {
+      "at": 1002,
+      "write": "cortex/b.md",
+      "content": "---\ntitle: b\npriority: lazy\ntags: [tech]\nsummary: b\n---\n\nback\n"
+    },
+    {
+      "at": 1002,
+      "reading": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 1002,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0
+    }
+  ]
+}

@@ -1,102 +1,73 @@
-description: Memory restructuring — merge/split/promote notes to reshape structure, then
-  run learned-edge pruning (prune) and the metaplasticity tick (homeostasis). The same
-  agent also does eager-note hygiene (demoting notes below the bar).
-inputs:
-  home:
-    type: string
-    hint: 'absolute path of the brain state-root (passed to every llmemory call as --home)'
-  model:
-    type: string
-    default: claude:opus
-    hint: 'model for the restructuring agent'
-steps:
-- id: context
-  parallel:
-  - id: integrate
-    shell:
-      command:
-      - llmemory
-      - consolidate
-      - integrate
-      - --json
-      - --home
-      - ${inputs.home}
-    fallback: {}
-    timeout: 120
-  - id: candidates
-    shell:
-      command:
-      - llmemory
-      - consolidate
-      - candidates
-      - --kind
-      - all
-      - --limit
-      - '6'
-      - --verbose
-      - --json
-      - --home
-      - ${inputs.home}
-    fallback: {}
-    timeout: 120
-  - id: axes
-    shell:
-      command:
-      - llmemory
-      - query
-      - axes
-      - --json
-      - --home
-      - ${inputs.home}
-    fallback: []
-    timeout: 30
-  - id: eager
-    shell:
-      command:
-      - llmemory
-      - query
-      - list
-      - --priority
-      - eager
-      - --json
-      - --home
-      - ${inputs.home}
-    fallback: []
-    timeout: 60
-- id: call
-  invoke:
-    model: ${inputs.model}
-    allowed:
-    - files.read
-    - command: "llmemory *"
-    steps:
-    - id: t1
-      agent: '${@resource(prompt/llmemory/consolidate.md, inputs: {integrate: integrate,
-        candidates: candidates, axes: axes, eager: eager, home: inputs.home})}'
-  timeout: 1800
-- id: prune
-  shell:
-    command:
-    - llmemory
-    - consolidate
-    - prune
-    - --json
-    - --home
-    - ${inputs.home}
-  fallback: {}
-  timeout: 60
-- id: homeostasis
-  shell:
-    command:
-    - llmemory
-    - consolidate
-    - homeostasis
-    - --json
-    - --home
-    - ${inputs.home}
-  fallback: {}
-  timeout: 60
-outputs:
-  summary: ${call}
-  prune: ${prune}
-  homeostasis: ${homeostasis}
+uses: [Forge]
+procedures:
+  main:
+    description: Consolidation. Merges, splits and promotes notes, and looks after which of them are eager.
+    access: public
+    parameters:
+    - {home: String}
+    - model: {type: String, default: 'claude:opus', hint: 'model of the agent'}
+    returns: Dictionary<String, Any>
+    failing: anything
+    body:
+    - let: integrate
+      value:
+        call:
+          procedure: shell
+          arguments:
+            command: [llmemory, consolidate, integrate, --json, --home, {ref: home}]
+            timeout: 300
+    - let: candidates
+      value:
+        call:
+          procedure: shell
+          arguments:
+            command: [llmemory, consolidate, candidates, --kind, all, --limit, '6', --verbose, --json, --home, {ref: home}]
+            timeout: 300
+    - let: branches
+      value:
+        call:
+          procedure: shell
+          arguments:
+            command: [llmemory, query, tree, --json, --home, {ref: home}]
+            timeout: 60
+    - let: eager
+      value:
+        call:
+          procedure: shell
+          arguments:
+            command: [llmemory, query, list, --priority, eager, --json, --home, {ref: home}]
+            timeout: 60
+    - let: prompt
+      value:
+        call:
+          procedure: resource
+          arguments:
+            content: prompt/llmemory/consolidate.md
+            inputs:
+              dictionary:
+                integrate: {ref: integrate}
+                candidates: {ref: candidates}
+                branches: {ref: branches}
+                eager: {ref: eager}
+                home: {ref: home}
+    - let: report
+      value:
+        call:
+          procedure: invoke
+          arguments:
+            model: {ref: model}
+            allowed:
+            - files.read
+            - dictionary:
+                command: llmemory *
+            body:
+              closure:
+                returns: String
+                body:
+                - let: said
+                  value:
+                    agent: {ref: prompt}
+                result: {ref: said}
+    result:
+      dictionary:
+        report: {ref: report}

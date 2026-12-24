@@ -1,0 +1,46 @@
+{
+  "note": "Setting the list replaces it.",
+  "events": [
+    {
+      "at": 0,
+      "govern": "a",
+      "actions": [
+        "create_note"
+      ]
+    },
+    {
+      "at": 10,
+      "govern": "a",
+      "actions": [
+        "patch_section"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 5,
+      "take": [
+        "create_note"
+      ],
+      "given": [
+        "a"
+      ]
+    },
+    {
+      "at": 10,
+      "take": [
+        "create_note"
+      ],
+      "given": []
+    },
+    {
+      "at": 10,
+      "take": [
+        "patch_section"
+      ],
+      "given": [
+        "a"
+      ]
+    }
+  ]
+}

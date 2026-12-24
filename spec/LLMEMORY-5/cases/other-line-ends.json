@@ -1,0 +1,28 @@
+{
+  "note": "Nothing but a line feed ends a line.",
+  "notes": [],
+  "events": [
+    {
+      "at": 0,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: a bc\u000bd\fe\nsummary: S\n---\n\nx y\n"
+    },
+    {
+      "at": 0,
+      "reading": true,
+      "faults": [],
+      "strays": []
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "open": "a",
+      "says": {
+        "title": "a bc\u000bd\fe",
+        "summary": "S",
+        "text": "x y\n"
+      }
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "note": "A change of the half-life reaches a note that is away.",
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a"
+      ]
+    },
+    {
+      "at": 0,
+      "read": [
+        "b"
+      ]
+    },
+    {
+      "at": 1,
+      "remove": "cortex/a.md"
+    },
+    {
+      "at": 1,
+      "reading": true
+    },
+    {
+      "at": 604800,
+      "parameters": {
+        "links.half_life_days": 14
+      }
+    },
+    {
+      "at": 1209600,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: a\nsummary: s\ntags: [tech]\n---\n## A\nfirst part of a\n## B\nsecond part of a\n## C\nrest of a\n"
+    },
+    {
+      "at": 1209600,
+      "reading": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 1814400,
+      "costs": [
+        {
+          "note": "a",
+          "words_per_day": 0.21041967981284057,
+          "words_per_opening": 17.0,
+          "share": 0.5
+        },
+        {
+          "note": "b",
+          "words_per_day": 0.21041967981284057,
+          "words_per_opening": 17.0,
+          "share": 0.5
+        }
+      ]
+    }
+  ]
+}
