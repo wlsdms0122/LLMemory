@@ -4,7 +4,7 @@ Status: accepted
 
 ## Summary
 
-A note is a file, and what the note says is worked out from the file and from nothing else. This spec decides which files are notes, what a file says for whatever it holds, when files are read, and how an operation writes one so that it reads back as what was meant. No file is refused for how it is written: what is not of its form says nothing, and is reported by its line.
+A note is a file, and what the note says is worked out from the file and from nothing else. This spec decides the folder a brain is kept in, which files are notes, what a file says for whatever it holds, when files are read, and how an operation writes one so that it reads back as what was meant. No file is refused for how it is written: what is not of its form says nothing, and is reported by its line.
 
 ## Motivation
 
@@ -17,6 +17,27 @@ An operation is refused when it is not of its form, because whoever gave it is t
 The other way round has the same need. What an operation gives becomes lines of a file. A title of two lines, written as it was given, is a title and then whatever the second line says, such as that the note is locked.
 
 ## Rules
+
+### The bundle
+
+A brain is kept in a folder, its **bundle**, and the brain's home is where that folder is. A bundle holds:
+
+| Entry | What it holds |
+|---|---|
+| `cortex/` | the notes' files |
+| `data/` | the database `memory.db`, with what is worked out from the files and what is learned from use, and the files that go with it |
+
+Any other entry is not read and is left as it is.
+
+Nothing LLMemory keeps in a bundle says where the bundle is. A bundle that is moved, or copied while nothing writes to it, answers as it did where it was.
+
+A command given a folder with no `data/memory.db` refuses, except `init`, which makes what is missing of a bundle and leaves what is there.
+
+**Note.** A bundle is named with the extension `.llmemory`, such as `brain.llmemory`, so that what it is shows in its name. LLMemory reads what a bundle holds and not its name, so no command refuses another name.
+
+**Note.** `cortex/` alone is not the brain. What is learned from use is in `memory.db` and cannot be worked out from the files again. SQLite keeps recent transactions beside the database, in `memory.db-wal`, until it copies them in, so a copy of `memory.db` alone may lack them; SQLite's backup copies it whole.
+
+**Note.** A bundle holds no manual. How LLMemory is used is the command's to say, in its help, and a copy kept in a bundle would go on describing the version that wrote it.
 
 ### Which files are notes
 
