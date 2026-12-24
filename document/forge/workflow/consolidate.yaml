@@ -1,0 +1,73 @@
+uses: [Forge]
+procedures:
+  main:
+    description: Consolidation. Merges, splits and promotes notes, and looks after which of them are eager.
+    access: public
+    parameters:
+    - {home: String}
+    - model: {type: String, default: 'claude:opus', hint: 'model of the agent'}
+    returns: Dictionary<String, Any>
+    failing: anything
+    body:
+    - let: integrate
+      value:
+        call:
+          procedure: shell
+          arguments:
+            command: [llmemory, consolidate, integrate, --json, --home, {ref: home}]
+            timeout: 300
+    - let: candidates
+      value:
+        call:
+          procedure: shell
+          arguments:
+            command: [llmemory, consolidate, candidates, --kind, all, --limit, '6', --verbose, --json, --home, {ref: home}]
+            timeout: 300
+    - let: branches
+      value:
+        call:
+          procedure: shell
+          arguments:
+            command: [llmemory, query, tree, --json, --home, {ref: home}]
+            timeout: 60
+    - let: eager
+      value:
+        call:
+          procedure: shell
+          arguments:
+            command: [llmemory, query, list, --priority, eager, --json, --home, {ref: home}]
+            timeout: 60
+    - let: prompt
+      value:
+        call:
+          procedure: resource
+          arguments:
+            content: prompt/llmemory/consolidate.md
+            inputs:
+              dictionary:
+                integrate: {ref: integrate}
+                candidates: {ref: candidates}
+                branches: {ref: branches}
+                eager: {ref: eager}
+                home: {ref: home}
+    - let: report
+      value:
+        call:
+          procedure: invoke
+          arguments:
+            model: {ref: model}
+            allowed:
+            - files.read
+            - dictionary:
+                command: llmemory *
+            body:
+              closure:
+                returns: String
+                body:
+                - let: said
+                  value:
+                    agent: {ref: prompt}
+                result: {ref: said}
+    result:
+      dictionary:
+        report: {ref: report}

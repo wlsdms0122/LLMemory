@@ -1,0 +1,68 @@
+uses: [Forge]
+procedures:
+  main:
+    description: Cleaning. Mends what is inside a note, such as a fact that no longer holds, a source that changed or a note about several things.
+    access: public
+    parameters:
+    - {home: String}
+    - model: {type: String, default: 'claude:opus', hint: 'model of the agent'}
+    returns: Dictionary<String, Any>
+    failing: anything
+    body:
+    - let: prompt
+      value:
+        call:
+          procedure: resource
+          arguments:
+            content: prompt/llmemory/cleaner.md
+            inputs:
+              dictionary:
+                home: {ref: home}
+    - let: report
+      value:
+        call:
+          procedure: invoke
+          arguments:
+            model: {ref: model}
+            allowed:
+            - files.read
+            - dictionary:
+                command: git *
+            - dictionary:
+                command: llmemory *
+            body:
+              closure:
+                returns: String
+                body:
+                - let: said
+                  value:
+                    agent: {ref: prompt}
+                result: {ref: said}
+    - let: index
+      value:
+        call:
+          procedure: shell
+          arguments:
+            command: [llmemory, index, build, --home, {ref: home}]
+            timeout: 300
+    - let: integrate
+      value:
+        call:
+          procedure: shell
+          arguments:
+            command: [llmemory, consolidate, integrate, --json, --home, {ref: home}]
+            timeout: 300
+    # It exits 1 while an error is left, and so the run fails then.
+    - let: errors
+      value:
+        call:
+          procedure: shell
+          arguments:
+            command: [llmemory, query, lint, --severity, error, --json, --home, {ref: home}]
+            timeout: 120
+    result:
+      dictionary:
+        report: {ref: report}
+        index: {ref: index}
+        integrate: {ref: integrate}
+        errors: {ref: errors}
