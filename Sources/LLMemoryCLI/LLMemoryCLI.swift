@@ -30,8 +30,8 @@ struct LLMemoryCLI: AsyncParsableCommand {
                     The notes a text brings to mind, or the ones that hold the words.
                     Read the summaries and open the notes that bear on the work.
                 query get <id> ...
-                    Read notes. For a long one, `--toc` lists its sections and
-                    `--section '## A > ### B'` reads one.
+                    Read notes. For one long note, `--toc` lists its sections, and
+                    `--section '<path>'` reads the one with a path from that list.
                 query neighbors --id <id> --json
                     What is near a note: where to go on from there. Repeat until you
                     know enough.
@@ -55,6 +55,7 @@ struct LLMemoryCLI: AsyncParsableCommand {
                     `dismiss_candidate` closes one that was judged fine.
                 consolidate candidates --kind all
                     What may be worth merging, splitting, linking or shortening.
+                    `--kind costly` is what costs the most to read.
                 consolidate integrate
                     Upkeep that changes no answer. Run it on a schedule.
             
@@ -64,9 +65,11 @@ struct LLMemoryCLI: AsyncParsableCommand {
                 --session-id <id>  Which calls belong together, or MEMORY_SESSION_ID.
                                    What a session asked just before helps order its next
                                    answer, and notes it reads together become linked.
+            
+            IN MOST, as each --help lists
                 --json             One line of JSON to parse. Without it, text to read.
-                --verbose          More fields in either form, where there are more.
-                --no-record        Look around without it counting as use.
+                --verbose          More fields, in either form.
+                --no-record        Search or read without it counting as use.
             
                 Input is given by `--input` or on standard input. Exit code 0 is done,
                 2 is input that is not JSON, 64 is a command not of its form, and 1 is
