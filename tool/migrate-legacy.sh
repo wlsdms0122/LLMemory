@@ -11,15 +11,45 @@
 #
 #   tool/migrate-legacy.sh <state-root> [path-to-llmemory]
 #
-# Idempotent per run: the old DB is preserved as data/memory.legacy-<ts>.db and
-# a .backup copy is taken before anything moves.
+# All or nothing: the DB, cortex/ and README.md are copied to
+# data/pre-migrate-<ts>/ before anything moves, and a run that fails puts them
+# back. After a run that succeeds, tool/migrate-legacy.sh --undo <copy> does.
+#
+# CITATIONS=<file> says which citations are ones. `tone` may cite the note or name
+# a property, and only a reader can tell, so for a one-word id, and for any id
+# listed in AMBIGUOUS, every place it stands in backticks is a line of that file:
+#
+#   note|literal <tab> citing note <tab> cited id <tab> the text around it
+#
+# Places the file does not decide yet are added to it as `?`, and the run stops
+# there with nothing touched.
 set -euo pipefail
+
+restore() {
+  local copy="$1" root
+  root="$(cd "$copy/../.." && pwd)"
+  : "${root:?}"
+  rm -f "$root"/data/memory.db "$root"/data/memory.db-wal "$root"/data/memory.db-shm
+  cp -p "$copy/memory.db" "$root/data/memory.db"
+  rm -rf "${root:?}/cortex"
+  cp -Rp "$copy/cortex" "$root/cortex"
+  [ ! -f "$copy/README.md" ] || cp -p "$copy/README.md" "$root/README.md"
+  echo "put back as it was before the migration, from $copy" >&2
+}
+
+if [ "${1:-}" = "--undo" ]; then
+  copy="${2:?usage: migrate-legacy.sh --undo <state-root>/data/pre-migrate-<ts>}"
+  [ -f "$copy/memory.db" ] && [ -d "$copy/cortex" ] || { echo "not a copy to go back to: $copy" >&2; exit 1; }
+  restore "$copy"
+  exit 0
+fi
 
 ROOT="${1:?usage: migrate-legacy.sh <state-root> [path-to-llmemory]}"
 LLMEMORY="${2:-llmemory}"
 DB="$ROOT/data/memory.db"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 LEGACY="$ROOT/data/memory.legacy-$STAMP.db"
+COPY="$ROOT/data/pre-migrate-$STAMP"
 
 [ -f "$DB" ] || { echo "no DB at $DB" >&2; exit 1; }
 command -v sqlite3 >/dev/null || { echo "sqlite3 required" >&2; exit 1; }
@@ -148,16 +178,57 @@ if "note_meta" in present:
 db.close()
 PY
 
+# 0.5. Decide the citations that a name alone does not, before anything moves.
+python3 - "$DB" "$ROOT" "${CITATIONS:-}" "${AMBIGUOUS:-}" <<'PY'
+import os, re, sqlite3, sys
+
+db_path, root, decisions_path, listed = sys.argv[1:5]
+db = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+notes = dict(db.execute("SELECT id, path FROM notes"))
+ambiguous = {note_id for note_id in notes if "-" not in note_id} | (set(listed.split()) & set(notes))
+decided, undecided = {}, []
+
+if decisions_path and os.path.exists(decisions_path):
+    for line in open(decisions_path, encoding="utf-8").read().splitlines():
+        verdict, *place = line.split("\t")
+        if verdict in ("note", "literal"):
+            decided[tuple(place)] = verdict
+
+for note_id, path in sorted(notes.items()):
+    file = os.path.join(root, path)
+    if not os.path.exists(file):
+        continue
+
+    text = open(file, encoding="utf-8").read()
+
+    for match in re.finditer(r"`([a-z0-9][a-z0-9-]*)`", text):
+        if match.group(1) in ambiguous:
+            around = text[max(0, match.start() - 40):match.end() + 40]
+            place = (note_id, match.group(1), re.sub(r"\s", " ", around))
+            if place not in decided and place not in undecided:
+                undecided.append(place)
+
+if undecided:
+    if decisions_path:
+        with open(decisions_path, "a", encoding="utf-8") as file:
+            file.writelines("\t".join(("?",) + place) + "\n" for place in undecided)
+
+    print(f"{len(undecided)} place(s) may cite a note or may just use the word. "
+          + (f"Decide each in {decisions_path}" if decisions_path else "Set CITATIONS=<file> to list them")
+          + ", then rerun. Nothing was touched.", file=sys.stderr)
+    sys.exit(1)
+PY
+
 # 1+2. Under llmemory's own write lock (data/.write.lock, flock — taken via
 #    python/fcntl since macOS ships no flock(1)): checkpoint the WAL into the
-#    main file, take a WAL-safe backup, and set the old file aside. Moving the
+#    main file, copy everything the run changes, and set the old file aside. Moving the
 #    DB under a live writer would orphan its WAL — the lock refuses that race.
 #    The lock is released before init below, which takes it itself; after the
 #    mv a concurrent llmemory fails loudly on the missing DB instead of
 #    corrupting anything.
-python3 - "$ROOT/data/.write.lock" "$DB" "$LEGACY" "$ROOT/data/backup-pre-migrate-$STAMP.db" <<'PY'
-import fcntl, os, sqlite3, sys
-lock_path, db_path, legacy_path, backup_path = sys.argv[1:5]
+python3 - "$ROOT/data/.write.lock" "$DB" "$LEGACY" "$COPY" "$ROOT" <<'PY'
+import fcntl, os, shutil, sqlite3, sys
+lock_path, db_path, legacy_path, copy_path, root = sys.argv[1:6]
 lock = open(lock_path, "w")
 try:
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -165,7 +236,11 @@ except OSError:
     sys.exit(f"another llmemory process holds {lock_path} — stop it first")
 source = sqlite3.connect(db_path)
 source.execute("PRAGMA wal_checkpoint(TRUNCATE)")
-backup = sqlite3.connect(backup_path)
+os.makedirs(copy_path)
+shutil.copytree(os.path.join(root, "cortex"), os.path.join(copy_path, "cortex"), symlinks=True)
+if os.path.exists(os.path.join(root, "README.md")):
+    shutil.copy2(os.path.join(root, "README.md"), copy_path)
+backup = sqlite3.connect(os.path.join(copy_path, "memory.db"))
 with backup:
     source.backup(backup)
 backup.close()
@@ -176,6 +251,10 @@ for suffix in ("-wal", "-shm"):
     except FileNotFoundError: pass
 PY
 
+# A signal ends the run through the same door as a failure.
+trap 'exit 129' HUP; trap 'exit 130' INT; trap 'exit 143' TERM
+trap 'status=$?; if [ $status -ne 0 ]; then rm -f "$LEGACY" "$LEGACY"-wal "$LEGACY"-shm; restore "$COPY"; fi' EXIT
+
 # 2.5. Re-address the corpus. The id is the address now — `a.b.c` is the file
 #    a/b/c.md — so every note's id absorbs the axis it used to sit in, and the
 #    date tail that used to *derive* a YYYY/MM path becomes part of the address
@@ -183,10 +262,10 @@ PY
 #    of an old id) before init reprojects; the mapping is left in the legacy DB
 #    as id_map, which step 4 joins against so the carried-over history follows
 #    its notes.
-python3 - "$LEGACY" "$ROOT" <<'PY'
+python3 - "$LEGACY" "$ROOT" "${CITATIONS:-}" <<'PY'
 import os, re, sqlite3, sys
 
-legacy_path, root = sys.argv[1], sys.argv[2]
+legacy_path, root, decisions_path = sys.argv[1:4]
 db = sqlite3.connect(legacy_path)
 rows = list(db.execute("SELECT id, axis, path FROM notes ORDER BY id"))
 DATE_TAIL = re.compile(r"^(.*?)-(\d{2})(\d{2})\d{2}(?:-\d+)?$")
@@ -235,8 +314,7 @@ for note_id, (short, full) in proposed.items():
 if invalid:
     print("these notes cannot be given an address as they stand:", file=sys.stderr)
     print("\n".join(invalid), file=sys.stderr)
-    print("\nnothing was moved. Rename them (or their axis) and rerun —\n"
-          "the DB is already set aside at " + legacy_path, file=sys.stderr)
+    print("\nRename them (or their axis) and rerun.", file=sys.stderr)
     sys.exit(1)
 
 collisions = [new for new, olds in
@@ -250,11 +328,38 @@ if collisions:
 def file_for(new_id):
     return os.path.join(root, "cortex", *new_id.split("."))+ ".md"
 
+literals = set()
+
+if decisions_path:
+    for line in open(decisions_path, encoding="utf-8").read().splitlines():
+        verdict, *place = line.split("\t")
+        if verdict == "literal":
+            literals.add(tuple(place))
+
+ID = r"[a-z0-9][a-z0-9-]*"
+
+def readdress(text, note_id):
+    """Every citation of an old id in a note, and every id handed to a command, under its new one."""
+    def cite(match):
+        old = match.group(1)
+        around = re.sub(r"\s", " ", text[max(0, match.start() - 40):match.end() + 40])
+        if old not in mapping or (note_id, old, around) in literals:
+            return match.group(0)
+        return f"`{mapping[old]}`"
+
+    def command(match):
+        return match.group(1) + re.sub(ID, lambda word: mapping.get(word.group(0), word.group(0)), match.group(2))
+
+    text = re.sub(rf"`({ID})`", cite, text)
+    text = re.sub(rf"\[\[({ID})\]\]",
+                  lambda match: f"[[{mapping.get(match.group(1), match.group(1))}]]", text)
+    return re.sub(rf"(\bquery get |\bquery neighbors --id )((?:{ID} )*{ID})(?=[ `\n]|$)", command, text)
+
 # Move, and stop writing the address down. Where the file sits is the id now, so
 # the frontmatter `id:` and `axis:` lines are both removed rather than rewritten
 # — a note that also spelled its own id would be carrying a second copy of a fact
 # the filesystem already holds.
-moved = 0
+moved = rewritten = 0
 
 for note_id, axis, path in rows:
     source = os.path.join(root, path)
@@ -265,7 +370,11 @@ for note_id, axis, path in rows:
         continue
 
     text = open(source, encoding="utf-8").read()
-    lines = text.split("\n")
+    # There is no alias table, so an id that is not rewritten here is a reference
+    # that simply breaks. This goes first: the decisions name the text as it was.
+    readdressed = readdress(text, note_id)
+    rewritten += readdressed != text
+    lines = readdressed.split("\n")
     out = []
     # Only between the opening --- and its close. A body line that begins with
     # "id:" (a YAML example, a spec snippet) is prose, and the original is
@@ -296,31 +405,10 @@ for note_id, axis, path in rows:
 
     moved += 1
 
-# Citations, corpus-wide. There is no alias table, so an id that is not rewritten
-# here is a reference that simply breaks. Longest-first so `a-b` cannot be
-# rewritten inside `a-b-c`; the delimiters make each match exact anyway.
-rewritten = 0
-
-for directory, _, names in os.walk(os.path.join(root, "cortex")):
-    for name in names:
-        if not name.endswith(".md"):
-            continue
-
-        file = os.path.join(directory, name)
-        text = open(file, encoding="utf-8").read()
-        before = text
-
-        for old in sorted(mapping, key=len, reverse=True):
-            new = mapping[old]
-
-            if old == new:
-                continue
-
-            text = text.replace(f"`{old}`", f"`{new}`").replace(f"[[{old}]]", f"[[{new}]]")
-
-        if text != before:
-            open(file, "w", encoding="utf-8").write(text)
-            rewritten += 1
+# The reserved directory the seeds sat in is empty now.
+reserved = os.path.join(root, "cortex", ".innate")
+if os.path.isdir(reserved) and not os.listdir(reserved):
+    os.rmdir(reserved)
 
 db.execute("CREATE TABLE IF NOT EXISTS id_map (old_id TEXT PRIMARY KEY, new_id TEXT NOT NULL)")
 db.execute("DELETE FROM id_map")
@@ -503,16 +591,8 @@ db.commit()
 print(f"re-addressed the notes named in {readdressed} event(s)")
 PY
 
-# 5. Restate the seeded notes.
-#    `--force` is correct here and only here. The seeded notes carried over from
-#    the legacy corpus predate the `seed: true` mark, so `update` would see them
-#    as authored notes holding a seed address and refuse. They are not: the old
-#    world kept them in a reserved `.innate/` directory nothing else could write
-#    to, so their provenance is known from where they came from. This is the one
-#    moment that fact is still available.
-"$LLMEMORY" update --force --home "$ROOT"
-
-# 6. Prove the carry-over — old/new row counts side by side. A shortfall is
+# 4.6. Prove the carry-over — old/new row counts side by side, before the first
+#    index pass derives more activity windows from the events. A shortfall is
 #    legitimate only for note_id-guarded tables whose notes no longer project.
 echo "carried rows (old -> new):"
 for t in note_usage note_source note_lifecycle_events note_retrieval_terms \
@@ -529,11 +609,19 @@ indexed=$(sqlite3 -bail "$DB" "SELECT COUNT(*) FROM notes_fts WHERE enrich <> ''
 flag=""; [ "$terms" != "$indexed" ] && flag="  <- CHECK"
 printf '  %-24s %6s -> %-6s%s\n' "notes found by terms" "$terms" "$indexed" "$flag"
 
-# 7. Learn the links from the carried-over record and build the vectors on them.
-#    Last, because this pass also compacts what step 6 has just counted.
+# 5. Restate the seeded notes.
+#    `--force` is correct here and only here. The seeded notes carried over from
+#    the legacy corpus predate the `seed: true` mark, so `update` would see them
+#    as authored notes holding a seed address and refuse. They are not: the old
+#    world kept them in a reserved `.innate/` directory nothing else could write
+#    to, so their provenance is known from where they came from. This is the one
+#    moment that fact is still available.
+"$LLMEMORY" update --force --home "$ROOT"
+
+# 6. Learn the links from the carried-over record and build the vectors on them.
 "$LLMEMORY" consolidate integrate --home "$ROOT"
 
 echo "links (asserted ones carried or reprojected, learned ones earned from the record):"
 sqlite3 -bail "$DB" "SELECT '  ' || kind || '  ' || COUNT(*) FROM note_links GROUP BY kind"
 
-echo "migrated. old DB kept at $LEGACY"
+echo "migrated. To go back: tool/migrate-legacy.sh --undo $COPY"
