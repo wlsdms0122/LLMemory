@@ -5,7 +5,7 @@
 //  Created by JSilver on 12/23/26.
 //
 
-import SQLite
+import SQLiteKit
 
 /// The events of one kind, oldest first. Asking for the `latest` few turns the order around and cuts there.
 struct FetchEventsOperation: StoreReadOperation {

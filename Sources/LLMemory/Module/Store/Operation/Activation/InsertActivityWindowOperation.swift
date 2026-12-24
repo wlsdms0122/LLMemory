@@ -5,7 +5,7 @@
 //  Created by JSilver on 12/23/26.
 //
 
-import SQLite
+import SQLiteKit
 
 struct InsertActivityWindowOperation: StoreOperation {
     // MARK: - Property

@@ -5,7 +5,7 @@
 //  Created by JSilver on 12/23/26.
 //
 
-import SQLite
+import SQLiteKit
 
 /// An open transaction as the work above the store holds one: operations run in it, SQL does not.
 public struct StoreTransaction {

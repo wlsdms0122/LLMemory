@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import SQLite
+import SQLiteKit
 
 /// Writes a link, or the strength of one that is already there. When it was made and by whom stay as first written.
 struct UpsertLinkOperation: StoreOperation {

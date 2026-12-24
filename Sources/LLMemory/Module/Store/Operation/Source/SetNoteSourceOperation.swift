@@ -5,7 +5,7 @@
 //  Created by JSilver on 12/23/26.
 //
 
-import SQLite
+import SQLiteKit
 
 /// Stores a note's source hashes as its fresh baseline.
 struct SetNoteSourceOperation: StoreOperation {

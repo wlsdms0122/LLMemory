@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import SQLite
+import SQLiteKit
 import Storage
 
 // An operation is the DB module's vocabulary — a reusable bundle of queries

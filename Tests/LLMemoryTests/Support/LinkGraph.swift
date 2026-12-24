@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import SQLite
+import SQLiteKit
 @testable import LLMemory
 
 // Reads the tables that record how notes point at each other — derived edges, the markers they come

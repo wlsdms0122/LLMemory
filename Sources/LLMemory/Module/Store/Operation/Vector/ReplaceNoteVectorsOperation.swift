@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import SQLite
+import SQLiteKit
 
 /// Replaces every stored vector, along with when and at what dimension they were built.
 struct ReplaceNoteVectorsOperation: StoreOperation {

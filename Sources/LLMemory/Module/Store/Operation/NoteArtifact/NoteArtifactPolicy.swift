@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import SQLite
+import SQLiteKit
 
 public struct NoteArtifactPolicy: Sendable {
     enum Disposition {

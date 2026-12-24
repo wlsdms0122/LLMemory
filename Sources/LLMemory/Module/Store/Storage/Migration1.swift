@@ -5,7 +5,7 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import SQLite
+import SQLiteKit
 
 /// The baseline schema. The DDL keeps IF NOT EXISTS so a database that already has the tables but no record of the
 /// migration only gains the record.

@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import SQLite
+import SQLiteKit
 
 /// The tables whose rows go with those of `anchor`: `notes` for what a file says, `note_identities` for what is kept.
 struct FetchNoteCascadeTablesOperation: StoreReadOperation {

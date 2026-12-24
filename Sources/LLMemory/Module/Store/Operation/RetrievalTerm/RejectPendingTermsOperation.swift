@@ -5,7 +5,7 @@
 //  Created by JSilver on 12/23/26.
 //
 
-import SQLite
+import SQLiteKit
 
 /// Rejects every term still pending that was created at `createdUntil` or earlier, but for those of notes that are
 /// away, which nothing could have validated.

@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import SQLite
+import SQLiteKit
 
 // One note's retrieval-facing header — the anchor row for neighbor scoring.
 // Where its body lives is the caller's to work out: the id it asked with is

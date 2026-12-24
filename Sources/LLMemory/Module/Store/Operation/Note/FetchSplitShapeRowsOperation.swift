@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import SQLite
+import SQLiteKit
 
 // Row access for the restructuring detector. What counts as a candidate is
 // CandidateDetector's to decide; this only fetches, returning neutral rows.

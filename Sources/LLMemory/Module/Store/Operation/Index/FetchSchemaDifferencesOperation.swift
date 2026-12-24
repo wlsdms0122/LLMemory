@@ -5,7 +5,7 @@
 //  Created by JSilver on 12/23/26.
 //
 
-import SQLite
+import SQLiteKit
 
 /// How far the open database is from the schema its migrations describe.
 struct FetchSchemaDifferencesOperation: StoreReadOperation {

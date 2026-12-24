@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import SQLite
+import SQLiteKit
 
 // Genome-domain operations — the DB vocabulary for the epigenome
 // (per-brain gene values) and its provenance ledger.

@@ -5,7 +5,7 @@
 //  Created by JSilver on 12/23/26.
 //
 
-import SQLite
+import SQLiteKit
 
 /// Counts one more query into a window and stretches it to the time of that query.
 struct ExtendActivityWindowOperation: StoreOperation {

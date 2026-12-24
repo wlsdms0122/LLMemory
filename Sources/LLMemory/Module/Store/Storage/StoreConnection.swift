@@ -5,7 +5,7 @@
 //  Created by JSilver on 12/23/26.
 //
 
-import SQLite
+import SQLiteKit
 
 /// The connection of a scope that spans transactions, for work that has to open several of its own in a row.
 public struct StoreConnection: Sendable {

@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import SQLite
+import SQLiteKit
 @testable import LLMemory
 
 // A state root built the way a user builds one — `llmemory init` plus `operations apply`, through the real

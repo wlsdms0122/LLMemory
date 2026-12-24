@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import SQLite
+import SQLiteKit
 
 // Writes the row and only the row. The parameter caches catch up when the
 // scope commits, so nothing here has to keep them in step.

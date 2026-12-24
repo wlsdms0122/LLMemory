@@ -5,7 +5,7 @@
 //  Created by JSilver on 12/23/26.
 //
 
-import SQLite
+import SQLiteKit
 
 /// Whether anything is kept under an id, for a note that is there or for one whose file is away.
 struct NoteIdentityExistsOperation: StoreReadOperation {

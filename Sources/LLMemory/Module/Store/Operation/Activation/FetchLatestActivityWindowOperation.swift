@@ -5,7 +5,7 @@
 //  Created by JSilver on 12/23/26.
 //
 
-import SQLite
+import SQLiteKit
 
 /// The window with this label that ended last. No label asks among the windows that have none.
 struct FetchLatestActivityWindowOperation: StoreReadOperation {

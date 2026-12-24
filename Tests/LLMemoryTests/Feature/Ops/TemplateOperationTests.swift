@@ -5,7 +5,7 @@
 //  Created by JSilver on 12/24/26.
 //
 
-import SQLite
+import SQLiteKit
 import Testing
 @testable import LLMemory
 

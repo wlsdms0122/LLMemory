@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import SQLite
+import SQLiteKit
 
 // Vocabulary operations — tag vocab and tag aliases.
 struct EnsureTagOperation: StoreOperation {

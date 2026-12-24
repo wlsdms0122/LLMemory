@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import SQLite
+import SQLiteKit
 @testable import LLMemory
 
 // Deleting a note is guarded by what still points at it. A citation someone wrote is a reason to stop

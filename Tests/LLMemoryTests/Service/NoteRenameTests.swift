@@ -7,7 +7,7 @@
 
 import Foundation
 import Testing
-import SQLite
+import SQLiteKit
 @testable import LLMemory
 
 @Suite("Note Rename Tests", .serialized)

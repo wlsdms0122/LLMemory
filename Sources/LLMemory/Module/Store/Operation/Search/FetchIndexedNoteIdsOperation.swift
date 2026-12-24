@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import SQLite
+import SQLiteKit
 
 // Which notes the search index currently holds rows for. Compared against the
 // catalog, the difference in either direction is a defect.

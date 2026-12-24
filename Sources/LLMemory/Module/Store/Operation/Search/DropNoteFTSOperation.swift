@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import SQLite
+import SQLiteKit
 
 // Removes a note's search rows. The counterpart of ReindexNoteFTSOperation,
 // for a note the catalog no longer has.

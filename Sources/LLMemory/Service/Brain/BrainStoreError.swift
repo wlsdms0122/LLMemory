@@ -5,7 +5,7 @@
 //  Created by JSilver on 12/23/26.
 //
 
-import enum SQLite.SchemaDifference
+import enum SQLiteKit.SchemaDifference
 
 /// Why a brain's database cannot be used, and the command that gets it there.
 enum BrainStoreError: Error, CustomStringConvertible {

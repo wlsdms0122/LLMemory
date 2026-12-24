@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import SQLite
+import SQLiteKit
 
 // The hierarchy is not stored — it is read off the ids, one level at a time.
 // Grouping happens here rather than in SQL because the shape (split on dots,

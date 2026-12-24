@@ -5,7 +5,7 @@
 //  Created by JSilver on 12/23/26.
 //
 
-import SQLite
+import SQLiteKit
 
 /// Writes the catalog row. An id under which nothing is kept gets its identity and its usage row with it.
 struct UpsertNoteRowOperation: StoreOperation {

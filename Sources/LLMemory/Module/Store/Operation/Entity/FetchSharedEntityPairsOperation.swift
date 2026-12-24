@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import SQLite
+import SQLiteKit
 
 /// Each two notes that name the same entity, among fresh notes that are neither locked nor held to a template.
 struct FetchSharedEntityPairsOperation: StoreReadOperation {

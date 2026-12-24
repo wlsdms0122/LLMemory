@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import SQLite
+import SQLiteKit
 import Storage
 
 /// How this one database is put together and opened. It connects, migrates and opens transactions; a lock or a cache

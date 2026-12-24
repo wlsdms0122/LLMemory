@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import SQLite
+import SQLiteKit
 
 /// Reading costs by note id: all of them, or one note's. One of a note whose file is away is among them only when
 /// `includesAway` asks.

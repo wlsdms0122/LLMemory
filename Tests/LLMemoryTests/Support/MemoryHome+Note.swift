@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import SQLite
+import SQLiteKit
 @testable import LLMemory
 
 extension MemoryHome {

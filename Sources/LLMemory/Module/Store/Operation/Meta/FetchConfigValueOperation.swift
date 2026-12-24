@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import SQLite
+import SQLiteKit
 
 // One committed config row. Config answers from the warmed cache, which is
 // the right answer everywhere except inside the write that is setting the

@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import SQLite
+import SQLiteKit
 
 struct ReparentNoteArtifactsOperation: StoreOperation {
     // MARK: - Property

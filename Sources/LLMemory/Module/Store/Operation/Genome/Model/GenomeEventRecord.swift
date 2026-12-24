@@ -1,4 +1,4 @@
-import SQLite
+import SQLiteKit
 
 struct GenomeEventRecord {
     // MARK: - Property
