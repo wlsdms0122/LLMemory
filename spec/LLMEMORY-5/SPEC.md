@@ -150,6 +150,8 @@ The operations of a request are done one after another, each as if the request w
 
 So it is with a request that is cut short, by its process ending or by a commit that fails. The commit of its transaction is what keeps it, with every file it wrote ([proof](proof/PROOF.md#6-a-request-is-kept-whole-or-not-at-all)). When it was not committed, the next command first puts back each file as it was before the request, and then does what it was asked. While one of them cannot be put back every command is refused, and the refusal names its path.
 
+A dry run of a request gives the answer that doing it would, and leaves every note and every file as it is.
+
 An operation goes by the notes as they are known: which there are, and which cite which. The files it needs it takes as they are at that moment, and what it writes is known from then on. It is refused when
 
 - `cortex/` is not a folder that can be looked into
@@ -230,7 +232,7 @@ A text that is given whole, to make a note or to stand for merged ones, is writt
 
 - a folder or a file that cannot be read, and symbolic links, read or written
 - which fault or path a refusal names
-- requests of several operations, and that one that is not kept, or is cut short, leaves the files as they were
+- requests of several operations, dry runs, and that one that is not kept, or is cut short, leaves the files as they were
 - the operations a case has no event for, and what they take for a text
 - the layout of a file an operation writes, beyond that it reads back
 - that a reading of some files is a reading of each by itself
