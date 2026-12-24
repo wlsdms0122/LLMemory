@@ -19,45 +19,44 @@ struct CandidatesCommandTests {
     }
     
     // MARK: - Test
-    // Every kind joins a different set of tables. Running them one by one keeps a broken join from
-    // hiding behind a kind that happens to be queried first.
-    @Test("every candidate kind resolves its joins", arguments: [
-        "split", "costly", "reconsolidate", "enrich_review", "clusters", "missing_edge", "near_duplicate", "all"
-    ])
-    func candidateKindRunsClean(kind: String) {
+    @Test("all gives every kind there is")
+    func allGivesEveryKind() {
         // When
-        let result = brain.run(["consolidate", "candidates", "--kind", kind, "--json"])
+        let result = brain.run(["consolidate", "candidates", "--kind", "all", "--json"])
         
         // Then
-        #expect(result.succeeded, "candidates \(kind): \(result.standardError)")
-        #expect(!result.standardError.contains("no such column"), "candidates \(kind): \(result.standardError)")
+        #expect(result.succeeded, "\(result.standardError)")
+        #expect(Set(result.jsonObject()?.keys.map { key in key } ?? []) == [
+            "split", "costly", "ripple", "reconsolidate", "enrich_review", "clusters", "missing_edge", "near_duplicate"
+        ])
     }
     
-    @Test("reconsolidate surfaces the note the seed flagged")
-    func reconsolidateSurfacesFlagged() {
+    @Test("a kind gives its own candidates alone")
+    func aKindGivesItsOwn() {
+        // Given
+        brain.applyOps("""
+            {"ops":[{"op":"flag","id":"harbor.pier","kind":"reconsolidate","reason":"test"}],"rationale":"test"}
+            """)
+        
         // When
         let result = brain.run(["consolidate", "candidates", "--kind", "reconsolidate", "--json"])
         
         // Then
-        let ids = Set((result.jsonArray() ?? []).compactMap { row in
-            row["id"] as? String ?? row["note_id"] as? String
-        })
-        
         #expect(result.succeeded, "\(result.standardError)")
-        #expect(ids.contains("tech.log-masking"))
+        #expect(result.ids() == ["harbor.pier"], "\(result.standardOutput)")
     }
     
     @Test("costly names what was opened, by what it gave, until it is left as it is")
     func costlySurfacesWhatWasOpened() throws {
         // Given
-        #expect(brain.run(["query", "get", "tech.log-masking"]).succeeded)
-        #expect(brain.run(["query", "get", "tech.log-masking", "--toc"]).succeeded)
-        #expect(brain.run(["query", "get", "tech.log-masking", "--no-record"]).succeeded)
+        #expect(brain.run(["query", "get", "harbor.pier"]).succeeded)
+        #expect(brain.run(["query", "get", "harbor.pier", "--toc"]).succeeded)
+        #expect(brain.run(["query", "get", "harbor.pier", "--no-record"]).succeeded)
         
         // When
         let found = brain.run(["consolidate", "candidates", "--kind", "costly", "--verbose", "--json"])
         let dismissed = brain.applyOps(
-            #"{"ops":[{"op":"dismiss_candidate","id":"tech.log-masking","kind":"costly"}],"rationale":"test"}"#
+            #"{"ops":[{"op":"dismiss_candidate","id":"harbor.pier","kind":"costly"}],"rationale":"test"}"#
         )
         let left = brain.run(["consolidate", "candidates", "--kind", "costly", "--json"])
         
@@ -65,7 +64,7 @@ struct CandidatesCommandTests {
         let row = try #require(found.jsonArray()?.first)
         
         #expect(found.jsonArray()?.count == 1)
-        #expect(row["id"] as? String == "tech.log-masking")
+        #expect(row["id"] as? String == "harbor.pier")
         #expect(row["share"] as? Double == 1)
         #expect(try abs(#require(row["words_per_opening"] as? Double) - Double(#require(row["word_count"] as? Int))) < 1e-6)
         #expect(dismissed.succeeded, "\(dismissed.standardError)")

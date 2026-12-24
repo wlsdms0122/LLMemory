@@ -19,14 +19,20 @@ struct InitCommandTests {
     }
     
     // MARK: - Test
-    @Test("init on an already-initialized home says so instead of re-seeding it")
-    func initIsIdempotent() {
+    @Test("init on a brain that is there says so, and leaves its notes")
+    func initLeavesTheNotes() throws {
+        // Given
+        let note = brain.noteURL(id: "orchard.apple")
+        let before = try String(contentsOf: note, encoding: .utf8)
+        
         // When
         let result = brain.run(["init", "--json"])
         
         // Then
         #expect(result.succeeded, "\(result.standardError)")
         #expect(result.jsonObject()?["already_initialized"] as? Bool == true)
+        #expect(try String(contentsOf: note, encoding: .utf8) == before)
+        #expect(brain.run(["query", "get", "orchard.apple"]).succeeded)
     }
     
     @Test("a bundle holds the notes and the database, and nothing beside them")

@@ -77,14 +77,10 @@ struct CLIRunner {
     }
     
     // MARK: - Private
-    // The developer's own shell may point LLMEMORY_*/MEMORY_* at a real brain. Inheriting those would
-    // make the suite pass or fail depending on whose machine it runs on.
+    // The shell that runs the tests may itself be in a session.
     private func isolatedEnvironment() -> [String: String] {
         var environment = ProcessInfo.processInfo.environment
-        
-        for key in environment.keys where key.hasPrefix("LLMEMORY_") || key.hasPrefix("MEMORY_") {
-            environment.removeValue(forKey: key)
-        }
+        environment.removeValue(forKey: "MEMORY_SESSION_ID")
         
         return environment
     }

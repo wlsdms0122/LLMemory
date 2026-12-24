@@ -27,13 +27,13 @@ struct NoRecordTests {
     
     // MARK: - Initializer
     init() throws {
-        brain = try CLIBrain()
+        brain = try CLIBrain(seeded: false)
         brain.applyOps("""
             {"ops":[
               {"op":"create_note","id":"nr-a","title":"A","summary":"summary",\
-            "tags":["tech"],"content":"## A\\nshared words\\n"},
+            "tags":["harbor"],"content":"## A\\nshared words\\n"},
               {"op":"create_note","id":"nr-b","title":"B","summary":"summary",\
-            "tags":["tech"],"content":"## A\\nshared words\\n"}
+            "tags":["harbor"],"content":"## A\\nshared words\\n"}
             ],"rationale":"test"}
             """)
     }

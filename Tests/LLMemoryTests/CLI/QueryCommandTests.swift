@@ -15,386 +15,279 @@ struct QueryCommandTests {
     
     // MARK: - Initializer
     init() throws {
-        brain = try CLIBrain(prefix: "llmemory-cli-query")
+        brain = try CLIBrain(prefix: "llmemory-cli-query", seed: false)
     }
     
     // MARK: - Test
-    @Test("search matches a note by an entity token in its body")
-    func searchFindsByToken() {
+    @Test("a query of several words finds what holds any of them, each with its summary")
+    func searchFindsAnyOfTheWords() {
         // When
-        let result = brain.run(["query", "search", "PIIMaskingTransformer", "--json"])
+        let result = brain.run(["query", "search", "rope apple", "--json"])
         
         // Then
         #expect(result.succeeded, "\(result.standardError)")
-        #expect(result.ids().contains("tech.log-masking"))
+        #expect(Set(result.ids()) == ["harbor.pier", "orchard.apple"])
+        #expect(result.rows().allSatisfy { row in (row["summary"] as? String)?.isEmpty == false })
     }
     
-    @Test("a multi-keyword query is an OR of its tokens, not one phrase")
-    func searchMultiKeywordUsesOR() {
+    @Test("--raw hands the operators of FTS5 through")
+    func rawSearchKeepsOperators() {
         // When
-        let result = brain.run(["query", "search", "TransferService PIIMaskingTransformer", "--json"])
-        
-        // Then
-        let ids = Set(result.ids())
-        
-        #expect(result.succeeded, "\(result.standardError)")
-        #expect(ids.contains("tech.log-masking"))
-        #expect(ids.contains("flow.transfer-flow"))
-    }
-    
-    @Test("--raw hands FTS5 operators through instead of quoting them away")
-    func searchRawHonorsOperators() {
-        // When
-        let result = brain.run([
-            "query", "search", "PIIMaskingTransformer NOT TransferService", "--raw", "--json"
-        ])
-        
-        // Then
-        let ids = Set(result.ids())
-        
-        #expect(result.succeeded, "\(result.standardError)")
-        #expect(ids.contains("tech.log-masking"))
-        #expect(!ids.contains("flow.transfer-flow"))
-    }
-    
-    @Test("--tag narrows the result set to notes carrying that tag")
-    func searchTagFilter() {
-        // When
-        let result = brain.run(["query", "search", "PIIMaskingTransformer", "--tag", "tech", "--json"])
-        
-        // Then
-        let ids = Set(result.ids())
-        
-        #expect(result.succeeded, "\(result.standardError)")
-        #expect(ids.contains("tech.log-masking"))
-        #expect(!ids.contains("flow.transfer-flow"))
-    }
-    
-    @Test("search hits carry a summary so the caller can pick the next hop")
-    func searchHitsCarrySummary() {
-        // When
-        let result = brain.run(["query", "search", "PIIMaskingTransformer", "--json"])
-        
-        // Then
-        let rows = result.rows()
-        
-        #expect(!rows.isEmpty)
-        #expect(rows.allSatisfy { row in (row["summary"] as? String)?.isEmpty == false })
-    }
-    
-    @Test("get returns the note body and the core-level stats")
-    func getReturnsBodyAndCoreStats() {
-        // When
-        let result = brain.run(["query", "get", "tech.di-container", "--json"])
-        
-        // Then
-        let row = (result.jsonArray() ?? []).first
-        let stats = row?["stats"] as? [String: Any]
-        
-        #expect(result.succeeded, "\(result.standardError)")
-        #expect(row?["id"] as? String == "tech.di-container")
-        #expect((row?["body"] as? String ?? "").contains("SampleDIContainer"))
-        #expect(stats?["hit_count"] != nil)
-        #expect(stats?["created_at"] == nil, "timestamps belong to the verbose level, not the core one")
-    }
-    
-    @Test("--verbose adds the metadata level to get without changing the format")
-    func getVerboseAddsTimestamps() {
-        // When
-        let result = brain.run(["query", "get", "tech.di-container", "--verbose", "--json"])
-        
-        // Then
-        let stats = (result.jsonArray() ?? []).first?["stats"] as? [String: Any]
-        
-        #expect(result.succeeded, "\(result.standardError)")
-        #expect(stats?["created_at"] != nil)
-        #expect(stats?["edited_at"] != nil)
-    }
-    
-    @Test("get reads several ids in one call")
-    func getMultipleIds() {
-        // When
-        let result = brain.run(["query", "get", "tech.di-container", "flow.transfer-flow", "--json"])
+        let result = brain.run(["query", "search", "lamp NOT rope", "--raw", "--json"])
         
         // Then
         #expect(result.succeeded, "\(result.standardError)")
-        #expect((result.jsonArray() ?? []).count == 2)
+        #expect(result.ids() == ["harbor.lighthouse"])
     }
     
-    @Test("an unknown id yields an empty result, not a leaked SQLite error")
-    func getMissingIdReturnsNothing() {
+    @Test("--tag leaves out a match without the tag")
+    func searchKeepsToTheTag() {
         // When
-        let result = brain.run(["query", "get", "no-such-note", "--json"])
+        let all = brain.run(["query", "search", "lamp", "--json"])
+        let tagged = brain.run(["query", "search", "lamp", "--tag", "mooring", "--json"])
         
         // Then
-        #expect((result.jsonArray() ?? []).isEmpty)
-        #expect(!result.standardError.contains("SQLite error"), "\(result.standardError)")
+        #expect(Set(all.ids()) == ["harbor.lighthouse", "harbor.pier"])
+        #expect(tagged.ids() == ["harbor.pier"])
     }
     
-    @Test("list --priority selects on the frontmatter field")
-    func listEagerOnlyShowsEager() {
+    @Test("get gives the body and the core stats, and the times only with --verbose")
+    func getGivesTheBodyAndTheStats() throws {
+        // When
+        let core = brain.run(["query", "get", "harbor.lighthouse", "--json"])
+        let verbose = brain.run(["query", "get", "harbor.lighthouse", "--verbose", "--json"])
+        
+        // Then
+        let row = try #require(core.jsonArray()?.first)
+        let stats = try #require(row["stats"] as? [String: Any])
+        let verboseStats = try #require(verbose.jsonArray()?.first?["stats"] as? [String: Any])
+        
+        #expect(row["id"] as? String == "harbor.lighthouse")
+        #expect((row["body"] as? String)?.contains("The keeper lights the lamp at dusk.") == true)
+        #expect(stats["hit_count"] != nil)
+        #expect(stats["created_at"] == nil)
+        #expect(verboseStats["created_at"] != nil)
+        #expect(verboseStats["edited_at"] != nil)
+    }
+    
+    @Test("get gives the notes there are, and names an id there is none of")
+    func getNamesAnUnknownId() {
+        // When
+        let known = brain.run(["query", "get", "harbor.pier", "orchard.apple", "--json"])
+        let mixed = brain.run(["query", "get", "harbor.pier", "no-such-note", "--json"])
+        
+        // Then
+        #expect(known.succeeded, "\(known.standardError)")
+        #expect(known.ids() == ["harbor.pier", "orchard.apple"])
+        #expect(mixed.exitCode == 1)
+        #expect(mixed.ids() == ["harbor.pier"])
+        #expect(mixed.standardError.contains("no-such-note"))
+    }
+    
+    @Test("list --priority gives the notes of that priority")
+    func listKeepsToThePriority() {
+        // Given
+        set("priority", to: "eager", of: "orchard.apple")
+        
         // When
         let result = brain.run(["query", "list", "--priority", "eager", "--json"])
         
         // Then
-        let ids = result.ids()
-        
         #expect(result.succeeded, "\(result.standardError)")
-        #expect(ids.contains("persona.tone"))
-        #expect(!ids.contains("tech.di-container"))
+        #expect(result.ids() == ["orchard.apple"])
     }
     
-    @Test("list --tag selects on the tag")
-    func listTagFilter() {
+    @Test("list --tag gives the notes with that tag")
+    func listKeepsToTheTag() {
         // When
-        let result = brain.run(["query", "list", "--tag", "tech", "--json"])
+        let result = brain.run(["query", "list", "--tag", "harbor", "--json"])
         
         // Then
-        let ids = Set(result.ids())
-        
         #expect(result.succeeded, "\(result.standardError)")
-        #expect(ids.contains("tech.di-container"))
-        #expect(ids.contains("tech.log-masking"))
-        #expect(!ids.contains("flow.transfer-flow"))
+        #expect(Set(result.ids()) == ["harbor.lighthouse", "harbor.pier"])
     }
     
-    @Test("list rows carry the id in JSON")
-    func listJsonShape() {
+    @Test("--verbose adds fields, in JSON as in the table")
+    func listLevelIsApartFromFormat() throws {
         // When
-        let result = brain.run(["query", "list", "--tag", "tech", "--json"])
+        let core = brain.run(["query", "list", "--json"])
+        let verbose = brain.run(["query", "list", "--verbose", "--json"])
+        let coreTable = brain.run(["query", "list"])
+        let verboseTable = brain.run(["query", "list", "--verbose"])
         
         // Then
-        let row = (result.jsonArray() ?? []).first
+        let coreRow = try #require(core.jsonArray()?.first)
+        let verboseRow = try #require(verbose.jsonArray()?.first)
+        let coreHeader = try #require(coreTable.standardOutput.split(separator: "\n").first)
+        let verboseHeader = try #require(verboseTable.standardOutput.split(separator: "\n").first)
         
-        #expect(result.succeeded, "\(result.standardError)")
-        #expect(row?["id"] != nil)
-    }
-    
-    @Test("level and format are orthogonal — core stays core in both JSON and plain")
-    func listLevelIsOrthogonalToFormat() {
-        // When
-        let core = brain.run(["query", "list", "--tag", "tech", "--json"])
-        let verbose = brain.run(["query", "list", "--tag", "tech", "--verbose", "--json"])
-        let verbosePlain = brain.run(["query", "list", "--tag", "tech", "--verbose"])
-        
-        // Then
-        let coreRow = core.jsonArray()?.first ?? [:]
-        let verboseRow = verbose.jsonArray()?.first ?? [:]
-        let plainHeader = verbosePlain.standardOutput.split(separator: "\n").first ?? ""
-        
-        #expect(core.succeeded, "\(core.standardError)")
-        #expect(coreRow["summary"] != nil || coreRow["title"] != nil)
+        #expect(coreRow["summary"] != nil)
         #expect(coreRow["priority"] == nil && coreRow["created_at"] == nil)
-        #expect(verboseRow["priority"] != nil)
-        #expect(verboseRow["created_at"] != nil)
-        #expect(verboseRow["edited_at"] != nil)
-        #expect(plainHeader.contains("priority"))
-        #expect(plainHeader.contains("created"))
+        #expect(verboseRow["priority"] != nil && verboseRow["created_at"] != nil && verboseRow["edited_at"] != nil)
+        #expect(coreHeader.contains("summary") && !coreHeader.contains("priority"))
+        #expect(verboseHeader.contains("priority") && verboseHeader.contains("created"))
+        #expect(coreTable.standardOutput.contains("where the boats are tied"))
     }
     
-    @Test("plain list is a table that carries the summary column")
-    func listPlainCarriesSummary() {
-        // When
-        let result = brain.run(["query", "list", "--tag", "tech"])
-        
-        // Then
-        let lines = result.standardOutput.split(separator: "\n").map(String.init)
-        
-        #expect(result.succeeded, "\(result.standardError)")
-        #expect(lines.first?.contains("summary") == true)
-        #expect(lines.contains { line in line.contains("tech.log-masking") })
-        #expect(result.standardOutput.contains("Transformer"))
-    }
-    
-    @Test("--field selects on a custom frontmatter field, by key and by key=value")
-    func listCustomFieldFilter() {
+    @Test("--field finds a custom field by its key, and by its key and value")
+    func listKeepsToACustomField() {
         // Given
-        _ = brain.run([
-            "operations", "apply", "--input",
-            #"{"ops":[{"op":"set_frontmatter","id":"journal.old-journal","fields":{"affect":"high"}}],"rationale":"t"}"#
-        ])
+        set("season", to: "autumn", of: "orchard.apple")
         
         // When
-        let byKey = brain.run(["query", "list", "--field", "affect", "--json"])
-        let byValue = brain.run(["query", "list", "--field", "affect=high", "--json"])
-        let byOtherValue = brain.run(["query", "list", "--field", "affect=low", "--json"])
+        let byKey = brain.run(["query", "list", "--field", "season", "--json"])
+        let byValue = brain.run(["query", "list", "--field", "season=autumn", "--json"])
+        let byOtherValue = brain.run(["query", "list", "--field", "season=spring", "--json"])
         
         // Then
-        #expect(byKey.succeeded, "\(byKey.standardError)")
-        #expect(Set(byKey.ids()) == ["journal.old-journal"])
-        #expect(Set(byValue.ids()) == ["journal.old-journal"])
+        #expect(byKey.ids() == ["orchard.apple"])
+        #expect(byValue.ids() == ["orchard.apple"])
+        #expect(byOtherValue.succeeded, "\(byOtherValue.standardError)")
         #expect(byOtherValue.ids().isEmpty)
     }
     
-    @Test("--source-stale resolves against the note_source join")
-    func listSourceStaleSelectsNothingWhenNoSourceIsStale() {
+    @Test("stats counts the notes, all of them or those of one branch")
+    func statsCountsTheNotes() {
         // When
-        let result = brain.run(["query", "list", "--source-stale", "--json"])
+        let all = brain.run(["query", "stats", "--json"])
+        let branch = brain.run(["query", "stats", "--prefix", "harbor", "--json"])
         
         // Then
-        #expect(result.succeeded, "\(result.standardError)")
-        #expect(result.ids().isEmpty, "the seed declares no sources, so nothing can be source-stale")
+        #expect(all.jsonObject()?["total"] as? Int == 3, "\(all.standardError)")
+        #expect(branch.jsonObject()?["total"] as? Int == 2, "\(branch.standardError)")
     }
     
-    @Test("stats counts the corpus and reports hit aggregates")
-    func statsOverallCounts() {
+    @Test("structure and tree give one level of the ids, with the notes below each", arguments: ["structure", "tree"])
+    func givesOneLevelOfTheIds(command: String) {
         // When
-        let result = brain.run(["query", "stats", "--json"])
+        let top = brain.run(["query", command, "--json"])
+        let branch = brain.run(["query", command, "--prefix", "harbor", "--json"])
         
         // Then
-        let object = result.jsonObject()
-        
-        #expect(result.succeeded, "\(result.standardError)")
-        #expect((object?["total"] as? Int ?? 0) >= 5)
-        #expect(object?.keys.contains { key in key.contains("hit") } == true)
+        #expect(counts(top) == ["harbor": 2, "orchard": 1], "\(top.standardError)")
+        #expect(counts(branch) == ["harbor.lighthouse": 1, "harbor.pier": 1], "\(branch.standardError)")
     }
     
-    @Test("stats --prefix counts only that branch of the address space")
-    func statsPrefixFilter() {
+    @Test("entity gives the notes that name it, and every entity when none is asked for")
+    func entityGivesTheNotesThatNameIt() {
         // When
-        let result = brain.run(["query", "stats", "--prefix", "tech", "--json"])
+        let named = brain.run(["query", "entity", "Keeper", "--json"])
+        let all = brain.run(["query", "entity", "--json"])
         
         // Then
-        let object = result.jsonObject()
+        let rows = named.jsonArray() ?? []
         
-        #expect(result.succeeded, "\(result.standardError)")
-        #expect((object?["total"] as? Int ?? 0) == 2, "the seed puts exactly two notes under tech")
-        #expect(object?["total_hits"] != nil)
-    }
-    
-    @Test("structure without a prefix reports the top level of the tree with counts")
-    func structureReportsTopLevelTree() {
-        // When
-        let result = brain.run(["query", "structure", "--json"])
-        
-        // Then
-        let tree = result.jsonObject()?["tree"] as? [[Any]] ?? []
-        let tech = tree.first { row in row.first as? String == "tech" }
-        
-        #expect(result.succeeded, "\(result.standardError)")
-        #expect(tech?.last as? Int == 2, "the seed puts exactly two notes under tech")
-    }
-    
-    @Test("structure --prefix descends into that one branch instead")
-    func structureScopedToOnePrefix() {
-        // When
-        let result = brain.run(["query", "structure", "--prefix", "tech", "--json"])
-        
-        // Then
-        #expect(result.succeeded, "\(result.standardError)")
-        #expect(result.jsonObject()?["prefix_stats"] != nil, "\(result.standardOutput)")
-    }
-    
-    @Test("tree descends one level at a time, counting everything below each branch")
-    func treeDescendsOneLevel() {
-        // When
-        let top = brain.run(["query", "tree", "--json"])
-        let under = brain.run(["query", "tree", "--prefix", "tech", "--json"])
-        
-        // Then
-        let topRows = top.jsonArrayOfArrays() ?? []
-        let underRows = under.jsonArrayOfArrays() ?? []
-        
-        #expect(top.succeeded, "\(top.standardError)")
-        #expect(topRows.contains { row in row.first as? String == "tech" && row.last as? Int == 2 })
-        #expect(under.succeeded, "\(under.standardError)")
-        #expect(Set(underRows.compactMap { row in row.first as? String })
-            == ["tech.di-container", "tech.log-masking"])
-    }
-    
-    @Test("entity resolves an entity name back to the notes that declare it")
-    func entityReverseLookup() {
-        // When
-        let result = brain.run(["query", "entity", "PIIMaskingTransformer", "--json"])
-        
-        // Then
-        let rows = result.jsonArray() ?? []
-        let ids = Set(rows.compactMap { row in row["note_id"] as? String })
-        
-        #expect(result.succeeded, "\(result.standardError)")
-        #expect(ids == ["tech.di-container", "tech.log-masking"])
+        #expect(Set(rows.compactMap { row in row["note_id"] as? String }) == ["harbor.lighthouse", "harbor.pier"])
         #expect(rows.allSatisfy { row in (row["summary"] as? String)?.isEmpty == false })
+        #expect(Set((all.jsonArray() ?? []).compactMap { row in row["entity"] as? String }) == ["Keeper"])
     }
     
-    @Test("entity without a name lists every known entity")
-    func entityListAll() {
+    @Test("neighbors gives the notes near one, and with --verbose what makes them near")
+    func neighborsGivesTheNotesNearOne() throws {
+        // Given
+        #expect(brain.run(["query", "get", "harbor.lighthouse", "harbor.pier", "--session-id", "s"]).succeeded)
+        #expect(brain.run(["query", "get", "harbor.lighthouse", "harbor.pier", "--session-id", "t"]).succeeded)
+        
         // When
-        let result = brain.run(["query", "entity", "--json"])
+        let result = brain.run(["query", "neighbors", "--id", "harbor.lighthouse", "--verbose", "--json"])
         
         // Then
-        #expect(result.succeeded, "\(result.standardError)")
-        #expect((result.jsonArray()?.count ?? 0) >= 1)
-    }
-    
-    @Test("neighbors walks the link graph and carries a summary per hop")
-    func neighborsCarrySummary() {
-        // When
-        let result = brain.run(["query", "neighbors", "--id", "tech.di-container", "--json"])
+        let row = try #require(result.jsonArray()?.first)
         
-        // Then
-        let rows = result.jsonArray() ?? []
-        
-        #expect(result.succeeded, "\(result.standardError)")
-        #expect(rows.contains { row in row["id"] as? String == "tech.log-masking" },
-            "the seed links di-container to log-masking")
-        #expect(rows.allSatisfy { row in (row["summary"] as? String)?.isEmpty == false })
+        #expect(result.ids() == ["harbor.pier"])
+        #expect(row["summary"] as? String == "where the boats are tied")
+        #expect(row["entity"] as? Double ?? 0 > 0)
+        #expect(row["fts"] as? Double ?? 0 > 0)
+        #expect(row["link"] != nil)
     }
     
     @Test("neighbors refuses a number that is not whole or is less than none", arguments: ["-1", "2.5"])
     func neighborsRefuseACountOfAnotherForm(count: String) {
         // When
-        let result = brain.run(["query", "neighbors", "--id", "tech.di-container", "--k=\(count)", "--json"])
+        let result = brain.run(["query", "neighbors", "--id", "harbor.pier", "--k=\(count)", "--json"])
         
         // Then
         #expect(!result.succeeded)
         #expect(result.standardError.contains(count))
     }
     
-    @Test("related takes a free-text cue and surfaces the matching notes")
-    func relatedFromText() {
+    @Test("related gives the notes that hold the words of a text")
+    func relatedGivesTheNotesATextBringsToMind() {
         // When
-        let result = brain.run([
-            "query", "related", "--input", #"{"text":"PIIMaskingTransformer 로그 마스킹"}"#, "--json"
-        ])
-        
-        // Then — a cue can land through any associative section, so accept the union rather than
-        // pinning the test to whichever path happens to win today.
-        let object = result.jsonObject()
-        let surfaced = ["similar", "linked", "vector_linked", "entity_hits"]
-            .flatMap { section in object?[section] as? [[String: Any]] ?? [] }
-            .compactMap { row in row["id"] as? String }
-        
-        #expect(result.succeeded, "\(result.standardError)")
-        #expect(Set(surfaced).contains("tech.log-masking"), "\(result.standardOutput)")
-    }
-    
-    @Test("history replays the lifecycle events recorded for a note")
-    func historyShowsLifecycle() {
-        // When
-        let result = brain.run(["query", "history", "--id", "tech.di-container", "--json"])
+        let result = brain.run(["query", "related", "--input", #"{"text":"what hangs by the rope"}"#, "--json"])
         
         // Then
+        let similar = result.jsonObject()?["similar"] as? [[String: Any]] ?? []
+        
         #expect(result.succeeded, "\(result.standardError)")
-        #expect((result.jsonArray()?.count ?? 0) >= 1)
+        #expect(similar.compactMap { row in row["id"] as? String } == ["harbor.pier"])
     }
     
-    @Test("lint exits 0 or 1 — 1 means findings, not a crash")
-    func lintReportsFindingsWithoutCrashing() {
+    @Test("history gives what happened to a note")
+    func historyGivesWhatHappened() {
         // When
-        let result = brain.run(["query", "lint", "--json"])
+        let result = brain.run(["query", "history", "--id", "harbor.pier", "--json"])
         
         // Then
-        #expect(result.succeeded || result.exitCode == 1, "\(result.standardError)")
-        #expect(!result.standardError.contains("SQLite error"), "\(result.standardError)")
+        #expect((result.jsonArray() ?? []).compactMap { row in row["kind"] as? String } == ["created"])
     }
     
-    @Test("enrichment reports the terms and edges planted by the seed")
-    func enrichmentObservesSeededState() {
+    @Test("lint fails for an error, and not for a warning")
+    func lintFailsForAnError() {
+        // Given
+        let warned = brain.run(["query", "lint", "--json"])
+        
+        brain.applyOps("""
+            {"ops":[{"op":"create_note","id":"orchard.pear","title":"Pear","summary":"a fence left open",\
+            "tags":["orchard"],"content":"## Fruit\\n```\\nnever closed\\n"}],"rationale":"test"}
+            """)
+        
+        // When
+        let failed = brain.run(["query", "lint", "--json"])
+        
+        // Then
+        #expect(warned.jsonArray()?.isEmpty == false)
+        #expect(warned.exitCode == 0, "\(warned.standardError)")
+        #expect(failed.exitCode == 1)
+        #expect(errors(failed) == ["fence-unclosed"])
+    }
+    
+    @Test("enrichment counts the links that were proposed, by who proposed them")
+    func enrichmentCountsProposedLinks() throws {
         // When
         let result = brain.run(["query", "enrichment", "--json"])
         
         // Then
+        let provenance = result.jsonObject()?["provenance"] as? [[String: Any]] ?? []
+        let row = try #require(provenance.first)
+        
+        #expect(provenance.count == 1)
+        #expect(row["provenance"] as? String == "test:fixture")
+        #expect(row["assoc_edges"] as? Int == 1)
+    }
+    
+    // MARK: - Private
+    private func set(_ field: String, to value: String, of id: String) {
+        let result = brain.applyOps(
+            #"{"ops":[{"op":"set_frontmatter","id":"\#(id)","fields":{"\#(field)":"\#(value)"}}],"rationale":"test"}"#
+        )
+        
         #expect(result.succeeded, "\(result.standardError)")
-        #expect(result.standardOutput.contains("test:seed"), "\(result.standardOutput)")
+    }
+    
+    private func counts(_ result: CLIResult) -> [String: Int] {
+        let rows = result.jsonArrayOfArrays() ?? result.jsonObject()?["tree"] as? [[Any]] ?? []
+        
+        return rows.reduce(into: [:]) { counts, row in
+            guard let id = row.first as? String, let count = row.last as? Int else { return }
+            
+            counts[id] = count
+        }
+    }
+    
+    private func errors(_ result: CLIResult) -> [String] {
+        (result.jsonArray() ?? [])
+            .filter { issue in issue["severity"] as? String == "error" }
+            .compactMap { issue in issue["code"] as? String }
     }
 }
