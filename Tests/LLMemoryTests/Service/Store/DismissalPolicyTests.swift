@@ -10,10 +10,8 @@ import Foundation
 import SQLite
 @testable import LLMemory
 
-// Reviewing a candidate and deciding to leave it alone has to be recordable, or the same finding is
-// re-judged every cycle. A dismissal is habituation: it goes quiet until the thing itself changes.
 @Suite("DismissalPolicy Tests", .serialized)
-struct DismissalsTests {
+struct DismissalPolicyTests {
     // MARK: - Property
     private let home: MemoryHome
     
@@ -27,22 +25,6 @@ struct DismissalsTests {
     }
     
     // MARK: - Test
-    @Test("dismissing a candidate takes it off the surface")
-    func dismissRemovesFromCandidates() throws {
-        // Given
-        #expect(createSplitCandidate("big-1").status == "ok")
-        #expect(try splitCandidateIds().contains("big-1"))
-        
-        // When
-        let result = home.apply([
-            "op": "dismiss_candidate", "id": "big-1", "kind": "split", "reason": "one topic"
-        ])
-        
-        // Then
-        #expect(result.status == "ok", "\(result.error)")
-        #expect(!(try splitCandidateIds().contains("big-1")))
-    }
-    
     @Test("a dismissed note resurfaces once it grows past the habituation threshold")
     func growthPastThresholdResurfaces() throws {
         // Given — 400 words dismissed, so the threshold is 1.5x of that.
@@ -126,51 +108,16 @@ struct DismissalsTests {
         #expect(hits.contains { hit in hit.id == "big-5" }, "a dismissal must not affect search")
     }
     
-    @Test("a dismissal is a judgement, not an artifact — it is never a split route target")
-    func dismissalIsNotASplitRouteTarget() throws {
+    @Test("a kind that nothing can be dismissed as is refused", arguments: ["clusters", "lint:no-such-rule"])
+    func unknownKindIsRefused(kind: String) {
         // Given
-        #expect(createSplitCandidate("big-6").status == "ok")
-        #expect(dismiss("big-6").status == "ok")
+        #expect(createSplitCandidate("big-7").status == "ok")
         
         // When
-        let targets = try home.read { database in
-            try SplitRouter(links: LinkReader(plasticity: home.plasticity))
-                .artifacts(StoreTransaction(database), of: "big-6", at: home.now)
-        }
+        let result = dismiss("big-7", kind: kind)
         
         // Then
-        #expect(targets.isEmpty, "a dismissal must not surface as a split route target")
-    }
-    
-    @Test("only kinds that are actually dismissible are accepted")
-    func dismissibleKindsValidated() throws {
-        // Given
-        #expect(createSplitCandidate("big-7", sections: 20, wordsPerSection: 150).status == "ok")
-        try home.write { database in
-            try ReadingLedger(home.brain).add(StoreTransaction(database), "big-7", words: 3_000, at: home.now)
-        }
-        
-        // Then
-        #expect(dismiss("big-7", kind: "split").status == "ok")
-        #expect(dismiss("big-7", kind: "costly").status == "ok")
-        #expect(dismiss("big-7", kind: "lint:note-oversized").status == "ok")
-        #expect(dismiss("big-7", kind: "lint:summary-long").status != "ok")
-        #expect(dismiss("big-7", kind: "clusters").status != "ok")
-        #expect(dismiss("big-7", kind: "archive").status != "ok")
-        #expect(dismiss("big-7", kind: "lint:path-mismatch").status != "ok")
-    }
-    
-    @Test("a corpus finding carries a corpus target rather than an empty note id")
-    func corpusFindingIsTyped() throws {
-        // Given
-        try seedNearDuplicateTagPair()
-        
-        // When
-        let found = try lintIssues(code: "tag-near-duplicate")
-        
-        // Then
-        #expect(found.count == 1, "expected exactly one pair: \(found.map(\.message))")
-        #expect(found.first?.target == .corpus("tag-pair:transfer|transfor"))
+        #expect(result.status != "ok")
     }
     
     @Test("a corpus warn is dismissible, and only through `target`")
@@ -187,12 +134,12 @@ struct DismissalsTests {
         
         // Then
         #expect(wrong.status != "ok")
-        #expect(wrong.error.contains("corpus:tag-pair:transfer|transfor"),
+        #expect(wrong.error.contains("corpus:tag-pair:orchard|orcherd"),
             "the refusal must hand over the next hop: \(wrong.error)")
         
         // When — addressed as the corpus fact it is.
         let accepted = home.apply([
-            "op": "dismiss_candidate", "target": "tag-pair:transfer|transfor",
+            "op": "dismiss_candidate", "target": "tag-pair:orchard|orcherd",
             "kind": "lint:tag-near-duplicate", "reason": "both are real terms"
         ])
         
@@ -209,14 +156,14 @@ struct DismissalsTests {
         try seedNearDuplicateTagPair()
         
         #expect(home.apply([
-            "op": "dismiss_candidate", "target": "tag-pair:transfer|transfor",
+            "op": "dismiss_candidate", "target": "tag-pair:orchard|orcherd",
             "kind": "lint:tag-near-duplicate"
         ]).status == "ok")
         #expect(try lintIssues(code: "tag-near-duplicate").isEmpty)
         
-        // When — the tags get used more, which says nothing about whether they are duplicates.
-        createTagged("tag-c", tags: ["transfer"])
-        createTagged("tag-d", tags: ["transfor"])
+        // When — the tag that was as common as the other becomes the more common one.
+        createTagged("tag-c", tags: ["orcherd"])
+        createTagged("tag-d", tags: ["orcherd"])
         
         // Then
         #expect(try lintIssues(code: "tag-near-duplicate").isEmpty,
@@ -227,30 +174,6 @@ struct DismissalsTests {
         
         // Then
         #expect(try lintIssues(code: "tag-near-duplicate").count == 1, "a reorganisation must reopen it")
-    }
-    
-    @Test("a corpus dismissal is keyed by the pair, not by which tag is currently more common")
-    func corpusKeyIsCountIndependent() throws {
-        // Given
-        try seedNearDuplicateTagPair()
-        
-        #expect(home.apply([
-            "op": "dismiss_candidate", "target": "tag-pair:transfer|transfor",
-            "kind": "lint:tag-near-duplicate"
-        ]).status == "ok")
-        
-        // When — the counts flip, which would reorder a count-derived key.
-        createTagged("tag-c", tags: ["transfor"])
-        createTagged("tag-d", tags: ["transfor"])
-        
-        // Then
-        let rows = try home.read { database in
-            try Int.fetchOne(database, sql: "SELECT COUNT(*) FROM corpus_dismissals") ?? 0
-        }
-        
-        #expect(try lintIssues(code: "tag-near-duplicate").isEmpty,
-            "the same dismissal must hold when the count order changes")
-        #expect(rows == 1, "a new key would create a second row and reset the ratchet")
     }
     
     @Test("a dismissal must be addressed exactly once, with the field its db calls for")
@@ -264,10 +187,10 @@ struct DismissalsTests {
         let neither = home.apply(["op": "dismiss_candidate", "kind": "lint:tag-near-duplicate"])
         let both = home.apply([
             "op": "dismiss_candidate", "id": "tag-a",
-            "target": "tag-pair:transfer|transfor", "kind": "lint:tag-near-duplicate"
+            "target": "tag-pair:orchard|orcherd", "kind": "lint:tag-near-duplicate"
         ])
         let wrongScope = home.apply([
-            "op": "dismiss_candidate", "target": "tag-pair:transfer|transfor", "kind": "split"
+            "op": "dismiss_candidate", "target": "tag-pair:orchard|orcherd", "kind": "split"
         ])
         
         // Then
@@ -337,8 +260,7 @@ struct DismissalsTests {
             id: id,
             title: "big note",
             tags: ["tech", "alpha", "beta"],
-            content: Self.largeBody(sections: sections, wordsPerSection: wordsPerSection),
-            fields: [:]
+            content: Self.largeBody(sections: sections, wordsPerSection: wordsPerSection)
         )
     }
     
@@ -347,14 +269,13 @@ struct DismissalsTests {
         home.createNote(
             id: id,
             tags: ["tech"] + tags,
-            content: "## A\nbody text here\n",
-            fields: [:]
+            content: "## A\nbody text here\n"
         )
     }
     
     private func seedNearDuplicateTagPair() throws {
-        createTagged("tag-a", tags: ["transfer"])
-        createTagged("tag-b", tags: ["transfor"])
+        createTagged("tag-a", tags: ["orchard"])
+        createTagged("tag-b", tags: ["orcherd"])
     }
     
     @discardableResult

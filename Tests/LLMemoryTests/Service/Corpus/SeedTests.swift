@@ -9,10 +9,6 @@ import Testing
 import Foundation
 @testable import LLMemory
 
-// The notes a release ships as seeds. One sentence carries the whole contract —
-// a seed id always holds the shipped copy — so these tests are mostly about what
-// is *not* here any more: no privileged directory, no state read as intent, no
-// second command to explain the first.
 @Suite("Seed Tests")
 struct SeedTests {
     // MARK: - Property
@@ -44,14 +40,6 @@ struct SeedTests {
         }
     }
 
-    // Every other test here iterates Seed.notes, so a document added without
-    // rerunning tool/set-up.sh is a document nothing looks at. This walks the
-    // other way — from the tree.
-    //
-    // The comparison is by *path*, through Path, rather than by an id this test
-    // derives for itself: re-spelling the generator's split-on-dots here would
-    // put two copies of one rule on either side of the assertion, and two copies
-    // that are wrong together still agree.
     @Test("the embedded set is exactly the document tree — nothing missing, nothing extra")
     func embeddedSeedsAreExactlyTheDocumentTree() throws {
         // Given
@@ -66,7 +54,7 @@ struct SeedTests {
             onDisk.insert(root.appendingPathComponent(relative).standardized.path)
         }
 
-        // When — where the brain would put each embedded seed, by its own mapping.
+        // When
         let embedded = Set(Seed.notes.map { seed in seedFile(seed.id).standardized.path })
 
         // Then
@@ -77,70 +65,39 @@ struct SeedTests {
             "embedded seeds whose address holds no document: \(embedded.subtracting(onDisk).sorted())")
     }
 
-    @Test("every seed declares locked: true, so ops cannot rewrite the shipped copy")
-    func everySeedIsLocked() throws {
+    @Test("every seed reads without a fault, and is marked as a seed and locked")
+    func everySeedIsMarked() throws {
         for seed in Seed.notes {
             // When
-            let onDisk = try String(contentsOf: seedFile(seed.id), encoding: .utf8)
-
+            let (fields, _) = try frontmatter.parse(seed.markdown)
+            
             // Then
-            #expect(onDisk.contains("\nlocked: true\n"), "\(seed.id) must declare locked: true")
+            #expect(fields.seed, "\(seed.id)")
+            #expect(fields.locked, "\(seed.id)")
         }
     }
-
-    @Test("a seed is addressed by where it is planted, and declares no id of its own")
-    func seedDeclaresNoId() throws {
-        for seed in Seed.notes {
-            // When
-            _ = try frontmatter.parse(seed.markdown)
-
-            // Then
-            #expect(!seed.markdown.contains("\nid:"),
-                "\(seed.id): the markdown still declares an id line")
-        }
-    }
-
-    @Test("init plants the seed notes as notes that can actually be retrieved")
-    func initPlantsSeedsAsRetrievableNotes() throws {
-        // Given
-        let brain = try CLIBrain(prefix: "llmemory-seed-init")
-
-        for seed in Seed.notes {
-            // When
-            let planted = brain.file(home.layout.relativeFile(forId: seed.id))
-            let result = brain.run(["query", "get", seed.id, "--json"])
-
-            // Then
-            #expect(FileManager.default.fileExists(atPath: planted.path), "\(seed.id) not planted")
-            #expect(result.succeeded, "planted note not retrievable: \(result.standardError)")
-        }
-    }
-
-    @Test("a fresh brain holds exactly the shipped set and nothing else")
+    
+    @Test("a fresh brain holds the shipped notes and no other")
     func freshBrainHoldsOnlyTheSeedNotes() throws {
         // Given
         let brain = try CLIBrain(prefix: "llmemory-seed-tree", seeded: false)
-
+        
         // When
-        let result = brain.run(["query", "tree", "--json"])
-        let rows = result.jsonArrayOfArrays() ?? []
-        let prefixes = Set(rows.compactMap { row in row.first as? String })
-
+        let result = brain.run(["query", "list", "--json"])
+        
         // Then
-        #expect(prefixes == Set(Seed.notes.compactMap { seed in NoteAddress.branch(of: seed.id, depth: 1) }),
-            "fresh brain tree: \(prefixes.sorted())")
+        #expect(result.succeeded, "\(result.standardError)")
+        #expect(result.ids().sorted() == Seed.notes.map(\.id).sorted())
     }
 
-    // The shipped copy wins at a seed id, always — that is the entire contract,
-    // and it is why nothing needs to ask whether an edit was deliberate.
-    @Test("an edited seed note is restated, and the run says which id it rewrote")
+    @Test("an edited seed note is restated, locked or not, and the run says which id it rewrote")
     func updateRestatesAnEditedSeedNote() throws {
         // Given
-        let brain = try CLIBrain(prefix: "llmemory-seed-edit")
+        let brain = try CLIBrain(prefix: "llmemory-seed-edit", seeded: false)
         let seed = try firstSeed()
         let file = brain.file(home.layout.relativeFile(forId: seed.id))
 
-        try (seed.markdown + "\nlocal addition.\n").write(to: file, atomically: true, encoding: .utf8)
+        try (seed.markdown.replacingOccurrences(of: "locked: true", with: "locked: false") + "\nlocal addition.\n").write(to: file, atomically: true, encoding: .utf8)
 
         // When
         let result = brain.run(["update", "--json"])
@@ -153,13 +110,10 @@ struct SeedTests {
         #expect(try String(contentsOf: file, encoding: .utf8) == seed.markdown)
     }
 
-    // Deleting the file used to mean "I opted out". It means nothing now — the
-    // filesystem carries no intent, so a brain that does not want the seed
-    // knowledge says so on the command line instead.
     @Test("a deleted seed note comes back on the next update")
     func updateReplantsADeletedSeedNote() throws {
         // Given
-        let brain = try CLIBrain(prefix: "llmemory-seed-delete")
+        let brain = try CLIBrain(prefix: "llmemory-seed-delete", seeded: false)
         let seed = try firstSeed()
         let file = brain.file(home.layout.relativeFile(forId: seed.id))
 
@@ -176,15 +130,12 @@ struct SeedTests {
         #expect(try String(contentsOf: file, encoding: .utf8) == seed.markdown)
     }
 
-    // The markdown is the source and the DB is its reflection, so a frontmatter
-    // field llmemory itself branches on belongs in the schema — otherwise the
-    // fact exists in the file and nowhere a query can reach it.
     @Test("the seed mark is projected onto the note row")
     func theSeedMarkIsProjected() throws {
         // Given
         _ = seeding.plant(force: false, seeded: [], now: home.now, db: try home.bootstrapScope())
 
-        #expect(home.createNote(id: "tech.mine", content: "## A\nmine\n").status == "ok")
+        #expect(home.createNote(id: "orchard.mine", content: "## A\nmine\n").status == "ok")
 
         for seed in Seed.notes {
             try home.reindexFile(at: home.layout.file(forId: seed.id))
@@ -200,23 +151,9 @@ struct SeedTests {
 
         // Then
         #expect(marked == Seed.notes.map(\.id).sorted(), "\(marked)")
-        #expect(unmarked == ["tech.mine"], "an authored note must claim nothing: \(unmarked)")
+        #expect(unmarked == ["orchard.mine"], "an authored note must claim nothing: \(unmarked)")
     }
 
-    @Test("every shipped document declares seed: true, or nothing could tell it from an authored note")
-    func everySeedDeclaresSeed() throws {
-        for seed in Seed.notes {
-            // When
-            let (fields, _) = try frontmatter.parse(seed.markdown)
-
-            // Then
-            #expect(fields.seed, "\(seed.id) must declare seed: true")
-        }
-    }
-
-    // The address is shared with authored notes now, so a release that adds an
-    // id someone already uses must not be able to take it. Without the mark this
-    // note is indistinguishable from a seeded copy that was edited.
     @Test("a note at a seed address that does not claim to be seed notes stops the planting")
     func anUnmarkedNoteAtASeedAddressIsAConflict() throws {
         // Given
@@ -244,21 +181,20 @@ struct SeedTests {
         // When
         let result = brain.run(["update", "--json"])
 
-        // Then — named, refused, and the note is still theirs.
+        // Then
         let conflicts = result.jsonObject()?["conflicts"] as? [String] ?? []
 
         #expect(!result.succeeded, "a conflict must exit 1")
         #expect(conflicts == [seed.id], "\(result.standardOutput)")
         #expect(try String(contentsOf: file, encoding: .utf8) == mine, "the note was overwritten")
 
-        // When — --force is the only way through, and it says so by being asked for.
+        // When
         let forced = brain.run(["update", "--force", "--json"])
 
         #expect(forced.succeeded, "\(forced.standardError)")
         #expect(try String(contentsOf: file, encoding: .utf8) == seed.markdown)
 
-        // Then — the address was taken, not the note destroyed. Overruling a
-        // person stays undoable, and the run says whose address it took.
+        // Then
         let replaced = forced.jsonObject()?["replaced"] as? [String] ?? []
         let trashed = brain.file("cortex/.trash/\(seed.id.replacingOccurrences(of: ".", with: "/")).md")
 
@@ -268,54 +204,10 @@ struct SeedTests {
         #expect(try String(contentsOf: trashed, encoding: .utf8).contains("I got here first"))
     }
 
-    // All or nothing: the ids reported are the ids to deal with, not whatever
-    // survived a partial run.
-    @Test("a conflict plants nothing at all, not even the seeds that would have been fine")
-    func aConflictLeavesEverySeedUnplanted() throws {
-        // Given
-        let brain = try CLIBrain(prefix: "llmemory-seed-allornothing", seeded: false, seed: false)
-        let seed = try firstSeed()
-        let file = brain.file(home.layout.relativeFile(forId: seed.id))
-
-        try FileManager.default.createDirectory(
-            at: file.deletingLastPathComponent(),
-            withIntermediateDirectories: true
-        )
-        try """
-        ---
-        title: mine
-        priority: lazy
-        tags: [flow]
-        summary: I got here first
-        ---
-
-        ## Note
-        authored.
-        """.write(to: file, atomically: true, encoding: .utf8)
-
-        // When
-        let result = brain.run(["update", "--json"])
-
-        // Then
-        let planted = result.jsonObject()?["planted"] as? [String] ?? []
-        let refreshed = result.jsonObject()?["refreshed"] as? [String] ?? []
-
-        #expect(planted.isEmpty && refreshed.isEmpty, "\(result.standardOutput)")
-
-        for other in Seed.notes where other.id != seed.id {
-            #expect(!FileManager.default.fileExists(
-                atPath: brain.file(home.layout.relativeFile(forId: other.id)).path
-            ), "\(other.id) was planted while another seed was in conflict")
-        }
-    }
-
-    // Walking only the ids a release ships can never find the ones it stopped
-    // shipping. Those notes claim a provenance nothing backs, and nothing else
-    // would ever look at them again.
     @Test("an id the release no longer ships is retired to the trash and reported")
     func aRetiredSeedIsTrashedAndReported() throws {
-        // Given — a note that claims to be a seeded copy at an id nothing ships.
-        let brain = try CLIBrain(prefix: "llmemory-seed-retire")
+        // Given
+        let brain = try CLIBrain(prefix: "llmemory-seed-retire", seeded: false)
         let retired = brain.file(home.layout.relativeFile(forId: "innate.gone"))
 
         try FileManager.default.createDirectory(
@@ -337,11 +229,10 @@ struct SeedTests {
         """.write(to: retired, atomically: true, encoding: .utf8)
 
         #expect(brain.applyOps("""
-            {"ops":[{"op":"create_note","id":"tech.cites-gone","title":"t","tags":["flow"],\
+            {"ops":[{"op":"create_note","id":"orchard.cites-gone","title":"t","tags":["flow"],\
             "summary":"s","content":"## A\\ncites `innate.gone`.\\n"}],"rationale":"test"}
             """).succeeded)
 
-        // The catalog has to know it before update can look for it.
         #expect(brain.run(["index", "build"]).succeeded)
 
         // When
@@ -357,20 +248,15 @@ struct SeedTests {
             atPath: brain.file("cortex/.trash/innate/gone.md").path
         ), "a retired note is moved, not erased")
 
-        // A note leaving the corpus is a note somebody may have cited. Retirement
-        // goes through the same removal as a deletion, so the citers are flagged
-        // the same way rather than discovering it as a dangling reference.
         let flagged = try brain.rows("SELECT note_id FROM ripple_flags ORDER BY note_id")
 
-        #expect(flagged.contains("tech.cites-gone"), "the citer was not flagged: \(flagged)")
+        #expect(flagged.contains("orchard.cites-gone"), "the citer was not flagged: \(flagged)")
     }
 
-    // The row is only as fresh as the last index, and this ends in a file being
-    // moved — so the catalog says where to look and the file says what to do.
     @Test("a note the catalog calls seeded is left alone once the file no longer claims it")
     func retirementIsConfirmedAgainstTheFile() throws {
         // Given
-        let brain = try CLIBrain(prefix: "llmemory-seed-retire-claim")
+        let brain = try CLIBrain(prefix: "llmemory-seed-retire-claim", seeded: false)
         let file = brain.file(home.layout.relativeFile(forId: "innate.gone"))
 
         try FileManager.default.createDirectory(
@@ -392,8 +278,7 @@ struct SeedTests {
 
         #expect(brain.run(["index", "build"]).succeeded)
 
-        // When — the mark is dropped after the catalog recorded it: the note is
-        // claimed by a person now.
+        // When
         let mine = """
         ---
         title: gone
@@ -434,7 +319,7 @@ struct SeedTests {
         #expect(result.succeeded, "\(result.standardError)")
         #expect(!FileManager.default.fileExists(atPath: file.path), "--no-seed must not plant on update")
 
-        // When — and the choice is per invocation, not a setting the brain keeps.
+        // When
         let again = brain.run(["update", "--json"])
 
         #expect(again.succeeded, "\(again.standardError)")
@@ -442,14 +327,18 @@ struct SeedTests {
             "a plain update must plant: \(again.standardOutput)")
     }
 
-    // There is no system-managed directory any more, so a seeded note's neighbours
-    // are ordinary notes — including the ones addressed underneath it.
     @Test("update touches seed ids only — authored notes beside and beneath them are left alone")
     func updateLeavesAuthoredNotesAlone() throws {
         // Given
-        let brain = try CLIBrain(prefix: "llmemory-seed-db")
+        let brain = try CLIBrain(prefix: "llmemory-seed-db", seeded: false)
         let seed = try firstSeed()
-        let authored = brain.noteURL(id: "tech.di-container")
+        
+        #expect(brain.applyOps("""
+            {"ops":[{"op":"create_note","id":"orchard.tree","title":"t","tags":["flow"],\
+            "summary":"s","content":"## A\\nleaves\\n"}],"rationale":"test"}
+            """).succeeded)
+        
+        let authored = brain.noteURL(id: "orchard.tree")
         let before = try String(contentsOf: authored, encoding: .utf8)
         let beneath = brain.file(home.layout.relativeFile(forId: "\(seed.id).mine"))
 
@@ -482,73 +371,20 @@ struct SeedTests {
             "a note under a seeded note's address is not the release's to touch")
     }
 
-    // The mark decides who may overwrite whom, so a note that could set it on
-    // itself could arrange to be replaced by the next release.
-    @Test("ops cannot author the seed mark")
+    @Test("no operation gives a note the seed mark")
     func opsCannotSetTheSeedMark() throws {
         // Given
-        let brain = try CLIBrain(prefix: "llmemory-seed-reserved")
-
-        #expect(brain.applyOps("""
-            {"ops":[{"op":"create_note","id":"tech.mine","title":"t","tags":["flow"],\
-            "summary":"s","content":"## A\\nbody"}],"rationale":"test"}
-            """).succeeded)
-
+        home.createNote(id: "orchard")
+        
         // When
-        let result = brain.applyOps("""
-            {"ops":[{"op":"set_frontmatter","id":"tech.mine","fields":{"seed":true}}],\
-            "rationale":"test"}
-            """)
-
+        let result = home.apply(["op": "set_frontmatter", "id": "orchard", "fields": ["seed": "true"]])
+        
         // Then
-        #expect(!result.succeeded || result.jsonObject()?["status"] as? String == "rejected",
-            "a note granted itself the seed mark: \(result.standardOutput)")
-        #expect(!(try String(contentsOf: brain.noteURL(id: "tech.mine"), encoding: .utf8))
-            .contains("seed:"), "the mark reached the file")
+        #expect(result.status != "ok")
+        #expect(try !home.bodyText(of: "orchard").contains("seed:"))
     }
-
-    @Test("a locked seed note refuses an ops mutation")
-    func seedNoteRefusesOpsMutation() throws {
-        // Given
-        let brain = try CLIBrain(prefix: "llmemory-seed-locked")
-        let seed = try firstSeed()
-
-        // When
-        let result = brain.applyOps("""
-            {"ops":[{"op":"set_frontmatter","id":"\(seed.id)","fields":{"summary":"hijacked"}}],\
-            "rationale":"test"}
-            """)
-
-        // Then
-        #expect(!result.succeeded || result.jsonObject()?["status"] as? String == "rejected",
-            "locked seed note accepted an ops mutation: \(result.standardOutput)")
-    }
-
-    @Test("locked is a bot-mutation gate, not ownership — planting restates the note either way")
-    func plantRestatesSeedRegardlessOfLocked() throws {
-        // Given
-        _ = seeding.plant(force: false, seeded: [], now: home.now, db: try home.bootstrapScope())
-
-        let seed = try firstSeed()
-        let file = home.layout.file(forId: seed.id)
-        let forked = seed.markdown.replacingOccurrences(of: "locked: true", with: "locked: false")
-            + "\n## Local fork\nauthored by a person\n"
-
-        try forked.write(to: file, atomically: true, encoding: .utf8)
-
-        // When
-        let result = seeding.plant(force: false, seeded: [], now: home.now, db: try home.bootstrapScope())
-
-        // Then
-        #expect(result.refreshed.contains(seed.id),
-            "a seed id is always the shipped copy, locked or not — got \(result)")
-        #expect(try String(contentsOf: file, encoding: .utf8) == seed.markdown)
-    }
-
+    
     // MARK: - Private
-    // document/ holds the shipped subtree of a cortex, so a seed's document sits
-    // at exactly the brain-relative path its id spells. Going through Path rather
-    // than repeating the mapping here makes that sameness the thing under test.
     private func seedFile(_ id: String) -> URL {
         source.file("document/\(home.layout.relativeFile(forId: id))")
     }

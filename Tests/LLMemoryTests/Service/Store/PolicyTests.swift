@@ -62,17 +62,25 @@ struct PolicyTests {
         }
     }
     
-    @Test("each atom emits the predicate the rest of the codebase is composed from")
-    func atomsEmitExpectedSQL() {
+    @Test("a note that is stale, eager, locked or made from a template is not proposed for a split", arguments: [
+        "stale = 1", "priority = 'eager'", "locked = 1", "template = 'frame'"
+    ])
+    func guardedNoteIsNoSplitCandidate(guarded: String) async throws {
+        // Given
+        let home = try await MemoryHome()
+        
+        let content = (1...4)
+            .map { index in "## Part \(index)\n" + String(repeating: "word ", count: 150) + "\n" }
+            .joined()
+        
+        for id in ["harbor", "orchard"] { home.createNote(id: id, tags: ["one", "two", "three"], content: content) }
+        
+        // When
+        try home.write { database in try database.execute(sql: "UPDATE notes SET \(guarded) WHERE id = 'harbor'") }
+        
         // Then
-        #expect(Policy.fresh("n") == "COALESCE(n.stale, 0) = 0")
-        #expect(Policy.stale("n") == "COALESCE(n.stale, 0) = 1")
-        #expect(Policy.eager("n") == "n.priority = 'eager'")
-        #expect(Policy.notEager("n") == "n.priority != 'eager'")
-        #expect(Policy.forgetExempt("n") == "n.template IS NULL AND n.locked = 0")
-        #expect(Policy.surface("n") == "COALESCE(n.stale, 0) = 0")
-        #expect(Policy.decayCandidate("a") ==
-            "COALESCE(a.stale, 0) = 0 AND a.priority != 'eager' AND a.template IS NULL AND a.locked = 0")
-        #expect(Policy.forgetExempt("") == "template IS NULL AND locked = 0")
+        let candidates = try home.readScope { db in try home.candidateDetector.splitCandidates(db).map(\.id) }
+        
+        #expect(candidates == ["orchard"], "\(candidates)")
     }
 }

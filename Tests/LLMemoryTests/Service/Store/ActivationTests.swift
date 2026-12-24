@@ -15,230 +15,151 @@ struct ActivationTests {
     // MARK: - Property
     private let home: MemoryHome
     
+    private var deriver: ActivityWindowDeriver { ActivityWindowDeriver(windowGapSec: home.activationTuning.windowGapSec) }
+    
     // MARK: - Initializer
     init() async throws {
         home = try await MemoryHome()
     }
     
     // MARK: - Test
-    private static func recordRetrieval(
-        _ db: Database, timestamp: Int, sessionId: String?, hitIds: [String], command: String = "search"
-    ) throws {
-        let payload: [String: Any] = ["cmd": command, "hit_ids": hitIds, "expand_ids": []]
-        let json = String(data: try JSONSerialization.data(withJSONObject: payload), encoding: .utf8)!
-        
-        try db.execute(
-            sql: "INSERT INTO events (ts, kind, session_id, payload) VALUES (?, 'retrieval', ?, ?)",
-            arguments: [timestamp, sessionId, json])
-    }
-    
-    @Test("anonymous events cluster by gap; labeled events group by label")
-    func windowInference() throws {
+    @Test("an event is taken into a window once, however often windows are derived")
+    func eventIsDerivedOnce() throws {
         // Given
-        home.createNote(id: "n1")
-        home.createNote(id: "n2")
-        
-        let base = 1_000_000
-        
-        try home.database().write { database in
-            try recordRetrieval(database, timestamp: base, sessionId: nil, hitIds: ["n1"])
-            try recordRetrieval(database, timestamp: base + 60, sessionId: nil, hitIds: ["n2"])
-            try recordRetrieval(database, timestamp: base + 60 + home.activationTuning.windowGapSec + 1,
-                sessionId: nil, hitIds: ["n1"])
-            try recordRetrieval(database, timestamp: base, sessionId: "task-a", hitIds: ["n1"])
-            try recordRetrieval(database, timestamp: base + 90_000, sessionId: "task-a", hitIds: ["n2"])
+        home.createNote(id: "harbor")
+        try recordRetrieval(of: ["harbor"], at: 2_000_000)
         
         // When
-            let result = try ActivityWindowDeriver(windowGapSec: home.activationTuning.windowGapSec).derive(StoreTransaction(database))
+        let first = try home.write { database in try deriver.derive(StoreTransaction(database)) }
+        let second = try home.write { database in try deriver.derive(StoreTransaction(database)) }
         
         // Then
-            #expect(result.eventsConsumed == 5)
-            #expect(result.hitsRecorded == 5)
-        }
+        let hits = try home.read { database in try Int.fetchOne(database, sql: "SELECT COUNT(*) FROM retrieval_hits") }
         
-        try home.read { database in
-            let anonymous = try Int.fetchOne(
-                database, sql: "SELECT COUNT(*) FROM activity_windows WHERE label IS NULL") ?? 0
-            let labeled = try Int.fetchOne(
-                database, sql: "SELECT COUNT(*) FROM activity_windows WHERE label = 'task-a'") ?? 0
-            
-            #expect(anonymous == 2)
-            #expect(labeled == 2)
-        }
-    }
-    
-    @Test("derivation is watermarked — a second run consumes nothing")
-    func watermarkExactlyOnce() throws {
-        // Given
-        home.createNote(id: "n1")
-        
-        
-        try home.database().write { database in
-            try recordRetrieval(database, timestamp: 2_000_000, sessionId: nil, hitIds: ["n1"])
-        
-        // When
-            let first = try ActivityWindowDeriver(windowGapSec: home.activationTuning.windowGapSec).derive(StoreTransaction(database))
-        
-        // Then
-            #expect(first.eventsConsumed == 1)
-            
-            let second = try ActivityWindowDeriver(windowGapSec: home.activationTuning.windowGapSec).derive(StoreTransaction(database))
-            
-            #expect(second.eventsConsumed == 0)
-            
-            let hits = try Int.fetchOne(database, sql: "SELECT COUNT(*) FROM retrieval_hits") ?? 0
-            
-            #expect(hits == 1)
-        }
+        #expect(first.eventsConsumed == 1)
+        #expect(second.eventsConsumed == 0)
+        #expect(hits == 1)
     }
     
     @Test("integrate derives the trace before compacting the raw events it came from")
     func integrateDerivesBeforeCompaction() throws {
         // Given
-        home.createNote(id: "n1")
-        
         let old = home.now - 40 * 86_400
         
-        try home.write { database in
-            try recordRetrieval(database, timestamp: old, sessionId: nil, hitIds: ["n1"])
-        }
-        
-        _ = try home.database().write { db in try home.consolidateService.integrate(StoreTransaction(db)) }
+        home.createNote(id: "harbor")
+        try recordRetrieval(of: ["harbor"], at: old)
         
         // When
-        try home.read { database in
-            let rawLeft = try Int.fetchOne(
-                database, sql: "SELECT COUNT(*) FROM events WHERE kind = 'retrieval' AND ts = ?",
-                arguments: [old]) ?? 0
-            let hits = try Int.fetchOne(database, sql: "SELECT COUNT(*) FROM retrieval_hits") ?? 0
+        _ = try home.write { database in try home.consolidateService.integrate(StoreTransaction(database)) }
         
         // Then
-            #expect(rawLeft == 0)
-            #expect(hits == 1)
+        let (events, hits) = try home.read { database in
+            (
+                try Int.fetchOne(database, sql: "SELECT COUNT(*) FROM events WHERE ts = ?", arguments: [old]),
+                try Int.fetchOne(database, sql: "SELECT COUNT(*) FROM retrieval_hits")
+            )
         }
+        
+        #expect(events == 0)
+        #expect(hits == 1)
     }
     
-    @Test("mark_used: reported without response, content_overlap gated by response text")
-    func markUsedSignals() throws {
+    @Test("a note is marked used on the caller's word, or when the response names it or repeats its words", arguments: [
+        (nil, "reported"),
+        ("as quay-note says", "content_overlap"),
+        ("the boats came into the harbor", "content_overlap"),
+        ("nothing alike", nil)
+    ] as [(String?, String?)])
+    func marksUse(response: String?, signal: String?) throws {
         // Given
-        home.createNote(id: "transfer-flow", title: "Transfer flow", summary: "the transfer flow")
-        home.createNote(id: "unrelated-note", title: "Zebra topic", summary: "completely different")
-        
-        let now = home.now
-        
-        try home.database().write { database in
-            try recordRetrieval(database, timestamp: now - 60, sessionId: nil,
-                hitIds: ["transfer-flow", "unrelated-note"])
-            
-            _ = try ActivityWindowDeriver(windowGapSec: home.activationTuning.windowGapSec).derive(StoreTransaction(database))
-        }
+        home.createNote(id: "quay-note", title: "Harbor", summary: "boats")
+        try recordRetrieval(of: ["quay-note"], at: home.now - 60)
         
         // When
-        let reportedResult = home.apply(["op": "mark_used", "ids": ["transfer-flow"]])
+        var operation: [String: Any] = ["op": "mark_used", "ids": ["quay-note"]]
+        operation["response"] = response
+        let result = home.apply(operation)
         
         // Then
-        #expect(reportedResult.status == "ok")
-        
-        let overlapResult = home.apply([
-            "op": "mark_used", "ids": ["unrelated-note"],
-            "response": "the answer quoted the body of unrelated-note here"
-        ])
-        
-        #expect(overlapResult.status == "ok")
-        
-        try home.read { database in
-            let reported = try String.fetchOne(database, sql: """
-                SELECT used_signal FROM retrieval_hits WHERE note_id = 'transfer-flow'
-                """)
-            let overlap = try String.fetchOne(database, sql: """
-                SELECT used_signal FROM retrieval_hits WHERE note_id = 'unrelated-note'
-                """)
-            
-            #expect(reported == "reported")
-            #expect(overlap == "content_overlap")
+        let signals = try home.read { database in
+            try String.fetchAll(database, sql: "SELECT used_signal FROM retrieval_hits WHERE used_signal IS NOT NULL")
         }
+        
+        #expect(result.status == "ok", "\(result.error)")
+        #expect(signals == [signal].compactMap { signal in signal })
     }
     
     @Test("mark_used rejects a note never surfaced in the lookback")
-    func markUsedRejectsUnobserved() throws {
+    func markUsedRejectsUnobserved() {
         // Given
-        home.createNote(id: "never-surfaced")
+        home.createNote(id: "harbor")
         
         // When
-        let result = home.apply(["op": "mark_used", "ids": ["never-surfaced"]])
+        let result = home.apply(["op": "mark_used", "ids": ["harbor"]])
         
         // Then
         #expect(result.status != "ok")
+        #expect(result.error.contains("not surfaced"), "\(result.error)")
     }
     
-    @Test("labeled mark_used never falls back to another session's hits (time inversion)")
-    func markUsedLabelScoped() throws {
+    @Test("a mark made in a session does not reach what another session was shown")
+    func markStaysInItsSession() throws {
         // Given
-        home.createNote(id: "answer-note")
-        home.createNote(id: "snapshot-only-note")
+        let marker = UsageMarker(lookbackSec: home.activationTuning.usedLookbackSec)
         
-        let now = home.now
+        home.createNote(id: "harbor")
+        home.createNote(id: "orchard")
+        try recordRetrieval(of: ["harbor"], at: home.now - 120, sessionId: "one")
+        try recordRetrieval(of: ["orchard"], at: home.now - 10, sessionId: "two")
         
-        try home.database().write { database in
-            try recordRetrieval(database, timestamp: now - 120, sessionId: "turn-1", hitIds: ["answer-note"])
-            try recordRetrieval(database, timestamp: now - 10, sessionId: "turn-1:capture",
-                hitIds: ["snapshot-only-note"])
+        try home.write { database in
+            let db = StoreTransaction(database)
+            try deriver.derive(db)
             
-            _ = try ActivityWindowDeriver(windowGapSec: home.activationTuning.windowGapSec).derive(StoreTransaction(database))
-        
-        // When
-            // A labeled mark attaches to the window with that label, and to no other.
-            let ok = try UsageMarker(lookbackSec: home.activationTuning.usedLookbackSec)
-                .mark(StoreTransaction(database), noteIds: ["answer-note"], response: nil, sessionId: SessionId("turn-1"), now: now)
-        
-        // Then
-            #expect(ok.first?.signal == "reported")
+            // When
+            let marked = try marker.mark(db, noteIds: ["harbor"], response: nil, sessionId: SessionId("one"), now: home.now)
+            
+            // Then
+            #expect(marked.first?.signal == "reported")
             #expect(throws: UsageError.self) {
-                _ = try UsageMarker(lookbackSec: home.activationTuning.usedLookbackSec)
-                .mark(StoreTransaction(database), noteIds: ["snapshot-only-note"], response: nil, sessionId: SessionId("turn-1"), now: now)
+                try marker.mark(db, noteIds: ["orchard"], response: nil, sessionId: SessionId("one"), now: home.now)
             }
         }
     }
     
-    @Test("overall stats carry the activation section")
-    func statsActivationSection() throws {
+    @Test("the stats count the windows, what they surfaced and what of it was used")
+    func statsCountActivation() throws {
         // Given
-        home.createNote(id: "n1")
-        
-        let now = home.now
-        
-        try home.database().write { database in
-            try recordRetrieval(database, timestamp: now - 30, sessionId: "w1", hitIds: ["n1"])
+        home.createNote(id: "harbor")
+        home.createNote(id: "orchard")
+        try recordRetrieval(of: ["harbor", "orchard"], at: home.now - 30, sessionId: "one")
+        try home.write { database in
+            let db = StoreTransaction(database)
             
-            _ = try ActivityWindowDeriver(windowGapSec: home.activationTuning.windowGapSec).derive(StoreTransaction(database))
+            try deriver.derive(db)
+            _ = try UsageMarker(lookbackSec: 60).mark(db, noteIds: ["harbor"], response: nil, sessionId: nil, now: home.now)
         }
         
         // When
-        let stats = try home.read { database in try OverallStatsOperation().execute(database) }
+        let activation = try home.read { database in try OverallStatsOperation().execute(database) }.activation
         
         // Then
-        #expect(stats.activation.windows == 1)
-        #expect(stats.activation.labeledWindows == 1)
-        #expect(stats.activation.surfaced == 1)
-        #expect(stats.activation.used == 0)
+        #expect(activation.windows == 1)
+        #expect(activation.labeledWindows == 1)
+        #expect(activation.surfaced == 2)
+        #expect(activation.used == 1)
     }
     
     // MARK: - Private
-    // Retrieval events are the raw signal the activation trace is derived from. Written straight in so
-    // a test can lay down a shaped history without performing the retrievals that produced it.
-    private func recordRetrieval(
-        _ database: Database,
-        timestamp: Int,
-        sessionId: String?,
-        hitIds: [String],
-        command: String = "search"
-    ) throws {
-        let payload: [String: Any] = ["cmd": command, "hit_ids": hitIds, "expand_ids": []]
-        let json = String(data: try JSONSerialization.data(withJSONObject: payload), encoding: .utf8)!
-        
-        try database.execute(
-            sql: "INSERT INTO events (ts, kind, session_id, payload) VALUES (?, 'retrieval', ?, ?)",
-            arguments: [timestamp, sessionId, json]
-        )
+    private func recordRetrieval(of ids: [String], at time: Int, sessionId: String? = nil) throws {
+        try home.write { database in
+            try RecordEventOperation(
+                kind: .retrieval,
+                payload: EventPayload(command: .search, ["hit_ids": JSONValue(ids)]).json,
+                sessionId: sessionId,
+                ts: time
+            )
+                .execute(database)
+        }
     }
 }

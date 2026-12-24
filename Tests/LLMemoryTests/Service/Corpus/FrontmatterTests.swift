@@ -2,112 +2,121 @@
 //  FrontmatterTests.swift
 //  LLMemoryTests
 //
-//  Created by JSilver on 8/8/26.
+//  Created by JSilver on 12/24/26.
 //
 
+import Foundation
 import Testing
 @testable import LLMemory
 
 @Suite("Frontmatter Tests")
 struct FrontmatterTests {
     // MARK: - Property
-    private let frontmatter = Frontmatter()
-
+    private let sut = Frontmatter()
+    
     // MARK: - Initializer
     // MARK: - Test
-    @Test("parse and dump are idempotent — repeated rewrites do not accumulate blank lines")
-    func roundTripDoesNotAccumulateBlankLines() throws {
-        // Given
-        var document = FrontmatterDocument(
-            title: "t",
-            priority: "lazy", summary: "s", tags: ["tech"]
-        )
-        
-        let body = "# Heading\n\ncontent line\n"
-        let initial = try frontmatter.dump(document) + body
-        
-        var current = initial
-        
-        for _ in 0..<5 {
-            let (parsedDocument, parsedBody) = try frontmatter.parse(current)
-        
+    @Test("a fault says what the line should have been", arguments: [
+        ("tags: a, b", "line 2: 'tags' must be a list in brackets, such as [a, b]"),
+        ("governs: [create-note]", "line 2: 'governs' must be a list of action names in brackets, such as [create_note, commit]"),
+        ("source: [/a]", "line 2: 'source' must be one source, or a JSON array of texts such as [\"/a/b.swift\"]"),
+        ("priority: high", "line 2: 'priority' must be eager or lazy"),
+        ("stale: yes", "line 2: 'stale' must be true or false"),
+        ("template: A b", "line 2: 'template' must be a note id"),
+        ("trashed_at: now", "line 2: 'trashed_at' must be a whole number of seconds since 1970"),
+        ("id: a", "line 2: 'id' is not a field, since the note's id is where its file is"),
+        ("- a", "line 2: not a 'key: value' field"),
+        ("title: a\ntitle: b", "line 2: 'title' is given again further down, and the last one counts")
+    ])
+    func faultIsTold(line: String, message: String) {
         // When
-            document = parsedDocument
-            current = try frontmatter.dump(document) + parsedBody
+        let reading = sut.read(Data("---\n\(line)\n---\n".utf8))
+        
+        // Then
+        #expect(reading.faults.map(\.description) == [message])
+    }
+    
+    @Test("a file with a fault is not given to one who will write it again")
+    func faultIsThrownToAWriter() {
+        #expect(throws: FrontmatterFault(line: 2, reason: .noField)) { try sut.parse("---\nx\n---\n") }
+    }
+    
+    @Test("a file is written with its fields in one order, and only those it has")
+    func layout() throws {
+        // Given
+        var document = FrontmatterDocument(title: "t", priority: "eager", summary: "s", tags: ["a", "b"])
+        document.entities = ["e"]
+        document.governs = ["commit"]
+        document.source = ["/a/b.swift", "a \"note\""]
+        document.template = "t.u"
+        document.stale = true
+        document.invalidatedAt = 5
+        document.invalidatedReason = "r"
+        document.extra = ["b": "2", "a": "1"]
+        
+        // Then
+        #expect(try sut.dump(document) == """
+            ---
+            title: t
+            priority: eager
+            tags: [a, b]
+            summary: s
+            entities: [e]
+            governs: [commit]
+            source: ["/a/b.swift","a \\"note\\""]
+            template: t.u
+            stale: true
+            invalidated_at: 5
+            invalidated_reason: r
+            a: 1
+            b: 2
+            ---
+            
+            
+            """)
+        #expect(sut.read(Data(try sut.dump(document).utf8)).document == document)
+    }
+    
+    @Test("a value that no line could hold is not written")
+    func unwritable() {
+        // Given
+        let documents = [
+            FrontmatterDocument(title: "a\nb"),
+            FrontmatterDocument(summary: "a\rb"),
+            FrontmatterDocument(priority: "high"),
+            FrontmatterDocument(tags: ["a,b"]),
+            FrontmatterDocument(tags: [" "]),
+            FrontmatterDocument(extra: ["own": "a\nlocked: true"])
+        ]
+        
+        // Then
+        for document in documents {
+            #expect(throws: FrontmatterError.self) { try sut.dump(document) }
         }
-        
-        // Then
-        #expect(current == initial, "round-trip should be idempotent")
     }
     
-    @Test("extra blank lines after the frontmatter heal on the next rewrite")
-    func multipleBlanksHealOnRewrite() throws {
+    @Test("a file is written with one empty line before its text, however many it had", arguments: [0, 1, 3])
+    func emptyLinesBeforeTheText(count: Int) throws {
         // Given
-        let document = FrontmatterDocument(
-            title: "t",
-            priority: "lazy", summary: "s", tags: ["tech"]
-        )
+        let fields = "---\ntitle: t\npriority: lazy\ntags: [lamp]\nsummary: s\n---\n"
+        let text = "# Heading\n\nline\n"
         
         // When
-        let polluted = try frontmatter.dump(document).replacingOccurrences(of: "---\n\n", with: "---\n\n\n\n") + "# Body\n"
+        let (document, body) = try sut.parse(fields + String(repeating: "\n", count: count) + text)
         
         // Then
-        #expect(polluted.contains("---\n\n\n\n"))
-        
-        let (parsed, body) = try frontmatter.parse(polluted)
-        let healed = try frontmatter.dump(parsed) + body
-        
-        #expect(!healed.contains("---\n\n\n"), "healed should have at most 1 blank line after ---")
-        #expect(healed.contains("---\n\n# Body"))
+        #expect(try sut.dump(document) + body == fields + "\n" + text)
     }
     
-    @Test("a missing blank line after the frontmatter heals too — both directions converge")
-    func noBlankAlsoHealsToCanonical() throws {
-        // Given
-        let document = FrontmatterDocument(
-            title: "t",
-            priority: "lazy", summary: "s", tags: ["tech"]
-        )
-        
+    @Test("a note without sources is written without the field", arguments: ["", "source: []\n"])
+    func noSource(line: String) throws {
         // When
-        let raw = try frontmatter.dump(document).replacingOccurrences(of: "---\n\n", with: "---\n") + "# Body\n"
-        let (parsed, body) = try frontmatter.parse(raw)
-        let healed = try frontmatter.dump(parsed) + body
+        let (document, _) = try sut.parse("---\ntitle: t\n\(line)---\n\nbody\n")
         
         // Then
-        #expect(healed.contains("---\n\n# Body"))
+        #expect(document.source.isEmpty)
+        #expect(try !sut.dump(document).contains("source:"))
     }
     
-    @Test("a field this binary does not know survives a rewrite instead of being dropped")
-    func unknownFieldsSurviveDump() throws {
-        // Given
-        let file = """
-        ---
-        title: t
-        priority: lazy
-        tags: [tech]
-        summary: s
-        custom_axis_score: 0.87
-        owner: jineun
-        ---
-
-        # Body
-        """
-        
-        // When
-        let (document, _) = try frontmatter.parse(file)
-        
-        // Then
-        #expect(document.extra["custom_axis_score"] == "0.87")
-        #expect(document.extra["owner"] == "jineun")
-        
-        let dumped = try frontmatter.dump(document)
-        
-        #expect(dumped.contains("custom_axis_score: 0.87"), "dump dropped an unknown field → silent loss on rewrite")
-        #expect(dumped.contains("owner: jineun"))
-        
-        let (reparsed, _) = try frontmatter.parse(dumped + "# Body\n")
-        
-        #expect(reparsed.extra == document.extra)
-    }
+    // MARK: - Private
 }
