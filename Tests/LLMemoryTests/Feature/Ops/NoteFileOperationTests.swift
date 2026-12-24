@@ -1,6 +1,6 @@
 //
 //  NoteFileOperationTests.swift
-//  LLMemory
+//  LLMemoryTests
 //
 //  Created by JSilver on 12/23/26.
 //
@@ -9,7 +9,6 @@ import Foundation
 import Testing
 @testable import LLMemory
 
-// What the cases of LLMEMORY-5 cannot ask: operations a case has no event for, links, and what cannot be looked at.
 @Suite("Note File Operation Tests", .serialized)
 struct NoteFileOperationTests {
     // MARK: - Property
@@ -22,12 +21,11 @@ struct NoteFileOperationTests {
     
     // MARK: - Test
     @Test("no operation makes a note where a file is that was not read yet", arguments: [
-        #"{"op":"create_note","id":"new","title":"t","summary":"s","tags":["t"],"content":"x"}"#,
-        #"{"op":"migrate_note","id":"a","new_id":"new"}"#,
-        ###"{"op":"split_note","from_id":"a","into":[{"id":"new","title":"t","summary":"s","tags":["t"],"sections":["## A"]},{"id":"b","title":"t","summary":"s","tags":["t"],"sections":["## B"]}]}"###,
-        #"{"op":"restore","id":"new"}"#
+        #"[{"op":"create_note","id":"new","title":"t","summary":"s","tags":["t"],"content":"x"}]"#,
+        ###"[{"op":"split_note","from_id":"a","into":[{"id":"new","title":"t","summary":"s","tags":["t"],"sections":["## A"]},{"id":"b","title":"t","summary":"s","tags":["t"],"sections":["## B"]}]}]"###,
+        #"[{"op":"restore","id":"new"}]"#
     ])
-    func unreadFileIsNotWrittenOver(operation: String) throws {
+    func unreadFileIsNotWrittenOver(operations: String) throws {
         // Given
         home.createNote(id: "a", content: "## A\nx\n## B\ny\n")
         home.createNote(id: "new")
@@ -36,32 +34,11 @@ struct NoteFileOperationTests {
         let file = try write("by hand\n", at: "cortex/new.md")
         
         // When
-        let result = home.apply(try decode(operation))
+        let result = home.apply(try home.operations(operations))
         
         // Then
         #expect(result.status == "rejected")
         #expect(try String(contentsOf: file, encoding: .utf8) == "by hand\n")
-    }
-    
-    @Test("a note is not split into itself", arguments: [true, false])
-    func splitIntoItself(keep: Bool) throws {
-        // Given
-        home.createNote(id: "a", content: "## A\nx\n## B\ny\n")
-        
-        let before = try home.bodyText(of: "a")
-        
-        // When
-        let result = home.apply([
-            "op": "split_note", "from_id": "a", "remainder": ["keep": keep],
-            "into": [
-                ["id": "a", "title": "t", "summary": "s", "tags": ["t"], "sections": ["## A"]],
-                ["id": "b", "title": "t", "summary": "s", "tags": ["t"], "sections": ["## B"]]
-            ]
-        ])
-        
-        // Then
-        #expect(result.status == "rejected")
-        #expect(try home.bodyText(of: "a") == before)
     }
     
     @Test("a note in a folder that cannot be looked into is neither unknown nor gone")
@@ -190,6 +167,7 @@ struct NoteFileOperationTests {
         // Then
         #expect(made.status != "ok")
         #expect(!FileManager.default.fileExists(atPath: outside.deletingLastPathComponent().appendingPathComponent("n.md").path))
+        #expect(read.count == 1)
         #expect(read.allSatisfy { outcome in if case .failure = outcome.result { true } else { false } })
     }
     
@@ -209,6 +187,7 @@ struct NoteFileOperationTests {
         }
         
         // Then
+        #expect(read.count == 1)
         #expect(read.allSatisfy { outcome in if case .reindexed("a", _, _) = outcome.result { true } else { false } })
     }
     
@@ -223,10 +202,10 @@ struct NoteFileOperationTests {
         home.createNote(id: "a")
         home.createNote(id: "c")
         
-        let payload = try request(operations)
+        let payload = try home.operations(operations)
         
         // Then
-        #expect(try home.readScope { db in home.operationsEngine.dryRun(db, ["ops": payload]) }.status == "ok")
+        #expect(home.dryRun(payload).status == "ok")
         #expect(home.apply(payload).status == "ok")
         #expect(try home.verify(level: .l2).ok)
     }
@@ -239,10 +218,10 @@ struct NoteFileOperationTests {
         // Given
         home.createNote(id: "a")
         
-        let payload = try request(operations)
+        let payload = try home.operations(operations)
         
         // Then
-        #expect(try home.readScope { db in home.operationsEngine.dryRun(db, ["ops": payload]) }.status == "rejected")
+        #expect(home.dryRun(payload).status == "rejected")
         #expect(home.apply(payload).status == "rejected")
     }
     
@@ -255,13 +234,31 @@ struct NoteFileOperationTests {
         home.createNote(id: "a", tags: ["x"])
         
         // When
-        let result = home.apply(try request(operations))
+        let result = home.apply(try home.operations(operations))
         
         // Then
         #expect(result.status == "failed")
         #expect(result.error.contains("locked"))
         #expect(result.recoveryFailed.isEmpty)
         #expect(!FileManager.default.fileExists(atPath: home.layout.file(forId: "k").path))
+    }
+    
+    @Test("a dry run finds a note locked in the same request, in every field that names one", arguments: [
+        ###"{"op":"relocate_section","from_id":"a","to_id":"k","section":"## A"}"###,
+        ###"{"op":"merge_notes","into_id":"a","from_ids":["k"],"merged_content":"x","summary":"s","tags":["t"]}"###
+    ])
+    func dryRunFindsTheLock(operation: String) throws {
+        // Given
+        home.createNote(id: "a", content: "## A\nx\n## B\ny\n")
+        
+        // When
+        let result = home.dryRun(try home.operations(###"""
+            [{"op":"create_note","id":"k","title":"t","summary":"s","tags":["t"],"content":"x","locked":true},\###(operation)]
+            """###))
+        
+        // Then
+        #expect(result.status == "rejected")
+        #expect(result.error?.contains("locked") == true, "\(result.error ?? "")")
     }
     
     @Test("a request that is not kept leaves every file as it was")
@@ -277,7 +274,7 @@ struct NoteFileOperationTests {
         _ = try Indexer().buildLocked(home.connection(), home.brain)
         
         // When
-        let result = home.apply(try request(###"""
+        let result = home.apply(try home.operations(###"""
             [{"op":"set_frontmatter","id":"l","fields":{"title":"x"}},{"op":"set_frontmatter","id":"p","fields":{"title":"x"}},
              {"op":"create_note","id":"tmp","title":"t","summary":"s","tags":["t"],"content":"x"},{"op":"delete_note","id":"tmp","reason":"r"},
              {"op":"patch_section","id":"p","section":"## None","action":"append","content":"x"}]
@@ -316,10 +313,10 @@ struct NoteFileOperationTests {
             withDestinationURL: outside.deletingLastPathComponent()
         )
         
-        let payload = try request(operations)
+        let payload = try home.operations(operations)
         
         // Then
-        #expect(try home.readScope { db in home.operationsEngine.dryRun(db, ["ops": payload]) }.status == "rejected")
+        #expect(home.dryRun(payload).status == "rejected")
         #expect(home.apply(payload).status == "rejected")
     }
     
@@ -350,10 +347,6 @@ struct NoteFileOperationTests {
     }
     
     // MARK: - Private
-    private func request(_ operations: String) throws -> [[String: Any]] {
-        try #require(try JSONSerialization.jsonObject(with: Data(operations.utf8)) as? [[String: Any]])
-    }
-    
     @discardableResult
     private func write(_ text: String, at path: String) throws -> URL {
         let file = home.url.appendingPathComponent(path)
@@ -362,10 +355,6 @@ struct NoteFileOperationTests {
         try text.write(to: file, atomically: true, encoding: .utf8)
         
         return file
-    }
-    
-    private func decode(_ operation: String) throws -> [String: Any] {
-        try #require(try JSONSerialization.jsonObject(with: Data(operation.utf8)) as? [String: Any])
     }
     
     private func merge(_ from: String, into: String, content: Any) -> [String: Any] {

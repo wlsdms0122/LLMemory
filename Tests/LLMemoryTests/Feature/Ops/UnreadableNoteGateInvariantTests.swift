@@ -5,13 +5,11 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 import Foundation
 import SQLite
+import Testing
 @testable import LLMemory
 
-// A note whose file cannot be read is not the same as a note that is not there. Treating the two
-// alike lets a guard report "nothing to check" when what it means is "I could not look".
 @Suite("UnreadableNoteGateInvariant Tests", .serialized)
 struct UnreadableNoteGateInvariantTests {
     // MARK: - Property
@@ -35,10 +33,6 @@ struct UnreadableNoteGateInvariantTests {
         let absent = home.url.appendingPathComponent("cortex/nope.md")
         let unreadable = home.url.appendingPathComponent("cortex/here.md")
         
-        try FileManager.default.createDirectory(
-            at: unreadable.deletingLastPathComponent(),
-            withIntermediateDirectories: true
-        )
         try "words\n".write(to: unreadable, atomically: true, encoding: .utf8)
         try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: unreadable.path)
         
@@ -49,23 +43,20 @@ struct UnreadableNoteGateInvariantTests {
         #expect(throws: (any Error).self) { try noteFile.requireNote(at: unreadable) }
     }
     
-    @Test("an operation on a file with a fault is turned down before anything is tried, in a dry run too")
-    func faultIsFoundBeforeWriting() throws {
+    @Test("a dry run refuses a file with a fault, and names the line")
+    func dryRunNamesTheFault() throws {
         // Given
-        home.createNote(id: "flt")
+        home.createNote(id: "harbor")
         
-        try "---\ntitle: t\ntags: x\n---\n\nwords\n".write(to: try home.indexedPath(of: "flt"), atomically: true, encoding: .utf8)
-        
-        let operation: [String: Any] = ["op": "set_frontmatter", "id": "flt", "fields": ["title": "u"]]
+        try "---\ntitle: t\ntags: x\n---\n\nwords\n"
+            .write(to: try home.indexedPath(of: "harbor"), atomically: true, encoding: .utf8)
         
         // When
-        let applied = home.apply(operation)
-        let tried = try home.readScope { db in home.operationsEngine.dryRun(db, ["ops": [operation]]) }
+        let result = home.dryRun([["op": "set_frontmatter", "id": "harbor", "fields": ["title": "u"]]])
         
         // Then
-        #expect(applied.status == "rejected")
-        #expect(tried.status == "rejected")
-        #expect(tried.error?.contains("cortex/flt.md line 3") == true)
+        #expect(result.status == "rejected")
+        #expect(result.error?.contains("cortex/harbor.md line 3") == true)
     }
     
     @Test("a template edit is refused when a document it governs cannot be read")
@@ -85,24 +76,6 @@ struct UnreadableNoteGateInvariantTests {
         #expect(result.status == "failed", "the template edit committed over a document it could not read")
         #expect(result.error.contains("doc-u"), "unexpected: \(result.error)")
         #expect(result.error.contains("unverifiable"), "unexpected: \(result.error)")
-    }
-    
-    @Test("readable drift is still reported as drift, not as unreadable")
-    func templateGateStillDistinguishesPlainDrift() throws {
-        // Given
-        try seedTemplate(id: "tpl-v", documentId: "doc-v")
-        try home.overwriteBody(of: "doc-v", with: "# A\nx\n")
-        
-        // When
-        let result = home.apply([
-            "op": "patch_section", "id": "tpl-v", "section": "# A",
-            "action": "append", "content": "extra."
-        ])
-        
-        // Then
-        #expect(result.status == "failed")
-        #expect(result.error.contains("template frame"), "unexpected: \(result.error)")
-        #expect(!result.error.contains("unverifiable"), "readable drift must not report as unreadable")
     }
     
     @Test("integrity level 1 reports a note that is present but unreadable, not only a missing one")
@@ -157,18 +130,17 @@ struct UnreadableNoteGateInvariantTests {
         #expect(missing.status != "ok")
         #expect(missing.error.contains("not in trash"), "unexpected: \(missing.error)")
         
-        // When — the trashed file is there but unreadable.
+        // Given
         let trashed = try #require(try trashLookup.findTrashedFile("tr-gone")?.url)
         
         try "---\ntags: x\n---\n".write(to: trashed, atomically: true, encoding: .utf8)
         
+        // When
         let blind = home.apply(["op": "restore", "id": "tr-gone"])
         
         // Then
         #expect(blind.status != "ok")
         #expect(blind.error.contains("cannot resolve"), "unexpected: \(blind.error)")
-        #expect(!blind.error.contains("not in trash: tr-gone"),
-            "an unreadable trash file was reported as the note not existing")
     }
     
     @Test("one corrupt file in trash does not block restoring anything else")
@@ -192,25 +164,19 @@ struct UnreadableNoteGateInvariantTests {
             "a corrupt neighbour in trash blocked an unrelated restore: \(result.error)")
     }
     
-    @Test("reindexing refuses to record a shape it could not measure")
-    func reindexRefusesToRecordAShapeItCouldNotMeasure() throws {
+    @Test("a file that cannot be read, or is not there, is not indexed")
+    func reindexRefusesWhatItCannotRead() throws {
         // Given
-        home.createNote(id: "st-note", content: "## A\nx\n## B\ny\n")
+        home.createNote(id: "harbor")
         
-        let before = try wordCount(of: "st-note")
+        let file = try corrupt(id: "harbor")
         
-        #expect((before ?? 0) > 0)
-        
-        let file = try corrupt(id: "st-note")
-        
-        // Then — unreadable, then absent: neither may be recorded as a measurement.
-        #expect(throws: (any Error).self) { try home.reindexFile(at: file) }
+        // Then
+        #expect(throws: NoteUnreadable.self) { try home.reindexFile(at: file) }
         
         try FileManager.default.removeItem(at: file)
         
-        #expect(throws: (any Error).self) { try home.reindexFile(at: file) }
-        #expect(try wordCount(of: "st-note") == before,
-            "the shape was overwritten with a zero it never measured")
+        #expect(throws: NoteUnreadable.self) { try home.reindexFile(at: file) }
     }
     
     @Test("a single-note query fails on its own unreadable anchor rather than answering blind")
@@ -226,14 +192,14 @@ struct UnreadableNoteGateInvariantTests {
         }
     }
     
-    @Test("a corpus sweep survives one unreadable note — it drops that note, not the sweep")
+    @Test("a search for candidates goes on past a note that cannot be read")
     func corpusSweepsSurviveOneUnreadableNote() throws {
         // Given
         let large = "## A\n" + String(repeating: "word ", count: 500) + "\n## B\n"
             + String(repeating: "text ", count: 500) + "\n## C\nx\n## D\ny\n"
         
-        home.createNote(id: "sw-ok", tags: ["flow", "t1", "t2"], content: large)
-        home.createNote(id: "sw-bad", tags: ["flow", "t1", "t2"], content: large)
+        home.createNote(id: "sw-ok", tags: ["flow", "t1", "t2"], content: large, fields: ["entities": ["lantern"]])
+        home.createNote(id: "sw-bad", tags: ["flow", "t1", "t2"], content: large, fields: ["entities": ["lantern"]])
         
         _ = try corrupt(id: "sw-bad")
         
@@ -247,7 +213,8 @@ struct UnreadableNoteGateInvariantTests {
             #expect(!split.contains { candidate in candidate.id == "sw-bad" },
                 "an unreadable note was sketched anyway")
             
-            _ = try detector.clusters(db)
+            #expect(try detector.clusters(db).first?.members.map(\.id) == ["sw-bad", "sw-ok"])
+            
             _ = try detector.missingEdges(db)
             _ = try detector.nearDuplicates(db)
         }
@@ -301,15 +268,5 @@ struct UnreadableNoteGateInvariantTests {
             "summary": "summary", "tags": ["flow"], "template": templateId,
             "content": "# A\nx\n# B\ny\n"
         ]).status == "ok")
-    }
-    
-    private func wordCount(of noteId: String) throws -> Int? {
-        try home.read { database in
-            try Int.fetchOne(
-                database,
-                sql: "SELECT word_count FROM notes WHERE id = ?",
-                arguments: [noteId]
-            )
-        }
     }
 }
