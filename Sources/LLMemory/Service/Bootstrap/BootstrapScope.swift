@@ -12,14 +12,12 @@ import Foundation
 // seeding needs — what the brain already recorded, and the way a note leaves
 // — without the connection itself crossing the boundary.
 //
-// It sits with the brain rather than with the store because it is the seam,
-// not the mechanism: the removal it offers is a row operation and a file
-// move, and only this side knows the second half exists.
+// It is not the store's, because the removal it offers is a row operation and
+// a file move, and the store knows nothing of the second half.
 public struct BootstrapScope {
     // MARK: - Property
     private let connection: StoreConnection
     private let context: BrainContext
-
 
     // MARK: - Initializer
     init(connection: StoreConnection, context: BrainContext) {
