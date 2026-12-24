@@ -1,83 +1,39 @@
-# Brain maintenance via forge
+# Maintenance with forge
 
-llmemory's periodic upkeep has two layers: the deterministic passes the CLI
-runs on its own (`consolidate integrate / prune / homeostasis`, `index build`)
-and the passes that need judgment — deciding what to merge, what is still
-true, what to link. The judgment passes are LLM work, and this directory
-ships them as forge workflows (forge is the LLM invocation daemon used
-alongside llmemory) so they can run on a schedule instead of depending on
-someone remembering.
+llmemory's own upkeep, `consolidate integrate`, takes no judgment. Deciding what to merge, what is still true and what to link does, and that is an agent's work. These workflows give it to one, and forge, a daemon that runs agents, can run them on a schedule.
 
-Three loops, deliberately separated (each owns one concern and stays out of
-the others' jurisdiction — the prompts enforce the boundaries):
+Each one has a concern of its own and leaves the others' alone, and its prompt says where the line is:
 
-| Workflow | Sleep metaphor | Looks at | Does |
-|----------|----------------|----------|------|
-| `consolidate` | replay | structure **between** notes | merge / split / promote, drift-flag review, eager hygiene; then runs `prune` + `homeostasis` |
-| `cleaner` | glymphatic wash | **inside** notes | fixes false memories against measured reality, rebases changed sources, splits bloat, sweeps clutter |
-| `enrich` | elaboration | the **semantic layer** | plants assoc links and retrieval terms; never touches bodies |
+| Workflow | Looks at | Does |
+|----------|----------|------|
+| `consolidate` | what lies between notes | merges, splits and promotes, answers the flags on notes, looks after which notes are eager |
+| `cleaner` | the inside of a note | mends what no longer holds, compares with a source that changed, divides a note about several things |
+| `enrich` | links and retrieval terms | links notes close in meaning and adds the words a search would use, never editing a body |
 
-Cadences differ by design: enrich can run often (it is self-limiting),
-cleaner regularly, consolidate less often (it is the only loop that runs
-`prune`, and running prune from several loops makes the decay clock tick too
-fast).
+`enrich` may run often, for it runs out of pairs to link. `cleaner` runs regularly, and `consolidate` more seldom.
 
-## Layout
+## Set up
 
-```
-forge/
-  workflow/   consolidate.yaml  cleaner.yaml  enrich.yaml
-  prompt/     consolidate.md    cleaner.md    enrich.md
-```
-
-Each workflow gathers deterministic context with shell steps (candidates,
-axes, lint signals), hands it to one agent step driven by the matching
-prompt, and finishes with the deterministic CLI passes. Failure semantics
-matter in the shell steps — see the comments in `cleaner.yaml` about
-fallbacks that must announce failure rather than masquerade as "all clear".
-
-## Wiring
-
-These are anchor-free like the binary: every llmemory call takes
-`--home ${inputs.home}`, so one catalog serves any number of brains.
-
-1. Copy (or symlink) into your forge catalog:
-   - `workflow/*.yaml` → `<catalog>/workflow/llmemory/`
-   - `prompt/*.md` → `<catalog>/resource/prompt/llmemory/`
-
-   The prompt path matters: the workflows reference
-   `${@resource(prompt/llmemory/<name>.md, ...)}`, resolved relative to the
-   catalog's resource directory. If you place the prompts elsewhere, update
-   the references.
-2. Make sure `llmemory` is resolvable on the PATH of the daemon's
-   subprocesses (or edit the shell steps to use an absolute path).
-3. Dispatch:
+1. Copy the files into forge's working directory. The workflows ask for the prompts at this place:
 
    ```
-   forge workflow dispatch cleaner --inputs '{"home":"/abs/path/to/brain"}'
+   workflow/*.yaml   anywhere in it, such as llmemory/
+   prompt/*.md       prompt/llmemory/
    ```
 
-   Inputs: `home` (required, absolute state-root) and `model` (optional,
-   default `claude:opus`).
-4. Schedule, e.g.:
+2. `llmemory` has to be on the `PATH` of the forge daemon.
+
+3. Run one. `home` is the absolute path of the brain, and `model` is `claude:opus` unless it is given:
 
    ```
-   forge schedule create --every 1d cleaner --inputs '{"home":"/abs/path/to/brain"}'
+   forge workflow dispatch llmemory/enrich.yaml --inputs '{"home":"/path/to/brain.llmemory"}'
    ```
 
-## Adapting
+`forge schedule --help` says how to put it on a schedule.
 
-These are reference implementations — the contracts they rely on
-(`consolidate candidates`, `query lint`, `ops apply`, and each op's schema)
-are llmemory's own surfaces, so the specs and prompts transfer to any
-orchestrator that can run shell steps and an agent step. What is worth
-keeping whatever you change:
+## What to keep when changing them
 
-- **One loop, one jurisdiction.** The boundaries in the prompts (cleaner
-  never merges, enrich never edits bodies, only consolidate prunes) are what
-  keep three concurrent-ish loops from fighting.
-- **Per-cycle caps** in the cleaner prompt — a judgment loop with write
-  access needs a mass-destruction guard.
-- **Fail-loud fallbacks** on the deterministic steps, as above.
-- Judgment ops flow through `ops apply`, so a weak model's noise is bounded
-  by llmemory's own validation — the worst case is a rejected transaction.
+- **One concern to a workflow.** `cleaner` does not merge and `enrich` does not edit, so that they do not undo each other.
+- **The limits on a run** in the cleaner's prompt. An agent that may write needs a bound on what one run can take away.
+- **A command that fails stops the run.** An empty value in its place would read as if nothing were wrong.
+- **Every change goes through `operations apply`,** where llmemory checks it.
