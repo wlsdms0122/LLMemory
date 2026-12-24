@@ -1,0 +1,43 @@
+//
+//  CommandArguments.swift
+//  LLMemoryCLI
+//
+//  Created by JSilver on 12/25/26.
+//
+
+import Foundation
+
+/// What a call was given, in the order its command takes it. The options of every call mean the same said before the
+/// command as after it, though only what comes after is parsed as the command's.
+struct CommandArguments {
+    // MARK: - Property
+    private static let options = ["--home", "--session-id"]
+    
+    let values: [String]
+    
+    // MARK: - Initializer
+    init(_ given: [String]) {
+        var rest = given[...]
+        var leading: [String] = []
+        
+        while let argument = rest.first {
+            if Self.options.contains(argument), rest.count > 1 {
+                leading += rest.prefix(2)
+                rest = rest.dropFirst(2)
+            } else if Self.options.contains(where: { option in argument.hasPrefix(option + "=") }) {
+                leading.append(argument)
+                rest = rest.dropFirst()
+            } else {
+                break
+            }
+        }
+        
+        // Of an option given twice the last counts, so these go before any that the command was given itself.
+        let command = rest.prefix { argument in !argument.hasPrefix("-") }
+        
+        values = command + leading + rest.dropFirst(command.count)
+    }
+    
+    // MARK: - Public
+    // MARK: - Private
+}
