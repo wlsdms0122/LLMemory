@@ -268,6 +268,43 @@ struct LintTests {
         #expect(found[0].message.contains("skill-forge-dispatch-basic"))
     }
     
+    @Test("a citation that misses an id by a branch, a letter or a cut is reported with the note it means", arguments: [
+        ("`env.tone-exemplars`", "persona.tone-exemplars"),
+        ("`tone-exemplars`", "persona.tone-exemplars"),
+        ("[[tone-exemplars]]", "persona.tone-exemplars"),
+        ("`persona.tone-exemplar`", "persona.tone-exemplars"),
+        ("`persna.tone-exemplars`", "persona.tone-exemplars"),
+        ("`tone-exemplar`", "persona.tone-exemplars"),
+        ("`persona.tone-mimic`", "persona.tone-mimic-procedure")
+    ])
+    func danglingNoteRefReadsAddresses(citation: String, meant: String) throws {
+        // Given
+        create("persona.tone-exemplars", content: "## A\nbody\n")
+        create("persona.tone-mimic-procedure", content: "## A\nbody\n")
+        create("env.cites", content: "## A\nsee \(citation) for detail.\n")
+        
+        // When
+        let found = try issues(of: "env.cites").filter { issue in issue.code == "dangling-note-ref" }
+        
+        // Then
+        #expect(found.count == 1)
+        #expect(found.first?.message.hasSuffix("nearest id: \(meant)") == true, "\(found.map(\.message))")
+    }
+    
+    @Test("a dotted name of something else, and a note's own name, are no dangling references", arguments: [
+        "`config.toml`", "`main.tone-exemplars`", "`links.half-life-days`", "`cites-itself`", "`tone`"
+    ])
+    func danglingNoteRefLeavesOtherDottedNames(citation: String) throws {
+        // Given
+        create("persona.tone-exemplars", content: "## A\nbody\n")
+        create("persona.tone", content: "## A\nbody\n")
+        create("skill.skill-cites-itself", content: "## A\nbody\n")
+        create("env.cites-itself", content: "## A\nsee \(citation) for detail.\n")
+        
+        // Then
+        #expect(!(try codes(of: "env.cites-itself").contains("dangling-note-ref")))
+    }
+    
     @Test("a backticked token that resembles no note id is code, not a dangling reference")
     func danglingNoteRefIgnoresUnrelatedTokens() throws {
         // Given
@@ -299,8 +336,10 @@ struct LintTests {
         // Given
         create("doc-target", content: "## A\nbody\n")
         create("doc-src", content: "## A\nsee [[doc-target]]\n")
+        create("env.doc-src", content: "## A\nsee [[env.doc-target]]\n")
         
         #expect(try codes(of: "doc-src").contains("wikilink-style"))
+        #expect(try codes(of: "env.doc-src").contains("wikilink-style"))
         
         // When
         let result = home.apply([
