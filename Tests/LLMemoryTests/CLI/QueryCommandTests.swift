@@ -93,7 +93,7 @@ struct QueryCommandTests {
         
         #expect(result.succeeded, "\(result.standardError)")
         #expect(row?["id"] as? String == "tech.di-container")
-        #expect((row?["body"] as? String ?? "").contains("TossDIContainer"))
+        #expect((row?["body"] as? String ?? "").contains("SampleDIContainer"))
         #expect(stats?["hit_count"] != nil)
         #expect(stats?["created_at"] == nil, "timestamps belong to the verbose level, not the core one")
     }

@@ -466,7 +466,7 @@ struct EnrichmentTests {
         // Then
         #expect(home.apply([["op": "create_note", "id": "ent-note", "axis": "tech",
             "title": "t", "tags": ["tech"], "summary": "s",
-            "content": "## a\nbody\n", "entities": ["BKIOS-999", "kim-cs"]]]).status == "ok")
+            "content": "## a\nbody\n", "entities": ["TICKET-999", "jane-doe"]]]).status == "ok")
         
         let queue = try home.storage.connect()
         let before = try home.read { db in

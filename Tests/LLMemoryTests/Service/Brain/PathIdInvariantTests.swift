@@ -30,13 +30,13 @@ struct PathIdInvariantTests {
     func idSpellsThePath() {
         #expect(home.layout.relativeFile(forId: "principles") == "cortex/principles.md")
         #expect(home.layout.relativeFile(forId: "a.b") == "cortex/a/b.md")
-        #expect(home.layout.relativeFile(forId: "journal.2026.08.bkios-545")
-            == "cortex/journal/2026/08/bkios-545.md")
+        #expect(home.layout.relativeFile(forId: "journal.2026.08.ticket-545")
+            == "cortex/journal/2026/08/ticket-545.md")
     }
 
     @Test("reading the address back off the file returns the id it was built from")
     func pathAndIdAreInverses() {
-        for id in ["principles", "a.b", "a.b.c.d", "journal.2026.08.bkios-545"] {
+        for id in ["principles", "a.b", "a.b.c.d", "journal.2026.08.ticket-545"] {
             #expect(home.layout.id(ofFile: home.layout.file(forId: id)) == id, "round trip broke for \(id)")
         }
     }

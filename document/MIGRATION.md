@@ -124,7 +124,7 @@ tool/migrate-legacy.sh <bundle> [path-to-llmemory]
 
    ```
    날짜 꼬리 없음:  <axis>.<id>                 tech + di-container        → tech.di-container
-   날짜 꼬리 있음:  <axis>.<YYYY>.<MM>.<stem>   journal + bkios-545-260508 → journal.2026.05.bkios-545
+   날짜 꼬리 있음:  <axis>.<YYYY>.<MM>.<stem>   journal + ticket-545-260508 → journal.2026.05.ticket-545
    ```
 
    frontmatter 의 `id:`·`axis:` 줄은 **지워진다**(주소는 이제 파일 위치가 전부다).
