@@ -26,10 +26,10 @@ struct SectionInvariantExitInvariantTests {
     @Test("a note that already has a duplicate heading can still be deleted")
     func aNoteWithADuplicateHeadingCanStillBeDeleted() throws {
         // Given
-        try seedCollidingNote(id: "cd-note")
+        try seedCollidingNote(id: "harbor.pier")
         
         // When
-        let result = home.apply(["op": "delete_note", "id": "cd-note", "reason": "test"])
+        let result = home.apply(["op": "delete_note", "id": "harbor.pier", "reason": "test"])
         
         // Then
         #expect(result.status == "ok",
@@ -39,26 +39,26 @@ struct SectionInvariantExitInvariantTests {
     @Test("a deleted note that has a duplicate heading can be restored — soft delete is not one-way")
     func aNoteWithADuplicateHeadingCanBeRestoredAfterDeletion() throws {
         // Given
-        try seedCollidingNote(id: "cr-note")
+        try seedCollidingNote(id: "harbor.pier")
         
-        #expect(home.apply(["op": "delete_note", "id": "cr-note", "reason": "test"]).status == "ok")
+        #expect(home.apply(["op": "delete_note", "id": "harbor.pier", "reason": "test"]).status == "ok")
         
         // When
-        let result = home.apply(["op": "restore", "id": "cr-note"])
+        let result = home.apply(["op": "restore", "id": "harbor.pier"])
         
         // Then
         #expect(result.status == "ok", "soft delete turned out to be one-way: \(result.error)")
-        #expect(try home.read { database in try NoteExistsOperation(nid: "cr-note").execute(database) })
+        #expect(try home.read { database in try NoteExistsOperation(nid: "harbor.pier").execute(database) })
     }
     
     @Test("a note that already has a duplicate heading can still be re-addressed")
     func aNoteWithADuplicateHeadingCanBeMigrated() throws {
         // Given
-        try seedCollidingNote(id: "cm-note")
+        try seedCollidingNote(id: "harbor.pier")
         
         // When
         let result = home.apply([
-            "op": "migrate_note", "id": "cm-note", "new_id": "tech.cm-note", "reason": "test"
+            "op": "migrate_note", "id": "harbor.pier", "new_id": "coast.jetty"
         ])
         
         // Then
@@ -68,15 +68,31 @@ struct SectionInvariantExitInvariantTests {
     @Test("introducing a collision into a live note is still refused")
     func aCollisionIntroducedIntoALiveNoteStillRollsBack() {
         // Given
-        home.createNote(id: "cl-note", content: "## A\nx\n## B\ny\n")
+        home.createNote(id: "harbor.pier", content: "## A\nx\n## B\ny\n")
         
         // When
         let result = home.apply([
-            "op": "rename_section", "id": "cl-note", "section": "## B", "new_title": "A"
+            "op": "rename_section", "id": "harbor.pier", "section": "## B", "new_title": "A"
         ])
         
         // Then
         #expect(result.status != "ok", "a newly introduced section path collision was committed")
+    }
+    
+    @Test("a collision introduced while a note is re-addressed is refused too")
+    func aCollisionIntroducedIntoAMovedNoteStillRollsBack() {
+        // Given
+        home.createNote(id: "harbor.pier", content: "## A\nx\n## B\ny\n")
+        
+        // When
+        let result = home.apply([
+            ["op": "migrate_note", "id": "harbor.pier", "new_id": "coast.jetty"],
+            ["op": "rename_section", "id": "coast.jetty", "section": "## B", "new_title": "A"]
+        ])
+        
+        // Then
+        #expect(result.status == "failed")
+        #expect(result.error.contains("coast.jetty: section path collision: ## A"), "\(result.error)")
     }
     
     // MARK: - Private

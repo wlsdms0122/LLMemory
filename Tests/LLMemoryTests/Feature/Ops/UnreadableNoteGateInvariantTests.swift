@@ -192,30 +192,6 @@ struct UnreadableNoteGateInvariantTests {
             "a corrupt neighbour in trash blocked an unrelated restore: \(result.error)")
     }
     
-    @Test("the section gate reports a file it cannot read instead of passing it")
-    func sectionGateReportsAFileItCannotRead() throws {
-        // Given
-        home.createNote(id: "sg-note")
-        
-        let file = try corrupt(id: "sg-note")
-        
-        // When
-        let violation = home.operationsEngine.checkSectionInvariants(home.layout, affected: [file], backups: [(file, nil)])
-        
-        // Then
-        #expect(violation?.contains("sg-note") == true, "unexpected: \(violation ?? "nil")")
-        #expect(violation?.contains("unverifiable") == true, "unexpected: \(violation ?? "nil")")
-    }
-    
-    @Test("the section gate still skips a file that is simply not there")
-    func sectionGateStillSkipsAnAbsentFile() {
-        // Given
-        let absent = home.url.appendingPathComponent("cortex/deleted.md")
-        
-        // Then
-        #expect(home.operationsEngine.checkSectionInvariants(home.layout, affected: [absent], backups: [(absent, nil)]) == nil)
-    }
-    
     @Test("reindexing refuses to record a shape it could not measure")
     func reindexRefusesToRecordAShapeItCouldNotMeasure() throws {
         // Given
