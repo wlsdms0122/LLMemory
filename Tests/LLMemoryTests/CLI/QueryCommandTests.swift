@@ -84,6 +84,19 @@ struct QueryCommandTests {
         #expect(mixed.standardError.contains("no-such-note"))
     }
     
+    @Test("get takes several ids given as one argument, as a shell that does not split a variable gives them")
+    func getTakesIdsInOneArgument() {
+        // When
+        let together = brain.run(["query", "get", "harbor.pier  orchard.apple\nharbor.lighthouse", "--json"])
+        let contents = brain.run(["query", "get", "harbor.pier orchard.apple", "--toc", "--json"])
+        
+        // Then
+        #expect(together.succeeded, "\(together.standardError)")
+        #expect(together.ids() == ["harbor.pier", "orchard.apple", "harbor.lighthouse"])
+        #expect(contents.exitCode == 64)
+        #expect(contents.standardError.contains("pass a single id"))
+    }
+    
     @Test("list --priority gives the notes of that priority")
     func listKeepsToThePriority() {
         // Given
@@ -127,6 +140,19 @@ struct QueryCommandTests {
         #expect(coreHeader.contains("summary") && !coreHeader.contains("priority"))
         #expect(verboseHeader.contains("priority") && verboseHeader.contains("created"))
         #expect(coreTable.standardOutput.contains("where the boats are tied"))
+    }
+    
+    @Test("a listing read as text is a note to a line, with nothing to fill it out")
+    func listingIsANoteToALine() {
+        // When
+        let result = brain.run(["query", "search", "lamp", "--tag", "mooring"])
+        
+        // Then
+        #expect(result.standardOutput == """
+            id | title | section | summary
+            harbor.pier | Pier | ## Rope | where the boats are tied
+            
+            """)
     }
     
     @Test("--field finds a custom field by its key, and by its key and value")
@@ -221,6 +247,18 @@ struct QueryCommandTests {
         
         #expect(result.succeeded, "\(result.standardError)")
         #expect(similar.compactMap { row in row["id"] as? String } == ["harbor.pier"])
+    }
+    
+    @Test("related read as text gives the notes before what the text was taken for")
+    func relatedTextStartsWithTheNotes() throws {
+        // When
+        let result = brain.run(["query", "related", "--input", #"{"text":"what hangs by the rope"}"#])
+        let text = result.standardOutput
+        let note = try #require(text.range(of: "harbor.pier | "))
+        let keywords = try #require(text.range(of: "keywords"))
+        
+        // Then
+        #expect(note.lowerBound < keywords.lowerBound)
     }
     
     @Test("history gives what happened to a note")
