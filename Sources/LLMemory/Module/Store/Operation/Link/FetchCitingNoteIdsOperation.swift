@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import SQLite
+import SQLiteKit
 
 // Who cites this id — whether or not the citation currently resolves.
 struct FetchCitingNoteIdsOperation: StoreReadOperation {

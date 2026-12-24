@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import SQLite
+import SQLiteKit
 
 /// Records what a note cites, and links it both ways to whatever those markers address: the notes it cites, and the
 /// notes that already cited it.

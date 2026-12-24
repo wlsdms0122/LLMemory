@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import SQLite
+import SQLiteKit
 
 // Lint-domain operations — row access for the note inspector. What counts
 // as a defect is LintService's rule catalog; these only fetch.

@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import SQLite
+import SQLiteKit
 
 /// Takes away a note, there or away, with everything that is kept of it.
 struct DeleteNoteIdentityOperation: StoreOperation {

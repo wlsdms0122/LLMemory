@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import SQLite
+import SQLiteKit
 
 /// The notes one command touched in the windows that ended in a span of time, by when the window ended. What was touched
 /// of a note that has ended since is left out, for its id may be another's by now.

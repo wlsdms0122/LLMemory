@@ -5,7 +5,7 @@
 //  Created by JSilver on 12/23/26.
 //
 
-import SQLite
+import SQLiteKit
 
 /// Takes away what the file of a note said, and leaves what no file gives back under its id.
 struct DeleteNoteRowOperation: StoreOperation {

@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import SQLite
+import SQLiteKit
 @testable import LLMemory
 
 /// Makes notes with tags, and reads what is kept of the tags.

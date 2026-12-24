@@ -5,7 +5,7 @@
 //  Created by JSilver on 12/23/26.
 //
 
-import SQLite
+import SQLiteKit
 
 /// Replaces a note's tags, each stored as it is written.
 struct ReplaceNoteTagsOperation: StoreOperation {

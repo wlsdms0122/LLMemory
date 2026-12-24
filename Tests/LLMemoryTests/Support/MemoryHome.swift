@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import SQLite
+import SQLiteKit
 @testable import LLMemory
 
 /// A brain of its own in a temporary folder, which goes with the test.

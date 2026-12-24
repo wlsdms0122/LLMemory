@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import SQLite
+import SQLiteKit
 
 // What the brain records as holding a copy some release planted. `update` needs
 // it to see the ids a release has *stopped* shipping — walking the shipped list

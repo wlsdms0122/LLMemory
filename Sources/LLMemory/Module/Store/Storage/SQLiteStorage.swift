@@ -6,17 +6,13 @@
 //
 
 import Foundation
-import SQLite
+import SQLiteKit
 import Storage
 
 /// How this one database is put together and opened. It connects, migrates and opens transactions; a lock or a cache
 /// around that belongs to whoever holds it.
 public final class SQLiteStorage: DBDriver, DBStorable, @unchecked Sendable {
     // MARK: - Property
-    static let migrator = Migrator([
-        Migration1()
-    ])
-    
     private let databaseURL: URL
     
     private let stateLock = NSLock()
@@ -38,7 +34,7 @@ public final class SQLiteStorage: DBDriver, DBStorable, @unchecked Sendable {
             
             let connection = try Connection(path: databaseURL.path)
             
-            switch try connection.read(Self.migrator.status) {
+            switch try connection.read(Migrator.store.status) {
             case .current:
                 break
                 
@@ -58,7 +54,7 @@ public final class SQLiteStorage: DBDriver, DBStorable, @unchecked Sendable {
     /// The schema is compared before the commit: DDL that says IF NOT EXISTS leaves a table that is already there as
     /// it is, so a diverged database would otherwise be recorded as migrated.
     public func migrate(connection: Connection) throws {
-        try Self.migrator.migrate(connection) { db in
+        try Migrator.store.migrate(connection) { db in
             let differences = try FetchSchemaDifferencesOperation().execute(db)
             
             guard differences.isEmpty else { throw DBError.schemaMismatch(differences) }

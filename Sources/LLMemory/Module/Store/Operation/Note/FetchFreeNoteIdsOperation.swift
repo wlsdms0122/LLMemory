@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import SQLite
+import SQLiteKit
 
 /// Fresh notes that are neither locked nor held to a template.
 struct FetchFreeNoteIdsOperation: StoreReadOperation {

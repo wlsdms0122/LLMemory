@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import SQLite
+import SQLiteKit
 
 /// Links of one kind with both ends among `noteIds`, in no order.
 struct FetchLinksAmongOperation: StoreReadOperation {

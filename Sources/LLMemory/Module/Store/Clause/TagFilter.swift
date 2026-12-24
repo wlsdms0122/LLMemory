@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import SQLite
+import SQLiteKit
 
 // What "this note carries this tag" means in SQL, decided once. A note has its tags as its file writes them, so an
 // alias is taken for the tag it stands for here, on both sides.

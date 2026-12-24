@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import SQLite
+import SQLiteKit
 
 // A spelling that becomes a canonical tag cannot stay an alias — reprojection
 // canonicalises frontmatter tags through tag_aliases, so a stale claim would

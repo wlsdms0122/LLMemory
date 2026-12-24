@@ -5,7 +5,7 @@
 //  Created by JSilver on 12/23/26.
 //
 
-import SQLite
+import SQLiteKit
 
 /// The notes whose flag of one kind is still unresolved.
 struct FetchFlaggedNoteIdsOperation: StoreReadOperation {

@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import SQLite
+import SQLiteKit
 
 struct FetchTopTagsOperation: StoreReadOperation {
     // MARK: - Property

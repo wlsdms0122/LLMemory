@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import SQLite
+import SQLiteKit
 
 // Every committed config row, keyed the way a caller spells a config key.
 // All three config operations take that spelling and add the stored prefix

@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import SQLite
+import SQLiteKit
 
 // One FTS hit — a struct rather than a tuple so surfaces can encode it
 // without mirroring.

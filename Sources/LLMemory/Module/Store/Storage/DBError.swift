@@ -5,7 +5,7 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import SQLite
+import SQLiteKit
 
 enum DBError: Error, CustomStringConvertible {
     case databaseMissing(path: String)

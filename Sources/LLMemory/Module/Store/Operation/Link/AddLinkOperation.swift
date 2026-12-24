@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import SQLite
+import SQLiteKit
 
 /// Writes a link unless it is already there.
 struct AddLinkOperation: StoreOperation {

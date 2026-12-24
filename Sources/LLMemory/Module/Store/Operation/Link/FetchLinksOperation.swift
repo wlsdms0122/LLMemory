@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import SQLite
+import SQLiteKit
 
 /// Links in key order: all of them, or those of one kind, or those that touch any of `noteIds`. One with an end whose
 /// file is away is among them only when `includesAway` asks.

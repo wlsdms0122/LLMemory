@@ -5,7 +5,7 @@
 //  Created by JSilver on 12/23/26.
 //
 
-import SQLite
+import SQLiteKit
 
 /// Dates an authored write. A new note is created now; any other keeps the creation time it has.
 struct StampNoteLifecycleOperation: StoreOperation {

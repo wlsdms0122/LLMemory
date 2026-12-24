@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import SQLite
+import SQLiteKit
 
 // Everything a note's removal owes the catalog: whoever cited it is flagged
 // before the row that anchors them goes, and every table keyed to the id goes

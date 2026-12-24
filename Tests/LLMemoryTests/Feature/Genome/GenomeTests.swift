@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import SQLite
+import SQLiteKit
 @testable import LLMemory
 
 @Suite("Genome Tests", .serialized)

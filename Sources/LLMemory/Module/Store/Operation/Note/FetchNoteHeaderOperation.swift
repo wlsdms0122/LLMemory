@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import SQLite
+import SQLiteKit
 
 // The catalog row's text fields — what a search projection is built from
 // alongside the note's body.

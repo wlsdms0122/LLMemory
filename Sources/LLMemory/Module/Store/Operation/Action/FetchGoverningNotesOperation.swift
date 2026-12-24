@@ -5,7 +5,7 @@
 //  Created by JSilver on 12/23/26.
 //
 
-import SQLite
+import SQLiteKit
 
 /// The notes that name any of the actions and are not stale, by id.
 struct FetchGoverningNotesOperation: StoreReadOperation {

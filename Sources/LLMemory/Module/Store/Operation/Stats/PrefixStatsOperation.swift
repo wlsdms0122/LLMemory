@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import SQLite
+import SQLiteKit
 
 // Everything at or under one address. The prefix itself counts — `a.b` is a
 // note as well as the parent of `a.b.c`, and asking about a branch means asking

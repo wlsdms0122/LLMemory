@@ -5,7 +5,7 @@
 //  Created by JSilver on 12/23/26.
 //
 
-import SQLite
+import SQLiteKit
 
 /// The enrich cell as the index row holds it. What it should hold is `FetchNoteEnrichTextOperation`.
 struct FetchNoteFTSEnrichOperation: StoreReadOperation {

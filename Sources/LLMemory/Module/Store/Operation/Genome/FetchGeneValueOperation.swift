@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import SQLite
+import SQLiteKit
 
 // This brain's stored value for one gene, or nil when it has none and reads
 // as wild-type. Answered from the row rather than the process cache, so a

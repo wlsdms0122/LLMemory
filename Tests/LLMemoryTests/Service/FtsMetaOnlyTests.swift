@@ -7,7 +7,7 @@
 
 import Foundation
 import Testing
-import SQLite
+import SQLiteKit
 @testable import LLMemory
 
 // A meta-only projection keeps a note findable by title and summary while taking its body out of the

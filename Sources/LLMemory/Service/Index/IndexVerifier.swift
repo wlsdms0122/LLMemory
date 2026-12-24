@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import enum SQLite.SchemaDifference
+import enum SQLiteKit.SchemaDifference
 
 /// Whether the index says what the cortex says. It reports every disagreement as a line and repairs none.
 struct IndexVerifier: Sendable {

@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import SQLite
+import SQLiteKit
 
 /// The notes that hold a note from being deleted. One that is away is held by none.
 struct FetchInboundBlockersOperation: StoreReadOperation {

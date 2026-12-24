@@ -5,7 +5,7 @@
 //  Created by JSilver on 12/23/26.
 //
 
-import SQLite
+import SQLiteKit
 
 /// A note's last hit at or after `since`, in the windows with this label when there is one.
 struct FetchLatestHitIdOperation: StoreReadOperation {

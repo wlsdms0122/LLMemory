@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import SQLite
+import SQLiteKit
 
 // ripple_flags operations — flag propagation to referrers, flag upsert
 // with lifecycle provenance, and resolution.

@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import SQLite
+import SQLiteKit
 
 // Records what the last drift check saw. Clearing the tracking entirely is
 // the same statement's other half: a note with nothing checkable to compare

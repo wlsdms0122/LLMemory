@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import SQLite
+import SQLiteKit
 
 /// The title and summary of each of `noteIds` that is not stale.
 struct FetchFreshNoteHeadersOperation: StoreReadOperation {

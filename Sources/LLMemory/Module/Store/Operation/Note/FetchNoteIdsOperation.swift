@@ -5,7 +5,7 @@
 //  Created by JSilver on 12/23/26.
 //
 
-import SQLite
+import SQLiteKit
 
 /// Note ids in id order, narrowed to the stale or the fresh ones when asked.
 struct FetchNoteIdsOperation: StoreReadOperation {

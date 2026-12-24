@@ -6,7 +6,7 @@
 //
 
 import Testing
-import SQLite
+import SQLiteKit
 @testable import LLMemory
 
 @Suite("BrainStoreError Tests")

@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import SQLite
+import SQLiteKit
 
 // Consolidation hygiene operations — retention compaction, prune passes,
 // integrity probes, and the tag report.

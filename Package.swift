@@ -18,11 +18,11 @@ let package = Package(
         .package(url: "https://github.com/wlsdms0122/Storage", branch: "develop")
     ],
     targets: [
-        .target(name: "SQLite"),
+        .target(name: "SQLiteKit"),
         .target(
             name: "LLMemory",
             dependencies: [
-                "SQLite",
+                "SQLiteKit",
                 .product(name: "Yams", package: "Yams"),
                 .product(name: "Storage", package: "Storage")
             ],
@@ -38,12 +38,12 @@ let package = Package(
                 .product(name: "ArgumentParser", package: "swift-argument-parser")
             ]
         ),
-        .testTarget(name: "SQLiteTests", dependencies: ["SQLite"]),
+        .testTarget(name: "SQLiteKitTests", dependencies: ["SQLiteKit"]),
         .testTarget(
             name: "LLMemoryTests",
             dependencies: [
                 "LLMemory",
-                "SQLite",
+                "SQLiteKit",
                 // Force the executable to build before tests run so the CLI integration suite can invoke the real binary end-to-end.
                 "LLMemoryCLI"
             ]

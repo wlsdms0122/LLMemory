@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-import SQLite
+import SQLiteKit
 @testable import LLMemory
 
 // A note may carry frontmatter fields llmemory has no opinion about. The file owns them;
