@@ -26,6 +26,7 @@ public struct IntegrateResult: Encodable, Sendable {
             case ftsRefilled = "fts_refilled"
             case integrityL1Issues = "integrity_l1_issues"
             case linksPruned = "links_pruned"
+            case windowsPruned = "windows_pruned"
             case sourcesRechecked = "sources_rechecked"
             case sourcesBecameStale = "sources_became_stale"
             case sourcesRecovered = "sources_recovered"
@@ -49,6 +50,7 @@ public struct IntegrateResult: Encodable, Sendable {
         public let ftsRefilled: Int
         public var integrityL1Issues: Int
         public let linksPruned: Int
+        public let windowsPruned: Int
         public let sourcesRechecked: Int
         public let sourcesBecameStale: Int
         public let sourcesRecovered: Int

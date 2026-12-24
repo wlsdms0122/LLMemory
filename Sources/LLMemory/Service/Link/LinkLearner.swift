@@ -26,11 +26,15 @@ struct LinkLearner: Sendable {
     
     let plasticity: LinkPlasticity
     let windowGapSec: Int
+    let windowRetentionSec: Int
     
     // MARK: - Initializer
     init(_ brain: BrainContext) {
+        let activation = ActivationTuning(brain)
+        
         plasticity = LinkPlasticity(brain.genes)
-        windowGapSec = ActivationTuning(brain).windowGapSec
+        windowGapSec = activation.windowGapSec
+        windowRetentionSec = activation.windowRetentionSec
     }
     
     // MARK: - Public
@@ -61,6 +65,12 @@ struct LinkLearner: Sendable {
     /// window still open may date its evidence that far back, where a link forgotten since then was still there.
     func removeForgotten(_ db: StoreTransaction, now: Int) throws -> Int {
         try LinkWriter(plasticity: plasticity).removeForgotten(db, at: now - windowGapSec)
+    }
+    
+    /// Removes the windows that ended longer ago than they are kept. It comes after `learn`, for one that has not given
+    /// its evidence would take it along.
+    func removeLearnedWindows(_ db: StoreTransaction, now: Int) throws -> Int {
+        try PruneActivityWindowsOperation(endedBefore: now - windowRetentionSec).execute(db)
     }
     
     // MARK: - Private

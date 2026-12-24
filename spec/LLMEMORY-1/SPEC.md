@@ -107,7 +107,7 @@ g / (n - 1)
 
 in the strength of its `cooccur` link, dated at the window's last event. The strength at that time is worked out first and the gain is added to it. If the sum is less than s(ε), the strength is 0. A gain dated before the strength was last set, at t₀, is halved for the time between, 2^(-(t₀ - t) / h), and added to the strength at t₀. The floor is put to the sum and not to the gain. g, h and ε are what they are when the window closes.
 
-Each closed window gives its evidence once, and windows give it in the order of their last events. Gains to one pair with the same date are one gain, their sum. Being shown in an answer without being read is not evidence.
+Each closed window gives its evidence once, and windows give it in the order of their last events. Gains to one pair with the same date are one gain, their sum. Being shown in an answer without being read is not evidence. What is stored of a window may be removed once it has given its evidence. Removing it then changes no answer.
 
 An answer given at a time counts the evidence of every window closed by then, whoever asks and whether or not the asking is recorded. The same holds of whatever changes the notes, which are an operation, a change of a parameter and a reading of the notes from their files: a window that closed before it gives its evidence before it.
 

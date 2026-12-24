@@ -326,7 +326,7 @@ CREATE INDEX IF NOT EXISTS idx_entity_index_last_seen ON entity_index(last_seen_
 -- 윈도는 세션의 *추정*이다 (Type-Reality): label 은 호출자 correlation id
 -- (--session-id) 가 있을 때만 사실이고, NULL-label 윈도는 시간 근접(gap)
 -- 클러스터링의 휴리스틱이다. 추정임을 타입 이름에 남긴다 — retrieval_session 아님.
--- raw events 는 retention 후 폐기되지만 이 두 테이블은 영속 — 승계 후 폐기.
+-- Windows are deleted, with their hits, once links have been learned from them and their retention has passed.
 -- 파생은 Activation.deriveWindows 단일 경로, watermark 로 정확히 한 번.
 -- ─────────────────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS activity_windows (

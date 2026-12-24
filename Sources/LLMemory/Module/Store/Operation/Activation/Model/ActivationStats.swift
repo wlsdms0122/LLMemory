@@ -7,9 +7,7 @@
 
 import Foundation
 
-// Activation operations — succession of raw retrieval events into the
-// persistent traces (activity_windows / retrieval_hits) and their
-// observation.
+/// What the windows that are still kept hold.
 public struct ActivationStats: Encodable, Sendable {
     public struct PrefixRow: Encodable, Sendable {
         // MARK: - Property

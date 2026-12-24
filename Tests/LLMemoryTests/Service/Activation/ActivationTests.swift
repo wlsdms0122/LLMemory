@@ -64,6 +64,44 @@ struct ActivationTests {
         #expect(hits == 1)
     }
     
+    @Test("integrate drops a window with its hits once its retention has passed, and what it taught stays")
+    func integrateDropsOldWindows() async throws {
+        // Given
+        try await Config.set(home.session, "activation.retention_days", value: 10)
+        for id in ["harbor", "orchard", "lamp"] { home.createNote(id: id) }
+        try recordRetrieval(of: ["harbor", "orchard"], by: .get, at: home.now - 11 * 86_400)
+        try recordRetrieval(of: ["harbor", "lamp"], by: .get, at: home.now - 9 * 86_400)
+        
+        // When
+        let result = try home.write { database in try home.consolidateService.integrate(StoreTransaction(database)) }
+        
+        // Then
+        let (hits, links) = try home.read { database in
+            (
+                try String.fetchAll(database, sql: "SELECT note_id FROM retrieval_hits ORDER BY note_id"),
+                try FetchLinksOperation(kind: .cooccur).execute(database).map { link in [link.src, link.dst] }
+            )
+        }
+        
+        #expect(result.summary.windowsPruned == 1)
+        #expect(hits == ["harbor", "lamp"])
+        #expect(Set(links) == [["harbor", "orchard"], ["harbor", "lamp"]])
+    }
+    
+    @Test("a window that may still be claimed as used is kept, however short the retention")
+    func integrateKeepsClaimableWindows() async throws {
+        // Given
+        try await Config.set(home.session, "activation.retention_days", value: 0)
+        home.createNote(id: "harbor")
+        try recordRetrieval(of: ["harbor"], at: home.now - 80_000)
+        
+        // When
+        let result = try home.write { database in try home.consolidateService.integrate(StoreTransaction(database)) }
+        
+        // Then
+        #expect(result.summary.windowsPruned == 0)
+    }
+    
     @Test("a note is marked used on the caller's word, or when the response names it or repeats its words", arguments: [
         (nil, "reported"),
         ("as quay-note says", "content_overlap"),
@@ -151,11 +189,16 @@ struct ActivationTests {
     }
     
     // MARK: - Private
-    private func recordRetrieval(of ids: [String], at time: Int, sessionId: String? = nil) throws {
+    private func recordRetrieval(
+        of ids: [String],
+        by command: RetrievalCommand = .search,
+        at time: Int,
+        sessionId: String? = nil
+    ) throws {
         try home.write { database in
             try RecordEventOperation(
                 kind: .retrieval,
-                payload: EventPayload(command: .search, ["hit_ids": JSONValue(ids)]).json,
+                payload: EventPayload(command: command, ["hit_ids": JSONValue(ids)]).json,
                 sessionId: sessionId,
                 ts: time
             )

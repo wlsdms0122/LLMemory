@@ -316,5 +316,6 @@ struct ConformanceReplay {
         
         try learner.learn(db, now: now)
         _ = try learner.removeForgotten(db, now: now)
+        _ = try learner.removeLearnedWindows(db, now: now)
     }
 }

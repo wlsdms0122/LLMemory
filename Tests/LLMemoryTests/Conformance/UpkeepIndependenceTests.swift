@@ -144,6 +144,9 @@ struct UpkeepIndependenceTests {
         let home = try await MemoryHome()
         var links: [String] = []
         
+        // Windows go as early as they may, so that a record of a few days has some removed.
+        try await Config.set(home.session, "activation.retention_days", value: 0)
+        
         try ConformanceReplay(home: home).run(sut) { _, db, now in
             links = try LinkReader(plasticity: home.plasticity).links(db, at: now)
                 .map { weighed in

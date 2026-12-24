@@ -57,6 +57,8 @@ At a time T let u be T less the gap at T. A window is closed at T when it ended 
 
 *Removing what is forgotten does not matter.* Call two stores alike at T when what is left of each pair is the same in both at every time from u on. A link with nothing left at u has nothing left later, by 1, so removing it leaves a store alike. Removal waits until what closed by T has been taken up, so a gain taken up after it is dated at u or later. When the gap changes, the windows already closed are taken up first and the rest ended at the old u or later, so it is the old u that the stores are alike from until those have been taken up. Adding it to alike stores leaves them alike: where both hold the pair the sums are equal, and where one has had it removed, the other's strength was set before u, has nothing left at the gain's date, and adds nothing. A merge, a split, a proposal and a change of a parameter work strengths out at T, which is not before u, so they leave alike stores alike.
 
+*Removing a window that has given its evidence does not matter.* Of the windows, an answer and a change use the closed ones that have not given their evidence and the open ones that may go on. One that has given it is neither: it gives it once, and a closed window gets no further event. What it gave is in the strengths and their times, and by 1 those are enough to work out every later one.
+
 So by induction over the record, a store kept by any upkeep and one kept by none are alike at every time. ∎
 
 A link may not be removed for having nothing left at T alone. A window still open may have ended between u and T, when the link still had something left, and its gain is added to that.
