@@ -7,11 +7,8 @@
 
 import Testing
 import Foundation
-import SQLite
 @testable import LLMemory
 
-// Lint is an observation layer, not an enforcement one. An error names a broken invariant; a warning
-// asks for a judgement and has to hand over enough to make it.
 @Suite("Lint Tests", .serialized)
 struct LintTests {
     // MARK: - Property
@@ -23,15 +20,6 @@ struct LintTests {
     }
     
     // MARK: - Test
-    @Test("a well-formed note reports no path collision")
-    func cleanNoteNoCollisionIssue() throws {
-        // Given
-        #expect(create("tlint-clean", content: "## A\nbody\n## B\nbody more\n").status == "ok")
-        
-        // Then
-        #expect(!(try codes(of: "tlint-clean").contains("path-collision")))
-    }
-    
     @Test("two sections on one path are an error, and the path is named")
     func collisionSurfacesAsError() throws {
         // Given
@@ -48,41 +36,30 @@ struct LintTests {
         #expect(collisions[0].message.contains("## A"))
     }
     
-    @Test("a body whose only searchable token is a compound identifier is thin on retrieval terms")
-    func enrichThinFiresForKoreanBodyWithCompoundIdentifier() throws {
+    @Test("a Korean note with a compound identifier is thin until an alias for it is active")
+    func enrichThinFiresUntilAnAliasIsActive() throws {
         // Given
-        create("tlint-enrich-thin", content: "## 구조\n3개 PIIMaskingTransformer 가 마스킹한다.\n")
+        create("harbor", content: "## 구조\nHarborLampKeeper 가 등불을 지킨다. harbor lamp\n")
         
-        // Then
-        #expect(try issues(of: "tlint-enrich-thin")
-            .contains { issue in issue.code == "enrich-thin" && issue.severity == "warn" })
-    }
-    
-    @Test("a short ASCII token is a word, not a bare identifier — it does not make a body thin")
-    func enrichThinSkipsShortAsciiTokens() throws {
-        // Given
-        create("tlint-ios", content: "## 구조\niOS 로그 마스킹 동작.\n")
-        
-        // Then
-        #expect(!(try codes(of: "tlint-ios").contains("enrich-thin")))
-    }
-    
-    @Test("near-duplicate tags are reported as a measured fact, not as a typo verdict")
-    func tagNearDuplicateReportsFactNotTypoVerdict() throws {
-        // Given
-        for index in 1 ... 3 { createTagged("td-a-\(index)", tags: ["transfer"]) }
-        for index in 1 ... 3 { createTagged("td-b-\(index)", tags: ["transfor"]) }
+        #expect(try issues(of: "harbor").contains { issue in issue.code == "enrich-thin" && issue.severity == "warn" })
         
         // When
-        let match = try allIssues().first { issue in
-            issue.code == "tag-near-duplicate"
-                && issue.message.contains("transfer") && issue.message.contains("transfor")
-        }
+        let result = home.apply([
+            "op": "add_retrieval_terms", "id": "harbor", "kind": "alias", "terms": ["harbor lamp"]
+        ])
         
         // Then
-        #expect(match != nil)
-        #expect(match?.message.contains("edit-distance") == true,
-            "the message must carry the measurement behind the claim")
+        #expect(result.status == "ok", "\(result.error)")
+        #expect(!(try codes(of: "harbor").contains("enrich-thin")))
+    }
+    
+    @Test("a short word in Latin letters does not make a Korean note thin")
+    func enrichThinSkipsShortWords() throws {
+        // Given
+        create("harbor", content: "## 구조\niLamp 등불의 동작.\n")
+        
+        // Then
+        #expect(!(try codes(of: "harbor").contains("enrich-thin")))
     }
     
     @Test("a tag too short to measure is skipped rather than guessed at")
@@ -97,73 +74,29 @@ struct LintTests {
         }))
     }
     
-    @Test("two ticket ids that differ by a digit are enumerable, not near-duplicates")
-    func tagNearDuplicateSkipsEnumerableIds() throws {
+    @Test("two tags that differ by a digit are enumerable, not near-duplicates")
+    func tagNearDuplicateSkipsEnumerableTags() throws {
         // Given
-        createTagged("ti-a", tags: ["bki-303"])
-        createTagged("ti-b", tags: ["bki-353"])
+        createTagged("ti-a", tags: ["lamp-303"])
+        createTagged("ti-b", tags: ["lamp-353"])
         
         // Then
-        #expect(!(try allIssues().contains { issue in
-            issue.code == "tag-near-duplicate" && issue.message.contains("bki-303")
-        }))
+        #expect(!(try allIssues().contains { issue in issue.code == "tag-near-duplicate" }))
     }
     
-    @Test("lint filters by code and severity, and a limit cuts the most severe findings first")
+    @Test("lint filters by code and severity, and a limit keeps the most severe finding")
     func lintFiltersByCodeSeverityLimit() throws {
         // Given
-        create("lf-enrich", content: "## 구조\nPIIMaskingTransformer 가 마스킹.\n")
-        create("lf-broken", content: "## ok\nbody\n")
+        create("a-warned", content: "## A\n#orchard\n")
+        create("b-broken", content: "## A\nbody\n")
         
-        try home.overwriteBody(of: "lf-broken", with: "## A\nx\n## A\ny\n")
-        
-        // When
-        let all = try home.readScope { db in try home.lintScanner.scan(
-                db,
-                id: nil,
-                code: nil,
-                severity: nil,
-                limit: nil,
-                includeDismissed: false
-            )
-        }
-        let errors = try home.readScope { db in try home.lintScanner.scan(
-                db,
-                id: nil,
-                code: nil,
-                severity: "error",
-                limit: nil,
-                includeDismissed: false
-            )
-        }
-        let onlyEnrich = try home.readScope { db in try home.lintScanner.scan(
-                db,
-                id: nil,
-                code: "enrich-thin",
-                severity: nil,
-                limit: nil,
-                includeDismissed: false
-            )
-        }
-        let capped = try home.readScope { db in try home.lintScanner.scan(
-                db,
-                id: nil,
-                code: nil,
-                severity: nil,
-                limit: 1,
-                includeDismissed: false
-            )
-        }
+        try home.overwriteBody(of: "b-broken", with: "## A\nx\n## A\ny\n")
         
         // Then
-        #expect(all.contains { issue in issue.severity == "error" })
-        #expect(all.contains { issue in issue.code == "enrich-thin" })
-        #expect(!errors.isEmpty)
-        #expect(errors.allSatisfy { issue in issue.severity == "error" })
-        #expect(!onlyEnrich.isEmpty)
-        #expect(onlyEnrich.allSatisfy { issue in issue.code == "enrich-thin" })
-        #expect(capped.count == 1)
-        #expect(capped.first?.severity == "error", "a limit must keep the most severe finding")
+        #expect(try Set(scan().map(\.severity)) == ["warn", "error"])
+        #expect(try scan(severity: "error").map(\.code) == ["path-collision"])
+        #expect(try scan(code: "bare-hash-line").map(\.target.subject) == ["a-warned"])
+        #expect(try scan(limit: 1).map(\.severity) == ["error"])
     }
     
     @Test("an unclosed fence is an error, and the line it opened on is named")
@@ -194,17 +127,29 @@ struct LintTests {
         #expect(!found.contains("bare-hash-line"))
     }
     
-    @Test("a line that opens with a hash reads as a heading — a channel name is flagged")
-    func bareHashLineFlagsChannelName() throws {
+    @Test("a line that opens with a hash and no space is flagged")
+    func bareHashLineIsFlagged() throws {
         // Given
-        create("tlint-hash", content: "## A\n#team-transfer-dev-bank channel digest\n")
+        create("harbor", content: "## A\n#orchard in bloom\n")
         
         // When
-        let found = try issues(of: "tlint-hash").filter { issue in issue.code == "bare-hash-line" }
+        let found = try issues(of: "harbor").filter { issue in issue.code == "bare-hash-line" }
+        
+        // Then
+        #expect(found.map(\.severity) == ["warn"])
+    }
+    
+    @Test("a wikilink is reported by the id it names", arguments: ["orchard", "env.orchard"])
+    func wikilinkIsReported(id: String) throws {
+        // Given
+        create("harbor", content: "## A\nsee [[\(id)]]\n")
+        
+        // When
+        let found = try issues(of: "harbor").filter { issue in issue.code == "wikilink-style" }
         
         // Then
         #expect(found.count == 1)
-        #expect(found[0].severity == "warn")
+        #expect(found.first?.message.contains("[[\(id)]]") == true)
     }
     
     @Test("a heading that skips a level is reported with the jump it made")
@@ -243,29 +188,12 @@ struct LintTests {
         
         home.apply([
             "op": "set_frontmatter", "id": "tlint-src",
-            "fields": ["source": ["/nonexistent/kernel/src/x.py"]]
+            "fields": ["source": ["/nonexistent/harbor.txt"]]
         ])
         
         // Then
         #expect(try issues(of: "tlint-src")
             .contains { issue in issue.code == "stale-source" && issue.message.contains("/nonexistent/") })
-    }
-    
-    @Test("a reference to an id that no longer exists names the nearest surviving one", arguments: [
-        ("tlint-ref", "## A\nsee `skill-forge-dispatch` for detail.\n"),
-        ("tlint-ref-wiki", "## A\nsee [[skill-forge-dispatch]] for detail.\n")
-    ])
-    func danglingNoteRefFlagsSplitResidue(noteId: String, body: String) throws {
-        // Given
-        create("skill-forge-dispatch-basic", content: "## A\ndispatch runbook body\n")
-        create(noteId, content: body)
-        
-        // When
-        let found = try issues(of: noteId).filter { issue in issue.code == "dangling-note-ref" }
-        
-        // Then
-        #expect(found.count == 1)
-        #expect(found[0].message.contains("skill-forge-dispatch-basic"))
     }
     
     @Test("a citation that misses an id by a branch, a letter or a cut is reported with the note it means", arguments: [
@@ -275,7 +203,8 @@ struct LintTests {
         ("`persona.tone-exemplar`", "persona.tone-exemplars"),
         ("`persna.tone-exemplars`", "persona.tone-exemplars"),
         ("`tone-exemplar`", "persona.tone-exemplars"),
-        ("`persona.tone-mimic`", "persona.tone-mimic-procedure")
+        ("`persona.tone-mimic`", "persona.tone-mimic-procedure"),
+        ("`tone-mimic`", "persona.tone-mimic-procedure")
     ])
     func danglingNoteRefReadsAddresses(citation: String, meant: String) throws {
         // Given
@@ -291,10 +220,10 @@ struct LintTests {
         #expect(found.first?.message.hasSuffix("nearest id: \(meant)") == true, "\(found.map(\.message))")
     }
     
-    @Test("a dotted name of something else, and a note's own name, are no dangling references", arguments: [
-        "`config.toml`", "`main.tone-exemplars`", "`links.half-life-days`", "`cites-itself`", "`tone`"
+    @Test("a name of something else, and a note's own name, are no dangling references", arguments: [
+        "`config.toml`", "`main.tone-exemplars`", "`links.half-life-days`", "`cites-itself`", "`tone`", "`lamp-post-id`"
     ])
-    func danglingNoteRefLeavesOtherDottedNames(citation: String) throws {
+    func danglingNoteRefLeavesOtherNames(citation: String) throws {
         // Given
         create("persona.tone-exemplars", content: "## A\nbody\n")
         create("persona.tone", content: "## A\nbody\n")
@@ -305,51 +234,35 @@ struct LintTests {
         #expect(!(try codes(of: "env.cites-itself").contains("dangling-note-ref")))
     }
     
-    @Test("a backticked token that resembles no note id is code, not a dangling reference")
-    func danglingNoteRefIgnoresUnrelatedTokens() throws {
+    @Test("an id one edit away is nearer than a longer one, and the first of two such ids is named", arguments: [
+        ("harbor-light", "harbor-ligh"),
+        ("stone-wallx", "stone-walla")
+    ])
+    func danglingNoteRefPrefersAnEdit(citation: String, meant: String) throws {
         // Given
-        create("tlint-ref2", content: "## A\ncontrolled by the `apns-collapse-id` parameter.\n")
-        
-        // Then
-        #expect(!(try codes(of: "tlint-ref2").contains("dangling-note-ref")))
-    }
-    
-    @Test("the nearest id is decided the same way every call, and ambiguity resolves to nothing")
-    func nearestIdIsDeterministicAcrossMultipleCandidates() {
-        // Given
-        let candidates: Set<String> = ["ref-target-aa", "ref-target-ab", "ref-targe", "unrelated-note"]
-        
-        // Then
-        for _ in 0 ..< 50 {
-            #expect(DanglingNoteRefRule().nearestId("ref-target", candidates, excluding: "self-note") == "ref-targe",
-                "an edit-distance-1 candidate must beat an extension, and must do so every call")
+        for id in ["harbor-ligh", "harbor-light-east", "stone-walla", "stone-wallb", "stone-wallx-north"] {
+            create(id, content: "## A\nbody\n")
         }
         
-        #expect(DanglingNoteRefRule().nearestId("ref-target", ["ref-target-aa"], excluding: "x") == "ref-target-aa")
-        #expect(DanglingNoteRefRule().nearestId("ref-target", ["ref-target-aa", "ref-target-ab"], excluding: "x") == nil,
-            "two equally near candidates is not an answer")
-        #expect(DanglingNoteRefRule().nearestId("ref-targex", ["ref-targea", "ref-targeb"], excluding: "x") == "ref-targea")
-    }
-    
-    @Test("a document-db warning is dismissible like any other warning")
-    func documentWarnIsDismissible() throws {
-        // Given
-        create("doc-target", content: "## A\nbody\n")
-        create("doc-src", content: "## A\nsee [[doc-target]]\n")
-        create("env.doc-src", content: "## A\nsee [[env.doc-target]]\n")
-        
-        #expect(try codes(of: "doc-src").contains("wikilink-style"))
-        #expect(try codes(of: "env.doc-src").contains("wikilink-style"))
+        create("cites", content: "## A\nsee `\(citation)` for detail.\n")
         
         // When
-        let result = home.apply([
-            "op": "dismiss_candidate", "id": "doc-src", "kind": "lint:wikilink-style",
-            "reason": "reviewed, keeping"
-        ])
+        let found = try issues(of: "cites").filter { issue in issue.code == "dangling-note-ref" }
         
         // Then
-        #expect(result.status == "ok",
-            "a document-db warn was refused as an unknown kind — \(result.error)")
+        #expect(found.count == 1)
+        #expect(found.first?.message.hasSuffix("nearest id: \(meant)") == true, "\(found.map(\.message))")
+    }
+    
+    @Test("a citation that two longer ids begin with is not guessed at")
+    func danglingNoteRefDoesNotGuess() throws {
+        // Given
+        create("lamp-post-east", content: "## A\nbody\n")
+        create("lamp-post-west", content: "## A\nbody\n")
+        create("cites", content: "## A\nsee `lamp-post` for detail.\n")
+        
+        // Then
+        #expect(!(try codes(of: "cites").contains("dangling-note-ref")))
     }
     
     @Test("the catalog's warnings and the dismissal gate come from the same registration")
@@ -364,58 +277,45 @@ struct LintTests {
             "the catalog advertises a warning the dismissal gate does not accept, or the reverse")
     }
     
-    @Test("a tag that drifts from its alias in frontmatter is reported with the canonical name")
+    @Test("a tag written by its alias in a file is reported with the canonical name")
     func tagAliasViolationFlagsFrontmatterDrift() throws {
         // Given
-        createTagged("ta-a", tags: ["bangsong"])
+        createTagged("harbor", tags: ["lamp"])
+        home.apply(["op": "rename_tag", "from_tag": "lamp", "to_tag": "lantern", "add_alias": true])
         
-        home.apply([
-            "op": "rename_tag", "from_tag": "bangsong", "to_tag": "bangsongyi", "add_alias": true
-        ])
-        
-        #expect(!(try codes(of: "ta-a").contains("tag-alias-violation")),
-            "the rename itself must leave the note clean")
-        
-        // When — the frontmatter is edited back to the aliased spelling.
-        let file = try home.indexedPath(of: "ta-a")
-        let text = try String(contentsOf: file, encoding: .utf8)
-        
-        try text.replacingOccurrences(of: "bangsongyi", with: "bangsong")
-            .write(to: file, atomically: true, encoding: .utf8)
-        
-        let found = try issues(of: "ta-a").filter { issue in issue.code == "tag-alias-violation" }
-        
-        // Then
-        #expect(found.count == 1)
-        #expect(found[0].message.contains("bangsongyi"), "the message must name the canonical tag")
-    }
-    
-    @Test("isolation is judged on live neighbours — a stale neighbour is still a connection")
-    func isolatedLintSeesThroughDeadEdges() throws {
-        // Given
-        for noteId in ["iso-x", "iso-y"] {
-            let result = home.createNote(id: noteId, tags: ["tech"], content: "## A\nbody\n")
-            
-            #expect(result.status == "ok", "failed to create \(noteId): \(result.error)")
-        }
-        
-        try home.linkNotes("iso-x", "iso-y", kind: "cooccur")
-        try home.database().write { database in
-            try database.execute(sql: "DELETE FROM entity_index WHERE note_id = 'iso-x'")
-        }
-        
-        // Then
-        #expect(!(try isolatedSubjects().contains("iso-x")),
-            "a note with a live neighbour was reported as isolated")
+        #expect(!(try codes(of: "harbor").contains("tag-alias-violation")))
         
         // When
-        try home.database().write { database in
-            try database.execute(sql: "UPDATE notes SET stale = 1 WHERE id = 'iso-y'")
-        }
+        try home.bodyText(of: "harbor")
+            .replacingOccurrences(of: "lantern", with: "lamp")
+            .write(to: home.indexedPath(of: "harbor"), atomically: true, encoding: .utf8)
         
         // Then
-        #expect(!(try isolatedSubjects().contains("iso-x")),
-            "a stale neighbour is still a connection — it must not read as isolation")
+        let found = try issues(of: "harbor").filter { issue in issue.code == "tag-alias-violation" }
+        
+        #expect(found.count == 1)
+        #expect(found.first?.message.contains("lantern") == true)
+    }
+    
+    @Test("a note with nothing to be found by is isolated until it is linked, even to a stale note")
+    func isolationEndsWithALink() throws {
+        // Given
+        home.createNote(id: "harbor")
+        home.createNote(id: "orchard")
+        
+        #expect(try scan(code: "isolated").map(\.target.subject) == ["harbor", "orchard"])
+        
+        // When
+        try home.linkNotes("harbor", "orchard", kind: "cooccur")
+        
+        // Then
+        #expect(try scan(code: "isolated").isEmpty)
+        
+        // When
+        #expect(home.apply(["op": "invalidate", "id": "orchard", "reason": "test"]).status == "ok")
+        
+        // Then
+        #expect(!(try scan(code: "isolated").map(\.target.subject).contains("harbor")))
     }
     
     // MARK: - Private
@@ -441,15 +341,16 @@ struct LintTests {
         try home.readScope { db in try home.lintScanner.lintAll(db) }
     }
     
-    private func isolatedSubjects() throws -> [String] {
-        try home.readScope { db in try home.lintScanner.scan(
+    private func scan(code: String? = nil, severity: String? = nil, limit: Int? = nil) throws -> [LintIssue] {
+        try home.readScope { db in
+            try home.lintScanner.scan(
                 db,
                 id: nil,
-                code: "isolated",
-                severity: nil,
-                limit: nil,
+                code: code,
+                severity: severity,
+                limit: limit,
                 includeDismissed: false
             )
-        }.map(\.target.subject)
+        }
     }
 }

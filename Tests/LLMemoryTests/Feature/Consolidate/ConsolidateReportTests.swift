@@ -20,32 +20,42 @@ struct ConsolidateReportTests {
     }
     
     // MARK: - Test
-    @Test("the tag report surfaces the tags carried by a single note")
-    func tagReportSurfacesRareTags() throws {
+    @Test("the tag report tells the tags of one note alone and the tags of none")
+    func tagReportTellsRareAndUnusedTags() throws {
         // Given
-        home.createNote(id: "tag-rare", tags: ["flow", "onlyhere"])
-        home.createNote(id: "tag-common-1", tags: ["flow", "shared"])
-        home.createNote(id: "tag-common-2", tags: ["flow", "shared"])
+        home.createNote(id: "harbor", tags: ["shared", "single"])
+        home.createNote(id: "orchard", tags: ["shared"])
+        home.createNote(id: "lamp", tags: ["abandoned"])
+        home.apply(["op": "delete_note", "id": "lamp", "reason": "test"])
         
         // When
         let report = try home.read { database in try FetchTagReportOperation().execute(database) }
         
         // Then
-        let rare = Set(report.rare.map(\.tag))
-        
-        #expect(rare.contains("onlyhere"))
-        #expect(!rare.contains("shared"), "a tag on two notes is not rare")
-        #expect(!rare.contains("flow"))
+        #expect(report.rare.map(\.tag) == ["single"])
+        #expect(report.unused == ["abandoned"])
     }
     
-    @Test("compacting with a retention window wider than the data drops nothing")
-    func compactOldEventsKeepsEverythingInsideRetention() throws {
+    @Test("only the events from before the retention are dropped")
+    func compactionDropsOnlyOldEvents() throws {
+        // Given
+        try home.write { database in
+            for time in [99, 100] {
+                try RecordEventOperation(kind: .capture, payload: "{}", ts: time).execute(database)
+            }
+        }
+        
         // When
-        let result = try home.database().write { database in
-            try CompactOldEventsOperation(now: home.now, retentionSec: 99_999_999).execute(database)
+        let result = try home.write { database in
+            try CompactOldEventsOperation(now: 150, retentionSec: 50).execute(database)
         }
         
         // Then
-        #expect(result.compacted == 0)
+        let left = try home.read { database in try FetchEventsOperation(kind: .capture).execute(database) }
+        
+        #expect(result.compacted == 1)
+        #expect(left.map(\.ts) == [100])
     }
+    
+    // MARK: - Private
 }
