@@ -111,7 +111,7 @@ DDL/테이블/컬럼 비교)에 걸리면 하드 실패한다. 이전 모양의 
 ## 실행
 
 ```
-tool/migrate-legacy.sh <state-root> [path-to-llmemory]
+tool/migrate-legacy.sh <bundle> [path-to-llmemory]
 ```
 
 스크립트가 하는 일 (순서대로 — 0단계는 위의 사전 검사):
@@ -145,7 +145,8 @@ tool/migrate-legacy.sh <state-root> [path-to-llmemory]
    tag vocab/aliases, meta KV(폐기 스탬프 제외).
    `note_extra` 는 옮기지 않는다 — frontmatter 파생이라 재투영이 만든다.
    `retrieval_hits` 만 예외로 전 행을 남긴다 — 사라진 노트에 대한 hit 도 hit 이다.
-5. **재파생** — `llmemory update --force` 로 기본 지식 재적용 + shape 게이트 통과 확인, 이어서
+5. **옛 안내서 정리** — 옛 버전이 뇌 안에 둔 `README.md` 는 옛 버전을 설명하므로 뺀다. 안내는 `llmemory --help` 다.
+6. **재파생** — `llmemory update --force` 로 기본 지식 재적용 + shape 게이트 통과 확인, 이어서
    `llmemory consolidate integrate` 로 활동 기록에서 링크를 배우고 벡터를 만든다. `--force` 는 **여기서만** 맞다: 넘어온 기본 지식
    파일은 `seed: true` 표식이 생기기 전 것이라 `update` 눈에는 "그 자리를 차지한 저작 노트"로
    보인다. 실제로는 아니고 — 옛 세계는 그것들을 `.innate/` 예약 구역에 뒀으므로 출처가 자리로
@@ -164,6 +165,8 @@ llmemory query stats --home <root>                         # 노트/링크/텀 �
 sqlite3 <root>/data/memory.db "SELECT name FROM sqlite_master WHERE name IN ('ruleset','rule','note_meta','axes')"   # 비어야 정상
 ```
 
-문제가 있으면 `tool/migrate-legacy.sh --undo <state-root>/data/pre-migrate-<ts>` 로 되돌리고 이전
+이름을 `brain.llmemory` 로 바꾸려면 옮긴 뒤 폴더째 옮긴다. 번들 안의 어느 것도 자기 자리를 적지 않아서 그대로 답한다.
+
+문제가 있으면 `tool/migrate-legacy.sh --undo <bundle>/data/pre-migrate-<ts>` 로 되돌리고 이전
 binary 로 복귀한다. DB 만 되돌리면 안 된다. 노트 파일도 새 자리로 옮겨지고 고쳐졌다. 옮긴 뒤에 적은
 것은 되돌리면 사라진다.
