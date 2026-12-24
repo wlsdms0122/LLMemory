@@ -75,7 +75,7 @@ llmemory operations describe <op> --home <state-root>   # op 별 field schema + 
 | `query` | 읽기 — search / get / related / neighbors / entity / structure / stats / list / tree / history / lint / enrichment / template |
 | `operations` | 쓰기 — apply / dry-run (atomic transaction) / vocab / describe |
 | `index` | DB 유지보수 — build / verify (integrity/sources/terms) / vector |
-| `consolidate` | 주기 정리 (관심사 분리) — integrate(A 비파괴) / homeostasis(H 메타가소성 틱) / candidates / report |
+| `consolidate` | 주기 정리 — integrate(비파괴) / candidates / report |
 | `genome` | 가소성 파라미터 — list(카탈로그·현재값·provenance) / history(변이 이력) / shadow(후보값 offline reranking) |
 
 ## 인출 표면 — 연상 하강 (retrieval descent)
@@ -337,8 +337,8 @@ dismissible 이라 광고하는데 문은 닫혀 있는, 습관화가 막으려�
 - **Anchor-free**: `--home` 만 받음. 외부 경로 가정 없음.
 - **차가움은 비용이 아니다**: 활성 사다리도, "보관하되 숨기는" 층도 없다 — 안 불리는 노트는
   인출 비용을 만들지 않으므로 감출 이유가 없다. `hit_count`/`last_retrieved_at` 은 순수
-  관측값이고 **노트의 생애주기를 파생하지 않는다** (활성화 기록이 조정하는 것은 아래 genome 의
-  read-path 파라미터뿐, 노트가 아니다). 인출 품질의 전제는 망각이 아니라 **분화** — 비대한
+  관측값이고 **노트의 생애주기를 파생하지 않는다** (활성화 기록에서 배우는 것은
+  링크의 무게와 읽는 비용이고, 노트는 바뀌지 않는다). 인출 품질의 전제는 망각이 아니라 **분화** — 비대한
   지식은 숨기지 말고 쪼갠다 (요지/면/낱개). 폐기는 판단으로 `delete_note`(→ `.trash/`).
 - **파일이 없는 노트는 지워진 게 아니라 자리를 비운 것이다**: 파일이 사라진 채 색인하면(브랜치 전환,
   동기화) 그 노트는 어디에도 안 나오지만 배운 링크와 용어는 id 밑에 남고, 파일이 돌아오면 이어진다.
@@ -362,19 +362,12 @@ dismissible 이라 광고하는데 문은 닫혀 있는, 습관화가 막으려�
   used 마킹은 `mark_used` op 로, 최근 윈도에 출현한 노트만 수용한다.
 
 **Genome** — 가소성 파라미터의 카탈로그를 데이터로 만든 층. *선언*(유전자 목록·bounds·
-wild-type·mutable 여부)은 코드가 SSoT — 종-수준이고 바이너리와 함께 버전된다. *브레인별
+wild-type)은 코드가 SSoT — 종-수준이고 바이너리와 함께 버전된다. *브레인별
 현재값*(epigenome)만 DB 에 있고, 행이 없는 유전자는 wild-type 로 동작한다. 같은 바이너리의
 두 브레인이 파라미터까지 다른 뇌가 되는 자리다.
 
-쓰기 문은 둘뿐:
-- **`set_gene` op** — 직접 값 설정. 전 유전자, bounds 검증, value 생략 = wild-type 리셋.
-  모든 변경은 genome_events 에 provenance 로 남는다.
-- **`consolidate homeostasis`** — 결정론 메타가소성 틱 (LLM 0). mutable(read-path)
-  유전자만, 활성화 기록의 낭비 신호에만 반응하고(분포 미학 금지 — 특정 축이 많이 발화하는
-  것은 전문성이지 불균형이 아니다), 조정은 1스텝·bounds 안·wild-type 상한. 윈도는
-  watermark 로 정확히 한 번 소비되고 증거는 min_sample 까지 누적되므로 호출 빈도는 숨은
-  파라미터가 아니다. get 추적 도입 이전의 윈도는 증거에서 제외된다(눈먼 코호트 가드 —
-  계측 없던 시절의 0 은 낭비의 증거가 아니라 관측의 부재다).
+쓰기 문은 **`set_gene` op** 하나다. 전 유전자, bounds 검증, value 생략 = wild-type 리셋.
+모든 변경은 genome_events 에 provenance 로 남는다. 값이 저절로 바뀌는 일은 없다.
 
 관찰 표면: `genome list`(카탈로그·현재값·source), `genome history`(변이 provenance),
 `genome shadow`(보존창 내 search/related 로그를 현 corpus 에서 후보값으로 A/B 재실행 —
