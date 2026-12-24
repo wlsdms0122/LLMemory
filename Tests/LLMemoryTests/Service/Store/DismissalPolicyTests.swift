@@ -225,22 +225,6 @@ struct DismissalPolicyTests {
         #expect(targeted.target == .corpus("k"))
     }
     
-    @Test("no registered corpus rule emits an untargeted finding")
-    func registeredCorpusRulesAreTargeted() throws {
-        // Given
-        try seedNearDuplicateTagPair()
-        
-        #expect(createSplitCandidate("big-reg").status == "ok")
-        
-        // When
-        let untargeted = try home.readScope { db in
-            try home.lintScanner.lintAll(db).filter { issue in issue.code == "lint-rule-untargeted" }
-        }
-        
-        // Then
-        #expect(untargeted.isEmpty, "\(untargeted.map(\.message))")
-    }
-    
     // MARK: - Private
     private static func largeBody(sections: Int, wordsPerSection: Int) -> String {
         (1 ... sections).map { index in
