@@ -34,6 +34,7 @@ struct PlainOutput {
         }
     }
     
+    /// A row to a line, its cells unpadded: whoever reads by the token pays for padding too.
     func table(_ rows: [[String]], headers: [String]? = nil) {
         if rows.isEmpty {
             print("(none)")
@@ -42,33 +43,9 @@ struct PlainOutput {
         }
         
         let headers = headers.flatMap { header in header.isEmpty ? nil : header }
-        let allRows = (headers.map { header in [header] + rows } ?? rows)
-            .map { row in row.map(oneLine) }
-        let cellWidths = allRows.map { row in row.map(\.displayWidth) }
-        let widths = (0..<(allRows.first?.count ?? 0)).map { column -> Int in
-            cellWidths.map { row in row.indices.contains(column) ? row[column] : 0 }.max() ?? 0
-        }
         
-        for (rowIndex, row) in allRows.enumerated() {
-            let pieces = row.enumerated().map { column, cell -> String in
-                column == row.count - 1
-                    ? cell
-                    : cell + String(
-                        repeating: " ",
-                        count: max(0, widths[column] - cellWidths[rowIndex][column])
-                    )
-            }
-            
-            print(pieces.joined(separator: "  "))
-            
-            if headers != nil && rowIndex == 0 {
-                print(
-                    String(
-                        repeating: "─",
-                        count: widths.reduce(0, +) + 2 * (widths.count - 1)
-                    )
-                )
-            }
+        for row in (headers.map { header in [header] } ?? []) + rows {
+            print(row.map(oneLine).joined(separator: " | "))
         }
     }
     
