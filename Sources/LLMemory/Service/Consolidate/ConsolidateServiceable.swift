@@ -7,10 +7,8 @@
 
 import Foundation
 
-// Periodic tidying, separated by concern because the cadences differ:
-// integrate (non-destructive, often), prune (synaptic decay, rarely),
-// homeostasis (a metaplasticity tick), and the candidate surfaces that
-// report what tidying would find.
+// Periodic tidying: integrate, which is non-destructive, and the candidate
+// surfaces that report what tidying would find.
 //
 // The kind vocabularies are instance members rather than type members so a
 // caller that only holds the contract can still ask what it may ask for —
@@ -27,9 +25,6 @@ protocol ConsolidateServiceable: Sendable {
     ) async throws -> [String: CandidateBatch]
 
     func integrate() async throws -> IntegrateResult
-
-    func homeostasis() async throws -> HomeostasisReport
-
 
     func report() async throws -> ConsolidateTagReport
 }

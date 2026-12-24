@@ -14,7 +14,6 @@ public enum GenomeWriteError: Error, CustomStringConvertible {
     case unknownGene(String)
     case outOfBounds(String, Double, Genes.Gene)
     case notInteger(String, Double)
-    case locked(String)
 
     public var description: String {
         switch self {
@@ -26,9 +25,6 @@ public enum GenomeWriteError: Error, CustomStringConvertible {
 
         case .notInteger(let id, let value):
             return "gene '\(id)' takes whole numbers — got \(value)"
-
-        case .locked(let id):
-            return "gene '\(id)' is locked (write-path) — homeostasis may not adjust it"
         }
     }
 }

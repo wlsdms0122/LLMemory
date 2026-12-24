@@ -115,7 +115,6 @@ public struct GenomeService: GenomeServiceable {
                 wildType: gene.wildType,
                 min: gene.min,
                 max: gene.max,
-                mutable: gene.mutable,
                 source: resolved.source,
                 summary: gene.summary
             )
