@@ -10,7 +10,7 @@ import SQLiteKit
 
 /// The rowids of a note's search rows, the head first. The index has no key for a note, so its head is looked for by its
 /// title, and the rows of its sections follow it one by one, as `IndexNoteFTSOperation` writes them. Every row is read
-/// only when the title does not lead to the head.
+/// only when the title does not lead to the head. A note that has no row of its own has none here.
 struct FetchNoteFTSEntriesOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = String
@@ -23,7 +23,11 @@ struct FetchNoteFTSEntriesOperation: StoreReadOperation {
     
     // MARK: - Public
     func execute(_ db: Database) throws -> [Int] {
-        guard let head = try head(db) else {
+        guard let title = try String.fetchOne(db, sql: "SELECT title FROM notes WHERE id = ?", arguments: [noteId]) else {
+            return []
+        }
+        
+        guard let head = try head(db, title: title) else {
             return try Int.fetchAll(db, sql: "SELECT rowid FROM notes_fts WHERE id = ? ORDER BY rowid", arguments: [noteId])
         }
         
@@ -37,12 +41,8 @@ struct FetchNoteFTSEntriesOperation: StoreReadOperation {
     }
     
     // MARK: - Private
-    private func head(_ db: Database) throws -> Int? {
-        guard let title = try String.fetchOne(db, sql: "SELECT title FROM notes WHERE id = ?", arguments: [noteId]) else {
-            return nil
-        }
-        
-        return try Int.fetchOne(
+    private func head(_ db: Database, title: String) throws -> Int? {
+        try Int.fetchOne(
             db,
             sql: "SELECT rowid FROM notes_fts WHERE notes_fts MATCH ? AND id = ? AND section = ''",
             arguments: ["title : \"\(title.replacingOccurrences(of: "\"", with: "\"\""))\"", noteId]
