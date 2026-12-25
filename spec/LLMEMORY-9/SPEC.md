@@ -1,6 +1,6 @@
 # LLMEMORY-9: The record of retrievals
 
-Status: draft
+Status: accepted
 
 ## Summary
 

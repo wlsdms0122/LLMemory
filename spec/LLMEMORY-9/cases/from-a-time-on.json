@@ -1,5 +1,5 @@
 {
-  "note": "Only what was retrieved from the time asked for on is given.",
+  "note": "What was retrieved at the time asked for is given, and what was a second before is not.",
   "notes": [
     {
       "id": "garden.rose",
@@ -16,7 +16,7 @@
   ],
   "events": [
     {
-      "at": 0,
+      "at": 19,
       "read": [
         "garden.rose"
       ]
