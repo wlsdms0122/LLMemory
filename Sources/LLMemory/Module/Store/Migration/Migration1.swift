@@ -85,7 +85,7 @@ CREATE TABLE IF NOT EXISTS note_actions (
 );
 CREATE INDEX IF NOT EXISTS idx_note_actions_action ON note_actions(action);
 
--- note_entities: the entities a note names. How often the note was retrieved is in note_usage.
+-- note_entities: the entities a note names. How often a search gave the note is in note_usage.
 CREATE TABLE IF NOT EXISTS note_entities (
   note_id TEXT NOT NULL REFERENCES notes(id) ON DELETE CASCADE ON UPDATE CASCADE,
   entity TEXT NOT NULL,
@@ -129,7 +129,7 @@ CREATE TABLE IF NOT EXISTS note_vectors (
 
 -- ── What no file gives back ─────────────────────────────
 
--- note_usage: how often a note was in an answer, and when it was made.
+-- note_usage: how often a search gave the note, and when it was made.
 CREATE TABLE IF NOT EXISTS note_usage (
   note_id TEXT PRIMARY KEY REFERENCES note_identities(id) ON DELETE CASCADE ON UPDATE CASCADE,
   hit_count INTEGER NOT NULL DEFAULT 0,
