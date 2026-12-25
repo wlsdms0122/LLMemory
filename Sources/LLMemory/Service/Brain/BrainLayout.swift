@@ -176,7 +176,15 @@ struct BrainLayout: Sendable {
         do {
             for name in try fileManager.contentsOfDirectory(atPath: folder.path) {
                 let url = folder.appendingPathComponent(name)
-                let type = try fileManager.attributesOfItem(atPath: url.path)[.type] as? FileAttributeType
+                let type: FileAttributeType?
+                
+                do {
+                    type = try fileManager.attributesOfItem(atPath: url.path)[.type] as? FileAttributeType
+                } catch let error as CocoaError where error.code == .fileReadNoSuchFile && !name.hasSuffix(".md") {
+                    // Gone since the folder was listed, as what an editor writes to before it takes the note's place.
+                    continue
+                }
+                
                 var leadsToFolder: ObjCBool = false
                 
                 if type == .typeDirectory {

@@ -62,7 +62,7 @@ public struct IndexService: IndexServiceable {
     public func check(
         level: IntegrityLevel
     ) async throws -> (ok: Bool, msgs: [String]) {
-        try await storage.read { db in try verifier.verify(db, brain, level: level) }
+        try await storage.readNotes { db in try verifier.verify(db, brain, level: level) }
     }
 
     public func buildVectors() async throws -> VectorBuildResult {

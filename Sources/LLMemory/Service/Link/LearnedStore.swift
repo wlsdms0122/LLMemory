@@ -27,6 +27,12 @@ struct LearnedStore: StoreAccessible {
         try await storage.exclusive(body)
     }
     
+    func readNotes<T: Sendable>(_ body: @escaping @Sendable (StoreTransaction) throws -> T) async throws -> T {
+        try await learn()
+        
+        return try await storage.readNotes(body)
+    }
+    
     // MARK: - Private
     private func learn() async throws {
         let learner = LinkLearner(brain)

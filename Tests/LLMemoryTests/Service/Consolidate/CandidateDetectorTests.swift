@@ -42,6 +42,34 @@ struct CandidatesTests {
         #expect(result.status != "ok", "invalidate was allowed on an eager note — the handler guard is missing")
     }
     
+    @Test("near-duplicate detection passes over a note whose file goes while it looks")
+    func nearDuplicatesPassOverAFileThatGoes() async throws {
+        // Given
+        for id in ["garden.rose", "garden.fern", "garden.moss"] { home.createNote(id: id, content: "## A\nwater it at dawn\n") }
+        
+        let file = home.layout.file(forId: "garden.fern")
+        let aside = home.url.appendingPathComponent("aside.md")
+        
+        let mover = Task.detached {
+            while !Task.isCancelled {
+                guard rename(file.path, aside.path) == 0, rename(aside.path, file.path) == 0 else {
+                    throw TestFailure("not moved")
+                }
+            }
+        }
+        
+        // When
+        let found = Result {
+            try home.readScope { db in try (0..<300).map { _ in try detector.nearDuplicates(db, limit: 50).count } }
+        }
+        
+        mover.cancel()
+        try await mover.value
+        
+        // Then
+        #expect(throws: Never.self) { try found.get() }
+    }
+    
     @Test("near-duplicate detection leaves a stale note off the surface")
     func nearDuplicatesExcludeStale() throws {
         // Given
