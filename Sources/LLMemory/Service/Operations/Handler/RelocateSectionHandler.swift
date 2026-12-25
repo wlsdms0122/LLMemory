@@ -9,7 +9,6 @@ import Foundation
 
 struct RelocateSectionHandler: OperationHandling {
     // MARK: - Property
-    let writesNotes = true
     let schema = OperationSchema(
         summary: "move a section from one note to another (extract from src + insert into dst)",
         fields: [
@@ -42,11 +41,11 @@ struct RelocateSectionHandler: OperationHandling {
         
         if fromId == toId { return "from_id and to_id must differ" }
         
-        if let rejection = try noteExistence.rejectionForUnknown(fromId, context: context, db: db) {
+        if let rejection = try noteExistence.rejectionForUnknown(fromId, db: db) {
             return rejection
         }
         
-        if let rejection = try noteExistence.rejectionForUnknown(toId, context: context, db: db) {
+        if let rejection = try noteExistence.rejectionForUnknown(toId, db: db) {
             return rejection
         }
         

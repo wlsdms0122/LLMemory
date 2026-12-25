@@ -58,7 +58,7 @@ struct MigrateNoteTests {
         ])
         
         // Then
-        #expect(result.status == "failed", "\(result.error)")
+        #expect(result.status == "rejected", "\(result.error)")
         #expect(try home.bodyText(of: "map") == before)
         #expect(!FileManager.default.fileExists(atPath: home.layout.file(forId: "coast.harbor").path))
     }

@@ -72,7 +72,7 @@ struct LintDismissalTests {
         ])
         
         // Then
-        #expect(result.status == "failed")
+        #expect(result.status == "rejected")
         #expect(result.rejectedIndex == 1)
     }
     

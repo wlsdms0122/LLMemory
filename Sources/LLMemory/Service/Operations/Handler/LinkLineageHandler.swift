@@ -46,11 +46,11 @@ struct LinkLineageHandler: OperationHandling {
         
         if src == dst { return "src and dst must differ: \(src)" }
         
-        if let rejection = try noteExistence.rejectionForUnknown(src, context: context, db: db) {
+        if let rejection = try noteExistence.rejectionForUnknown(src, db: db) {
             return rejection
         }
         
-        return try noteExistence.rejectionForUnknown(dst, context: context, db: db)
+        return try noteExistence.rejectionForUnknown(dst, db: db)
     }
     
     func write(

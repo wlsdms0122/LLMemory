@@ -45,11 +45,11 @@ struct ProposeLinkHandler: OperationHandling {
             }
         }
         
-        if let rejection = try noteExistence.rejectionForUnknown(src, context: context, db: db) {
+        if let rejection = try noteExistence.rejectionForUnknown(src, db: db) {
             return "src: \(rejection)"
         }
         
-        if let rejection = try noteExistence.rejectionForUnknown(dst, context: context, db: db) {
+        if let rejection = try noteExistence.rejectionForUnknown(dst, db: db) {
             return "dst: \(rejection)"
         }
         

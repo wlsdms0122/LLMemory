@@ -13,8 +13,7 @@ public struct OperationsEngine: Sendable {
     // it at wiring time, so the registry is per-engine, not process-global.
     let registry: HandlerRegistry
     
-    private let bodyProjection = BodyProjection()
-    
+    private let lintRules: LintRuleRegistry
     
     private let sectionEdit = SectionEdit()
     
@@ -36,16 +35,21 @@ public struct OperationsEngine: Sendable {
     let brain: BrainContext
 
     // MARK: - Initializer
-    init(lint: any LintScanning, keywords: any KeywordExtracting, brain: BrainContext) {
-        self.registry = HandlerRegistry(lint: lint)
+    init(lintRules: LintRuleRegistry, keywords: any KeywordExtracting, brain: BrainContext) {
+        self.registry = HandlerRegistry(lint: LintScanner(rules: lintRules, brain: brain))
+        self.lintRules = lintRules
         self.keywords = keywords
         self.brain = brain
         self.reminder = ActionReminder(brain)
     }
     
     // MARK: - Public
-    // The one place the raw payload string re-enters the [String: Any] world —
-    // both ops transactions (apply and dry-run) decode through here.
+    /// The same engine for another brain.
+    func bound(to brain: BrainContext) -> OperationsEngine {
+        OperationsEngine(lintRules: lintRules, keywords: keywords, brain: brain)
+    }
+    
+    // The one place the raw payload string re-enters the [String: Any] world.
     func decodePayload(_ json: String) -> [String: Any]? {
         guard
             let data = json.data(using: .utf8),
@@ -101,16 +105,6 @@ public struct OperationsEngine: Sendable {
                 rationale: rationale,
                 now: now
             )
-        } catch let conflict as SplitConflict {
-            result = OperationsResult(
-                status: "conflict",
-                opResults: [],
-                error: "split_note '\(conflict.fromId)' has \(conflict.unresolved.count) artifact(s) whose ownership across the new notes is a semantic call — re-issue with `routing` assigning each to children (to:[\"id\"]), copying (to:[\"a\",\"b\"]), or dropping (to:[]). Omitted artifacts are dropped; cooccur/reference are auto-handled.",
-                rejectedIndex: nil,
-                rationale: rationale,
-                recoveryFailed: [],
-                conflict: conflict
-            )
         } catch {
             result = OperationsResult(
                 status: "failed",
@@ -145,28 +139,13 @@ public struct OperationsEngine: Sendable {
         
         let applyContext = HandlerContext(sessionId: sessionId, now: now, brain: brain)
         
-        if let (message, index) = try validate(
-            opsRaw,
-            db: db,
-            sessionId: sessionId,
-            now: now
-        ) {
-            try? RecordEventOperation(
-                kind: .capture,
-                payload: EventPayload([
-                    "tx_status": "rejected",
-                    "error": .string(message),
-                    "rejected_index": index.map { index in .integer(index) },
-                    "op_count": .integer(opsRaw.count)
-                ]).json,
-                sessionId: sessionId?.rawValue
-            ).execute(db)
-            
-            return OperationsResult(
-                status: "rejected",
-                opResults: [],
-                error: message,
-                rejectedIndex: index,
+        if let (message, index) = rejectionOfForm(opsRaw) {
+            return rejected(
+                db,
+                opsRaw,
+                message: message,
+                index: index,
+                sessionId: sessionId,
                 rationale: rationale,
                 recoveryFailed: []
             )
@@ -183,17 +162,20 @@ public struct OperationsEngine: Sendable {
             applied = try db.savepoint {
                 for (index, op) in opsRaw.enumerated() {
                     do {
-                        // Asked again, since what an operation meets is what those before it left.
-                        for file in try registry[op["op"] as! String]!.touches(op, applyContext, db)
+                        let handler = registry[op["op"] as! String]!
+                        let rejection = try fileGate(op: op, handler: handler, context: applyContext, db: db)
+                            ?? handler.validate(op, applyContext, db)
+                        
+                        if let rejection {
+                            throw ApplyRollback.rejected(index: index, message: "op[\(index)] \(op["op"] ?? ""): \(rejection)")
+                        }
+                        
+                        for file in try handler.touches(op, applyContext, db)
                         where !snapshots.contains(where: { snapshot in snapshot.file.path == file.path }) {
                             let snapshot = try FileSnapshot(of: file)
                             
                             try journal.record(snapshot, at: brain.layout.requireRelative(of: file))
                             snapshots.append(snapshot)
-                        }
-                        
-                        if let message = try fileGate(op: op, context: applyContext, db: db) {
-                            throw ApplyRollback.failed(index: index, message: "op[\(index)] \(op["op"] ?? ""): \(message)")
                         }
                         
                         results.append(try dispatchApply(op, context: applyContext, db: db))
@@ -237,6 +219,18 @@ public struct OperationsEngine: Sendable {
                 rationale: rationale,
                 recoveryFailed: recovery,
                 conflict: conflict
+            )
+        }
+        
+        if case let .failure(ApplyRollback.rejected(index, message)) = applied {
+            return rejected(
+                db,
+                opsRaw,
+                message: message,
+                index: index,
+                sessionId: sessionId,
+                rationale: rationale,
+                recoveryFailed: restore(snapshots)
             )
         }
         
@@ -324,51 +318,6 @@ public struct OperationsEngine: Sendable {
             recoveryFailed: [],
             degradedPasses: degradedPasses
         )
-}
-    
-    public func dryRun(_ db: StoreTransaction, _ payload: [String: Any], sessionId: SessionId? = nil) -> OperationsDryRunResult {
-        guard let opsRaw = payload["ops"] as? [[String: Any]], !opsRaw.isEmpty else {
-            return OperationsDryRunResult(
-                status: "rejected",
-                opCount: nil,
-                error: "ops must be non-empty list",
-                rejectedIndex: nil
-            )
-        }
-        
-        do {
-            let result: (String?, Int?)? = try validate(opsRaw, db: db, sessionId: sessionId)
-            
-            if let (message, index) = result {
-                return OperationsDryRunResult(
-                    status: "rejected",
-                    opCount: nil,
-                    error: message,
-                    rejectedIndex: index
-                )
-            }
-            
-            return OperationsDryRunResult(
-                status: "ok",
-                opCount: opsRaw.count,
-                error: nil,
-                rejectedIndex: nil
-            )
-        } catch let conflict as SplitConflict {
-            return OperationsDryRunResult(
-                status: "conflict",
-                opCount: nil,
-                error: "split_note '\(conflict.fromId)' needs routing for \(conflict.unresolved.count) ambiguous artifact(s)",
-                rejectedIndex: nil
-            )
-        } catch {
-            return OperationsDryRunResult(
-                status: "rejected",
-                opCount: nil,
-                error: "\(error)",
-                rejectedIndex: nil
-            )
-        }
     }
     
     // MARK: - Private
@@ -395,12 +344,8 @@ public struct OperationsEngine: Sendable {
         return Array(touched)
     }
     
-    private func validate(
-        _ ops: [[String: Any]],
-        db: StoreTransaction,
-        sessionId: SessionId? = nil,
-        now: Int = Int(Date().timeIntervalSince1970)
-    ) throws -> (String, Int?)? {
+    /// What can be refused before any of the operations is done, whatever those before it leave.
+    private func rejectionOfForm(_ ops: [[String: Any]]) -> (String, Int?)? {
         // Making the folder again would have the next reading take every note it had for away.
         do {
             _ = try FileManager.default.contentsOfDirectory(atPath: brain.layout.cortexRoot.path)
@@ -408,12 +353,8 @@ public struct OperationsEngine: Sendable {
             return ("\(BrainLayoutError.unreadableFolder(path: "cortex", reason: error.localizedDescription))", nil)
         }
         
-        var context = HandlerContext(sessionId: sessionId, now: now, brain: brain)
-        
         for (index, op) in ops.enumerated() {
-            guard let name = op["op"] as? String,
-                let handler = registry[name]
-            else {
+            guard let name = op["op"] as? String, let handler = registry[name] else {
                 return ("op[\(index)] unknown: \(op["op"] ?? "nil")", index)
             }
             
@@ -424,60 +365,40 @@ public struct OperationsEngine: Sendable {
             if let field = handler.schema.mistypedText(in: op) {
                 return ("op[\(index)] \(name): '\(field)' must be a string", index)
             }
-            
-            if let message = lockedGate(op: op, name: name, handler: handler, context: context) {
-                return ("op[\(index)] \(name): \(message)", index)
-            }
-            
-            if let message = try fileGate(op: op, context: context, db: db) {
-                return ("op[\(index)] \(name): \(message)", index)
-            }
-            
-            if let message = try handler.validate(op, context, db) {
-                return ("op[\(index)] \(name): \(message)", index)
-            }
-            
-            if let message = try bodyProjection.advance(
-                op: op,
-                name: name,
-                handler: handler,
-                context: &context,
-                db: db
-            ) {
-                return ("op[\(index)] \(name): \(message)", index)
-            }
-            
-            let effect = handler.effect(op)
-            context.inFlightIds.formUnion(effect["creates"] ?? [])
-            context.removedIds.subtract(effect["creates"] ?? [])
-            context.invalidatedIds.formUnion(effect["invalidates"] ?? [])
-            context.removedIds.formUnion(effect["removes"] ?? [])
-            context.inFlightIds.subtract(effect["removes"] ?? [])
-            
-            if name == "create_note", (op["locked"] as? Bool) == true,
-                let noteId = op["id"] as? String, !noteId.isEmpty {
-                context.lockedInFlightIds.insert(noteId)
-            }
         }
         
         return nil
     }
     
-    /// Refuses a note that this request made locked. Its file is not there to say so yet.
-    private func lockedGate(
-        op: [String: Any],
-        name: String,
-        handler: any OperationHandling,
-        context: HandlerContext
-    ) -> String? {
-        if handler.writesNotes, name != "create_note", !context.lockedInFlightIds.isEmpty {
-            for noteId in handler.schema.mentionedNoteIds(in: op)
-            where context.lockedInFlightIds.contains(noteId) {
-                return "note is locked (human-only) — edit the file directly, not via ops: \(noteId)"
-            }
-        }
+    /// The answer to a request that is refused, which the event log keeps too.
+    private func rejected(
+        _ db: StoreTransaction,
+        _ ops: [[String: Any]],
+        message: String,
+        index: Int?,
+        sessionId: SessionId?,
+        rationale: String,
+        recoveryFailed: [String]
+    ) -> OperationsResult {
+        try? RecordEventOperation(
+            kind: .capture,
+            payload: EventPayload([
+                "tx_status": "rejected",
+                "error": .string(message),
+                "rejected_index": index.map { index in .integer(index) },
+                "op_count": .integer(ops.count)
+            ]).json,
+            sessionId: sessionId?.rawValue
+        ).execute(db)
         
-        return nil
+        return OperationsResult(
+            status: "rejected",
+            opResults: [],
+            error: message,
+            rejectedIndex: index,
+            rationale: rationale,
+            recoveryFailed: recoveryFailed
+        )
     }
     
     /// Refuses a file that says it is its user's alone, one with a line that says nothing, which writing it again would
@@ -485,13 +406,11 @@ public struct OperationsEngine: Sendable {
     /// by hand.
     private func fileGate(
         op: [String: Any],
+        handler: any OperationHandling,
         context: HandlerContext,
         db: StoreTransaction
     ) throws -> String? {
-        guard let name = op["op"] as? String, let handler = registry[name] else { return nil }
-        
-        // A note can be ended without its file. Any other change of it is a change of the file.
-        let ended = ["delete_note", "merge_notes"].contains(name) ? handler.effect(op)["removes"] ?? [] : []
+        let ended = handler.ends(op)
         let files = try handler.touches(op, context, db)
             .sorted { lhs, rhs in lhs.path.utf8.lexicographicallyPrecedes(rhs.path.utf8) }
         
@@ -512,7 +431,7 @@ public struct OperationsEngine: Sendable {
                     return "\(brain.layout.relativeFile(forId: noteId)) is below a folder that is a symbolic link, which no reading enters"
                 }
                 
-                if reading == nil, !ended.contains(noteId), !context.removedIds.contains(noteId),
+                if reading == nil, !ended.contains(noteId),
                     try NoteExistsOperation(nid: noteId).execute(db) {
                     return "the file of \(noteId) is not there: \(brain.layout.relativeFile(forId: noteId))"
                 }

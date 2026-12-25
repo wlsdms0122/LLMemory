@@ -9,7 +9,6 @@ import Foundation
 
 struct RestoreHandler: OperationHandling {
     // MARK: - Property
-    let writesNotes = true
     let schema = OperationSchema(
         summary: "restore a trashed note (cortex/.trash/) back to its address with a fresh DB row",
         fields: [
@@ -91,10 +90,6 @@ struct RestoreHandler: OperationHandling {
             "ids": [noteId],
             "note": "restored from trash (fresh DB row)"
         ]
-    }
-    
-    func effect(_ op: [String: Any]) -> [String: [String]] {
-        ["creates": [op["id"] as? String ?? ""]]
     }
     
     func touches(

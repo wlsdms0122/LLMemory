@@ -9,7 +9,6 @@ import Foundation
 
 struct MergeNotesHandler: OperationHandling {
     // MARK: - Property
-    let writesNotes = true
     let schema = OperationSchema(
         summary: "merge several notes into one (existing) target; from_ids are deleted, links redirected",
         fields: [
@@ -43,7 +42,7 @@ struct MergeNotesHandler: OperationHandling {
     ) throws -> String? {
         let intoId = op["into_id"] as? String ?? ""
         
-        if let rejection = try noteExistence.rejectionForUnknown(intoId, context: context, db: db) {
+        if let rejection = try noteExistence.rejectionForUnknown(intoId, db: db) {
             return "merge_notes.into_id must be an *existing* note id (or one created earlier in this transaction): '\(intoId)'. To merge into a fresh umbrella note, prepend a `create_note` op with the same id, then merge. (\(rejection))"
         }
         
@@ -163,10 +162,8 @@ struct MergeNotesHandler: OperationHandling {
         ]
     }
     
-    func effect(_ op: [String: Any]) -> [String: [String]] {
-        let fromIds = (op["from_ids"] as? [Any])?.compactMap { id in id as? String } ?? []
-        
-        return ["removes": fromIds]
+    func ends(_ op: [String: Any]) -> [String] {
+        (op["from_ids"] as? [Any])?.compactMap { id in id as? String } ?? []
     }
     
     func touches(

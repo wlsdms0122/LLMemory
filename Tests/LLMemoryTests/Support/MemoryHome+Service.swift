@@ -38,5 +38,5 @@ extension MemoryHome {
         ConsolidateService(storage: store, brain: brain, keywords: FrequencyKeywordExtractor())
     }
     
-    var operationsEngine: OperationsEngine { OperationsEngine(lint: lintScanner, keywords: FrequencyKeywordExtractor(), brain: brain) }
+    var operationsEngine: OperationsEngine { OperationsEngine(lintRules: LintRuleRegistry(), keywords: FrequencyKeywordExtractor(), brain: brain) }
 }

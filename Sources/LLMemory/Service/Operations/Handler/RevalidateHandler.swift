@@ -9,7 +9,6 @@ import Foundation
 
 struct RevalidateHandler: OperationHandling {
     // MARK: - Property
-    let writesNotes = true
     let schema = OperationSchema(
         summary: "clear stale flag on a previously-invalidated note",
         fields: [
@@ -34,7 +33,7 @@ struct RevalidateHandler: OperationHandling {
     ) throws -> String? {
         let noteId = op["id"] as? String ?? ""
         
-        if let rejection = try noteExistence.rejectionForUnknown(noteId, context: context, db: db) {
+        if let rejection = try noteExistence.rejectionForUnknown(noteId, db: db) {
             return rejection
         }
         

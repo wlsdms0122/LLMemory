@@ -25,6 +25,22 @@ public struct OperationsDryRunResult: Encodable, Sendable {
     public internal(set) var governedBy: [GoverningNote] = []
     
     // MARK: - Initializer
+    init(status: String, opCount: Int?, error: String?, rejectedIndex: Int?) {
+        self.status = status
+        self.opCount = opCount
+        self.error = error
+        self.rejectedIndex = rejectedIndex
+    }
+    
+    init(_ result: OperationsResult) {
+        self.init(
+            status: result.status,
+            opCount: result.status == "ok" ? result.opResults.count : nil,
+            error: result.error.isEmpty ? nil : result.error,
+            rejectedIndex: result.rejectedIndex
+        )
+    }
+    
     // MARK: - Public
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)

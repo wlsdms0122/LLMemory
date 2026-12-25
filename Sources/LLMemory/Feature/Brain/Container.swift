@@ -49,7 +49,8 @@ struct Container: Sendable {
             recordsUse: recordsUse
         )
         let genome = GenomeService(storage: storage, brain: brain, keywords: keywords, entities: entities)
-        let scanner = LintScanner(rules: LintRuleRegistry(), brain: brain)
+        let lintRules = LintRuleRegistry()
+        let scanner = LintScanner(rules: lintRules, brain: brain)
         let lint = LintService(storage: storage, brain: brain, scanner: scanner)
 
         self.retrieval = retrieval
@@ -62,7 +63,7 @@ struct Container: Sendable {
         self.genome = genome
         self.operations = OperationsService(
             storage: storage,
-            engine: OperationsEngine(lint: scanner, keywords: keywords, brain: brain),
+            engine: OperationsEngine(lintRules: lintRules, keywords: keywords, brain: brain),
             reminder: ActionReminder(brain)
         )
     }

@@ -9,7 +9,6 @@ import Foundation
 
 struct CreateNoteHandler: OperationHandling {
     // MARK: - Property
-    let writesNotes = true
     let schema = OperationSchema(
         summary: "create a new note (file + DB row)",
         fields: [
@@ -50,8 +49,7 @@ struct CreateNoteHandler: OperationHandling {
         if hasTemplate {
             let templateId = op["template"] as! String
             
-            if !(try NoteExistsOperation(nid: templateId).execute(db))
-                && !context.inFlightIds.contains(templateId) {
+            if !(try NoteExistsOperation(nid: templateId).execute(db)) {
                 return "unknown template note: \(templateId)"
             }
         }
@@ -141,10 +139,6 @@ struct CreateNoteHandler: OperationHandling {
             "ids": [noteId],
             "note": "created at \(context.brain.layout.relativeFile(forId: noteId))"
         ]
-    }
-    
-    func effect(_ op: [String: Any]) -> [String: [String]] {
-        ["creates": [op["id"] as? String ?? ""]]
     }
     
     func touches(

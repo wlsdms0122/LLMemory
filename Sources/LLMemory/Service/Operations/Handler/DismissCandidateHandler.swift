@@ -104,7 +104,7 @@ struct DismissCandidateHandler: OperationHandling {
             return "`target` is for corpus-db lint warns only — '\(kind)' is a note candidate, use `id`"
         }
         
-        return try noteExistence.rejectionForUnknown(op["id"] as? String ?? "", context: context, db: db)
+        return try noteExistence.rejectionForUnknown(op["id"] as? String ?? "", db: db)
     }
     
     func write(

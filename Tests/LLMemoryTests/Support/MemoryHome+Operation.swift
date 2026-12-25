@@ -40,14 +40,10 @@ extension MemoryHome {
         apply([operation])
     }
     
-    func dryRun(_ operations: [[String: Any]]) -> OperationsDryRunResult {
-        do {
-            let payload = try payload(of: operations)
-            
-            return try readScope { db in operationsEngine.dryRun(db, payload) }
-        } catch {
-            return OperationsDryRunResult(status: "failed", opCount: nil, error: "\(error)", rejectedIndex: nil)
-        }
+    func dryRun(_ operations: [[String: Any]]) async throws -> OperationsDryRunResult {
+        let data = try JSONSerialization.data(withJSONObject: ["ops": operations, "rationale": "test"])
+        
+        return await container.operations.dryRun(payloadJSON: String(decoding: data, as: UTF8.self), sessionId: nil)
     }
     
     /// The operations a test gives as JSON, which an argument of a test can hold.

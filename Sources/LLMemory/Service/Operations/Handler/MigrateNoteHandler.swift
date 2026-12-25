@@ -9,7 +9,6 @@ import Foundation
 
 struct MigrateNoteHandler: OperationHandling {
     // MARK: - Property
-    let writesNotes = true
     let schema = OperationSchema(
         summary: "re-address a note — the file relocates to match the new id and every citation of the old id is rewritten",
         fields: [
@@ -36,7 +35,7 @@ struct MigrateNoteHandler: OperationHandling {
     ) throws -> String? {
         let noteId = op["id"] as? String ?? ""
         
-        if let rejection = try noteExistence.rejectionForUnknown(noteId, context: context, db: db) {
+        if let rejection = try noteExistence.rejectionForUnknown(noteId, db: db) {
             return rejection
         }
         
@@ -122,17 +121,6 @@ struct MigrateNoteHandler: OperationHandling {
             "ids": [newId] + rewritten,
             "note": "migrated \(targetId) -> \(newId)\(citations)"
         ]
-    }
-    
-    func effect(_ op: [String: Any]) -> [String: [String]] {
-        let newId = (op["new_id"] as? String) ?? (op["id"] as? String ?? "")
-        let id = op["id"] as? String ?? ""
-        
-        if newId != id {
-            return ["creates": [newId], "removes": [id]]
-        }
-        
-        return [:]
     }
     
     func touches(

@@ -283,7 +283,7 @@ struct SourceDriftTests {
     }
     
     @Test("a source that is no text is refused by a dry run and by the operation")
-    func malformedSourceIsRefused() {
+    func malformedSourceIsRefused() async throws {
         for source in [[123], [NSNull()], [""], [["key": "value"]]] as [Any] {
             // When
             let operation: [String: Any] = [
@@ -292,7 +292,7 @@ struct SourceDriftTests {
             ]
             
             // Then
-            #expect(home.dryRun([operation]).status == "rejected", "\(source)")
+            #expect(try await home.dryRun([operation]).status == "rejected", "\(source)")
             #expect(home.apply(operation).status != "ok", "\(source)")
         }
     }
