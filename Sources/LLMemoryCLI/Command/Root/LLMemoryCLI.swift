@@ -40,14 +40,19 @@ struct LLMemoryCLI: AsyncParsableCommand {
                     `query tree` shows the branches there are.
             
             WRITE, always through an operation
-                operations vocab
                 operations describe <op>
                     What an operation takes, with an example, and the notes to read
-                    before using it.
+                    before using it. Of a note: create_note, delete_note, restore,
+                    merge_notes, split_note, invalidate, migrate_note (its id) and
+                    set_frontmatter (its title, summary, tags and priority). Of a
+                    section: patch_section, rename_section and relocate_section.
+                    `operations vocab` lists the rest.
                 operations apply --input '{"ops":[...],"rationale":"..."}'
-                    All of the operations or none of them. `dry-run` says what would
-                    happen. `patch_section` changes one section and leaves the rest.
-                    After editing a file by hand, run `index build`.
+                    All of the operations or none of them.
+                operations dry-run --input '{"ops":[...],"rationale":"..."}'
+                    What `apply` would answer, with nothing changed.
+                index build
+                    After a file was edited by hand.
             
             LOOK AFTER
                 query lint
@@ -56,7 +61,7 @@ struct LLMemoryCLI: AsyncParsableCommand {
                 consolidate candidates --kind all
                     What may be worth merging, splitting, linking or shortening.
                     `--kind costly` is what costs the most to read.
-                query retrievals --since <time>
+                query retrievals --since <seconds since 1970>
                     What was asked of the brain and read of it, in order.
                 consolidate integrate
                     Upkeep that changes no answer. Run it on a schedule.

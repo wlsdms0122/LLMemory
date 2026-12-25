@@ -65,7 +65,8 @@ struct OperationsDescribe: AsyncParsableCommand {
         
         guard let schema = brain.operations.operationSchema(op) else {
             FileHandle.standardError.write(
-                "unknown op: \(op) (see `operations vocab`)\n".data(using: .utf8) ?? Data()
+                "unknown op: \(op) (there are: \(brain.operations.operationNames().joined(separator: ", ")))\n"
+                    .data(using: .utf8) ?? Data()
             )
             
             throw ExitCode(1)
