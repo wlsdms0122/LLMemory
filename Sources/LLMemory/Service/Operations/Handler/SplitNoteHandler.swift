@@ -13,7 +13,7 @@ struct SplitNoteHandler: OperationHandling {
         summary: "split a note into ≥2 children by section paths; routes the source's links/aliases/meta across new ids",
         fields: [
             .required("from_id", role: .noteId, "source note id"),
-            .required("into", role: .childSpecs, "list (≥2) of child specs: each requires {id, title, tags, summary, sections}; optional {priority, source, content_prefix}"),
+            .required("into", role: .childSpecs, "list (≥2) of child specs: each requires {id, title, tags, summary (\(SummaryLongRule.limit) characters or fewer), sections}; optional {priority, source, content_prefix}"),
             .optional("remainder", ##"{"keep": bool} — if true and remainder is non-empty, keep src note with leftover sections; default false (delete src)"##),
             .optional("routing", ##"list resolving a split conflict — each {type:"link"|"term", <identity>, to:[child ids]}. identity: link→{kind,neighbor}, term→{term}. to=["a"] assign, ["a","b"] copy, []=drop; omitted artifacts drop. cooccur/reference are auto-handled. A source-deleting split with unrouted assoc/lineage links or active aliases returns a `conflict` listing them."##)
         ],
