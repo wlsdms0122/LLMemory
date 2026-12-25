@@ -10,11 +10,10 @@ import Storage
 
 // A brain's store, as the services above it use one.
 //
-// Two scopes, because a brain has two. `run` is one operation in one
-// transaction — the database's own boundary, and the everyday one. `exclusive`
-// is wider than the database: it fences the whole brain, which is what work
-// spanning the catalogue and the notes beside it needs, and what a transaction
-// cannot express.
+// `run` is one operation in one transaction — the database's own boundary, and
+// the everyday one. `exclusive` is wider than the database: it fences the whole
+// brain, which is what work spanning the catalogue and the notes beside it
+// needs, and what a transaction cannot express.
 //
 // A write inside `run` takes the wide fence too. Nothing above has to know
 // that, which is the point of both living behind one contract.
@@ -23,6 +22,10 @@ public protocol StoreAccessible: Sendable {
     func run<T: StoreOperation>(_ operation: T) async throws -> T.Result
 
     func exclusive<T>(_ body: @Sendable () async throws -> T) async throws -> T
+
+    /// A read that opens notes' files too, and finds rows and files of one state. No request starts until it is done, so
+    /// it is for one that is short.
+    func readNotes<T: Sendable>(_ body: @escaping @Sendable (StoreTransaction) throws -> T) async throws -> T
 }
 
 public extension StoreAccessible {
