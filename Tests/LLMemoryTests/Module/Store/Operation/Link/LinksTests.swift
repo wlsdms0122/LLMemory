@@ -79,16 +79,7 @@ struct LinksTests {
         // Given
         home.createNote(id: "learn-a")
         home.createNote(id: "learn-b")
-        try home.write { database in
-            for id in ["learn-a", "learn-b"] {
-                try RecordEventOperation(
-                    kind: .retrieval,
-                    payload: EventPayload(command: .get, ["hit_ids": JSONValue([id])]).json,
-                    ts: home.now - 3600
-                )
-                    .execute(database)
-            }
-        }
+        for id in ["learn-a", "learn-b"] { try home.recordReading(of: [id], at: home.now - 3600) }
         
         // When
         _ = try await home.retrievalService.neighbors(id: "learn-a", k: 5, sessionId: nil)

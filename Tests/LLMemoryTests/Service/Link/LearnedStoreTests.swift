@@ -25,7 +25,7 @@ struct LearnedStoreTests {
     @Test("an answer counts what was read in a window that has closed, though nothing has run since", arguments: [true, false])
     func answersWithClosedWindows(recordsUse: Bool) async throws {
         // Given
-        try read(["graph", "other"], secondsAgo: 1000)
+        try home.recordReading(of: ["graph", "other"], at: home.now - 1000)
         
         // When
         let result = try await Container(storage: home.store, brain: home.brain, recordsUse: recordsUse)
@@ -39,7 +39,7 @@ struct LearnedStoreTests {
     @Test("a window still open is left alone")
     func leavesOpenWindows() async throws {
         // Given
-        try read(["graph", "other"], secondsAgo: 100)
+        try home.recordReading(of: ["graph", "other"], at: home.now - 100)
         
         // When
         let result = try await home.container.retrieval
@@ -50,15 +50,4 @@ struct LearnedStoreTests {
     }
     
     // MARK: - Private
-    private func read(_ ids: [String], secondsAgo: Int) throws {
-        try home.write { database in
-            try RecordEventOperation(
-                kind: .retrieval,
-                payload: EventPayload(command: .get, ["hit_ids": JSONValue(ids)]).json,
-                sessionId: nil,
-                ts: Int(Date().timeIntervalSince1970) - secondsAgo
-            )
-                .execute(StoreTransaction(database))
-        }
-    }
 }

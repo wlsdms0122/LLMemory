@@ -5,6 +5,7 @@
 //  Created by JSilver on 8/8/26.
 //
 
+import SQLiteKit
 import Testing
 import Foundation
 @testable import LLMemory
@@ -51,10 +52,10 @@ struct ConsolidateReportTests {
         }
         
         // Then
-        let left = try home.read { database in try FetchEventsOperation(kind: .capture).execute(database) }
+        let left = try home.read { database in try Int.fetchAll(database, sql: "SELECT ts FROM events") }
         
         #expect(result.compacted == 1)
-        #expect(left.map(\.ts) == [100])
+        #expect(left == [100])
     }
     
     // MARK: - Private

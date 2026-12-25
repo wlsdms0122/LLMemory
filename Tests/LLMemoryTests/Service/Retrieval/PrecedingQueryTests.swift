@@ -102,7 +102,7 @@ struct PrecedingQueryTests {
             for (offset, text) in ["walk", "default", "size"].enumerated() {
                 let asked = try home.retrievalService.search(db, query: text, sessionId: session, at: start + offset)
                 
-                _ = try RetrievalRecorder(learner: LinkLearner(home.brain), ledger: ReadingLedger(home.brain)).record(db, asked.record, at: start + offset)
+                _ = try RetrievalRecorder(home.brain).record(db, asked.record, at: start + offset)
             }
         }
         
@@ -114,6 +114,21 @@ struct PrecedingQueryTests {
         #expect(result.diffs.map(\.query) == ["search: default"])
         #expect(result.diffs.first?.baseline == ["linked", "alone"])
         #expect(result.diffs.first?.candidate == ["alone", "linked"])
+    }
+    
+    @Test("a replay asks an expression as one, with nothing before it")
+    func replayAsksExpressionAsOne() async throws {
+        // Given
+        let sut = home.genomeService
+        try await search(home.retrievalService, "walk")
+        try await search(home.retrievalService, "default", raw: true)
+        
+        // When
+        let result = try await sut.shadow(gene: "priming.weight", value: 0, limit: 10, sampleDiffs: 5)
+        
+        // Then
+        #expect(result.queriesReplayed == 2)
+        #expect(result.queriesChanged == 0)
     }
     
     // MARK: - Private

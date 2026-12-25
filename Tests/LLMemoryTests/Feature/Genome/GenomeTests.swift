@@ -117,18 +117,7 @@ struct GenomeTests {
         // Given
         home.createNote(id: "harbor", content: "## A\nboats\n")
         
-        try home.write { database in
-            try RecordEventOperation(
-                kind: .retrieval,
-                payload: EventPayload(command: .search, [
-                    "query": .string("boats"),
-                    "limit": .integer(5),
-                    "hit_ids": JSONValue(["harbor"])
-                ]).json,
-                ts: home.now - 60
-            )
-                .execute(database)
-        }
+        try home.recordSearch("boats", of: ["harbor"], at: home.now - 60)
         
         // When
         let unchanged = try await home.genomeService.shadow(
