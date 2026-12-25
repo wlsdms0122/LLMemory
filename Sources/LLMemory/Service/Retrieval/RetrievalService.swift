@@ -189,7 +189,8 @@ public struct RetrievalService: RetrievalServiceable {
                 db,
                 text: text,
                 kind: kind,
-                stemsBefore: stemsAskedBefore(db, stems: stems, sessionId: sessionId, at: now)
+                stemsBefore: stemsAskedBefore(db, stems: stems, sessionId: sessionId, at: now),
+                at: now
             )
 
         var bodies: [String: String] = [:]
