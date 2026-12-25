@@ -27,7 +27,7 @@ public struct CandidateDetector: Sendable {
     private let dismissalPolicy = DismissalPolicy()
     private var links: LinkReader { LinkReader(plasticity: LinkPlasticity(brain.genes)) }
     private var neighborFinder: NeighborFinder {
-        NeighborFinder(keywords: keywords, tuning: RetrievalTuning(brain.genes), layout: brain.layout)
+        NeighborFinder(keywords: keywords, tuning: RetrievalTuning(brain.genes))
     }
 
     // The closed candidate vocabulary — the compiler owns exhaustiveness;
@@ -548,12 +548,7 @@ public struct CandidateDetector: Sendable {
         }
         
         for memberId in memberIds {
-            let neighborScores: [NeighborScore]
-            do {
-                neighborScores = try neighborFinder.neighbors(db, of: memberId, limit: max(memberIds.count, 30))
-            } catch is NoteUnreadable {
-                continue
-            }
+            let neighborScores = try neighborFinder.neighbors(db, of: memberId, limit: max(memberIds.count, 30))
             
             for neighbor in neighborScores where memberSet.contains(neighbor.id) {
                 let pair = key(memberId, neighbor.id)

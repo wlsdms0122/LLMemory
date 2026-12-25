@@ -90,7 +90,7 @@ struct SectionEdit: Sendable {
     
     private static let headingRegex: NSRegularExpression = try! NSRegularExpression(
         pattern: #"^(#{1,6})\s+(.+?)\s*$"#,
-        options: []
+        options: [.dotMatchesLineSeparators]
     )
     
     private static let pathSepRegex: NSRegularExpression = try! NSRegularExpression(
@@ -100,7 +100,7 @@ struct SectionEdit: Sendable {
     
     private static let fenceRegex: NSRegularExpression = try! NSRegularExpression(
         pattern: #"^ {0,3}((?:`{3,})|(?:~{3,}))(.*)$"#,
-        options: []
+        options: [.dotMatchesLineSeparators]
     )
     
     private static let parsePathHint = ###"(hint: section path must start with a markdown heading marker (#..######), e.g. "## Title" or "## A > ### B" — see `operations describe patch_section`)"###

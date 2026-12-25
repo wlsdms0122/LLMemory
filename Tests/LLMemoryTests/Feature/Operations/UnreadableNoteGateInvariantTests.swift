@@ -179,17 +179,23 @@ struct UnreadableNoteGateInvariantTests {
         #expect(throws: NoteUnreadable.self) { try home.reindexFile(at: file) }
     }
     
-    @Test("a single-note query fails on its own unreadable anchor rather than answering blind")
-    func aSingleNoteQueryFailsOnItsOwnUnreadableAnchor() throws {
+    @Test("a note whose file cannot be read keeps the neighbors its words gave when they were read")
+    func anUnreadableFileLeavesTheNeighborsAsTheyWere() throws {
         // Given
-        home.createNote(id: "an-note", content: "## A\nx\n")
+        home.createNote(id: "garden.rose", content: "## A\nred petals\n")
+        home.createNote(id: "garden.pond", content: "## A\nred petals on water\n")
         
-        _ = try corrupt(id: "an-note")
+        let known = try home.readScope { db in try home.neighborFinder.neighbors(db, of: "garden.rose", limit: 3) }
+        
+        _ = try corrupt(id: "garden.rose")
+        
+        // When
+        let found = try home.readScope { db in try home.neighborFinder.neighbors(db, of: "garden.rose", limit: 3) }
         
         // Then
-        #expect(throws: (any Error).self) {
-            try home.readScope { db in try home.neighborFinder.neighbors(db, of: "an-note", limit: 3) }
-        }
+        #expect(known.map(\.id) == ["garden.pond"])
+        #expect(found.map(\.id) == known.map(\.id))
+        #expect(found.map(\.score) == known.map(\.score))
     }
     
     @Test("a search for candidates goes on past a note that cannot be read")
