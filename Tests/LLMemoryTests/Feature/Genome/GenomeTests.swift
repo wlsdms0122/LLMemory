@@ -63,6 +63,25 @@ struct GenomeTests {
         #expect(home.genes.source("priming.weight") == "genome")
     }
     
+    @Test("what a shorter gap closes is learned from before the next operation of the request")
+    func closedWindowsTeachWithinTheRequest() throws {
+        // Given
+        for id in ["harbor", "orchard", "lamp"] { home.createNote(id: id) }
+        try home.recordReading(of: ["harbor", "orchard", "lamp"], at: home.now - 100)
+        
+        // When
+        let result = home.apply([
+            ["op": "set_gene", "gene": "activation.window_gap_sec", "value": 60],
+            ["op": "set_frontmatter", "id": "lamp", "fields": ["priority": "eager"]]
+        ])
+        
+        // Then
+        let links = try home.read { database in try FetchLinksOperation(kind: .cooccur).execute(database) }
+        
+        #expect(result.status == "ok", "\(result.error)")
+        #expect(links.count == 3)
+    }
+    
     @Test("set_gene enforces bounds, refuses an unknown gene, and resets to wild-type without a value")
     func setGeneOp() async throws {
         // When
