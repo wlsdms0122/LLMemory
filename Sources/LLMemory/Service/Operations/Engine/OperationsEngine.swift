@@ -172,6 +172,8 @@ public struct OperationsEngine: Sendable {
             )
         }
         
+        let journal = brain.layout.journal
+        let journalId = try journal.begin()
         var snapshots: [FileSnapshot] = []
         var results: [OperationOutcome] = []
         let eagerBefore = (try? CountEagerNotesOperation().execute(db)) ?? 0
@@ -184,7 +186,10 @@ public struct OperationsEngine: Sendable {
                         // Asked again, since what an operation meets is what those before it left.
                         for file in try registry[op["op"] as! String]!.touches(op, applyContext, db)
                         where !snapshots.contains(where: { snapshot in snapshot.file.path == file.path }) {
-                            snapshots.append(try FileSnapshot(of: file))
+                            let snapshot = try FileSnapshot(of: file)
+                            
+                            try journal.record(snapshot, at: brain.layout.requireRelative(of: file))
+                            snapshots.append(snapshot)
                         }
                         
                         if let message = try fileGate(op: op, context: applyContext, db: db) {
@@ -214,6 +219,8 @@ public struct OperationsEngine: Sendable {
                 if let capError = checkEagerCap(db: db, before: eagerBefore) {
                     throw ApplyRollback.failed(index: nil, message: capError)
                 }
+                
+                try SetJournalIdOperation(id: journalId).execute(db)
             }
         } catch {
             applied = .failure(error)
@@ -520,9 +527,12 @@ public struct OperationsEngine: Sendable {
         return nil
     }
     
-    /// Puts every file back as it was, the last written first. Returns those that could not be.
+    /// Puts every file back as it was, the last written first. Returns those that could not be, which whoever made the
+    /// request is told of, so the journal has nothing left to do.
     private func restore(_ snapshots: [FileSnapshot]) -> [String] {
-        snapshots.reversed().compactMap { snapshot in
+        defer { try? brain.layout.journal.end() }
+        
+        return snapshots.reversed().compactMap { snapshot in
             do {
                 try snapshot.restore()
                 

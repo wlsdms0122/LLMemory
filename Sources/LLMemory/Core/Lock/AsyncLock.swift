@@ -26,6 +26,8 @@ final class AsyncLock: Sendable {
 
     private let state = OSAllocatedUnfairLock(initialState: State())
 
+    var isHeld: Bool { state.withLock { state in state.busy } }
+
     // MARK: - Initializer
     // MARK: - Public
     func acquire() async {

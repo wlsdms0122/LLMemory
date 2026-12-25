@@ -20,6 +20,10 @@ struct BrainLayout: Sendable {
     var dataDirectory: URL { brainRoot.appendingPathComponent("data") }
     var db: URL { dataDirectory.appendingPathComponent("memory.db") }
 
+    var journal: RequestJournal {
+        RequestJournal(file: dataDirectory.appendingPathComponent("request.journal"), root: brainRoot)
+    }
+
     var cortexRoot: URL { brainRoot.appendingPathComponent("cortex") }
     var notes: URL { cortexRoot }
     var trash: URL { cortexRoot.appendingPathComponent(".trash") }

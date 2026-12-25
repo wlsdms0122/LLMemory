@@ -12,7 +12,7 @@ import Foundation
 // The ops contract is "failure is a status, not an exception": connect/lock
 // errors are normalized here as "unavailable" — a first-class state distinct
 // from "failed" (ran and rolled back) and "rejected" (payload refused),
-// because nothing was executed and the payload was never interpreted.
+// because the database could not be used and nothing of the request was kept.
 public struct OperationsService: OperationsServiceable {
     // MARK: - Property
     let storage: any StoreAccessible
@@ -63,7 +63,7 @@ public struct OperationsService: OperationsServiceable {
             
             return result
         } catch {
-            // Nothing ran (connect/lock failure) — the cache was never primed.
+            // It could not be begun, or could not be committed and was taken back.
             return OperationsResult(
                 status: "unavailable",
                 opResults: [],

@@ -148,6 +148,8 @@ Opening a note that is known reads its file and gives what it says then. Nothing
 
 The operations of a request are done one after another, each as if the request were only what is left of it by then, and all of them are kept or none. What is not kept leaves every file as it was.
 
+So it is with a request that is cut short, by its process ending or by a commit that fails. The commit of its transaction is what keeps it, with every file it wrote ([proof](proof/PROOF.md#6-a-request-is-kept-whole-or-not-at-all)). When it was not committed, the next command first puts back each file as it was before the request, and then does what it was asked. While one of them cannot be put back every command is refused, and the refusal names its path.
+
 An operation goes by the notes as they are known: which there are, and which cite which. The files it needs it takes as they are at that moment, and what it writes is known from then on. It is refused when
 
 - `cortex/` is not a folder that can be looked into
@@ -193,6 +195,10 @@ A text that is given whole, to make a note or to stand for merged ones, is writt
 
 **Note.** A number can be written several ways, such as `1` and `1.0`, and what a caller wrote is often lost before LLMemory sees it. So the caller gives the text.
 
+**Note.** A file that was edited by hand after a request was cut short, and before the next command, is put back too when the request had written it. Nothing tells the two changes apart.
+
+**Note.** A disk that loses what was written to it, as when the power goes, can lose the files of a request that was committed, or what was kept to put them back. What is said of a request that is cut short is said of its process and not of the machine.
+
 **Note.** Without the first of these, the first note made while a disk is not there would make `cortex/` again, and the next reading would find every other note away.
 
 **Note.** A tag may have been given an old name by which it is still asked for. A tag that an operation gives by that name is written by the new one. A file that has the old name says the old name. How tags are renamed is not decided here.
@@ -224,7 +230,7 @@ A text that is given whole, to make a note or to stand for merged ones, is writt
 
 - a folder or a file that cannot be read, and symbolic links, read or written
 - which fault or path a refusal names
-- requests of several operations, and that one that is not kept leaves the files as they were
+- requests of several operations, and that one that is not kept, or is cut short, leaves the files as they were
 - the operations a case has no event for, and what they take for a text
 - the layout of a file an operation writes, beyond that it reads back
 - that a reading of some files is a reading of each by itself
