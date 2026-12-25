@@ -65,6 +65,17 @@ struct MigratorTests {
         #expect(try connection.read(sut.status) == .superseded)
     }
     
+    @Test("a database past the history is not migrated, though its tables are the same")
+    func migrateRefusesSuperseded() throws {
+        // Given
+        try Migrator([first, Step(version: 2, sql: "INSERT INTO item (id) VALUES (1)")]).migrate(connection)
+        
+        let sut = Migrator([first])
+        
+        // Then
+        #expect(throws: MigrationError.superseded(version: 2, latest: 1)) { try sut.migrate(connection) }
+    }
+    
     @Test("a refused result leaves the database at the step it was on")
     func migrateRollsBackWhenRefused() throws {
         // Given
