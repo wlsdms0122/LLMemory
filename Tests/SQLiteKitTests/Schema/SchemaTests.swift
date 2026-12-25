@@ -39,12 +39,14 @@ struct SchemaTests {
         let expected = try schema("""
             CREATE TABLE item (id INTEGER PRIMARY KEY, name TEXT);
             CREATE INDEX idx_item_name ON item(name);
+            CREATE TRIGGER item_added AFTER INSERT ON item BEGIN SELECT 1; END;
             CREATE TABLE gone (id INTEGER);
             CREATE TABLE checked (id INTEGER CHECK (id > 0));
             """)
         let sut = try schema("""
             CREATE TABLE item (id INTEGER PRIMARY KEY, label TEXT);
             CREATE INDEX idx_item_label ON item(label);
+            CREATE TRIGGER item_changed AFTER UPDATE ON item BEGIN SELECT 1; END;
             CREATE TABLE extra (id INTEGER);
             CREATE TABLE checked (id INTEGER);
             """)
@@ -61,7 +63,9 @@ struct SchemaTests {
             .columnMissing(table: "item", column: "name"),
             .columnUnexpected(table: "item", column: "label"),
             .indexMissing(table: "item", index: "idx_item_name"),
-            .indexUnexpected(table: "item", index: "idx_item_label")
+            .indexUnexpected(table: "item", index: "idx_item_label"),
+            .triggerMissing(table: "item", trigger: "item_added"),
+            .triggerUnexpected(table: "item", trigger: "item_changed")
         ])
         #expect(expected.differences(from: expected).isEmpty)
     }
