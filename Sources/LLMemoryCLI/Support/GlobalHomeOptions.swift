@@ -16,8 +16,7 @@ struct GlobalHomeOptions: ParsableArguments {
         help: ArgumentHelp(
             "The brain's bundle, such as brain.llmemory.",
             discussion: """
-                Required. Place AFTER the leaf subcommand (e.g. \
-                `llmemory query stats --home brain.llmemory`).
+                Required (e.g. `llmemory query stats --home brain.llmemory`).
                 """,
             valueName: "bundle"
         )
@@ -50,7 +49,7 @@ struct GlobalHomeOptions: ParsableArguments {
     // MARK: - Public
     func validate() throws {
         if home.isEmpty {
-            throw ValidationError("--home <bundle> required (place after the leaf subcommand)")
+            throw ValidationError("--home <bundle> required")
         }
     }
     

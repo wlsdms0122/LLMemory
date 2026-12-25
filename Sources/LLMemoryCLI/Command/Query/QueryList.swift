@@ -39,9 +39,7 @@ struct QueryList: AsyncParsableCommand {
             predicate; absent flags don't constrain. For ranked retrieval
             use `search` or `related`.
             
-            Plain output is a table (id, title, summary). For scripted
-            id extraction use --json (adds lifecycle fields) and parse.
-            
+            The answer is a note to a line: id, title, summary.
             
             EXAMPLES
                 llmemory query list --priority eager --home brain.llmemory

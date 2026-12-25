@@ -25,17 +25,17 @@ struct LLMemoryCLI: AsyncParsableCommand {
             knowledge a note is, its tags say.
             
             FIND, before starting on anything the brain may know about
-                query related --input '{"text":"<what is at hand>"}' --json
-                query search "<words>" --json
+                query related --input '{"text":"<what is at hand>"}'
+                query search "<words>"
                     The notes a text brings to mind, or the ones that hold the words.
                     Read the summaries and open the notes that bear on the work.
                 query get <id> ...
                     Read notes. For one long note, `--toc` lists its sections, and
                     `--section '<path>'` reads the one with a path from that list.
-                query neighbors --id <id> --json
+                query neighbors --id <id>
                     What is near a note: where to go on from there. Repeat until you
                     know enough.
-                query list --priority eager --json
+                query list --priority eager
                     List notes, by `--priority`, `--tag`, `--field` and others.
                     `query tree` shows the branches there are.
             
@@ -44,7 +44,7 @@ struct LLMemoryCLI: AsyncParsableCommand {
                 operations describe <op>
                     What an operation takes, with an example, and the notes to read
                     before using it.
-                operations apply --input '{"ops":[...],"rationale":"..."}' --json
+                operations apply --input '{"ops":[...],"rationale":"..."}'
                     All of the operations or none of them. `dry-run` says what would
                     happen. `patch_section` changes one section and leaves the rest.
                     After editing a file by hand, run `index build`.
@@ -60,14 +60,17 @@ struct LLMemoryCLI: AsyncParsableCommand {
                     Upkeep that changes no answer. Run it on a schedule.
             
             IN EVERY CALL
-                --home <bundle>    Required, after the subcommand:
+                --home <bundle>    Required, such as
                                    `llmemory query get tone --home brain.llmemory`
                 --session-id <id>  Which calls belong together, or MEMORY_SESSION_ID.
                                    What a session asked just before helps order its next
                                    answer, and notes it reads together become linked.
             
             IN MOST, as each --help lists
-                --json             One line of JSON to parse. Without it, text to read.
+                --json             One line of JSON for a program. Without it, text to read,
+                                   a note to a line. `list`, `neighbors` and `get` give an
+                                   array of notes, `search` one in `rows`, and `related`
+                                   one each in `similar`, `linked` and `vector_linked`.
                 --verbose          More fields, in either form.
                 --no-record        Search or read without it counting as use.
             
@@ -93,6 +96,11 @@ struct LLMemoryCLI: AsyncParsableCommand {
     )
     
     // MARK: - Initializer
+    // MARK: - Lifecycle
+    static func main() async {
+        await main(CommandArguments(Array(CommandLine.arguments.dropFirst())).values)
+    }
+    
     // MARK: - Public
     // MARK: - Private
 }

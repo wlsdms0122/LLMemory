@@ -269,21 +269,6 @@ struct QueryRelated: AsyncParsableCommand {
                 for reason in degraded { blocks.append(.text("  " + reason)) }
             }
             
-            if !output.keywords.isEmpty {
-                blocks.append(.section("keywords"))
-                blocks.append(.text("  " + output.keywords.joined(separator: ", ")))
-            }
-            
-            if !output.topTags.isEmpty {
-                blocks.append(.section("top tags"))
-                blocks.append(
-                    .table(
-                        output.topTags.map { tag in [tag.tag, String(tag.count)] },
-                        headers: ["tag", "count"]
-                    )
-                )
-            }
-            
             if !output.similar.isEmpty {
                 blocks.append(.section("similar (\(output.similar.count))"))
                 blocks.append(
@@ -381,6 +366,21 @@ struct QueryRelated: AsyncParsableCommand {
                             },
                             headers: ["id", "cosine", "title", "summary"]
                         )
+                )
+            }
+            
+            if !output.keywords.isEmpty {
+                blocks.append(.section("keywords"))
+                blocks.append(.text("  " + output.keywords.joined(separator: ", ")))
+            }
+            
+            if !output.topTags.isEmpty {
+                blocks.append(.section("top tags"))
+                blocks.append(
+                    .table(
+                        output.topTags.map { tag in [tag.tag, String(tag.count)] },
+                        headers: ["tag", "count"]
+                    )
                 )
             }
             
