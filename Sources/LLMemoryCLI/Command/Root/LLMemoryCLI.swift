@@ -44,7 +44,7 @@ struct LLMemoryCLI: AsyncParsableCommand {
                     What an operation takes, with an example, and the notes to read
                     before using it. Of a note: create_note, delete_note, restore,
                     merge_notes, split_note, invalidate, migrate_note (its id) and
-                    set_frontmatter (its title, summary, tags and priority). Of a
+                    set_frontmatter (`fields`: title, summary, tags, priority). Of a
                     section: patch_section, rename_section and relocate_section.
                     `operations vocab` lists the rest.
                 operations apply --input '{"ops":[...],"rationale":"..."}'
