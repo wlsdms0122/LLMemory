@@ -1,5 +1,5 @@
 {
-  "note": "A note that came by a link is kept as linked, after those that matched.",
+  "note": "A note that came by a walk is kept as linked, after those that matched.",
   "notes": [
     {
       "id": "garden.rose",
@@ -29,6 +29,7 @@
           "at": 0,
           "kind": "related",
           "text": "rose",
+          "expression": false,
           "shown": [
             {
               "note": "garden.rose",

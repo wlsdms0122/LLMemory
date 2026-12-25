@@ -1,5 +1,5 @@
 {
-  "note": "The form of a reading is kept, with the parts asked for and the words given.",
+  "note": "A note asked for twice is opened once, where it was first asked for, and gives its words twice.",
   "notes": [
     {
       "id": "garden.rose",
@@ -18,18 +18,10 @@
     {
       "at": 0,
       "read": [
-        "garden.fern"
-      ],
-      "sections": [
-        "# Water"
+        "garden.rose",
+        "garden.fern",
+        "garden.rose"
       ]
-    },
-    {
-      "at": 1,
-      "read": [
-        "garden.fern"
-      ],
-      "contents": true
     }
   ],
   "expect": [
@@ -40,27 +32,17 @@
         {
           "at": 0,
           "kind": "read",
+          "form": "whole",
           "opened": [
             {
+              "note": "garden.rose",
+              "words": 8
+            },
+            {
               "note": "garden.fern",
-              "words": 5
+              "words": 8
             }
-          ],
-          "form": "parts",
-          "parts": [
-            "# Water"
           ]
-        },
-        {
-          "at": 1,
-          "kind": "read",
-          "opened": [
-            {
-              "note": "garden.fern",
-              "words": 0
-            }
-          ],
-          "form": "contents"
         }
       ]
     }

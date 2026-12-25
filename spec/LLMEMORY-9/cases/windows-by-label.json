@@ -1,0 +1,53 @@
+{
+  "note": "A reading under another label does not keep one that it stands beside.",
+  "notes": [
+    {
+      "id": "garden.rose",
+      "title": "Rose",
+      "summary": "",
+      "text": "one two three four"
+    },
+    {
+      "id": "garden.fern",
+      "title": "Fern",
+      "summary": "",
+      "text": "# Water\nonce a week\n# Light\nshade"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "garden.rose"
+      ],
+      "session": "s"
+    },
+    {
+      "at": 600,
+      "read": [
+        "garden.fern"
+      ],
+      "session": "t"
+    }
+  ],
+  "expect": [
+    {
+      "at": 15552001,
+      "record": 0,
+      "retrievals": [
+        {
+          "at": 600,
+          "session": "t",
+          "kind": "read",
+          "form": "whole",
+          "opened": [
+            {
+              "note": "garden.fern",
+              "words": 8
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

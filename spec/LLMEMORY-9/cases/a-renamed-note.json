@@ -1,5 +1,5 @@
 {
-  "note": "The record says the new id of a note that was renamed.",
+  "note": "A note that was renamed keeps the id it was opened under, and the record says what it is now.",
   "notes": [
     {
       "id": "garden.rose",
@@ -25,6 +25,12 @@
       "at": 1,
       "rename": "garden.rose",
       "into": "plant.rose"
+    },
+    {
+      "at": 2,
+      "read": [
+        "plant.rose"
+      ]
     }
   ],
   "expect": [
@@ -35,13 +41,25 @@
         {
           "at": 0,
           "kind": "read",
+          "form": "whole",
+          "opened": [
+            {
+              "note": "garden.rose",
+              "words": 4,
+              "now": "plant.rose"
+            }
+          ]
+        },
+        {
+          "at": 2,
+          "kind": "read",
+          "form": "whole",
           "opened": [
             {
               "note": "plant.rose",
               "words": 4
             }
-          ],
-          "form": "whole"
+          ]
         }
       ]
     }

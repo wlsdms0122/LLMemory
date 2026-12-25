@@ -83,7 +83,7 @@ The notes that govern an action may be asked for by its name, whatever it is a n
 
 ### What giving leaves alone
 
-Giving a note is not opening it or showing it, and is not an event of an [activity window](../LLMEMORY-1/SPEC.md#evidence-from-reading). It changes no strength and no weight, and no answer that another spec decides. That a note was given, when and under which label is part of the record of use, and counts for holding back alone. What a note names is no part of its text, so no text matches it.
+Giving a note is not opening it or showing it, and is not an event of an [activity window](../LLMEMORY-1/SPEC.md#evidence-from-reading). It changes no strength and no weight, and no answer that another spec decides. That a note was given, when and under which label is kept for holding back, and counts for that alone. What a note names is no part of its text, so no text matches it.
 
 ### Notes that change
 

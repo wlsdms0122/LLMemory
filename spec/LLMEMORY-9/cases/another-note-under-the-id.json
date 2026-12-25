@@ -1,0 +1,71 @@
+{
+  "note": "A note given the id of one that has ended is another note.",
+  "notes": [
+    {
+      "id": "garden.rose",
+      "title": "Rose",
+      "summary": "",
+      "text": "one two three four"
+    },
+    {
+      "id": "garden.fern",
+      "title": "Fern",
+      "summary": "",
+      "text": "# Water\nonce a week\n# Light\nshade"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "garden.rose"
+      ]
+    },
+    {
+      "at": 1,
+      "delete": "garden.rose"
+    },
+    {
+      "at": 2,
+      "rename": "garden.fern",
+      "into": "garden.rose"
+    },
+    {
+      "at": 3,
+      "read": [
+        "garden.rose"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 10,
+      "record": 0,
+      "retrievals": [
+        {
+          "at": 0,
+          "kind": "read",
+          "form": "whole",
+          "opened": [
+            {
+              "note": "garden.rose",
+              "words": 4,
+              "ended": true
+            }
+          ]
+        },
+        {
+          "at": 3,
+          "kind": "read",
+          "form": "whole",
+          "opened": [
+            {
+              "note": "garden.rose",
+              "words": 8
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

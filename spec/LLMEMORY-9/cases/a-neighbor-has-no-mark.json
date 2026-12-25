@@ -1,0 +1,41 @@
+{
+  "note": "A question for the neighbors of a note is kept with that note, and a neighbor is neither matched nor linked.",
+  "notes": [
+    {
+      "id": "garden.rose",
+      "title": "Rose",
+      "summary": "",
+      "text": "See [[garden.pond]]."
+    },
+    {
+      "id": "garden.pond",
+      "title": "Pond",
+      "summary": "",
+      "text": "fish"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "near": "garden.rose"
+    }
+  ],
+  "expect": [
+    {
+      "at": 10,
+      "record": 0,
+      "retrievals": [
+        {
+          "at": 0,
+          "kind": "neighbors",
+          "of": "garden.rose",
+          "shown": [
+            {
+              "note": "garden.pond"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

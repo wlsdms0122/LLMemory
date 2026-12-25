@@ -1,0 +1,49 @@
+{
+  "note": "What is said of a note that was opened is said of one that was shown.",
+  "notes": [
+    {
+      "id": "garden.rose",
+      "title": "Rose",
+      "summary": "",
+      "text": "one two three four"
+    },
+    {
+      "id": "garden.fern",
+      "title": "Fern",
+      "summary": "",
+      "text": "# Water\nonce a week\n# Light\nshade"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "ask": "rose"
+    },
+    {
+      "at": 1,
+      "rename": "garden.rose",
+      "into": "plant.tulip"
+    }
+  ],
+  "expect": [
+    {
+      "at": 10,
+      "record": 0,
+      "retrievals": [
+        {
+          "at": 0,
+          "kind": "search",
+          "text": "rose",
+          "expression": false,
+          "shown": [
+            {
+              "note": "garden.rose",
+              "by": "matched",
+              "now": "plant.tulip"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

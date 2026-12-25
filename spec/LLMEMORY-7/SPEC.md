@@ -28,7 +28,7 @@ Setting a parameter outside its range is refused.
 
 This spec is about queries that are given as a text: a text to search for, and a text asked for what it is related to. Such a query looks for the [stems](../LLMEMORY-3/SPEC.md#the-stem-of-a-cue) of its cues. A query given as an expression of the index's own language has no query before it and is before none. So is asking for notes by their ids, or for the neighbors of one.
 
-That such a query was made, when, in what order, under which label and which stems it looked for is part of [the record of use](../LLMEMORY-9/SPEC.md#what-is-kept-of-a-retrieval), or can be told from it. The stems count for the order of an answer alone. A query whose caller asks for it not to be recorded is answered like any other, and is before none.
+That such a query was made, when, in what order, under which label and which stems it looked for is part of [the record](../LLMEMORY-9/SPEC.md#what-is-kept-of-a-retrieval), or can be told from it. The stems count for the order of an answer alone. A query whose caller asks for it not to be recorded is answered like any other, and is before none.
 
 ### The query before
 
@@ -45,7 +45,7 @@ The order is the one they were asked in, within one second too. G is what [`acti
 
 **Note.** The query before is the last asked and not the last that was of use: one that matched nothing is still what the session asked. A reading in between changes nothing.
 
-**Note.** Only the stems have to be known of a query that was asked, and G may be raised to 7,200 seconds, so they have to be known for that long. A text cut short may have other cues than the whole, so the stems are told from the whole text.
+**Note.** For this order only the stems have to be known of a query that was asked, and G may be raised to 7,200 seconds, so they have to be known for that long. A text cut short may have other cues than the whole, so the stems are told from the whole text.
 
 ### The order of an answer
 

@@ -38,6 +38,7 @@
           "session": "s",
           "kind": "search",
           "text": "rose",
+          "expression": false,
           "shown": [
             {
               "note": "garden.rose",
@@ -49,13 +50,13 @@
           "at": 5,
           "session": "s",
           "kind": "read",
+          "form": "whole",
           "opened": [
             {
               "note": "garden.rose",
               "words": 4
             }
-          ],
-          "form": "whole"
+          ]
         }
       ]
     }

@@ -1,5 +1,5 @@
 {
-  "note": "The first of two readings in one window is kept as long as the second.",
+  "note": "Contents open a note and give none of its words.",
   "notes": [
     {
       "id": "garden.rose",
@@ -18,42 +18,26 @@
     {
       "at": 0,
       "read": [
-        "garden.rose"
-      ]
-    },
-    {
-      "at": 600,
-      "read": [
         "garden.fern"
-      ]
+      ],
+      "contents": true
     }
   ],
   "expect": [
     {
-      "at": 15552600,
+      "at": 10,
       "record": 0,
       "retrievals": [
         {
           "at": 0,
           "kind": "read",
-          "opened": [
-            {
-              "note": "garden.rose",
-              "words": 4
-            }
-          ],
-          "form": "whole"
-        },
-        {
-          "at": 600,
-          "kind": "read",
+          "form": "contents",
           "opened": [
             {
               "note": "garden.fern",
-              "words": 8
+              "words": 0
             }
-          ],
-          "form": "whole"
+          ]
         }
       ]
     }

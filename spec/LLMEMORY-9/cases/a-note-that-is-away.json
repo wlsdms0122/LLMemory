@@ -1,5 +1,5 @@
 {
-  "note": "What its caller asks not to be recorded leaves nothing, nor does a reading that opens no note.",
+  "note": "A note that is away has not ended.",
   "notes": [
     {
       "id": "garden.rose",
@@ -17,28 +17,36 @@
   "events": [
     {
       "at": 0,
-      "ask": "rose",
-      "recorded": false
+      "read": [
+        "garden.rose"
+      ]
     },
     {
       "at": 1,
-      "read": [
-        "garden.rose"
-      ],
-      "recorded": false
+      "remove": "cortex/garden/rose.md"
     },
     {
       "at": 2,
-      "read": [
-        "garden.oak"
-      ]
+      "reading": true
     }
   ],
   "expect": [
     {
       "at": 10,
       "record": 0,
-      "retrievals": []
+      "retrievals": [
+        {
+          "at": 0,
+          "kind": "read",
+          "form": "whole",
+          "opened": [
+            {
+              "note": "garden.rose",
+              "words": 4
+            }
+          ]
+        }
+      ]
     }
   ]
 }

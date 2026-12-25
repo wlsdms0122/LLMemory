@@ -1,0 +1,45 @@
+{
+  "note": "It does so too when upkeep has run before.",
+  "parameters": {
+    "record.retention_days": 30
+  },
+  "notes": [
+    {
+      "id": "garden.rose",
+      "title": "Rose",
+      "summary": "",
+      "text": "one two three four"
+    },
+    {
+      "id": "garden.fern",
+      "title": "Fern",
+      "summary": "",
+      "text": "# Water\nonce a week\n# Light\nshade"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "garden.rose"
+      ]
+    },
+    {
+      "at": 3369600,
+      "upkeep": true
+    },
+    {
+      "at": 3456000,
+      "parameters": {
+        "record.retention_days": 180
+      }
+    }
+  ],
+  "expect": [
+    {
+      "at": 3542400,
+      "record": 0,
+      "retrievals": []
+    }
+  ]
+}
