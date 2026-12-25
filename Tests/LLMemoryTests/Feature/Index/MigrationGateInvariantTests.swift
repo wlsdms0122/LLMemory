@@ -60,6 +60,31 @@ struct MigrationGateInvariantTests {
         }
     }
     
+    @Test("a database that took migrations this build does not know is not carried forward by it")
+    func migrationRefusesSupersededDatabase() throws {
+        // Given
+        try setVersion(999)
+        
+        // Then
+        #expect { try home.storage.migrateSchema() } throws: { error in
+            if case DBError.migrationSuperseded = error { true } else { false }
+        }
+    }
+    
+    @Test("a database that was migrated while a connection to it was open is refused from then on", arguments: [true, false])
+    func openConnectionRefusesSupersededDatabase(readOnly: Bool) async throws {
+        // Given
+        try await home.store.run(Perform(readOnly: readOnly) { _ in })
+        try home.write { database in try database.execute(sql: "PRAGMA user_version = 999") }
+        
+        // Then
+        await #expect {
+            try await home.store.run(Perform(readOnly: readOnly) { _ in })
+        } throws: { error in
+            if case BrainStoreError.superseded = error { true } else { false }
+        }
+    }
+    
     @Test("a database that is not there is refused and not made")
     func connectRefusesMissingDatabase() {
         // Given
