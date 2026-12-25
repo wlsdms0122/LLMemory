@@ -141,10 +141,10 @@ tool/migrate-legacy.sh <bundle> [path-to-llmemory]
    조인해 새 id 로 바뀐다** — 이력이 자기 노트를 따라가야 하기 때문이다: `note_usage`,
    `note_source`(drift 관측), `note_lifecycle_events`, `note_links`(사실 링크와 `assoc`. `cooccur` 는 옮기지 않고 활동 기록에서 다시 배운다),
    `note_retrieval_terms`, `entity_index`(hit 카운트), `ripple_flags`, dismissal 2종,
-   `events`, `activity_windows`+`retrieval_hits`(id 보존 — FK), `genome`(+events),
+   `events`, 조회 기록(`activity_windows`, `retrievals`, `retrieval_notes`. `tool/carry-record.py` 가 옛 이벤트와 hit 을 합쳐 만든다), `genome`(+events),
    tag vocab/aliases, meta KV(폐기 스탬프 제외).
    `note_extra` 는 옮기지 않는다 — frontmatter 파생이라 재투영이 만든다.
-   `retrieval_hits` 만 예외로 전 행을 남긴다 — 사라진 노트에 대한 hit 도 hit 이다.
+   조회 기록만 예외로 사라진 노트의 것도 남긴다. 그 노트는 끝난 것으로 적힌다.
 5. **옛 안내서 정리** — 옛 버전이 뇌 안에 둔 `README.md` 는 옛 버전을 설명하므로 뺀다. 안내는 `llmemory --help` 다.
 6. **재파생** — `llmemory update --force` 로 기본 지식 재적용 + shape 게이트 통과 확인, 이어서
    `llmemory consolidate integrate` 로 활동 기록에서 링크를 배우고 벡터를 만든다. `--force` 는 **여기서만** 맞다: 넘어온 기본 지식
