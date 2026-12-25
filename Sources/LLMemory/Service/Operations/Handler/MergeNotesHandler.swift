@@ -10,12 +10,12 @@ import Foundation
 struct MergeNotesHandler: OperationHandling {
     // MARK: - Property
     let schema = OperationSchema(
-        summary: "merge several notes into one (existing) target; from_ids are deleted, links redirected",
+        summary: "merge several notes into one (existing) target; from_ids are deleted and their links go to it. A text that cites one of them is left as it is, so mend it in the same request",
         fields: [
             .required("into_id", role: .noteId, "target note id; must exist (pre-create with create_note in the same txn for fresh umbrella)"),
             .required("from_ids", role: .noteIdList, "non-empty list of note ids to merge in; must not include into_id"),
             .required("merged_content", role: .text, "full body for the merged note (replaces target body)"),
-            .required("summary", role: .text, "new summary for the merged note"),
+            .required("summary", role: .text, "new summary for the merged note, of \(SummaryLongRule.limit) characters or fewer"),
             .required("tags", "non-empty tag list for the merged note"),
             .optional("title", role: .text, "override title; defaults to existing or into_id"),
             .optional("priority", role: .text, "'eager' | 'lazy'"),

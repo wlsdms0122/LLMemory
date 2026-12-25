@@ -70,4 +70,21 @@ struct HelpTests {
             }
         }
     }
+    
+    @Test("every operation the guide names is one there is")
+    func guideNamesOperationsThatExist() throws {
+        // Given
+        let brain = try CLIBrain(prefix: "llmemory-cli-guide", seeded: false, seed: false)
+        let guide = runner.run(["--help"]).standardOutput
+        let start = try #require(guide.range(of: "operations describe <op>"))
+        let end = try #require(guide.range(of: "operations apply"))
+        
+        // When
+        let named = guide[start.upperBound..<end.lowerBound].matches(of: /[a-z]+_[a-z]+/).map { match in String(match.output) }
+        let known = brain.run(["operations", "vocab"]).standardOutput.split(separator: "\n").map(String.init)
+        
+        // Then
+        #expect(named.count >= 8)
+        #expect(Set(named).subtracting(known).isEmpty)
+    }
 }

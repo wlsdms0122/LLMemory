@@ -18,24 +18,6 @@ struct RequestJournalTests {
         case bootstrap
     }
     
-    /// Finds nothing, and lets nothing more be written to a folder once it was asked.
-    private struct ClosingRule: CorpusDBLintRule {
-        // MARK: - Property
-        let code = "tag-near-duplicate"
-        let severity = LintSeverity.warn
-        let folder: String
-        
-        // MARK: - Initializer
-        // MARK: - Public
-        func check(_ db: StoreTransaction, _ tuning: LintTuning) throws -> [LintFinding] {
-            try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: folder)
-            
-            return []
-        }
-        
-        // MARK: - Private
-    }
-    
     // MARK: - Property
     private let home: MemoryHome
     
@@ -197,21 +179,16 @@ struct RequestJournalTests {
         home.createNote(id: "garden.changed")
         
         let file = home.layout.file(forId: "garden.changed")
-        let folder = file.deletingLastPathComponent().path
-        let engine = OperationsEngine(
-            lintRules: LintRuleRegistry(corpusDBRules: [ClosingRule(folder: folder)]),
-            keywords: FrequencyKeywordExtractor(),
-            brain: home.brain
-        )
-        
-        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: folder) }
+        let engine = home.operationsEngine
         
         // When
-        let result = try await home.store.write { db in
-            engine.apply(db, ["ops": [
-                ["op": "set_frontmatter", "id": "garden.changed", "fields": ["title": "x"]],
-                ["op": "dismiss_candidate", "target": "any", "kind": "lint:tag-near-duplicate", "reason": "r"]
-            ]])
+        let result = try await FileManager.default.refusingNewFiles(in: file.deletingLastPathComponent()) {
+            try await home.store.write { db in
+                engine.apply(db, ["ops": [
+                    ["op": "delete_note", "id": "garden.changed", "reason": "r"],
+                    ["op": "restore", "id": "garden.none"]
+                ]])
+            }
         }
         
         // Then

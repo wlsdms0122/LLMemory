@@ -70,13 +70,12 @@ struct FileSnapshot {
         
         let fileManager = FileManager.default
         
-        if try NoteFile().isPresent(at: file) { try fileManager.removeItem(at: file) }
-        
         switch content {
         case .absent:
-            break
+            try removeIfPresent()
         
         case let .link(destination):
+            try removeIfPresent()
             try fileManager.createSymbolicLink(atPath: file.path, withDestinationPath: destination)
         
         case let .file(contents, permissions, modifiedAt):
@@ -84,10 +83,17 @@ struct FileSnapshot {
             attributes[.posixPermissions] = permissions
             attributes[.modificationDate] = modifiedAt
             
+            // The write replaces a file in one step, and one removed before it would be lost when the write is refused.
+            // It would follow a link.
+            if (try? fileManager.destinationOfSymbolicLink(atPath: file.path)) != nil { try removeIfPresent() }
+            
             try contents.write(to: file, options: .atomic)
             try fileManager.setAttributes(attributes, ofItemAtPath: file.path)
         }
     }
     
     // MARK: - Private
+    private func removeIfPresent() throws {
+        if try NoteFile().isPresent(at: file) { try FileManager.default.removeItem(at: file) }
+    }
 }

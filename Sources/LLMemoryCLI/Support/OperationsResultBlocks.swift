@@ -32,7 +32,7 @@ struct OperationsResultBlocks {
             )
         }
         
-        return blocks + GoverningNoteBlocks().blocks(of: result.governedBy)
+        return blocks + self.blocks(of: result.danglingCitations) + GoverningNoteBlocks().blocks(of: result.governedBy)
     }
     
     func blocks(of result: OperationsDryRunResult) -> [PlainBlock] {
@@ -49,8 +49,13 @@ struct OperationsResultBlocks {
             blocks.append(.text("rejected_index: \(rejectedIndex)"))
         }
         
-        return blocks + GoverningNoteBlocks().blocks(of: result.governedBy)
+        return blocks + self.blocks(of: result.danglingCitations) + GoverningNoteBlocks().blocks(of: result.governedBy)
     }
     
     // MARK: - Private
+    private func blocks(of citations: [DanglingCitation]) -> [PlainBlock] {
+        citations.map { citation in
+            .text("\(citation.id) still cites \(citation.cites), which is a note no more; mend its text")
+        }
+    }
 }

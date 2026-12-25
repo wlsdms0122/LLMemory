@@ -155,6 +155,7 @@ public struct OperationsEngine: Sendable {
         let journalId = try journal.begin()
         var snapshots: [FileSnapshot] = []
         var results: [OperationOutcome] = []
+        var danglingCitations: [DanglingCitation] = []
         let eagerBefore = (try? CountEagerNotesOperation().execute(db)) ?? 0
         let applied: Result<Void, any Error>
         
@@ -201,6 +202,8 @@ public struct OperationsEngine: Sendable {
                 if let capError = checkEagerCap(db: db, before: eagerBefore) {
                     throw ApplyRollback.failed(index: nil, message: capError)
                 }
+                
+                danglingCitations = try citations(ofNotesEndedIn: snapshots, db: db)
                 
                 try SetJournalIdOperation(id: journalId).execute(db)
             }
@@ -316,11 +319,26 @@ public struct OperationsEngine: Sendable {
             rejectedIndex: nil,
             rationale: rationale,
             recoveryFailed: [],
-            degradedPasses: degradedPasses
+            degradedPasses: degradedPasses,
+            danglingCitations: danglingCitations
         )
     }
     
     // MARK: - Private
+    /// The citations left of every note that had a file before the request and is no note after it.
+    private func citations(ofNotesEndedIn snapshots: [FileSnapshot], db: StoreTransaction) throws -> [DanglingCitation] {
+        let formerIds = Set(snapshots.compactMap { snapshot in
+            snapshot.content == .absent ? nil : brain.layout.id(ofFile: snapshot.file)
+        })
+        
+        return try formerIds.sorted().flatMap { formerId -> [DanglingCitation] in
+            if try NoteExistsOperation(nid: formerId).execute(db) { return [] }
+            
+            return try FetchCitingNoteIdsOperation(marker: formerId).execute(db)
+                .map { citer in DanglingCitation(id: citer, cites: formerId) }
+        }
+    }
+    
     private func enrichmentTouchedNotes(_ ops: [[String: Any]]) -> [String] {
         var touched = Set<String>()
         
@@ -355,11 +373,11 @@ public struct OperationsEngine: Sendable {
         
         for (index, op) in ops.enumerated() {
             guard let name = op["op"] as? String, let handler = registry[name] else {
-                return ("op[\(index)] unknown: \(op["op"] ?? "nil")", index)
+                return ("op[\(index)] unknown: \(op["op"] ?? "nil") (there are: \(registry.names.joined(separator: ", ")))", index)
             }
             
             if let message = handler.schema.missingRequiredField(in: op) {
-                return ("op[\(index)] \(name): \(message)", index)
+                return ("op[\(index)] \(name): \(message) (see `operations describe \(name)`)", index)
             }
             
             if let field = handler.schema.mistypedText(in: op) {
