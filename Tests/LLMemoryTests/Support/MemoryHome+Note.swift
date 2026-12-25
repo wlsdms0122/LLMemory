@@ -72,6 +72,8 @@ extension MemoryHome {
                     INSERT INTO notes (id, title, summary, priority)
                     VALUES (?, ?, '', 'lazy')
                     """, arguments: [noteId, noteId])
+                try ReindexNoteFTSOperation(noteId: noteId, title: noteId, summary: "", body: "", sections: [])
+                    .execute(database)
             }
         }
     }

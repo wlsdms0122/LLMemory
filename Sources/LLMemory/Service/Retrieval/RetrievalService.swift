@@ -222,7 +222,7 @@ public struct RetrievalService: RetrievalServiceable {
         sessionId: SessionId? = nil,
         at now: Int = Int(Date().timeIntervalSince1970)
     ) throws -> (scores: [NeighborScore], record: RetrievalRecord) {
-        let scores = try NeighborFinder(keywords: keywords, tuning: tuning, layout: brain.layout)
+        let scores = try NeighborFinder(keywords: keywords, tuning: tuning)
             .neighbors(db, of: id, limit: k, at: now)
         let record = RetrievalRecord(
             sessionId: sessionId,
