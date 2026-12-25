@@ -38,9 +38,9 @@ struct SetGeneOperation: StoreOperation {
     // MARK: - Public
     func execute(_ db: Database) throws {
         try db.execute(sql: """
-            INSERT INTO genome (gene_id, value, updated_at) VALUES (?, ?, ?)
-            ON CONFLICT(gene_id) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at
-            """, arguments: [geneId, value, ts])
+            INSERT INTO genome (gene_id, value) VALUES (?, ?)
+            ON CONFLICT(gene_id) DO UPDATE SET value = excluded.value
+            """, arguments: [geneId, value])
 
         try RecordGenomeEventOperation(event: GenomeEventRecord(
             geneId: geneId,

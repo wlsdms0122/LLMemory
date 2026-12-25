@@ -31,8 +31,8 @@ struct ReplaceNoteVectorsOperation: StoreOperation {
             let blob = vector.withUnsafeBufferPointer { buffer in Data(buffer: buffer) }
             
             try db.execute(sql: """
-                INSERT INTO note_vectors (note_id, dim, vec, built_at) VALUES (?, ?, ?, ?)
-                """, arguments: [noteId, dimension, blob, builtAt])
+                INSERT INTO note_vectors (note_id, vec) VALUES (?, ?)
+                """, arguments: [noteId, blob])
         }
         
         for (key, value) in [(VectorMetaKey.builtAt, builtAt), (VectorMetaKey.dimension, dimension)] {

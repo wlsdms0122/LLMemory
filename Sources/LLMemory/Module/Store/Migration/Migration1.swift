@@ -98,10 +98,7 @@ CREATE TABLE IF NOT EXISTS note_source (
   decl_hash TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_notes_priority ON notes(priority);
-CREATE INDEX IF NOT EXISTS idx_notes_stale ON notes(stale);
 CREATE INDEX IF NOT EXISTS idx_notes_template ON notes(template);
-CREATE INDEX IF NOT EXISTS idx_notes_locked ON notes(locked);
-CREATE INDEX IF NOT EXISTS idx_note_usage_last_retrieved ON note_usage(last_retrieved_at);
 CREATE INDEX IF NOT EXISTS idx_note_source_stale ON note_source(source_stale);
 
 -- ─────────────────────────────────────────────────────────
@@ -120,8 +117,6 @@ CREATE TABLE IF NOT EXISTS note_lifecycle_events (
 );
 CREATE INDEX IF NOT EXISTS idx_lifecycle_events_note
   ON note_lifecycle_events(note_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_lifecycle_events_kind
-  ON note_lifecycle_events(kind);
 
 -- ─────────────────────────────────────────────────────────
 -- note↔tag 매핑
@@ -146,7 +141,6 @@ CREATE TABLE IF NOT EXISTS note_extra (
   value TEXT NOT NULL,
   PRIMARY KEY (note_id, key)
 );
-CREATE INDEX IF NOT EXISTS idx_note_extra_key ON note_extra(key, value);
 
 -- ─────────────────────────────────────────────────────────
 -- note_actions — 노트가 다스린다고 적은 행위 (frontmatter 의 governs 투영, LLMEMORY-4).
@@ -189,9 +183,7 @@ CREATE TABLE IF NOT EXISTS note_links (
   CHECK (src != dst),
   CHECK ((strength IS NULL) = (strengthened_at IS NULL))
 );
-CREATE INDEX IF NOT EXISTS idx_note_links_src ON note_links(src);
 CREATE INDEX IF NOT EXISTS idx_note_links_dst ON note_links(dst);
-CREATE INDEX IF NOT EXISTS idx_note_links_kind ON note_links(kind);
 
 -- ─────────────────────────────────────────────────────────
 -- note_retrieval_terms — LLM 이 capture 때 emit 하는 retrieval 보조 텍스트.
@@ -216,8 +208,7 @@ CREATE TABLE IF NOT EXISTS note_retrieval_terms (
   validated_at INTEGER,
   PRIMARY KEY (note_id, kind, term)
 );
-CREATE INDEX IF NOT EXISTS idx_nrt_status ON note_retrieval_terms(status);
-CREATE INDEX IF NOT EXISTS idx_nrt_status_created ON note_retrieval_terms(status, created_at);
+CREATE INDEX IF NOT EXISTS idx_nrt_pending ON note_retrieval_terms(created_at) WHERE status = 'pending';
 CREATE INDEX IF NOT EXISTS idx_nrt_provenance ON note_retrieval_terms(provenance);
 
 -- ─────────────────────────────────────────────────────────
@@ -235,16 +226,13 @@ CREATE INDEX IF NOT EXISTS idx_nrt_provenance ON note_retrieval_terms(provenance
 CREATE TABLE IF NOT EXISTS note_ref_markers (
   src TEXT NOT NULL REFERENCES notes(id) ON DELETE CASCADE ON UPDATE CASCADE,
   marker TEXT NOT NULL,
-  created_at INTEGER NOT NULL,
   PRIMARY KEY (src, marker)
 );
 CREATE INDEX IF NOT EXISTS idx_note_ref_markers_marker ON note_ref_markers(marker);
 
 CREATE TABLE IF NOT EXISTS note_vectors (
   note_id  TEXT PRIMARY KEY REFERENCES notes(id) ON DELETE CASCADE ON UPDATE CASCADE,
-  dim      INTEGER NOT NULL,
-  vec      BLOB NOT NULL,              -- dim × Float32, little-endian
-  built_at INTEGER NOT NULL
+  vec      BLOB NOT NULL               -- Float32, little-endian
 );
 
 -- note_entries: what a note is searched as. One entry, whose section is '', holds the title, the summary, the whole text
@@ -277,7 +265,6 @@ CREATE TABLE IF NOT EXISTS events (
   payload TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_events_ts ON events(ts);
-CREATE INDEX IF NOT EXISTS idx_events_kind ON events(kind);
 CREATE INDEX IF NOT EXISTS idx_events_session ON events(session_id);
 
 -- KV
@@ -371,8 +358,7 @@ CREATE INDEX IF NOT EXISTS idx_retrieval_notes_note ON retrieval_notes(note_id);
 -- ─────────────────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS genome (
   gene_id TEXT PRIMARY KEY,
-  value REAL NOT NULL,
-  updated_at INTEGER NOT NULL
+  value REAL NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS genome_events (
@@ -397,7 +383,6 @@ CREATE TABLE IF NOT EXISTS candidate_dismissals (
   last_dismissed_at INTEGER NOT NULL,
   PRIMARY KEY (note_id, kind)
 );
-CREATE INDEX IF NOT EXISTS idx_candidate_dismissals_kind ON candidate_dismissals(kind);
 
 -- ─────────────────────────────────────────────────────────
 -- corpus_dismissals — 노트가 아닌 *코퍼스* 사실에 대한 기각 결정.
@@ -420,7 +405,6 @@ CREATE TABLE IF NOT EXISTS corpus_dismissals (
   last_dismissed_at INTEGER NOT NULL,
   PRIMARY KEY (target_key, kind)
 );
-CREATE INDEX IF NOT EXISTS idx_corpus_dismissals_kind ON corpus_dismissals(kind);
 """#
     
     // MARK: - Initializer
