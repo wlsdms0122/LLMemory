@@ -55,5 +55,20 @@ struct CommandArgumentsTests {
         #expect(result.exitCode == 64)
     }
     
+    @Test("a word that names no command is what the refusal is about", arguments: [
+        ["stats"],
+        ["query", "stat"]
+    ])
+    func refusesTheWordThatNamesNoCommand(words: [String]) {
+        // When
+        let after = runner.run(words + ["--home", brain.path, "--json"])
+        let before = runner.run(["--home", brain.path] + words)
+        
+        // Then
+        #expect([after.exitCode, before.exitCode] == [64, 64])
+        #expect(after.standardError.contains("'\(words.last ?? "")'"), "\(after.standardError)")
+        #expect(before.standardError == after.standardError)
+    }
+    
     // MARK: - Private
 }
