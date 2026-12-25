@@ -101,5 +101,14 @@ struct CommandArgumentsTests {
         #expect(before.standardError == after.standardError)
     }
     
+    @Test("a group called by its other name takes the options of every call")
+    func takesOptionsAfterAnAlias() {
+        // When
+        let result = brain.run(["ops", "describe", "flag", "--json"])
+        
+        // Then
+        #expect(result.succeeded, "\(result.standardError)")
+    }
+    
     // MARK: - Private
 }

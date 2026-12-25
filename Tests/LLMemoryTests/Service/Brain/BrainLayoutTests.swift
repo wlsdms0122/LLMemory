@@ -20,15 +20,18 @@ struct BrainLayoutTests {
     }
     
     // MARK: - Test
-    @Test("a note is found while an editor saves it, which makes another file and puts it in the note's place")
-    func savingStopsNoReading() async throws {
+    @Test("a note is found while an editor saves it, which makes another file and puts it in the note's place", arguments: [
+        "rose.md.draft",
+        ".!123!rose.md"
+    ])
+    func savingStopsNoReading(draftName: String) async throws {
         // Given
         let file = try home.writeNoteFile(id: "garden.rose", body: "Water it.")
         let layout = home.layout
         
         let editor = Task.detached {
             while !Task.isCancelled {
-                let draft = file.deletingLastPathComponent().appendingPathComponent("rose.md.draft")
+                let draft = file.deletingLastPathComponent().appendingPathComponent(draftName)
                 
                 try Data("Water it.".utf8).write(to: draft)
                 
