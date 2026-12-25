@@ -34,16 +34,7 @@ public final class SQLiteStorage: DBDriver, DBStorable, @unchecked Sendable {
             
             let connection = try Connection(path: databaseURL.path)
             
-            switch try connection.read(Migrator.store.status) {
-            case .current:
-                break
-                
-            case .pending:
-                throw DBError.migrationPending
-                
-            case .superseded:
-                throw DBError.migrationSuperseded
-            }
+            try connection.read(requireCurrent)
             
             cached = connection
             
@@ -54,10 +45,14 @@ public final class SQLiteStorage: DBDriver, DBStorable, @unchecked Sendable {
     /// The schema is compared before the commit: DDL that says IF NOT EXISTS leaves a table that is already there as
     /// it is, so a diverged database would otherwise be recorded as migrated.
     public func migrate(connection: Connection) throws {
-        try Migrator.store.migrate(connection) { db in
-            let differences = try FetchSchemaDifferencesOperation().execute(db)
-            
-            guard differences.isEmpty else { throw DBError.schemaMismatch(differences) }
+        do {
+            try Migrator.store.migrate(connection) { db in
+                let differences = try FetchSchemaDifferencesOperation().execute(db)
+                
+                guard differences.isEmpty else { throw DBError.schemaMismatch(differences) }
+            }
+        } catch is MigrationError {
+            throw DBError.migrationSuperseded
         }
     }
     
@@ -86,10 +81,16 @@ public final class SQLiteStorage: DBDriver, DBStorable, @unchecked Sendable {
         _ body: @escaping @Sendable (Database) throws -> T
     ) async throws -> T {
         let connection = try connect()
+        // Another process may have migrated the database since it was connected, while this one waited for the lock.
+        let work: @Sendable (Database) throws -> T = { [requireCurrent] db in
+            try requireCurrent(db)
+            
+            return try body(db)
+        }
         
         return readOnly
-            ? try await connection.read(body)
-            : try await connection.write(body)
+            ? try await connection.read(work)
+            : try await connection.write(work)
     }
     
     // MARK: - Public
@@ -115,4 +116,16 @@ public final class SQLiteStorage: DBDriver, DBStorable, @unchecked Sendable {
     }
     
     // MARK: - Private
+    private func requireCurrent(_ db: Database) throws {
+        switch try Migrator.store.status(db) {
+        case .current:
+            break
+            
+        case .pending:
+            throw DBError.migrationPending
+            
+        case .superseded:
+            throw DBError.migrationSuperseded
+        }
+    }
 }
