@@ -18,6 +18,24 @@ struct RequestJournalTests {
         case bootstrap
     }
     
+    /// Finds nothing, and lets nothing more be written to a folder once it was asked.
+    private struct ClosingRule: CorpusDBLintRule {
+        // MARK: - Property
+        let code = "tag-near-duplicate"
+        let severity = LintSeverity.warn
+        let folder: String
+        
+        // MARK: - Initializer
+        // MARK: - Public
+        func check(_ db: StoreTransaction, _ tuning: LintTuning) throws -> [LintFinding] {
+            try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: folder)
+            
+            return []
+        }
+        
+        // MARK: - Private
+    }
+    
     // MARK: - Property
     private let home: MemoryHome
     
@@ -178,9 +196,37 @@ struct RequestJournalTests {
         // Given
         home.createNote(id: "garden.changed")
         
-        let engine = home.operationsEngine
         let file = home.layout.file(forId: "garden.changed")
         let folder = file.deletingLastPathComponent().path
+        let engine = OperationsEngine(
+            lintRules: LintRuleRegistry(corpusDBRules: [ClosingRule(folder: folder)]),
+            keywords: FrequencyKeywordExtractor(),
+            brain: home.brain
+        )
+        
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: folder) }
+        
+        // When
+        let result = try await home.store.write { db in
+            engine.apply(db, ["ops": [
+                ["op": "set_frontmatter", "id": "garden.changed", "fields": ["title": "x"]],
+                ["op": "dismiss_candidate", "target": "any", "kind": "lint:tag-near-duplicate", "reason": "r"]
+            ]])
+        }
+        
+        // Then
+        #expect(result.status == "rejected")
+        #expect(result.recoveryFailed == [file.path])
+        #expect(await refusal() == "none")
+    }
+    
+    @Test("a file that the request had not written yet is not among what could not be put back")
+    func unwrittenFileNeedsNoPuttingBack() async throws {
+        // Given
+        home.createNote(id: "garden.changed")
+        
+        let engine = home.operationsEngine
+        let folder = home.layout.file(forId: "garden.changed").deletingLastPathComponent().path
         
         try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: folder)
         defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: folder) }
@@ -192,8 +238,7 @@ struct RequestJournalTests {
         
         // Then
         #expect(result.status == "failed")
-        #expect(result.recoveryFailed == [file.path])
-        #expect(await refusal() == "none")
+        #expect(result.recoveryFailed.isEmpty)
     }
     
     // MARK: - Private
