@@ -5,6 +5,7 @@
 //  Created by JSilver on 12/25/26.
 //
 
+import ArgumentParser
 import Foundation
 
 /// What a call was given, in the order its command takes it. The options of every call mean the same said before the
@@ -35,7 +36,25 @@ struct CommandArguments {
         // Of an option given twice the last counts, so these go before any that the command was given itself.
         let command = rest.prefix { argument in !argument.hasPrefix("-") }
         
-        values = command + leading + rest.dropFirst(command.count)
+        var known = 0
+        var named: any ParsableCommand.Type = LLMemoryCLI.self
+        
+        for word in command {
+            guard let next = named.configuration.subcommands.first(where: { command in
+                command.configuration.commandName == word
+            }) else {
+                break
+            }
+            
+            named = next
+            known += 1
+        }
+        
+        // A command that only groups others takes no option of every call, and would be refused for the option and not
+        // for the word that names none of them.
+        values = named.configuration.subcommands.isEmpty || known == command.count
+            ? command + leading + rest.dropFirst(command.count)
+            : Array(command)
     }
     
     // MARK: - Public
