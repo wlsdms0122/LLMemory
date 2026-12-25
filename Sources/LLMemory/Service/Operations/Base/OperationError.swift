@@ -28,9 +28,6 @@ enum OperationError: Error, CustomStringConvertible {
     // carries the value as text, because saying what was given is the only
     // thing done with it — and `Any` would cost the type its Sendable.
     case unreadablePosition(String)
-    // A file the transaction wanted to snapshot could not be read, so there is
-    // nothing to put back if the batch fails.
-    case snapshotUnreadable(path: String, reason: String)
 
     // MARK: - Public
     var description: String {
@@ -46,9 +43,6 @@ enum OperationError: Error, CustomStringConvertible {
 
         case .unreadablePosition(let position):
             return "position must be 'end'/'start' or {after|before: <path>}, got: \(position)"
-
-        case .snapshotUnreadable(let path, let reason):
-            return "snapshot read failed: \(path): \(reason)"
         }
     }
 }
