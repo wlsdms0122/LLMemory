@@ -16,6 +16,7 @@ public struct OperationsResult: Encodable, Sendable {
         case recoveryFailed = "recovery_failed"
         case degradedPasses = "degraded_passes"
         case governedBy = "governed_by"
+        case danglingCitations = "dangling_citations"
     }
     
     // MARK: - Property
@@ -33,6 +34,8 @@ public struct OperationsResult: Encodable, Sendable {
     public internal(set) var degradedPasses: [String]
     /// The notes about what was asked for, given without having been asked for.
     public internal(set) var governedBy: [GoverningNote] = []
+    /// What still cites a note that the request ended.
+    public let danglingCitations: [DanglingCitation]
     
     // MARK: - Initializer
     public init(
@@ -43,7 +46,8 @@ public struct OperationsResult: Encodable, Sendable {
         rationale: String,
         recoveryFailed: [String],
         conflict: SplitConflict? = nil,
-        degradedPasses: [String] = []
+        degradedPasses: [String] = [],
+        danglingCitations: [DanglingCitation] = []
     ) {
         self.status = status
         self.opResults = opResults
@@ -53,6 +57,7 @@ public struct OperationsResult: Encodable, Sendable {
         self.recoveryFailed = recoveryFailed
         self.conflict = conflict
         self.degradedPasses = degradedPasses
+        self.danglingCitations = danglingCitations
     }
     
     // MARK: - Public
@@ -78,6 +83,8 @@ public struct OperationsResult: Encodable, Sendable {
         }
         
         if !governedBy.isEmpty { try container.encode(governedBy, forKey: .governedBy) }
+        
+        if !danglingCitations.isEmpty { try container.encode(danglingCitations, forKey: .danglingCitations) }
     }
     
     // MARK: - Private

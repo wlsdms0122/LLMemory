@@ -14,6 +14,7 @@ public struct OperationsDryRunResult: Encodable, Sendable {
         case error
         case rejectedIndex = "rejected_index"
         case governedBy = "governed_by"
+        case danglingCitations = "dangling_citations"
     }
     
     // MARK: - Property
@@ -23,13 +24,22 @@ public struct OperationsDryRunResult: Encodable, Sendable {
     public let rejectedIndex: Int?
     /// The notes about what was asked for, given without having been asked for.
     public internal(set) var governedBy: [GoverningNote] = []
+    /// What would still cite a note that the request ends.
+    public let danglingCitations: [DanglingCitation]
     
     // MARK: - Initializer
-    init(status: String, opCount: Int?, error: String?, rejectedIndex: Int?) {
+    init(
+        status: String,
+        opCount: Int?,
+        error: String?,
+        rejectedIndex: Int?,
+        danglingCitations: [DanglingCitation] = []
+    ) {
         self.status = status
         self.opCount = opCount
         self.error = error
         self.rejectedIndex = rejectedIndex
+        self.danglingCitations = danglingCitations
     }
     
     init(_ result: OperationsResult) {
@@ -37,7 +47,8 @@ public struct OperationsDryRunResult: Encodable, Sendable {
             status: result.status,
             opCount: result.status == "ok" ? result.opResults.count : nil,
             error: result.error.isEmpty ? nil : result.error,
-            rejectedIndex: result.rejectedIndex
+            rejectedIndex: result.rejectedIndex,
+            danglingCitations: result.danglingCitations
         )
     }
     
@@ -54,6 +65,8 @@ public struct OperationsDryRunResult: Encodable, Sendable {
         if let rejectedIndex { try container.encode(rejectedIndex, forKey: .rejectedIndex) }
         
         if !governedBy.isEmpty { try container.encode(governedBy, forKey: .governedBy) }
+        
+        if !danglingCitations.isEmpty { try container.encode(danglingCitations, forKey: .danglingCitations) }
     }
     
     // MARK: - Private
