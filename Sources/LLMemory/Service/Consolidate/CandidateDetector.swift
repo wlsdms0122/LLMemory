@@ -23,7 +23,6 @@ public struct CandidateDetector: Sendable {
 
     private let sectionEdit = SectionEdit()
     private let noteFile = NoteFile()
-    private let vectorMath = VectorMath()
     private let dismissalPolicy = DismissalPolicy()
     private var links: LinkReader { LinkReader(plasticity: LinkPlasticity(brain.genes)) }
     private var neighborFinder: NeighborFinder {
@@ -190,7 +189,7 @@ public struct CandidateDetector: Sendable {
         let links = try links.pairs(db, at: Int(Date().timeIntervalSince1970))
             .filter { pair in free.contains(pair.first) && free.contains(pair.second) }
             .map { pair in (pair.first, pair.second) }
-        let edges = links + (try FetchSharedEntityPairsOperation().execute(db))
+        let edges = links + (try FetchEntityChainsOperation().execute(db))
         
         var parent: [String: String] = [:]
         
@@ -228,38 +227,27 @@ public struct CandidateDetector: Sendable {
             groups[find(node), default: []].append(node)
         }
         
-        var clusters: [CandidateCluster] = []
+        var clusters: [[CandidateMember]] = []
         
         for (_, members) in groups where members.count >= minSize && members.count <= cap {
             let rows = try FetchClusterMemberRowsOperation(ids: members).execute(db)
-            let memberStructs = rows.map { row in
-                CandidateMember(
-                    id: row.id,
-                    title: row.title,
-                    summary: row.summary
-                )
-            }
-            let clusterEdges = try clusterEdges(db, memberIds: members)
             
-            clusters.append(
-                CandidateCluster(
-                    size: members.count,
-                    members: memberStructs,
-                    edges: clusterEdges
-                )
-            )
+            clusters.append(rows.map { row in CandidateMember(id: row.id, title: row.title, summary: row.summary) })
         }
         
         clusters.sort { lhs, rhs in
-            if lhs.size != rhs.size { return lhs.size > rhs.size }
+            if lhs.count != rhs.count { return lhs.count > rhs.count }
             
-            let leftFirst = lhs.members.first?.id ?? ""
-            let rightFirst = rhs.members.first?.id ?? ""
-            
-            return leftFirst < rightFirst
+            return (lhs.first?.id ?? "") < (rhs.first?.id ?? "")
         }
         
-        return Array(clusters.prefix(limit))
+        return try clusters.prefix(limit).map { members in
+            CandidateCluster(
+                size: members.count,
+                members: members,
+                edges: try clusterEdges(db, memberIds: members.map(\.id))
+            )
+        }
     }
     
     func missingEdges(
@@ -319,36 +307,19 @@ public struct CandidateDetector: Sendable {
             best[key] = (source, score, a, b)
         }
         
-        do {
-            let raw = try FetchNoteVectorsOperation().execute(db)
-            var vectors: [String: [Float]] = [:]
+        // The first component is what every note has in common.
+        let connected = try FetchNoteVectorsOperation().execute(db)
+            .filter { id, vector in vector.count > 1 && (degree[id] ?? 0) >= 1 && meta[id] != nil }
+            .map { id, vector in (id: id, vector: Array(vector.dropFirst())) }
+        let nearest = NearestVectorFinder(connected.map(\.vector)).nearest(perNote, threshold: cosineThreshold)
+        
+        for (anchor, hits) in zip(connected, nearest) {
+            let scored = hits
+                .map { hit in (id: connected[hit.place].id, cosine: hit.cosine) }
+                .sorted { lhs, rhs in lhs.cosine != rhs.cosine ? lhs.cosine > rhs.cosine : lhs.id < rhs.id }
             
-            for (id, vector) in raw where vector.count > 1 {
-                vectors[id] = Array(vector.dropFirst())
-            }
-            
-            let connected = Array(
-                vectors.keys.filter { id in (degree[id] ?? 0) >= 1 && meta[id] != nil }
-            )
-            
-            for anchor in connected {
-                guard let anchorVector = vectors[anchor] else { continue }
-                
-                var scored: [(String, Double)] = []
-                
-                for other in connected where other != anchor {
-                    guard let otherVector = vectors[other] else { continue }
-                    
-                    let cosine = vectorMath.cosine(anchorVector, otherVector)
-                    
-                    if cosine >= cosineThreshold { scored.append((other, cosine)) }
-                }
-                
-                scored.sort { lhs, rhs in lhs.1 != rhs.1 ? lhs.1 > rhs.1 : lhs.0 < rhs.0 }
-                
-                for (other, cosine) in scored.prefix(perNote) {
-                    offer(anchor, other, source: "vector", score: round(cosine * 1000) / 1000)
-                }
+            for (other, cosine) in scored.prefix(perNote) {
+                offer(anchor.id, other, source: "vector", score: round(cosine * 1000) / 1000)
             }
         }
         
@@ -403,7 +374,8 @@ public struct CandidateDetector: Sendable {
         limit: Int = 20
     ) throws -> [NearDuplicate] {
         let rows = try FetchSurfaceNoteRowsOperation().execute(db)
-        var tokensById: [String: Set<String>] = [:]
+        var tokens: [Set<String>] = []
+        var places: [String: Int] = [:]
         var summaryById: [String: String?] = [:]
         
         for row in rows {
@@ -415,10 +387,25 @@ public struct CandidateDetector: Sendable {
                 continue
             }
             
-            tokensById[row.id] = tokenize(row.title + " " + (row.summary ?? "") + " " + body)
+            places[row.id] = tokens.count
+            tokens.append(tokenize(row.title + " " + (row.summary ?? "") + " " + body))
             summaryById[row.id] = row.summary
         }
         
+        let measures = { (shared: Int, count: Int, otherCount: Int) in
+            (
+                jaccard: Double(shared) / Double(count + otherCount - shared),
+                containment: Double(shared) / Double(min(count, otherCount))
+            )
+        }
+        let isDuplicate = { (jaccard: Double, containment: Double) in jaccard >= minJaccard || containment >= minContainment }
+        let overlaps = SetOverlapIndex(tokens)
+        // Finding neighbors is what costs, so it is done only for a note whose words are those of some other one.
+        let duplicated = overlaps.alike(share: min(minJaccard, minContainment)) { shared, count, otherCount in
+            let (jaccard, containment) = measures(shared, count, otherCount)
+            
+            return isDuplicate(jaccard, containment)
+        }
         var seen: Set<String> = []
         var duplicates: [NearDuplicate] = []
         
@@ -427,7 +414,7 @@ public struct CandidateDetector: Sendable {
             let title = row.title
             let summary = row.summary
             
-            guard let ownTokens = tokensById[id] else { continue }
+            guard let place = places[id], duplicated.contains(place) else { continue }
             
             let neighborScores = try neighborFinder.neighbors(db, of: id, limit: 3)
             
@@ -439,18 +426,16 @@ public struct CandidateDetector: Sendable {
                 
                 if seen.contains(key) { continue }
                 
-                guard let neighborTokens = tokensById[neighbor.id] else { continue }
+                guard let neighborPlace = places[neighbor.id] else { continue }
                 
-                let intersection = ownTokens.intersection(neighborTokens).count
-                let union = ownTokens.union(neighborTokens).count
-                let minSize = min(ownTokens.count, neighborTokens.count)
+                let count = overlaps.count(place)
+                let neighborCount = overlaps.count(neighborPlace)
                 
-                if union == 0 || minSize == 0 { continue }
+                if count == 0 || neighborCount == 0 { continue }
                 
-                let jaccard = Double(intersection) / Double(union)
-                let containment = Double(intersection) / Double(minSize)
+                let (jaccard, containment) = measures(overlaps.overlap(place, neighborPlace), count, neighborCount)
                 
-                if jaccard < minJaccard && containment < minContainment { continue }
+                if !isDuplicate(jaccard, containment) { continue }
                 
                 seen.insert(key)
                 
@@ -620,16 +605,16 @@ public struct CandidateDetector: Sendable {
         guard !tokens.isEmpty else { return [] }
         
         let matchExpr = tokens.sorted().map { token in "\"\(token)\"" }.joined(separator: " OR ")
-        // Derived match text — an unparsable expression is a miss, not a
-        // failure (same contract as the inline try? before).
-        let rows = (try? SearchBM25NeighborRowsOperation(matchExpr: matchExpr, excludeId: noteId, limit: limit * 3).execute(db)) ?? []
-        var hits: [(String, Double)] = []
+        // The expression is made here, so one that cannot be read is a miss and not a failure.
+        let rows = try? SearchBM25NeighborRowsOperation(
+            matchExpr: matchExpr,
+            excludeId: noteId,
+            ceiling: maxBm25,
+            limit: limit
+        )
+            .execute(db)
         
-        for row in rows where row.score <= maxBm25 {
-            hits.append((row.id, row.score))
-        }
-        
-        return Array(hits.prefix(limit))
+        return rows?.map { row in (row.id, row.score) } ?? []
     }
     
     private func tokenize(_ text: String) -> Set<String> {
