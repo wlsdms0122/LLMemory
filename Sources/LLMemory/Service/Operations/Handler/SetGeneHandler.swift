@@ -59,6 +59,8 @@ struct SetGeneHandler: OperationHandling {
         try ActivityWindowTracker(windowGapSec: ActivationTuning(brain).windowGapSec).seal(db, now: now)
         _ = try LinkLearner(brain).removePastWindows(db, now: now)
         
+        let note: String
+        
         if let raw = op["value"], !(raw is NSNull), let value = number.value(of: raw) {
             let result = try writer.set(
                 db,
@@ -69,21 +71,22 @@ struct SetGeneHandler: OperationHandling {
                 ts: now
             )
             
-            return [
-                "status": "ok",
-                "ids": [id],
-                "note": "gene \(id): \(result.old) → \(result.new)"
-            ]
+            note = "gene \(id): \(result.old) → \(result.new)"
+        } else {
+            let old = try writer.reset(
+                db,
+                geneId: id,
+                cause: "set_gene",
+                ts: now
+            )
+            
+            note = "gene \(id): \(old) → wild-type"
         }
         
-        let old = try writer.reset(
-            db,
-            geneId: id,
-            cause: "set_gene",
-            ts: now
-        )
+        // A shorter gap closes windows, and they give their evidence before what the request changes next.
+        try LinkLearner(context.brain.asWritten(db)).learn(db, now: now)
         
-        return ["status": "ok", "ids": [id], "note": "gene \(id): \(old) → wild-type"]
+        return ["status": "ok", "ids": [id], "note": note]
     }
     
     // MARK: - Private
