@@ -30,19 +30,27 @@ struct ReindexNoteFTSOperation: StoreOperation {
     func execute(_ db: Database) throws {
         let enrich = try FetchNoteEnrichTextOperation(noteId: noteId).execute(db)
 
-        try db.execute(sql: "DELETE FROM notes_fts WHERE id = ?", arguments: [noteId])
-        try db.execute(sql: """
-            INSERT INTO notes_fts (id, section, title, summary, body, enrich)
-            VALUES (?, '', ?, ?, ?, ?)
-            """, arguments: [noteId, title, summary, body.trimmingTrailingNewlines(), enrich])
+        try db.execute(sql: "DELETE FROM note_entries WHERE note_id = ?", arguments: [noteId])
+        try insert(db, section: "", title: title, summary: summary, body: body.trimmingTrailingNewlines(), enrich: enrich)
 
         for section in sections {
-            try db.execute(sql: """
-                INSERT INTO notes_fts (id, section, title, summary, body, enrich)
-                VALUES (?, ?, '', '', ?, '')
-                """, arguments: [noteId, section.path, section.text])
+            try insert(db, section: section.path, title: "", summary: "", body: section.text, enrich: "")
         }
     }
 
     // MARK: - Private
+    private func insert(
+        _ db: Database,
+        section: String,
+        title: String,
+        summary: String?,
+        body: String,
+        enrich: String
+    ) throws {
+        try db.execute(sql: "INSERT INTO note_entries (note_id, section) VALUES (?, ?)", arguments: [noteId, section])
+        try db.execute(
+            sql: "INSERT INTO notes_fts (rowid, title, summary, body, enrich) VALUES (?, ?, ?, ?, ?)",
+            arguments: [db.lastInsertedRowID, title, summary, body, enrich]
+        )
+    }
 }

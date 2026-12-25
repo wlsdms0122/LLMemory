@@ -22,7 +22,7 @@ struct FetchNoteFTSEnrichOperation: StoreReadOperation {
     func execute(_ db: Database) throws -> String {
         try String.fetchOne(
             db,
-            sql: "SELECT enrich FROM notes_fts WHERE id = ? AND section = ''",
+            sql: "SELECT enrich FROM notes_fts WHERE rowid = (SELECT id FROM note_entries WHERE note_id = ? AND section = '')",
             arguments: [noteId]
         ) ?? ""
     }

@@ -17,9 +17,10 @@ struct ClearIndexOperation: StoreOperation {
     
     // MARK: - Public
     func execute(_ db: Database) throws {
+        // Whatever is in it, with an entry or without.
+        try db.execute(sql: "DELETE FROM notes_fts")
         try db.execute(sql: "DELETE FROM notes")
         try db.execute(sql: "DELETE FROM tags")
-        try db.execute(sql: "DELETE FROM notes_fts")
         try db.execute(
             sql: "DELETE FROM note_links WHERE kind = ?",
             arguments: [LinkKind.reference.rawValue]

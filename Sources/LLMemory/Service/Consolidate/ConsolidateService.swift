@@ -140,7 +140,7 @@ public struct ConsolidateService: ConsolidateServiceable {
             retentionDays: brain.config.getInt("lifecycle.retention_days", default: 180)
         ).execute(db)
 
-        let ftsPrune = try corpus.reconcileSearchIndex(db, brain)
+        let searchIndex = try corpus.reconcileSearchIndex(db, brain)
 
         // Best-effort passes run as savepointed attempts — a failure rolls
         // its own statements back and is reported by name instead of being
@@ -190,8 +190,7 @@ public struct ConsolidateService: ConsolidateServiceable {
             unusedVocabTags: tagSummary.unused.count,
             unusedVocabPruned: prunedTags.count,
             resolvedRipplePruned: prunedRippleFlags,
-            ftsOrphansPruned: ftsPrune.orphansPruned,
-            ftsRefilled: ftsPrune.refilled,
+            ftsRefilled: searchIndex.refilled,
             integrityL1Issues: 0,
             linksPruned: linksPruned,
             windowsPruned: windowsPruned,

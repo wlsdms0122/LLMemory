@@ -22,7 +22,6 @@ public struct IntegrateResult: Encodable, Sendable {
             case unusedVocabTags = "unused_vocab_tags"
             case unusedVocabPruned = "unused_vocab_pruned"
             case resolvedRipplePruned = "resolved_ripple_pruned"
-            case ftsOrphansPruned = "fts_orphans_pruned"
             case ftsRefilled = "fts_refilled"
             case integrityL1Issues = "integrity_l1_issues"
             case linksPruned = "links_pruned"
@@ -46,7 +45,6 @@ public struct IntegrateResult: Encodable, Sendable {
         public let unusedVocabTags: Int
         public let unusedVocabPruned: Int
         public let resolvedRipplePruned: Int
-        public let ftsOrphansPruned: Int
         public let ftsRefilled: Int
         public var integrityL1Issues: Int
         public let linksPruned: Int

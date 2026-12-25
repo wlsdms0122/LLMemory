@@ -18,6 +18,7 @@ public struct NoteArtifactPolicy: Sendable {
         "note_extra": .reconstructable,
         "note_actions": .reconstructable,
         "note_entities": .reconstructable,
+        "note_entries": .reconstructable,
         "note_ref_markers": .reconstructable,
         "note_links": .preserved,
         "note_retrieval_terms": .preserved,

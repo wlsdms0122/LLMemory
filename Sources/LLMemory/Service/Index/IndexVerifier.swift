@@ -193,11 +193,9 @@ struct IndexVerifier: Sendable {
     
     private func verifyFTS(noteIds: Set<String>, projection: IndexProjection) -> [String] {
         let missing = noteIds.subtracting(projection.ftsIds).sorted()
-        let orphans = projection.ftsIds.subtracting(noteIds).sorted()
         let headless = projection.ftsIds.subtracting(projection.ftsHeadIds).sorted()
         
         return missing.map { id in "L2\tfts-missing\t\(id)" }
-            + orphans.map { id in "L2\tfts-orphan\t\(id)" }
             + headless.map { id in "L2\tfts-headless\t\(id)\t(no head row — run index build --rebuild)" }
     }
     

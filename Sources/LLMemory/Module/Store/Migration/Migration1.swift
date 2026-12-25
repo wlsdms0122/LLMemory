@@ -247,25 +247,23 @@ CREATE TABLE IF NOT EXISTS note_vectors (
   built_at INTEGER NOT NULL
 );
 
--- ─────────────────────────────────────────────────────────
--- FTS5 (contented — body 보유. application-side sync via notes.upsert/delete)
--- 노트당 1+N rows — *섹션 단위* 인덱싱:
---   head row (section=''): title/summary/enrich + 본문 *전체* — v1 의 노트-통짜
---   문서 row. cross-section·title+body 다중 토큰 증거 누적의 floor.
---   섹션 rows: section = full path ("## A > ### B"), body = 그 섹션의 *직속*
---   내용만 (자식 섹션 제외) — 국소 매치가 head 의 길이 패널티를 이기고 올라오는
---   passage 오버레이이자 매치 위치 귀속.
--- 노트 단위 결과는 소비자가 GROUP BY id + best-rank(MIN) 로 집계 —
--- 사실상 max(문서 점수, 최고 passage 점수). head 가 이기면 귀속 없음(null) =
--- "한 섹션에 국한되지 않는 매치" 의 명시 표현.
--- enrich 셀 = note_retrieval_terms 중 status='active' 인 alias/cue 를 개행으로
--- 이어붙인 텍스트 — head row 에만 산다.
--- 쓰기는 ReindexNoteFTSOperation 단일 경로 — raw INSERT 금지.
--- ─────────────────────────────────────────────────────────
+-- note_entries: what a note is searched as. One entry, whose section is '', holds the title, the summary, the whole text
+-- and the terms that were accepted for the note, and each heading has one with the text up to the next heading.
+CREATE TABLE IF NOT EXISTS note_entries (
+  id INTEGER PRIMARY KEY,
+  note_id TEXT NOT NULL REFERENCES notes(id) ON DELETE CASCADE ON UPDATE CASCADE,
+  section TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_note_entries_note ON note_entries(note_id);
+
+-- notes_fts: the words of an entry, under its id. They go when it goes, since an id may be given again.
 CREATE VIRTUAL TABLE IF NOT EXISTS notes_fts USING fts5(
-  id UNINDEXED, section UNINDEXED, title, summary, body, enrich,
+  title, summary, body, enrich,
   tokenize = 'unicode61 remove_diacritics 2'
 );
+CREATE TRIGGER IF NOT EXISTS note_entries_deleted AFTER DELETE ON note_entries BEGIN
+  DELETE FROM notes_fts WHERE rowid = old.id;
+END;
 
 -- ─────────────────────────────────────────────────────────
 -- events — what was written, kept up and reminded of, as JSON. EventKind names the kinds. What was retrieved is in

@@ -21,7 +21,7 @@ public struct SearchRow: Sendable {
         SELECT n.id, n.title, n.summary,
                (SELECT group_concat(tag, ',') FROM tags WHERE note_id = n.id) AS tags,
                (COALESCE(n.stale, 0) OR COALESCE((SELECT source_stale FROM note_source WHERE note_id = n.id), 0)) AS is_stale,
-               f.section AS section, MIN(\(rank)) AS best_rank
+               e.section AS section, MIN(\(rank)) AS best_rank
         """
     }
 

@@ -8,8 +8,7 @@
 import Foundation
 import SQLiteKit
 
-// Which notes the search index currently holds rows for. Compared against the
-// catalog, the difference in either direction is a defect.
+/// The notes the search index has words of. A note that is not among them is a defect.
 struct FetchIndexedNoteIdsOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = Never
@@ -19,7 +18,7 @@ struct FetchIndexedNoteIdsOperation: StoreReadOperation {
 
     // MARK: - Public
     func execute(_ db: Database) throws -> [String] {
-        try String.fetchAll(db, sql: "SELECT DISTINCT id FROM notes_fts")
+        try String.fetchAll(db, sql: "SELECT DISTINCT e.note_id FROM note_entries e JOIN notes_fts f ON f.rowid = e.id")
     }
 
     // MARK: - Private

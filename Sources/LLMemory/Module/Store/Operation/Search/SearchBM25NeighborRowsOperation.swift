@@ -26,7 +26,7 @@ struct SearchBM25NeighborRowsOperation: StoreReadOperation {
     func execute(_ db: Database) throws -> [(id: String, score: Double)] {
         try Row.fetchAll(db, sql: """
             SELECT n.id AS id, MIN(rank) AS s
-            FROM notes_fts f JOIN notes n ON n.id = f.id
+            FROM notes_fts f JOIN note_entries e ON e.id = f.rowid JOIN notes n ON n.id = e.note_id
             WHERE notes_fts MATCH ? AND n.id != ? AND \(Policy.all(Policy.surface(), Policy.notEager()))
             GROUP BY n.id
             ORDER BY s, n.id LIMIT ?

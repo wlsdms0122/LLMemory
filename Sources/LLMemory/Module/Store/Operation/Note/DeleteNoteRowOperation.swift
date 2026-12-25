@@ -22,7 +22,6 @@ struct DeleteNoteRowOperation: StoreOperation {
     // MARK: - Public
     func execute(_ db: Database) throws {
         try db.execute(sql: "DELETE FROM notes WHERE id = ?", arguments: [nid])
-        try db.execute(sql: "DELETE FROM notes_fts WHERE id = ?", arguments: [nid])
         try db.execute(
             sql: "DELETE FROM note_links WHERE (src = ? OR dst = ?) AND kind = ?",
             arguments: [nid, nid, LinkKind.reference.rawValue]
