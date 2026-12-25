@@ -100,7 +100,7 @@ public struct RetrievalService: RetrievalServiceable {
         k: Int,
         sessionId: SessionId?
     ) async throws -> [NeighborScore] {
-        let outcome = try await storage.readNotes { db in
+        let outcome = try await storage.read { db in
             try neighbors(db, id: id, k: k, sessionId: sessionId)
         }
 
