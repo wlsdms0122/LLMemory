@@ -156,10 +156,11 @@ struct CutTotalOrderInvariantTests {
     private func seedEntityIndex(ids: [String]) throws {
         try home.write { database in
             for noteId in ids.sorted(by: >) {
-                try database.execute(sql: """
-                    INSERT INTO entity_index (entity, note_id, last_seen_at, hit_count)
-                    VALUES ('lantern', ?, ?, 1)
-                    """, arguments: [noteId, home.now])
+                try database.execute(sql: "INSERT INTO note_entities (note_id, entity) VALUES (?, 'lantern')", arguments: [noteId])
+                try database.execute(
+                    sql: "INSERT INTO note_usage (note_id, last_retrieved_at) VALUES (?, 1000)",
+                    arguments: [noteId]
+                )
             }
         }
     }

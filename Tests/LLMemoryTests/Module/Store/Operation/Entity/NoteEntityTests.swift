@@ -35,22 +35,31 @@ struct NoteEntityTests {
         #expect(hits.map(\.noteId) == ["harbor"])
     }
     
-    @Test("a rebuild keeps how often an entity was hit")
-    func rebuildKeepsHitCount() throws {
+    @Test("the notes of an entity come by when each was last retrieved, and one that never was by when it was made")
+    func entityHitsFollowUsage() throws {
         // Given
+        home.createNote(id: "meadow", fields: ["entities": ["Atlas"]])
+        
         try home.write { database in
-            try database.execute(sql: "UPDATE entity_index SET hit_count = 9 WHERE note_id = 'harbor'")
+            try database.execute(sql: """
+                UPDATE note_usage SET created_at = 100;
+                UPDATE note_usage SET last_retrieved_at = 300, hit_count = 2 WHERE note_id = 'orchard';
+                UPDATE note_usage SET created_at = 200 WHERE note_id = 'meadow';
+                """)
         }
         
         // When
-        _ = try Indexer().buildLocked(home.connection(), home.brain, rebuild: true)
-        
-        // Then
-        let hitCount = try home.read { database in
-            try Int.fetchOne(database, sql: "SELECT hit_count FROM entity_index WHERE note_id = 'harbor'")
+        let (named, looked) = try home.read { database in
+            (
+                try FetchEntityHitsOperation(entities: ["Atlas"]).execute(database),
+                try LookupEntitiesOperation(name: "Atlas", limit: 5).execute(database)
+            )
         }
         
-        #expect(hitCount == 9)
+        // Then
+        for hits in [named, looked] {
+            #expect(hits.map { hit in "\(hit.noteId) \(hit.lastSeenAt) \(hit.hitCount)" } == ["orchard 300 2", "meadow 200 0", "harbor 100 0"])
+        }
     }
     
     // MARK: - Private

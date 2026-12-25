@@ -158,7 +158,7 @@ struct AwayNoteTests {
         try home.read { db in
             var counts: [String: Int] = [:]
             
-            for table in ["note_usage", "note_lifecycle_events", "note_retrieval_terms", "ripple_flags", "entity_index"] {
+            for table in ["note_usage", "note_lifecycle_events", "note_retrieval_terms", "ripple_flags"] {
                 counts[table] = try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM \(table) WHERE note_id = ?", arguments: [id])
             }
             

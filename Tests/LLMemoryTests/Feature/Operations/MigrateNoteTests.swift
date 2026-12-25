@@ -82,23 +82,5 @@ struct MigrateNoteTests {
         #expect(result.error.contains("collision"), "\(result.error)")
     }
     
-    @Test("the hit counts of a note's entities go with it to its new id")
-    func entityHitCountsAreKept() throws {
-        // Given
-        try home.reindexFile(at: try home.writeNoteFile(id: "harbor", body: "# body", entities: ["lantern"]))
-        try home.write { database in try database.execute(sql: "UPDATE entity_index SET hit_count = 5") }
-        
-        // When
-        let result = home.apply(["op": "migrate_note", "id": "harbor", "new_id": "orchard"])
-        
-        // Then
-        let hitCount = try home.read { database in
-            try Int.fetchOne(database, sql: "SELECT hit_count FROM entity_index WHERE note_id = 'orchard' AND entity = 'lantern'")
-        }
-        
-        #expect(result.status == "ok", "\(result.error)")
-        #expect(hitCount == 5)
-    }
-    
     // MARK: - Private
 }

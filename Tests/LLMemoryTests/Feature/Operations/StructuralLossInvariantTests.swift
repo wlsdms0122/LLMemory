@@ -123,28 +123,6 @@ struct StructuralLossInvariantTests {
         #expect(try home.bodyText(of: "harbor").hasSuffix("## A\nx\n## B\ny\n"))
     }
     
-    @Test("a merge adds up the hit counts of an entity both notes have")
-    func mergeAddsEntityHitCounts() throws {
-        // Given
-        for (id, hitCount) in [("harbor", 5), ("orchard", 3)] {
-            try home.reindexFile(at: try home.writeNoteFile(id: id, body: "# body", entities: ["lantern"]))
-            try home.write { database in
-                try database.execute(sql: "UPDATE entity_index SET hit_count = ? WHERE note_id = ?", arguments: [hitCount, id])
-            }
-        }
-        
-        // When
-        let result = home.apply(try home.operations(Self.merge))
-        
-        // Then
-        let hitCount = try home.read { database in
-            try Int.fetchOne(database, sql: "SELECT hit_count FROM entity_index WHERE note_id = 'orchard' AND entity = 'lantern'")
-        }
-        
-        #expect(result.status == "ok", "\(result.error)")
-        #expect(hitCount == 8)
-    }
-    
     // MARK: - Private
     private static let merge = #"[{"op":"merge_notes","into_id":"orchard","from_ids":["harbor"],"merged_content":"merged","summary":"s","tags":["t"]}]"#
     private static let split = ###"""
