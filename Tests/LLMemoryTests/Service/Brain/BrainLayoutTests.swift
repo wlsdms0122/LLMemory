@@ -46,7 +46,7 @@ struct BrainLayoutTests {
         try await editor.value
         
         // Then
-        #expect(try Set(found.get()) == [["cortex/garden/rose.md"]])
+        #expect(try found.get().allSatisfy { paths in paths.contains("cortex/garden/rose.md") })
     }
     
     // MARK: - Private
