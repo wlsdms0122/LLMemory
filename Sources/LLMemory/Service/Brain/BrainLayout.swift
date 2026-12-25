@@ -180,7 +180,7 @@ struct BrainLayout: Sendable {
                 
                 do {
                     type = try fileManager.attributesOfItem(atPath: url.path)[.type] as? FileAttributeType
-                } catch let error as CocoaError where error.code == .fileReadNoSuchFile && !name.hasSuffix(".md") {
+                } catch let error as CocoaError where error.code == .fileReadNoSuchFile && id(ofFile: url) == nil {
                     // Gone since the folder was listed, as what an editor writes to before it takes the note's place.
                     continue
                 }
