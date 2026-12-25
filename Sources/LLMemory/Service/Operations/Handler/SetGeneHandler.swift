@@ -51,10 +51,13 @@ struct SetGeneHandler: OperationHandling {
         let id = op["gene"] as! String
         let reason = op["reason"] as? String
         
-        // The brain still reads the committed values here, which are the ones being replaced.
-        try LinkWriter(plasticity: LinkPlasticity(context.brain.genes)).settle(db, at: now)
-        try ReadingLedger(context.brain).settle(db, at: now)
-        try ActivityWindowDeriver(windowGapSec: ActivationTuning(context.brain).windowGapSec).seal(db, now: now)
+        // What went by went by under the value that is replaced, which an operation before this one may have set.
+        let brain = try context.brain.asWritten(db)
+        
+        try LinkWriter(plasticity: LinkPlasticity(brain.genes)).settle(db, at: now)
+        try ReadingLedger(brain).settle(db, at: now)
+        try ActivityWindowTracker(windowGapSec: ActivationTuning(brain).windowGapSec).seal(db, now: now)
+        _ = try LinkLearner(brain).removePastWindows(db, now: now)
         
         if let raw = op["value"], !(raw is NSNull), let value = number.value(of: raw) {
             let result = try writer.set(

@@ -17,27 +17,14 @@ struct UsageMarker: Sendable {
     
     // MARK: - Initializer
     // MARK: - Public
-    /// Which of the notes surfaced within the lookback, in a derived hit or in an event no window has taken yet.
+    /// Which of the notes an answer had within the lookback.
     func surfaced(
         _ db: StoreTransaction,
         among noteIds: [String],
         sessionId: SessionId?,
         now: Int
     ) throws -> Set<String> {
-        let wanted = Set(noteIds)
-        let since = now - lookbackSec
-        let hits = try FetchHitNoteIdsOperation(
-            noteIds: noteIds,
-            since: since,
-            label: sessionId?.rawValue
-        )
-            .execute(db)
-        
-        guard !hits.isSuperset(of: wanted) else { return hits }
-        
-        let events = try FetchEventsOperation(kind: .retrieval, since: since, sessionId: sessionId?.rawValue).execute(db)
-        
-        return hits.union(events.compactMap(RetrievalEvent.init).flatMap(\.surfacedIds).filter(wanted.contains))
+        try FetchHitNoteIdsOperation(noteIds: noteIds, since: now - lookbackSec, label: sessionId?.rawValue).execute(db)
     }
     
     /// Marks each note's last hit. With a response the note has to show up in it; without one the caller's word is

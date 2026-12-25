@@ -9,22 +9,22 @@ import SQLiteKit
 
 struct InsertActivityWindowOperation: StoreOperation {
     // MARK: - Property
-    typealias Parameter = (Int, String?)
-    let startedAt: Int
+    typealias Parameter = (String?, Int)
     let label: String?
+    let endedAt: Int
     
     // MARK: - Initializer
-    init(startedAt: Int, label: String?) {
-        self.startedAt = startedAt
+    init(label: String?, endedAt: Int) {
         self.label = label
+        self.endedAt = endedAt
     }
     
     // MARK: - Public
     func execute(_ db: Database) throws -> Int {
-        try db.execute(sql: """
-            INSERT INTO activity_windows (started_at, ended_at, label, query_count)
-            VALUES (?, ?, ?, 0)
-            """, arguments: [startedAt, startedAt, label])
+        try db.execute(
+            sql: "INSERT INTO activity_windows (label, ended_at) VALUES (?, ?)",
+            arguments: [label, endedAt]
+        )
         
         return Int(db.lastInsertedRowID)
     }

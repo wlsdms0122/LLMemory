@@ -26,13 +26,6 @@ struct EventPayload: Sendable, Hashable {
         json = Self.encode(fields)
     }
 
-    // A retrieval payload is read back by the command that produced it, so
-    // the command is part of the payload rather than something callers
-    // remember to put in it.
-    init(command: RetrievalCommand, _ fields: [String: JSONValue?]) {
-        self.init(fields.merging(["cmd": .string(command.rawValue)]) { _, command in command })
-    }
-
     // MARK: - Public
     // MARK: - Private
     private static func encode(_ fields: [String: JSONValue?]) -> String {
@@ -51,20 +44,9 @@ struct EventPayload: Sendable, Hashable {
         guard let data = try? encoder.encode(fields.compactMapValues { value in value }),
             let json = String(data: data, encoding: .utf8)
         else {
-            return failed(command: fields["cmd"] ?? nil)
-        }
-
-        return json
-    }
-
-    // The command survives where there was one: it is the field the log's
-    // readers select on, so keeping it means the loss is visible from the
-    // same query that would have found the event intact.
-    private static func failed(command: JSONValue?) -> String {
-        guard case let .string(command) = command else {
             return #"{"payload_encode_failed":true}"#
         }
 
-        return #"{"cmd":"\#(command)","payload_encode_failed":true}"#
+        return json
     }
 }

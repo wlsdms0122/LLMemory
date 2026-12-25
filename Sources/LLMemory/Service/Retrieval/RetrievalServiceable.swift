@@ -46,6 +46,8 @@ protocol RetrievalServiceable: Sendable {
         limit: Int
     ) async throws -> [EntityHit]
 
+    func retrievals(from time: Date) async throws -> [Retrieval]
+
     @discardableResult
     func applyRecord(_ record: RetrievalRecord?) async throws -> [String]
 }

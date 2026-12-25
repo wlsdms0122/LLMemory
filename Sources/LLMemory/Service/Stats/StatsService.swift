@@ -39,7 +39,9 @@ public struct StatsService: StatsServiceable {
     }
 
     public func overallStats() async throws -> OverallStats {
-        try await storage.run(OverallStatsOperation())
+        let endedFrom = Int(Date().timeIntervalSince1970) - ActivationTuning(brain).retentionSec
+        
+        return try await storage.run(OverallStatsOperation(endedFrom: endedFrom))
     }
 
     // MARK: - Private

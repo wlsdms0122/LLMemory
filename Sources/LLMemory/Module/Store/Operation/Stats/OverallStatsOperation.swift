@@ -10,10 +10,15 @@ import SQLiteKit
 
 struct OverallStatsOperation: StoreReadOperation {
     // MARK: - Property
-    typealias Parameter = Never
+    typealias Parameter = Int
+    
+    /// The activity windows that ended before it are not counted.
+    let endedFrom: Int
 
     // MARK: - Initializer
-    init() { }
+    init(endedFrom: Int) {
+        self.endedFrom = endedFrom
+    }
 
     // MARK: - Public
     func execute(_ db: Database) throws -> OverallStats {
@@ -48,7 +53,7 @@ struct OverallStatsOperation: StoreReadOperation {
             avgWords: round((sizeRow["aw"] as Double? ?? 0) * 10) / 10,
             maxWords: sizeRow["mw"] as Int? ?? 0,
             avgSections: round((sizeRow["as_"] as Double? ?? 0) * 10) / 10,
-            activation: try FetchActivationStatsOperation().execute(db)
+            activation: try FetchActivationStatsOperation(endedFrom: endedFrom).execute(db)
         )
     }
 

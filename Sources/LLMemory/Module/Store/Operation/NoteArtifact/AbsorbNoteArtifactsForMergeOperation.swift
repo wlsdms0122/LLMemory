@@ -91,18 +91,6 @@ struct AbsorbNoteArtifactsForMergeOperation: StoreOperation {
                 """, arguments: [into, self.from])
         }
         
-        let alreadyMerged = [
-            "note_usage", "note_retrieval_terms", "ripple_flags",
-            "candidate_dismissals", "note_source", "note_reading_costs"
-        ]
-        
-        for table in NoteArtifactPolicy.identityTables where !alreadyMerged.contains(table) {
-            try db.execute(
-                sql: "UPDATE OR IGNORE \(table) SET note_id = ? WHERE note_id = ?",
-                arguments: [into, self.from]
-            )
-        }
-        
         try db.execute(sql: """
             UPDATE entity_index SET
               hit_count = hit_count + COALESCE((

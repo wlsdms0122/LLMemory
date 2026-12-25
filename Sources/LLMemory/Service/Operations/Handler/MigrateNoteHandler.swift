@@ -82,26 +82,16 @@ struct MigrateNoteHandler: OperationHandling {
             try FileManager.default.removeItem(at: srcPath)
         }
         
-        let oldEntityHits: [(entity: String, hits: Int)] = (newId != targetId)
-            ? try FetchNoteEntityHitsOperation(noteId: targetId).execute(db)
-            : []
-        
-        if newId != targetId { try DeleteNoteIdentityOperation(nid: newId).execute(db) }
+        if newId != targetId {
+            try DeleteNoteIdentityOperation(nid: newId).execute(db)
+            try RenameNoteIdentityOperation(from: targetId, to: newId).execute(db)
+        }
         
         try noteIndexer.reindex(db, context.brain, file: newPath)
         
         var rewritten: [String] = []
         
         if newId != targetId {
-            try ReparentNoteArtifactsOperation(from: targetId, to: newId).execute(db)
-            try DeleteNoteIdentityOperation(nid: targetId).execute(db)
-            try ClearNoteTagsOperation(noteId: targetId).execute(db)
-            
-            for hit in oldEntityHits {
-                try SetEntityHitCountOperation(noteId: newId, entity: hit.entity, hits: hit.hits).execute(db)
-            }
-            
-            try SyncNoteEnrichOperation(noteId: newId).execute(db)
             try NormalizeUndirectedLinksOperation(nodeId: newId).execute(db)
             
             // After the new id exists, so the rewritten citations resolve

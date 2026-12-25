@@ -120,6 +120,15 @@ public struct BrainContext: Sendable {
         )
     }
 
+    /// This brain with the values that `db` has for its genes, which the caches have only after the commit.
+    func asWritten(_ db: StoreTransaction) throws -> BrainContext {
+        let values = try FetchGenomeValuesOperation().execute(db)
+        
+        return Genes.catalog.reduce(self) { brain, gene in
+            brain.shadowing(gene: gene.id, value: genes.resolve(gene, stored: values[gene.id]).value)
+        }
+    }
+
     // One snapshot for both caches — config rows and genome values come from
     // the same read transaction, then swap in together. It takes the
     // transaction rather than opening one, so the bootstrap (which holds a

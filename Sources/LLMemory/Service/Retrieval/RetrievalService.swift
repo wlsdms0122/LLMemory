@@ -117,6 +117,14 @@ public struct RetrievalService: RetrievalServiceable {
         }
     }
 
+    /// What was retrieved at `time` or later. Asking for it leaves nothing in the record.
+    public func retrievals(from time: Date) async throws -> [Retrieval] {
+        let time = Int(time.timeIntervalSince1970.rounded(.down))
+        let now = Int(Date().timeIntervalSince1970)
+        
+        return try await storage.read { db in try RetrievalLog(brain).retrievals(db, from: time, at: now) }
+    }
+
     // MARK: - Internal
     func search(
         _ db: StoreTransaction,
@@ -149,23 +157,19 @@ public struct RetrievalService: RetrievalServiceable {
                 .expand(db, from: rows.map(\.id), limit: expand, at: now)) ?? []
             : []
 
-        let hitIds = rows.map { row in row.id } + extra.map { note in note.id }
-        let trimmedQuery = String(query.prefix(200))
-        let payload: [String: JSONValue?] = [
-            "query": .string(trimmedQuery),
-            "stems": JSONValue(stems),
-            "tags": JSONValue(tags),
-            "limit": .integer(limit),
-            "include_stale": .bool(includeStale),
-            "exclude_tags": excludeTags.map { tags in JSONValue(tags) },
-            "since_ts": sinceTs.map { timestamp in .integer(timestamp) },
-            "hit_ids": JSONValue(rows.map { row in row.id }),
-            "expand_ids": JSONValue(extra.map { note in note.id })
-        ]
+        let notes = rows.map { row in RetrievedNote(row.id, .matched) } + extra.map { note in RetrievedNote(note.id, .linked) }
+        let conditions = RetrievalConditions(
+            limit: limit,
+            expand: max(expand, 0),
+            tags: tags,
+            excludeTags: excludeTags ?? [],
+            includeStale: includeStale
+        )
         let record = RetrievalRecord(
             sessionId: sessionId,
-            activateIds: hitIds,
-            payload: EventPayload(command: .search, payload)
+            activateIds: notes.map(\.id),
+            request: .search(query, isExpression: raw, conditions),
+            notes: notes
         )
 
         return (rows, extra, record)
@@ -202,12 +206,10 @@ public struct RetrievalService: RetrievalServiceable {
 
         let record = RetrievalRecord(
             sessionId: sessionId,
-            payload: EventPayload(command: .related, [
-                "text": .string(String(text.prefix(200))),
-                "stems": JSONValue(stems),
-                "hit_ids": JSONValue(snapshot.similar.map { note in note.id }),
-                "expand_ids": JSONValue(snapshot.linked.map { note in note.id })
-            ])
+            request: .related(text, kind: kind),
+            notes: snapshot.similar.map { note in RetrievedNote(note.id, .matched) }
+                + snapshot.linked.map { note in RetrievedNote(note.id, .linked) }
+                + snapshot.vectorLinked.map { note in RetrievedNote(note.id, .vector) }
         )
 
         return (RelatedResult(snapshot: snapshot, bodies: bodies), record)
@@ -217,16 +219,15 @@ public struct RetrievalService: RetrievalServiceable {
         _ db: StoreTransaction,
         id: String,
         k: Int,
-        sessionId: SessionId? = nil
-    ) throws -> (scores: [NeighborScore], record: RetrievalRecord?) {
+        sessionId: SessionId? = nil,
+        at now: Int = Int(Date().timeIntervalSince1970)
+    ) throws -> (scores: [NeighborScore], record: RetrievalRecord) {
         let scores = try NeighborFinder(keywords: keywords, tuning: tuning, layout: brain.layout)
-            .neighbors(db, of: id, limit: k)
-        let record: RetrievalRecord? = scores.isEmpty ? nil : .init(
+            .neighbors(db, of: id, limit: k, at: now)
+        let record = RetrievalRecord(
             sessionId: sessionId,
-            payload: EventPayload(command: .neighbors, [
-                "anchor": .string(id),
-                "hit_ids": JSONValue(scores.map { score in score.id })
-            ])
+            request: .neighbors(limit: k),
+            notes: [RetrievedNote(id, .anchor)] + scores.map { score in RetrievedNote(score.id, .neighbor) }
         )
 
         return (scores, record)
@@ -242,7 +243,7 @@ public struct RetrievalService: RetrievalServiceable {
         guard recordsUse, let record else { return [] }
 
         return try await storage.write { db in
-            try RetrievalRecorder(learner: LinkLearner(brain), ledger: ReadingLedger(brain)).record(db, record)
+            try RetrievalRecorder(brain).record(db, record)
         }
     }
 
@@ -253,11 +254,11 @@ public struct RetrievalService: RetrievalServiceable {
         sessionId: SessionId?,
         at now: Int
     ) throws -> [String] {
-        try RetrievalLog().stemsAskedBefore(
+        try RetrievalLog(brain).stemsAskedBefore(
             db,
             stems: stems,
             sessionId: sessionId,
-            windowSec: tuning.primingWindowSec,
+            searcher: NoteSearcher(keywords: keywords, tuning: tuning),
             at: now
         )
     }
