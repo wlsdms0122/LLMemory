@@ -141,7 +141,7 @@ struct LinksTests {
         }.map { row -> String in row["detail"] }
         
         // Then
-        #expect(plan.contains { step in step.contains("idx_note_links_src (src=?)") }, "\(plan)")
+        #expect(plan.contains { step in step.contains("sqlite_autoindex_note_links_1 (src=?)") }, "\(plan)")
         #expect(plan.contains { step in step.contains("idx_note_links_dst (dst=?)") }, "\(plan)")
     }
     

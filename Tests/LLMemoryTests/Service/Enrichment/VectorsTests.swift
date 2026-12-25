@@ -57,12 +57,11 @@ struct VectorsTests {
         #expect(vectorCount == 6)
         
         let row = try home.read { db in
-            try Row.fetchOne(db, sql: "SELECT dim, vec FROM note_vectors LIMIT 1")
+            try Row.fetchOne(db, sql: "SELECT vec FROM note_vectors LIMIT 1")
         }
-        let dimension: Int = row?["dim"] ?? 0
         let blob: Data = row?["vec"] ?? Data()
         
-        #expect(blob.count == dimension * 4)
+        #expect(blob.count == result.dim * 4)
         
         let builtAt = try home.read { db in
             try String.fetchOne(db, sql: "SELECT value FROM meta WHERE key = 'vectors.built_at'")
@@ -188,14 +187,10 @@ struct VectorsTests {
         
         let vector: [Float] = [0.6, 0.8, 0, 0]
         let blob = vector.withUnsafeBufferPointer { buffer in Data(buffer: buffer) }
-        let now = home.now
-                
+        
         try home.write { db in
             for noteId in ["vt-n0"] + others {
-                try db.execute(sql: """
-                    INSERT INTO note_vectors (note_id, dim, vec, built_at)
-                    VALUES (?, ?, ?, ?)
-                    """, arguments: [noteId, vector.count, blob, now])
+                try db.execute(sql: "INSERT INTO note_vectors (note_id, vec) VALUES (?, ?)", arguments: [noteId, blob])
             }
         }
         
