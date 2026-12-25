@@ -373,11 +373,11 @@ public struct OperationsEngine: Sendable {
         
         for (index, op) in ops.enumerated() {
             guard let name = op["op"] as? String, let handler = registry[name] else {
-                return ("op[\(index)] unknown: \(op["op"] ?? "nil")", index)
+                return ("op[\(index)] unknown: \(op["op"] ?? "nil") (there are: \(registry.names.joined(separator: ", ")))", index)
             }
             
             if let message = handler.schema.missingRequiredField(in: op) {
-                return ("op[\(index)] \(name): \(message)", index)
+                return ("op[\(index)] \(name): \(message) (see `operations describe \(name)`)", index)
             }
             
             if let field = handler.schema.mistypedText(in: op) {
