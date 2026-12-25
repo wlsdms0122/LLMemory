@@ -44,7 +44,7 @@ struct IndexVectors: AsyncParsableCommand {
               2. PPMI — positive pointwise mutual information replaces raw
                  weight, discounting chance co-occurrence of busy notes. This
                  is the weighting the algorithm itself produces.
-              3. truncated SVD (LAPACK dgesvd via Accelerate) → a dim-D vector
+              3. truncated SVD (block Krylov, with Accelerate) → a dim-D vector
                  per note (config vectors.dim, default 48).
             
             Because the LLM's `assoc` edges are already in the graph, the matrix
@@ -55,9 +55,8 @@ struct IndexVectors: AsyncParsableCommand {
             notes that share no keywords. If vectors are unbuilt, retrieval
             silently skips this step (graceful degradation).
             
-            Always rebuilds when called — no skip-gate (rebuilding ~330 notes is
-            microseconds, and a wall-clock/note-count gate misses link-only
-            enrichment changes). Also runs as a `consolidate integrate` hook.
+            Always rebuilds when called — no skip-gate (a wall-clock/note-count
+            gate misses link-only enrichment changes). Also runs as a `consolidate integrate` hook.
             
             EXAMPLES
                 llmemory index vector --home brain.llmemory
