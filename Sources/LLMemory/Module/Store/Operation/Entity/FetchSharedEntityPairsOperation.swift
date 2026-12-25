@@ -20,7 +20,7 @@ struct FetchSharedEntityPairsOperation: StoreReadOperation {
     func execute(_ db: Database) throws -> [(String, String)] {
         try Row.fetchAll(db, sql: """
             SELECT e1.note_id AS a, e2.note_id AS b
-            FROM entity_index e1 JOIN entity_index e2
+            FROM note_entities e1 JOIN note_entities e2
               ON e1.entity = e2.entity AND e1.note_id < e2.note_id
             JOIN notes na ON na.id = e1.note_id
             JOIN notes nb ON nb.id = e2.note_id

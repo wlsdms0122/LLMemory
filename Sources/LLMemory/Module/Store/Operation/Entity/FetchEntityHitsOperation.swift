@@ -27,14 +27,12 @@ struct FetchEntityHitsOperation: StoreReadOperation {
         var hits: [EntityHit] = []
 
         for entity in entities where !entity.isEmpty {
-            var sql = """
-                SELECT ei.note_id, ei.last_seen_at, ei.hit_count, n.title, n.summary
-                FROM entity_index ei
-                JOIN notes n ON n.id = ei.note_id
-                WHERE ei.entity = ?
-                AND \(Policy.fresh())
+            let sql = """
+                SELECT e.note_id, \(EntityHit.usageSQL), n.title, n.summary
+                FROM note_entities e JOIN notes n ON n.id = e.note_id JOIN note_usage u ON u.note_id = e.note_id
+                WHERE e.entity = ? AND \(Policy.fresh())
+                ORDER BY last_seen_at DESC, e.note_id ASC LIMIT ?
                 """
-            sql += " ORDER BY ei.last_seen_at DESC, ei.note_id ASC LIMIT ?"
 
             let rows = try Row.fetchAll(db, sql: sql, arguments: [entity, limitPerEntity])
 

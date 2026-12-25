@@ -44,7 +44,6 @@ struct RemoveNoteRowsOperation: StoreOperation {
         ).execute(db)
 
         try DeleteNoteIdentityOperation(nid: nid).execute(db)
-        try DeleteNoteEntitiesOperation(noteId: nid).execute(db)
         try DeleteNoteRippleFlagsOperation(noteId: nid).execute(db)
     }
 

@@ -35,10 +35,10 @@ struct FetchEntityOverlapRowsOperation: StoreReadOperation {
     func execute(_ db: Database) throws -> [EntityOverlap] {
         try Row.fetchAll(db, sql: """
             SELECT n.id, n.title, n.summary,
-                   (SELECT COUNT(*) FROM entity_index e1
-                     JOIN entity_index e2 ON e1.entity = e2.entity
+                   (SELECT COUNT(*) FROM note_entities e1
+                     JOIN note_entities e2 ON e1.entity = e2.entity
                      WHERE e1.note_id = ? AND e2.note_id = n.id) AS inter,
-                   (SELECT COUNT(*) FROM entity_index WHERE note_id = n.id) AS sz
+                   (SELECT COUNT(*) FROM note_entities WHERE note_id = n.id) AS sz
             FROM notes n
             WHERE n.id != ? AND \(Policy.surface())
             """, arguments: [nid, nid]).map { row in

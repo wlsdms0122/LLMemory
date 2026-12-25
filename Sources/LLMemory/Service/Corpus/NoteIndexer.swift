@@ -74,7 +74,7 @@ struct NoteIndexer: Sendable {
         try ReplaceNoteTagsOperation(noteId: noteId, tags: document.tags, now: now).execute(db)
         try ReplaceNoteExtraOperation(noteId: noteId, extra: document.extra).execute(db)
         try ReplaceNoteActionsOperation(noteId: noteId, actions: document.governs).execute(db)
-        try ReconcileNoteEntitiesOperation(entities: document.entities ?? [], noteId: noteId, now: now).execute(db)
+        try ReplaceNoteEntitiesOperation(noteId: noteId, entities: document.entities ?? []).execute(db)
         try indexText(db, noteId: noteId, title: document.title, summary: document.summary, body: body)
         try RefreshReferenceLinksOperation(
             nid: noteId,

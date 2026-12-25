@@ -159,6 +159,14 @@ CREATE TABLE IF NOT EXISTS note_actions (
 );
 CREATE INDEX IF NOT EXISTS idx_note_actions_action ON note_actions(action);
 
+-- note_entities: the entities a note names in its front matter. How often the note was retrieved is in note_usage.
+CREATE TABLE IF NOT EXISTS note_entities (
+  note_id TEXT NOT NULL REFERENCES notes(id) ON DELETE CASCADE ON UPDATE CASCADE,
+  entity TEXT NOT NULL,
+  PRIMARY KEY (note_id, entity)
+);
+CREATE INDEX IF NOT EXISTS idx_note_entities_entity ON note_entities(entity);
+
 -- ─────────────────────────────────────────────────────────
 -- note↔note 그래프. kind 는 코드 (service/links.py 의 KIND_*) 와 동기.
 -- 'promoted_to' 도 일반 link kind — domain 이 노트 간 승격 관계를 그래프로 표현.
@@ -293,20 +301,6 @@ CREATE TABLE IF NOT EXISTS ripple_flags (
   PRIMARY KEY (note_id, flag)
 );
 CREATE INDEX IF NOT EXISTS idx_ripple_flags_unresolved ON ripple_flags(flag, resolved_at);
-
--- ─────────────────────────────────────────────────────────
--- entity_index — entity → note 역인덱스 (cue-driven recall).
--- ─────────────────────────────────────────────────────────
-CREATE TABLE IF NOT EXISTS entity_index (
-  entity TEXT NOT NULL,
-  note_id TEXT NOT NULL REFERENCES note_identities(id) ON DELETE CASCADE ON UPDATE CASCADE,
-  last_seen_at INTEGER NOT NULL,
-  hit_count INTEGER NOT NULL DEFAULT 1,
-  PRIMARY KEY (entity, note_id)
-);
-CREATE INDEX IF NOT EXISTS idx_entity_index_entity ON entity_index(entity);
-CREATE INDEX IF NOT EXISTS idx_entity_index_note ON entity_index(note_id);
-CREATE INDEX IF NOT EXISTS idx_entity_index_last_seen ON entity_index(last_seen_at);
 
 -- ─────────────────────────────────────────────────────────
 -- candidate_dismissals — 정리 후보(standing query)를 "통짜로 둔다"고 판단한 결정.

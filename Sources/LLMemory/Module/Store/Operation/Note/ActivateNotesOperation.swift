@@ -32,10 +32,6 @@ struct ActivateNotesOperation: StoreOperation {
                   hit_count = hit_count + 1,
                   last_retrieved_at = excluded.last_retrieved_at
                 """, arguments: [noteId, now, now])
-            try db.execute(sql: """
-                UPDATE entity_index SET last_seen_at = ?, hit_count = hit_count + 1
-                WHERE note_id = ?
-                """, arguments: [now, noteId])
         }
     }
 
