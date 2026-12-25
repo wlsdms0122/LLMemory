@@ -17,7 +17,7 @@ struct CommandArguments {
     let values: [String]
     
     // MARK: - Initializer
-    init(_ given: [String]) {
+    init(_ given: [String], of root: any ParsableCommand.Type) {
         var rest = given.flatMap(Self.split)[...]
         var leading: [String] = []
         
@@ -37,7 +37,7 @@ struct CommandArguments {
         let command = rest.prefix { argument in !argument.hasPrefix("-") }
         
         var known = 0
-        var named: any ParsableCommand.Type = LLMemoryCLI.self
+        var named = root
         
         for word in command {
             guard let next = named.configuration.subcommands.first(where: { command in

@@ -105,7 +105,7 @@ struct LLMemoryCLI: AsyncParsableCommand {
     // MARK: - Initializer
     // MARK: - Lifecycle
     static func main() async {
-        await main(CommandArguments(Array(CommandLine.arguments.dropFirst())).values)
+        await main(CommandArguments(Array(CommandLine.arguments.dropFirst()), of: Self.self).values)
     }
     
     // MARK: - Public
