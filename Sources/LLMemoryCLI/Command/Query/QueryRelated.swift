@@ -174,7 +174,8 @@ struct QueryRelated: AsyncParsableCommand {
     func run() async throws {
         let brain = try await Brain.open(home: global.home, recordsUse: recording.recordsUse)
         
-        let payload = try CommandInput().readJSON(input) ?? [:]
+        guard let payload = try CommandInput().readJSON(input) else { throw ExitCode(2) }
+        
         var text = payload["text"] as? String ?? ""
         
         if text.isEmpty {
@@ -182,6 +183,14 @@ struct QueryRelated: AsyncParsableCommand {
                 .compactMap { part in part }
                 .filter { part in !part.isEmpty }
             text = parts.joined(separator: "\n")
+        }
+        
+        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            FileHandle.standardError.write(
+                "no text to go by; give it as `text`, such as {\"text\":\"...\"}\n".data(using: .utf8) ?? Data()
+            )
+            
+            throw ExitCode(1)
         }
         
         let rawKind = payload["kind"] as? String
