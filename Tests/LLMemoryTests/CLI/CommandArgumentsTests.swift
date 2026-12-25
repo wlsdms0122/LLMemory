@@ -36,6 +36,37 @@ struct CommandArgumentsTests {
         #expect(try brain.rows("SELECT label FROM activity_windows") == ["evening"])
     }
     
+    @Test("the options of every call are taken from one argument that holds them", arguments: [false, true])
+    func takesOptionsFromOneArgument(isBeforeTheCommand: Bool) throws {
+        // Given
+        let options = ["--home \(brain.path) --session-id evening"]
+        let command = ["query", "search", "lamp", "--json"]
+        
+        // When
+        let result = runner.run(isBeforeTheCommand ? options + command : command + options)
+        
+        // Then
+        #expect(result.succeeded, "\(result.standardError)")
+        #expect(result.ids().contains("harbor.pier"))
+        #expect(try brain.rows("SELECT label FROM activity_windows") == ["evening"])
+    }
+    
+    @Test("a path that holds a space is one value in it")
+    func takesAPathWithASpace() throws {
+        // Given
+        let copy = brain.url.deletingLastPathComponent().appendingPathComponent("llmemory cli \(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: copy) }
+        
+        try FileManager.default.copyItem(at: brain.url, to: copy)
+        
+        // When
+        let result = runner.run(["query", "list", "--home \(copy.path) --json"])
+        
+        // Then
+        #expect(result.succeeded, "\(result.standardError)")
+        #expect(result.ids().count == 3)
+    }
+    
     @Test("of an option given on both sides the one after the command counts")
     func theLaterOptionCounts() {
         // When

@@ -180,18 +180,19 @@ struct RequestJournalTests {
         
         let engine = home.operationsEngine
         let file = home.layout.file(forId: "garden.changed")
-        let folder = file.deletingLastPathComponent().path
-        
-        try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: folder)
-        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: folder) }
         
         // When
-        let result = try await home.store.write { db in
-            engine.apply(db, ["ops": [["op": "set_frontmatter", "id": "garden.changed", "fields": ["title": "x"]]]])
+        let result = try await FileManager.default.refusingNewFiles(in: file.deletingLastPathComponent()) {
+            try await home.store.write { db in
+                engine.apply(db, ["ops": [
+                    ["op": "delete_note", "id": "garden.changed", "reason": "r"],
+                    ["op": "restore", "id": "garden.none"]
+                ]])
+            }
         }
         
         // Then
-        #expect(result.status == "failed")
+        #expect(result.status == "rejected")
         #expect(result.recoveryFailed == [file.path])
         #expect(await refusal() == "none")
     }
