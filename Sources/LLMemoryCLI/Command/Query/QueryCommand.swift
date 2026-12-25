@@ -27,7 +27,7 @@ struct QueryCommand: ParsableCommand {
             QueryEntity.self, QueryStructure.self, QueryNeighbors.self,
             QueryStats.self, QueryList.self, QueryTree.self,
             QueryHistory.self, QueryLint.self, QueryEnrichment.self,
-            QueryTemplate.self
+            QueryTemplate.self, QueryRetrievals.self
         ]
     )
     
