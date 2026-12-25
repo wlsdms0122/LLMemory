@@ -66,6 +66,22 @@ struct CandidatesTests {
             "the active pair was not found — the baseline itself is broken")
     }
     
+    @Test("two notes are near-duplicates when they share enough of all their words, though not of the smaller one's")
+    func nearDuplicatesByEitherMeasure() throws {
+        // Given
+        let shared = "boat harbor lamp orchard river stone"
+        
+        home.createNote(id: "first", content: "## A\n\(shared) meadow bridge\n")
+        home.createNote(id: "second", content: "## A\n\(shared) candle window\n")
+        
+        // When
+        let duplicates = try home.readScope { db in try detector.nearDuplicates(db) }
+        
+        // Then
+        #expect(duplicates.map { pair in [pair.a.id, pair.b.id] } == [["first", "second"]])
+        #expect(duplicates.first.map { pair in pair.containment < 0.85 && pair.jaccard >= 0.6 } == true)
+    }
+    
     @Test("two notes whose only links lead to a stale note count as unlinked")
     func missingEdgeFtsFallbackWhenOnlyNeighborsOffSurface() throws {
         // Given
@@ -89,6 +105,22 @@ struct CandidatesTests {
         let pairs = Set(edges.map { edge in "\(edge.a.id)|\(edge.b.id)" })
         #expect(pairs.contains("dead-a|dead-c"),
             "a link to a stale note counted")
+    }
+    
+    @Test("notes that name one entity are one cluster, and one that names it but is stale is not in it")
+    func clustersJoinNotesOfOneEntity() throws {
+        // Given
+        for id in ["boat", "harbor", "lamp", "orchard"] {
+            #expect(home.createNote(id: id, tags: [id], content: "## A\n\(id)\n", fields: ["entities": ["Lighthouse"]]).status == "ok")
+        }
+        
+        try markStale(ids: ["harbor"])
+        
+        // When
+        let clusters = try home.readScope { db in try detector.clusters(db) }
+        
+        // Then
+        #expect(clusters.map { cluster in cluster.members.map(\.id) } == [["boat", "lamp", "orchard"]])
     }
     
     // MARK: - Private
