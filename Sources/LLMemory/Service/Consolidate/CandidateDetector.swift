@@ -429,7 +429,12 @@ public struct CandidateDetector: Sendable {
             
             guard let ownTokens = tokensById[id] else { continue }
             
-            let neighborScores = try neighborFinder.neighbors(db, of: id, limit: 3)
+            let neighborScores: [NeighborScore]
+            do {
+                neighborScores = try neighborFinder.neighbors(db, of: id, limit: 3)
+            } catch is NoteUnreadable {
+                continue
+            }
             
             for neighbor in neighborScores {
                 if neighbor.fts < minFts { continue }
