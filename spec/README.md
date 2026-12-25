@@ -105,7 +105,10 @@ An event with `refused` true is one that must be refused, and changes no note, l
 | `near`, and `limit` and `session` when given | `neighbors`: the notes near this one, each with its `score`, or `refused` true when the question must be refused. `limit` is 10 when not given |
 | `linked`, with `limit` and `count`, and `session` when given | `matches` and `answer`: a search for the text that asks for `limit` matches and `count` linked notes beside them |
 | nothing but `limit`, when given | `costs`: the costliest notes in order, each with its `words_per_day`, its `words_per_opening` and its `share`. `limit` is 20 when not given |
+| `record`, the seconds from the start of the case | `retrievals`: what the record holds from then on, each with the fields that [LLMEMORY-9](LLMEMORY-9/SPEC.md#what-is-kept-of-a-retrieval) gives it. A field that has nothing to say is left out |
 | nothing at all | `oversized`: every note that is oversized, by id |
+
+In a retrieval of the record, `at` counts from the start of the case, `shown` lists each note as `note` with `by`, which is `matched` or `linked`, and `opened` lists each as `note` with its `words`. A note that has ended has `ended` true.
 
 An expectation that asks about a text or a note asks under the label `session` when it is given, and is not recorded.
 

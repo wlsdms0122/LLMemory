@@ -28,7 +28,7 @@ Setting a parameter outside its range is refused.
 
 This spec is about queries that are given as a text: a text to search for, and a text asked for what it is related to. Such a query looks for the [stems](../LLMEMORY-3/SPEC.md#the-stem-of-a-cue) of its cues. A query given as an expression of the index's own language has no query before it and is before none. So is asking for notes by their ids, or for the neighbors of one.
 
-That such a query was made, when, in what order, under which label and which stems it looked for is part of the record of use. The stems count for the order of an answer alone. A query whose caller asks for it not to be recorded is answered like any other, and is before none.
+That such a query was made, when, in what order, under which label and which stems it looked for is part of [the record of use](../LLMEMORY-9/SPEC.md#what-is-kept-of-a-retrieval), or can be told from it. The stems count for the order of an answer alone. A query whose caller asks for it not to be recorded is answered like any other, and is before none.
 
 ### The query before
 

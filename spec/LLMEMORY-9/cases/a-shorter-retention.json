@@ -1,0 +1,35 @@
+{
+  "note": "The parameter says how long a retrieval is kept.",
+  "parameters": {
+    "record.retention_days": 30
+  },
+  "notes": [
+    {
+      "id": "garden.rose",
+      "title": "Rose",
+      "summary": "",
+      "text": "one two three four"
+    },
+    {
+      "id": "garden.fern",
+      "title": "Fern",
+      "summary": "",
+      "text": "# Water\nonce a week\n# Light\nshade"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "garden.rose"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 2592001,
+      "record": 0,
+      "retrievals": []
+    }
+  ]
+}

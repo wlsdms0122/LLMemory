@@ -1,0 +1,44 @@
+{
+  "note": "What its caller asks not to be recorded leaves nothing, nor does a reading that opens no note.",
+  "notes": [
+    {
+      "id": "garden.rose",
+      "title": "Rose",
+      "summary": "",
+      "text": "one two three four"
+    },
+    {
+      "id": "garden.fern",
+      "title": "Fern",
+      "summary": "",
+      "text": "# Water\nonce a week\n# Light\nshade"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "ask": "rose",
+      "recorded": false
+    },
+    {
+      "at": 1,
+      "read": [
+        "garden.rose"
+      ],
+      "recorded": false
+    },
+    {
+      "at": 2,
+      "read": [
+        "garden.oak"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 10,
+      "record": 0,
+      "retrievals": []
+    }
+  ]
+}

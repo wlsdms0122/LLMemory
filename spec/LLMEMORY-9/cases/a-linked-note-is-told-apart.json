@@ -1,0 +1,46 @@
+{
+  "note": "A note that came by a link is kept as linked, after those that matched.",
+  "notes": [
+    {
+      "id": "garden.rose",
+      "title": "Rose",
+      "summary": "",
+      "text": "See [[garden.pond]]."
+    },
+    {
+      "id": "garden.pond",
+      "title": "Pond",
+      "summary": "",
+      "text": "fish"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "relate": "rose"
+    }
+  ],
+  "expect": [
+    {
+      "at": 10,
+      "record": 0,
+      "retrievals": [
+        {
+          "at": 0,
+          "kind": "related",
+          "text": "rose",
+          "shown": [
+            {
+              "note": "garden.rose",
+              "by": "matched"
+            },
+            {
+              "note": "garden.pond",
+              "by": "linked"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

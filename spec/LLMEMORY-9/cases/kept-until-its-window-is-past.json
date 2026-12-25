@@ -1,0 +1,61 @@
+{
+  "note": "The first of two readings in one window is kept as long as the second.",
+  "notes": [
+    {
+      "id": "garden.rose",
+      "title": "Rose",
+      "summary": "",
+      "text": "one two three four"
+    },
+    {
+      "id": "garden.fern",
+      "title": "Fern",
+      "summary": "",
+      "text": "# Water\nonce a week\n# Light\nshade"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "garden.rose"
+      ]
+    },
+    {
+      "at": 600,
+      "read": [
+        "garden.fern"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 15552600,
+      "record": 0,
+      "retrievals": [
+        {
+          "at": 0,
+          "kind": "read",
+          "opened": [
+            {
+              "note": "garden.rose",
+              "words": 4
+            }
+          ],
+          "form": "whole"
+        },
+        {
+          "at": 600,
+          "kind": "read",
+          "opened": [
+            {
+              "note": "garden.fern",
+              "words": 8
+            }
+          ],
+          "form": "whole"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "note": "The form of a reading is kept, with the parts asked for and the words given.",
+  "notes": [
+    {
+      "id": "garden.rose",
+      "title": "Rose",
+      "summary": "",
+      "text": "one two three four"
+    },
+    {
+      "id": "garden.fern",
+      "title": "Fern",
+      "summary": "",
+      "text": "# Water\nonce a week\n# Light\nshade"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "garden.fern"
+      ],
+      "sections": [
+        "# Water"
+      ]
+    },
+    {
+      "at": 1,
+      "read": [
+        "garden.fern"
+      ],
+      "contents": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 10,
+      "record": 0,
+      "retrievals": [
+        {
+          "at": 0,
+          "kind": "read",
+          "opened": [
+            {
+              "note": "garden.fern",
+              "words": 5
+            }
+          ],
+          "form": "parts",
+          "parts": [
+            "# Water"
+          ]
+        },
+        {
+          "at": 1,
+          "kind": "read",
+          "opened": [
+            {
+              "note": "garden.fern",
+              "words": 0
+            }
+          ],
+          "form": "contents"
+        }
+      ]
+    }
+  ]
+}

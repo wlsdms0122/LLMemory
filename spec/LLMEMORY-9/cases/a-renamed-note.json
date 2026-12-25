@@ -1,0 +1,49 @@
+{
+  "note": "The record says the new id of a note that was renamed.",
+  "notes": [
+    {
+      "id": "garden.rose",
+      "title": "Rose",
+      "summary": "",
+      "text": "one two three four"
+    },
+    {
+      "id": "garden.fern",
+      "title": "Fern",
+      "summary": "",
+      "text": "# Water\nonce a week\n# Light\nshade"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "garden.rose"
+      ]
+    },
+    {
+      "at": 1,
+      "rename": "garden.rose",
+      "into": "plant.rose"
+    }
+  ],
+  "expect": [
+    {
+      "at": 10,
+      "record": 0,
+      "retrievals": [
+        {
+          "at": 0,
+          "kind": "read",
+          "opened": [
+            {
+              "note": "plant.rose",
+              "words": 4
+            }
+          ],
+          "form": "whole"
+        }
+      ]
+    }
+  ]
+}

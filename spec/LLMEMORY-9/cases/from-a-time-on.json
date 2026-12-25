@@ -1,0 +1,50 @@
+{
+  "note": "Only what was retrieved from the time asked for is given.",
+  "notes": [
+    {
+      "id": "garden.rose",
+      "title": "Rose",
+      "summary": "",
+      "text": "one two three four"
+    },
+    {
+      "id": "garden.fern",
+      "title": "Fern",
+      "summary": "",
+      "text": "# Water\nonce a week\n# Light\nshade"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "garden.rose"
+      ]
+    },
+    {
+      "at": 20,
+      "read": [
+        "garden.rose"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 30,
+      "record": 20,
+      "retrievals": [
+        {
+          "at": 20,
+          "kind": "read",
+          "opened": [
+            {
+              "note": "garden.rose",
+              "words": 4
+            }
+          ],
+          "form": "whole"
+        }
+      ]
+    }
+  ]
+}
