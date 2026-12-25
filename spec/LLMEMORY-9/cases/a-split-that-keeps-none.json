@@ -4,13 +4,13 @@
     {
       "id": "garden.rose",
       "title": "Rose",
-      "summary": "",
-      "text": "one two three four"
+      "summary": "a flower",
+      "text": "## A\none\n## B\ntwo\n## C\nthree"
     },
     {
       "id": "garden.fern",
       "title": "Fern",
-      "summary": "",
+      "summary": "leaves",
       "text": "# Water\nonce a week\n# Light\nshade"
     }
   ],
@@ -42,7 +42,7 @@
           "opened": [
             {
               "note": "garden.rose",
-              "words": 4,
+              "words": 9,
               "ended": true
             }
           ]

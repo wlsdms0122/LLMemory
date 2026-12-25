@@ -4,13 +4,13 @@
     {
       "id": "garden.rose",
       "title": "Rose",
-      "summary": "",
+      "summary": "a flower",
       "text": "See [[garden.pond]]."
     },
     {
       "id": "garden.pond",
       "title": "Pond",
-      "summary": "",
+      "summary": "water",
       "text": "fish"
     }
   ],

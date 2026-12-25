@@ -7,13 +7,13 @@
     {
       "id": "garden.rose",
       "title": "Rose",
-      "summary": "",
+      "summary": "a flower",
       "text": "one two three four"
     },
     {
       "id": "garden.fern",
       "title": "Fern",
-      "summary": "",
+      "summary": "leaves",
       "text": "# Water\nonce a week\n# Light\nshade"
     }
   ],

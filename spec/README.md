@@ -109,7 +109,7 @@ An event with `refused` true is one that must be refused, and changes no note, l
 | `record`, the seconds from the start of the case | `retrievals`: what the record holds from then on, each with the fields that [LLMEMORY-9](LLMEMORY-9/SPEC.md#what-is-kept-of-a-retrieval) gives it. `conditions` are left out and `expression` is `true` or `false` |
 | nothing at all | `oversized`: every note that is oversized, by id |
 
-In a retrieval of the record, `at` counts from the start of the case, `shown` lists each note as `note` with `by`, which is `matched` or `linked`, and `opened` lists each as `note` with its `words`. `of` is an id. A note that was renamed has the id it has now, or had last, as `now`, and one that has ended has `ended` true. `session` is left out where there was no label, and so is a field that a retrieval of its kind or form does not have. A list that it has is there also when it is empty.
+In a retrieval of the record, `at` counts from the start of the case, `shown` lists each note as `note` with `by`, which is `matched`, `linked` or `vector` and which a neighbor has not, and `opened` lists each as `note` with its `words`. `of` is the id the note had then. A note whose id is another now, or was another at last, has that as `now`, and one that has ended has `ended` true. `session` is left out where there was no label, and so is a field that a retrieval of its kind or form does not have. A list that it has is there also when it is empty.
 
 An expectation that asks about a text or a note asks under the label `session` when it is given, and is not recorded.
 

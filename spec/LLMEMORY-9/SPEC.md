@@ -42,7 +42,7 @@ The record holds every [retrieval that is an event](../LLMEMORY-1/SPEC.md#eviden
 | `expression` | whether that was given as [an expression of the index's own language](../LLMEMORY-3/SPEC.md#the-words-of-a-text) and not as a text |
 | `conditions` | what else was asked of the answer, by the table below |
 | `of` | the note whose neighbors were asked for, for `neighbors` |
-| `shown` | the notes of the answer in its order. For `search` and `related` each is `matched`, or `linked` when [a walk](../LLMEMORY-2/SPEC.md) gave it. A neighbor is neither |
+| `shown` | the notes of the answer in its order. For `search` and `related` each is `matched`, `linked` when [a walk](../LLMEMORY-2/SPEC.md) gave it, or `vector` when it is there for neither. A neighbor has no such mark |
 
 | Conditions of | What they are |
 |---|---|
@@ -58,7 +58,9 @@ A condition that the caller did not give is kept as what it was taken for.
 | `parts` | the headings asked for, as they were given, when the form is `parts` |
 | `opened` | the notes opened, each once and where it was first asked for, with [how many words the opening gave](../LLMEMORY-8/SPEC.md#what-an-opening-gives) |
 
-The text that an answer gave is not kept, nor is anything about the caller but its label.
+The text that an answer gave is not kept, nor what it held besides its notes, such as tags and entities, nor anything about the caller but its label.
+
+**Note.** No spec decides which notes are there as `vector`. They are kept because they were shown, and may have been opened for it.
 
 **Note.** What is kept is what LLMemory knows without being told. Something that a caller would have to report is kept only as well as callers report it.
 
@@ -116,5 +118,6 @@ The record is given to whoever asks for it from a time on: the retrievals made a
 **Note.** Some things here have no case, since a case has no form for them. An implementation holds these by tests of its own:
 
 - that a question given as an expression is kept as one, and that the conditions of a question are kept
-- that a note a search shows beside its matches is kept as linked
+- that a note a search shows beside its matches is kept as linked, and one that is there for neither as `vector`
+- that what became past under a value a request set for a moment is past
 - that times are cut down to whole seconds
