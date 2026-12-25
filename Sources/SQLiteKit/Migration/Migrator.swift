@@ -31,13 +31,15 @@ public struct Migrator: Sendable {
     }
     
     /// Takes every step the database has not taken, and hands the result to `validate` before anything is
-    /// committed. When either throws, the database stays where it was.
+    /// committed. When either throws, the database stays where it was. One that has gone past this history is refused.
     public func migrate(
         _ connection: Connection,
         validate: (Database) throws -> Void = { _ in }
     ) throws {
         try connection.migrate { database in
             let version = try version(database)
+            
+            guard version <= latest else { throw MigrationError.superseded(version: version, latest: latest) }
             
             for migration in migrations where migration.version > version {
                 try migration.migrate(database)
