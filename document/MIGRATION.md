@@ -140,7 +140,7 @@ tool/migrate-legacy.sh <bundle> [path-to-llmemory]
 4. **의미층 이식** — markdown 에 없는 상태를 구 DB 에서 옮긴다. **note_id 는 `id_map` 을
    조인해 새 id 로 바뀐다** — 이력이 자기 노트를 따라가야 하기 때문이다: `note_usage`,
    `note_source`(drift 관측), `note_lifecycle_events`, `note_links`(사실 링크와 `assoc`. `cooccur` 는 옮기지 않고 활동 기록에서 다시 배운다),
-   `note_retrieval_terms`, `entity_index`(hit 카운트), `ripple_flags`, dismissal 2종,
+   `note_retrieval_terms`, `ripple_flags`, dismissal 2종,
    `events`, 조회 기록(`activity_windows`, `retrievals`, `retrieval_notes`. `tool/carry-record.py` 가 옛 이벤트와 hit 을 합쳐 만든다), `genome`(+events),
    tag vocab/aliases, meta KV(폐기 스탬프 제외).
    `note_extra` 는 옮기지 않는다 — frontmatter 파생이라 재투영이 만든다.
