@@ -8,6 +8,7 @@
 import Foundation
 import SQLiteKit
 
+/// The fresh notes that name an entity this one names, with how many they share.
 struct FetchEntityOverlapRowsOperation: StoreReadOperation {
     struct EntityOverlap {
         // MARK: - Property
@@ -34,13 +35,13 @@ struct FetchEntityOverlapRowsOperation: StoreReadOperation {
     // MARK: - Public
     func execute(_ db: Database) throws -> [EntityOverlap] {
         try Row.fetchAll(db, sql: """
-            SELECT n.id, n.title, n.summary,
-                   (SELECT COUNT(*) FROM entity_index e1
-                     JOIN entity_index e2 ON e1.entity = e2.entity
-                     WHERE e1.note_id = ? AND e2.note_id = n.id) AS inter,
+            SELECT n.id, n.title, n.summary, COUNT(*) AS inter,
                    (SELECT COUNT(*) FROM entity_index WHERE note_id = n.id) AS sz
-            FROM notes n
-            WHERE n.id != ? AND \(Policy.surface())
+            FROM entity_index e1
+            JOIN entity_index e2 ON e2.entity = e1.entity
+            JOIN notes n ON n.id = e2.note_id
+            WHERE e1.note_id = ? AND n.id != ? AND \(Policy.surface())
+            GROUP BY n.id
             """, arguments: [nid, nid]).map { row in
             EntityOverlap(
                 id: row["id"],
