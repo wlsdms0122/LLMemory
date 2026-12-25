@@ -19,11 +19,18 @@ struct FileSnapshot {
     let file: URL
     let content: Content
     
-    /// What the file held, or nil when there was none.
+    /// What the file held, or nil when there was none. For a link it is asked of what the link led to, which a request
+    /// leaves as it is.
     var text: String? {
         switch content {
         case .absent: nil
-        case .link: (try? Data(contentsOf: file)).map { data in String(decoding: data, as: UTF8.self) }
+        case let .link(destination):
+            (try? Data(contentsOf: URL(
+                fileURLWithPath: destination,
+                relativeTo: file.deletingLastPathComponent()
+            )))
+                .map { data in String(decoding: data, as: UTF8.self) }
+        
         case let .file(contents, _, _): String(decoding: contents, as: UTF8.self)
         }
     }
