@@ -252,7 +252,7 @@ CREATE TABLE IF NOT EXISTS note_vectors (
 -- "한 섹션에 국한되지 않는 매치" 의 명시 표현.
 -- enrich 셀 = note_retrieval_terms 중 status='active' 인 alias/cue 를 개행으로
 -- 이어붙인 텍스트 — head row 에만 산다.
--- 쓰기는 ReindexNoteFTSOperation 단일 경로 — raw INSERT 금지.
+-- 쓰기는 IndexNoteFTSOperation 단일 경로 — raw INSERT 금지.
 -- ─────────────────────────────────────────────────────────
 CREATE VIRTUAL TABLE IF NOT EXISTS notes_fts USING fts5(
   id UNINDEXED, section UNINDEXED, title, summary, body, enrich,
