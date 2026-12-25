@@ -261,7 +261,7 @@ struct RetrievalTermTests {
         try home.read { database in
             try String.fetchAll(
                 database,
-                sql: "SELECT id FROM notes_fts WHERE notes_fts MATCH ?",
+                sql: "SELECT e.note_id FROM notes_fts f JOIN note_entries e ON e.id = f.rowid WHERE notes_fts MATCH ?",
                 arguments: ["enrich:\(term)"]
             )
         }

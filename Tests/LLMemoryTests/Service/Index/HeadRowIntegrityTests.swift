@@ -25,7 +25,7 @@ struct HeadRowIntegrityTests {
     func missingHeadRowIsReported() throws {
         // Given
         home.createNote(id: "harbor")
-        try home.write { database in try database.execute(sql: "DELETE FROM notes_fts WHERE section = ''") }
+        try home.write { database in try database.execute(sql: "DELETE FROM note_entries WHERE section = ''") }
         
         // When
         let (ok, messages) = try home.verify(level: .l2)

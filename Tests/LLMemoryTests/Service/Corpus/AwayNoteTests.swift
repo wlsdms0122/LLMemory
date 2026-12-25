@@ -90,7 +90,7 @@ struct AwayNoteTests {
         #expect(before.values.allSatisfy { count in count > 0 }, "\(before)")
         
         let found = try home.read { db in
-            try String.fetchAll(db, sql: "SELECT id FROM notes_fts WHERE notes_fts MATCH 'enrich:zephyrine'")
+            try String.fetchAll(db, sql: "SELECT e.note_id FROM notes_fts f JOIN note_entries e ON e.id = f.rowid WHERE notes_fts MATCH 'enrich:zephyrine'")
         }
         
         #expect(found == ["harbor"])
