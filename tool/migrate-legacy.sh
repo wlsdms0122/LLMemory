@@ -74,14 +74,13 @@ REQUIRED = {
     "note_lifecycle_events": "id note_id kind reason created_at",
     "note_links": "src dst kind weight created_at last_activated_at provenance",
     "note_retrieval_terms": "note_id kind term status provenance reject_reason created_at validated_at",
-    "entity_index": "entity note_id last_seen_at hit_count",
     "ripple_flags": "note_id flag reason created_at last_flagged_at flag_count resolved_at",
     "candidate_dismissals": "note_id kind dismiss_count word_count section_count generation reason last_dismissed_at",
     "corpus_dismissals": "target_key kind dismiss_count generation reason last_dismissed_at",
     "events": "id ts kind session_id payload",
     "activity_windows": "id started_at ended_at label query_count",
     "retrieval_hits": "id window_id note_id surfaced_at cmd surface_kind used_signal used_at",
-    "genome": "gene_id value updated_at",
+    "genome": "gene_id value",
     "genome_events": "id gene_id old_value new_value cause detail ts",
     "meta": "key value",
 }
@@ -501,15 +500,11 @@ INSERT OR REPLACE INTO note_retrieval_terms
 UPDATE notes_fts
   SET enrich = (SELECT group_concat(term, char(10))
                 FROM (SELECT term FROM note_retrieval_terms t
-                      WHERE t.note_id = notes_fts.id AND t.status = 'active'
+                      WHERE t.note_id = (SELECT note_id FROM note_entries WHERE id = notes_fts.rowid)
+                        AND t.status = 'active'
                       ORDER BY t.kind, t.term))
-  WHERE section = '' AND id IN (SELECT note_id FROM note_retrieval_terms WHERE status = 'active');
-
--- entity recall counts (rows for reprojected entities get their history back)
-INSERT OR REPLACE INTO entity_index (entity, note_id, last_seen_at, hit_count)
-  SELECT e.entity, m.new_id, e.last_seen_at, e.hit_count
-  FROM old.entity_index e JOIN old.id_map m ON m.old_id = e.note_id
-  WHERE m.new_id IN (SELECT id FROM notes);
+  WHERE rowid IN (SELECT id FROM note_entries WHERE section = ''
+                  AND note_id IN (SELECT note_id FROM note_retrieval_terms WHERE status = 'active'));
 
 -- drift queue + habituation
 INSERT OR REPLACE INTO ripple_flags
@@ -532,8 +527,8 @@ INSERT INTO events (id, ts, kind, session_id, payload)
   SELECT id, ts, kind, session_id, payload FROM old.events WHERE kind <> 'retrieval' ORDER BY id;
 
 -- epigenome
-INSERT OR REPLACE INTO genome (gene_id, value, updated_at)
-  SELECT gene_id, value, updated_at FROM old.genome;
+INSERT OR REPLACE INTO genome (gene_id, value)
+  SELECT gene_id, value FROM old.genome;
 INSERT INTO genome_events (id, gene_id, old_value, new_value, cause, detail, ts)
   SELECT id, gene_id, old_value, new_value, cause, detail, ts FROM old.genome_events ORDER BY id;
 
@@ -555,7 +550,7 @@ python3 "$(dirname "$0")/carry-record.py" "$LEGACY" "$DB"
 #    legitimate only for note_id-guarded tables whose notes no longer project.
 echo "carried rows (old -> new):"
 for t in note_usage note_source note_lifecycle_events note_retrieval_terms \
-         entity_index ripple_flags candidate_dismissals corpus_dismissals \
+         ripple_flags candidate_dismissals corpus_dismissals \
          genome genome_events tag_vocab tag_aliases; do
   o=$(sqlite3 -bail "$LEGACY" "SELECT COUNT(*) FROM $t")
   n=$(sqlite3 -bail "$DB" "SELECT COUNT(*) FROM $t")
