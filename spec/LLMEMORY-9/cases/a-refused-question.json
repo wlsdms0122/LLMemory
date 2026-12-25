@@ -1,0 +1,31 @@
+{
+  "note": "A question that is refused leaves nothing.",
+  "notes": [
+    {
+      "id": "garden.rose",
+      "title": "Rose",
+      "summary": "",
+      "text": "one two three four"
+    },
+    {
+      "id": "garden.fern",
+      "title": "Fern",
+      "summary": "",
+      "text": "# Water\nonce a week\n# Light\nshade"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "near": "garden.oak",
+      "refused": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 10,
+      "record": 0,
+      "retrievals": []
+    }
+  ]
+}

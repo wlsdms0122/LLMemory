@@ -16,7 +16,7 @@ A caller sees its own questions and answers and nobody else's. A log that it kee
 
 ## Rules
 
-Times in this spec are cut down to whole seconds before they are compared.
+Times in this spec are whole seconds. One that is not is cut down to one, whether it is kept, asked from or compared.
 
 ### Parameters
 
@@ -28,7 +28,7 @@ Setting a parameter outside its range is refused.
 
 ### What is kept of a retrieval
 
-The record holds every [retrieval that is an event](../LLMEMORY-1/SPEC.md#evidence-from-reading), in the order they were made. A retrieval that is refused is no event. A retrieval whose caller asks for it not to be recorded leaves nothing here, nor does a reading that opens no note.
+The record holds every [retrieval that is an event](../LLMEMORY-1/SPEC.md#evidence-from-reading), in the order they were made. A retrieval whose caller asks for it not to be recorded leaves nothing here, nor does a reading that opens no note.
 
 | Of every retrieval | What it is |
 |---|---|
@@ -40,9 +40,17 @@ The record holds every [retrieval that is an event](../LLMEMORY-1/SPEC.md#eviden
 |---|---|
 | `text` | what was asked, whole, for `search` and `related` |
 | `expression` | whether that was given as [an expression of the index's own language](../LLMEMORY-3/SPEC.md#the-words-of-a-text) and not as a text |
-| `conditions` | how many notes were asked for at most, and [what else was asked of them](../LLMEMORY-3/SPEC.md#what-is-searched): the tags to have, the tags not to have, and whether stale ones match |
+| `conditions` | what else was asked of the answer, by the table below |
 | `of` | the note whose neighbors were asked for, for `neighbors` |
 | `shown` | the notes of the answer in its order. For `search` and `related` each is `matched`, or `linked` when [a walk](../LLMEMORY-2/SPEC.md) gave it. A neighbor is neither |
+
+| Conditions of | What they are |
+|---|---|
+| a `search` | the most matches, the most linked notes beside them, the tags to have, the tags not to have, and whether [stale notes match](../LLMEMORY-3/SPEC.md#what-is-searched) |
+| a `related` | the kind of link that [the walk](../LLMEMORY-2/SPEC.md) was held to, or none |
+| a `neighbors` | the most neighbors |
+
+A condition that the caller did not give is kept as what it was taken for.
 
 | Of a `read` | What it is |
 |---|---|
@@ -67,7 +75,7 @@ Of each note the record keeps the id it had when the retrieval was made, and whi
 | a note is made, or given the id a, while a is [away](../LLMEMORY-1/SPEC.md#notes-that-are-away) | that the one that was away has ended |
 | any other | what it said |
 
-A note made later under the id of one that has ended is another note. A note that is away has not ended.
+A note that was renamed and has ended since is said to have ended, with the last id it had. A note made later under the id of one that has ended is another note. A note that is away has not ended.
 
 **Note.** The id at the time is what [holding a note back](../LLMEMORY-4/SPEC.md#what-is-given) goes by. Which note it was is what a link is learned for.
 
@@ -107,7 +115,6 @@ The record is given to whoever asks for it from a time on: the retrievals made a
 
 **Note.** Some things here have no case, since a case has no form for them. An implementation holds these by tests of its own:
 
-- that a parameter outside its range is refused
 - that a question given as an expression is kept as one, and that the conditions of a question are kept
-- that a retrieval that is refused leaves nothing
+- that a note a search shows beside its matches is kept as linked
 - that times are cut down to whole seconds

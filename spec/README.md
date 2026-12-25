@@ -73,7 +73,7 @@ An event and an expectation have `at`, the seconds from the start of the case. A
 |---|---|
 | `read`, `show` | the notes are opened by id, or shown in the answer to a search, under the label `session` when it is given. With `recorded` false the caller asks for it not to be recorded. A `read` opens the notes whole, or its one note by the parts that `sections` lists, by as many words as `budget`, by its contents when `contents` is true, or by its frame as a template when `frame` is |
 | `ask`, `relate` | the text is searched for, or asked for what it is related to, under the label `session` when it is given. With `recorded` false the caller asks for it not to be recorded |
-| `near` | the neighbors of this note are asked for, under the label `session` when it is given |
+| `near` | the neighbors of this note are asked for, under the label `session` when it is given. With `recorded` false the caller asks for it not to be recorded |
 | `propose` | a proposal for the pair, with `confidence` and `provenance` when given |
 | `withdraw` | the proposals of this provenance are withdrawn |
 | `assert` | a link of `kind` is made from the first note to the second. A `reference` is made by the first note's text, and a `sibling` is put there as a split would have left it |
@@ -109,7 +109,7 @@ An event with `refused` true is one that must be refused, and changes no note, l
 | `record`, the seconds from the start of the case | `retrievals`: what the record holds from then on, each with the fields that [LLMEMORY-9](LLMEMORY-9/SPEC.md#what-is-kept-of-a-retrieval) gives it. `conditions` are left out and `expression` is `true` or `false` |
 | nothing at all | `oversized`: every note that is oversized, by id |
 
-In a retrieval of the record, `at` counts from the start of the case, `shown` lists each note as `note` with `by`, which is `matched` or `linked`, and `opened` lists each as `note` with its `words`. `of` is an id. A note that is another id now has that as `now`, and one that has ended has `ended` true. `session` is left out where there was no label, and so is a field that a retrieval of its kind or form does not have. A list that it has is there also when it is empty.
+In a retrieval of the record, `at` counts from the start of the case, `shown` lists each note as `note` with `by`, which is `matched` or `linked`, and `opened` lists each as `note` with its `words`. `of` is an id. A note that was renamed has the id it has now, or had last, as `now`, and one that has ended has `ended` true. `session` is left out where there was no label, and so is a field that a retrieval of its kind or form does not have. A list that it has is there also when it is empty.
 
 An expectation that asks about a text or a note asks under the label `session` when it is given, and is not recorded.
 

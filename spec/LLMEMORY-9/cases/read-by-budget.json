@@ -1,0 +1,45 @@
+{
+  "note": "A reading by a number of words is kept as one, though all of the note was given.",
+  "notes": [
+    {
+      "id": "garden.rose",
+      "title": "Rose",
+      "summary": "",
+      "text": "one two three four"
+    },
+    {
+      "id": "garden.fern",
+      "title": "Fern",
+      "summary": "",
+      "text": "# Water\nonce a week\n# Light\nshade"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "garden.rose"
+      ],
+      "budget": 100
+    }
+  ],
+  "expect": [
+    {
+      "at": 10,
+      "record": 0,
+      "retrievals": [
+        {
+          "at": 0,
+          "kind": "read",
+          "form": "budget",
+          "opened": [
+            {
+              "note": "garden.rose",
+              "words": 4
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

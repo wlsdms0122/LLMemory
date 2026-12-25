@@ -97,7 +97,7 @@ An activity window is a stretch of events with no silence longer than G between 
 | a search, what a text is related to, what a note's neighbors are | none. The notes of the answer are shown |
 | reading notes by id | those of the notes given that [there are to open](../LLMEMORY-5/SPEC.md#when-files-are-read), whether whole, in part or by their contents |
 
-Events that carry the same session label are divided into windows among themselves, and so are the events that carry none. A retrieval that its caller asks not to be recorded is not an event, and nothing is kept of it. Nor is a reading by id that opens no note. A window is closed once more than G has passed since its last event, and a closed window is not opened again. When G is changed, a window that is closed stays so, and one that is open goes on under the new G.
+Events that carry the same session label are divided into windows among themselves, and so are the events that carry none. A retrieval that its caller asks not to be recorded is not an event, and nothing is kept of it. Nor is a reading by id that opens no note, or a retrieval that is refused. A window is closed once more than G has passed since its last event, and a closed window is not opened again. When G is changed, a window that is closed stays so, and one that is open goes on under the new G.
 
 Let R be the distinct notes opened in a closed window that are still notes when the window closes and whose priority is not `eager` then. A note that was renamed is the same note, and one that was deleted and made again under its id is another. Let n be how many there are. When n is at least 2, each pair of notes in R gains
 

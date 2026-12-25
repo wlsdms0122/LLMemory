@@ -12,7 +12,7 @@ Three rules look at the record besides the one that gives it back.
 - *The question before* one that is asked at T was asked at T - G or later. r was made at e or before, and e is less than P - K, which is less than T - G. So r is not the question before.
 - *Holding a note back* looks at openings at T - G or later, and r is none by the same count.
 
-So none of the three answers depends on r, whether r is stored or not. The record itself does not hold r at T or later, stored or not, since what is past stays past. So whether r has been removed changes no answer at all, that of the record among them. ∎
+So none of the three needs r at T or later, and their answers are the same whether r is stored or not. The record itself does not hold r at T or later, stored or not, since what is past stays past. So whether r has been removed changes no answer at all, that of the record among them. ∎
 
 ## 2. What is learned does not hold the record
 
@@ -23,7 +23,7 @@ Take three notes a, b and c, the default gain 3 and a half-life of 7 days. Every
 
 Both are set at day 7. A note of W words has been opened by day 7 for 2W · 2^(-1) + W = 2W words and 2 · 2^(-1) + 1 = 2 openings in the first, and for 2W words and 2 openings in the second. So the two records leave the same strengths, set at the same time, and the same costs.
 
-Had the half-life been h days, each pair would have 3 · 2^(-7/h) + 1.5 in the first and 3 in the second. These are equal only when 2^(-7/h) is a half, which is when h is 7. So nothing that is worked out from what was learned tells what any other half-life would have made of the record. ∎
+Had the half-life been h days, each pair would have 3 · 2^(-7/h) + 1.5 in the first, or 1.5 where what was left had been forgotten, and 3 in the second. These are equal only when 2^(-7/h) is a half, which is when h is 7. So nothing that is worked out from what was learned tells what any other half-life would have made of the record. ∎
 
 ## What is not proven
 
