@@ -8,19 +8,19 @@
 import Foundation
 import SQLiteKit
 
-/// The notes one command touched in the windows that ended in a span of time, by when the window ended. What was touched
-/// of a note that has ended since is left out, for its id may be another's by now.
+/// The notes with a role in the windows that ended in a span of time, by when the window ended, under the ids they have
+/// now. A note that has ended since is left out.
 struct FetchWindowHitsOperation: StoreReadOperation {
     // MARK: - Property
-    typealias Parameter = (String, Int, Int)
+    typealias Parameter = (RetrievalNoteRole, Int, Int)
     
-    let command: String
+    let role: RetrievalNoteRole
     let endedFrom: Int
     let endedBefore: Int
     
     // MARK: - Initializer
-    init(command: String, endedFrom: Int, endedBefore: Int) {
-        self.command = command
+    init(role: RetrievalNoteRole, endedFrom: Int, endedBefore: Int) {
+        self.role = role
         self.endedFrom = endedFrom
         self.endedBefore = endedBefore
     }
@@ -28,11 +28,13 @@ struct FetchWindowHitsOperation: StoreReadOperation {
     // MARK: - Public
     func execute(_ db: Database) throws -> [WindowHits] {
         let rows = try Row.fetchAll(db, sql: """
-            SELECT DISTINCT w.id, w.ended_at, h.note_id
-            FROM activity_windows w JOIN retrieval_hits h ON h.window_id = w.id
-            WHERE w.ended_at >= ? AND w.ended_at < ? AND h.cmd = ? AND h.note_ended = 0
-            ORDER BY w.ended_at, w.id, h.note_id
-            """, arguments: [endedFrom, endedBefore, command])
+            SELECT DISTINCT w.id, w.ended_at, n.note_id
+            FROM activity_windows w
+            JOIN retrievals r ON r.window_id = w.id
+            JOIN retrieval_notes n ON n.retrieval_id = r.id
+            WHERE w.ended_at >= ? AND w.ended_at < ? AND n.role = ? AND n.note_id IS NOT NULL
+            ORDER BY w.ended_at, w.id, n.note_id
+            """, arguments: [endedFrom, endedBefore, role.rawValue])
         
         return rows.reduce(into: []) { windows, row in
             let id: Int = row["id"]

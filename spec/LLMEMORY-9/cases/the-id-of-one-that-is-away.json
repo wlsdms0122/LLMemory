@@ -1,0 +1,58 @@
+{
+  "note": "A note given the id of one that is away ends that one.",
+  "notes": [
+    {
+      "id": "garden.rose",
+      "title": "Rose",
+      "summary": "a flower",
+      "text": "one two three four"
+    },
+    {
+      "id": "garden.fern",
+      "title": "Fern",
+      "summary": "leaves",
+      "text": "# Water\nonce a week\n# Light\nshade"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "garden.rose"
+      ]
+    },
+    {
+      "at": 1,
+      "remove": "cortex/garden/rose.md"
+    },
+    {
+      "at": 2,
+      "reading": true
+    },
+    {
+      "at": 3,
+      "rename": "garden.fern",
+      "into": "garden.rose"
+    }
+  ],
+  "expect": [
+    {
+      "at": 10,
+      "record": 0,
+      "retrievals": [
+        {
+          "at": 0,
+          "kind": "read",
+          "form": "whole",
+          "opened": [
+            {
+              "note": "garden.rose",
+              "words": 4,
+              "ended": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

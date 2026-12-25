@@ -63,7 +63,7 @@ struct NoRecordTests {
             + brain.rows("SELECT note_id || ' ' || hit_count || ' ' || last_retrieved_at FROM note_usage ORDER BY note_id")
             + brain.rows("SELECT entity || note_id || hit_count FROM entity_index ORDER BY entity, note_id")
             + brain.rows("SELECT src || dst || kind || COALESCE(strength, '') FROM note_links ORDER BY src, dst, kind")
-            + brain.rows("SELECT id || note_id FROM retrieval_hits ORDER BY id")
+            + brain.rows("SELECT id || kind || at FROM retrievals ORDER BY id")
             + brain.rows("SELECT key || value FROM meta ORDER BY key")
     }
 }

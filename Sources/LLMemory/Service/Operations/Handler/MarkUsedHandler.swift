@@ -59,9 +59,6 @@ struct MarkUsedHandler: OperationHandling {
         
         let tuning = ActivationTuning(context.brain)
         
-        // Validation accepts a note from an event no window has taken yet, and a mark needs the hit.
-        try ActivityWindowDeriver(windowGapSec: tuning.windowGapSec).derive(db)
-        
         let outcomes = try UsageMarker(lookbackSec: tuning.usedLookbackSec).mark(
             db,
             noteIds: ids,

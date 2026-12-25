@@ -23,6 +23,7 @@ struct ConformanceCase: Decodable, Sendable, CustomTestStringConvertible {
         let show: [String]?
         let ask: String?
         let relate: String?
+        let near: String?
         let propose: [String]?
         let confidence: Double?
         let provenance: String?
@@ -175,8 +176,63 @@ struct ConformanceCase: Decodable, Sendable, CustomTestStringConvertible {
             // MARK: - Private
         }
         
+        /// A retrieval as the record is to give it back, without its conditions.
+        struct Retrieval: Decodable, Equatable, Sendable {
+            struct Note: Decodable, Equatable, Sendable {
+                // MARK: - Property
+                let note: String
+                let by: String?
+                let words: Int?
+                let now: String?
+                let ended: Bool?
+                
+                // MARK: - Initializer
+                init(_ note: LLMemory.Retrieval.Note) {
+                    self.note = note.note
+                    by = note.by
+                    words = note.words
+                    now = note.now
+                    ended = note.ended
+                }
+                
+                // MARK: - Public
+                // MARK: - Private
+            }
+            
+            // MARK: - Property
+            let at: Int
+            let session: String?
+            let kind: String
+            let text: String?
+            let expression: Bool?
+            let of: String?
+            let shown: [Note]?
+            let form: String?
+            let parts: [String]?
+            let opened: [Note]?
+            
+            // MARK: - Initializer
+            init(_ retrieval: LLMemory.Retrieval, from start: Int) {
+                at = retrieval.at - start
+                session = retrieval.session
+                kind = retrieval.kind.rawValue
+                text = retrieval.text
+                expression = retrieval.expression
+                of = retrieval.of?.note
+                shown = retrieval.shown?.map(Note.init)
+                form = retrieval.form?.rawValue
+                parts = retrieval.parts
+                opened = retrieval.opened?.map(Note.init)
+            }
+            
+            // MARK: - Public
+            // MARK: - Private
+        }
+        
         // MARK: - Property
         let at: Int
+        let record: Int?
+        let retrievals: [Retrieval]?
         let costs: [Cost]?
         let oversized: [String]?
         let pair: [String]?

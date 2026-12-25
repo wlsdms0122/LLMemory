@@ -7,7 +7,7 @@
 
 import SQLiteKit
 
-/// Deletes the windows that ended before a time, and their hits with them.
+/// Deletes the windows that ended before a time, and what was retrieved in them.
 struct PruneActivityWindowsOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = Int

@@ -72,7 +72,9 @@ public struct Genes: Sendable {
         Gene(id: "candidates.missing_edge.fts_bm25", wildType: -70.0, min: -200.0, max: -10.0,
              summary: "bm25 from which a note with no links is offered a missing_edge"),
         Gene(id: "activation.window_gap_sec", wildType: 900, min: 60, max: 7200, integer: true,
-             summary: "seconds of silence that end an activity window; the record keeps what it was cut by")
+             summary: "seconds of silence that end an activity window; the record keeps what it was cut by"),
+        Gene(id: "record.retention_days", wildType: 180, min: 30, max: 3650, integer: true,
+             summary: "days a retrieval is kept after the last one of its activity window")
     ]
 
     // This brain's committed genome state, warmed at boot and at the end of

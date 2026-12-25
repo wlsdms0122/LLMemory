@@ -14,13 +14,14 @@ import Testing
 struct ConformanceReplay {
     // MARK: - Property
     /// Later than any time the setup runs at, so that what the setup takes up is before the case.
-    private static let start = 2_000_000_000
+    static let start = 2_000_000_000
     
     let home: MemoryHome
     
     // MARK: - Initializer
     // MARK: - Public
-    /// `check` is given the time as the brain knows it, with every closed window taken up.
+    /// `check` is given the time as the brain knows it, with every closed window taken up. What is asked of the record is
+    /// checked before upkeep has removed anything as well.
     func run(
         _ sut: ConformanceCase,
         check: (ConformanceCase.Expectation, StoreTransaction, Int) throws -> Void
@@ -58,6 +59,8 @@ struct ConformanceReplay {
                 let db = StoreTransaction(database)
                 let now = Self.start + expectation.at
                 
+                try LinkLearner(home.brain).learn(db, now: now)
+                if expectation.record != nil { try check(expectation, db, now) }
                 try takeUp(db, at: now)
                 try check(expectation, db, now)
             }
@@ -90,7 +93,7 @@ struct ConformanceReplay {
         if let ids = event.read, event.recorded != false {
             if let opened = try open(ids, event, db) { try record(opened, db, at: now) }
         }
-        if let ids = event.show, event.recorded != false { try record(.search, ids, event, db, at: now) }
+        if let ids = event.show, event.recorded != false { try show(ids, event, db, at: now) }
         if event.recorded != false {
             if let text = event.ask {
                 let asked = try home.retrievalService
@@ -104,6 +107,7 @@ struct ConformanceReplay {
                 
                 try record(asked.record, db, at: now)
             }
+            if let id = event.near { try near(id, event, db, at: now) }
         }
         if event.upkeep == true { try takeUp(db, at: now) }
         if let pair = event.propose {
@@ -289,24 +293,30 @@ struct ConformanceReplay {
         )
     }
     
-    private func record(
-        _ command: RetrievalCommand,
-        _ ids: [String],
-        _ event: ConformanceCase.Event,
-        _ db: StoreTransaction,
-        at now: Int
-    ) throws {
-        try RecordEventOperation(
-            kind: .retrieval,
-            payload: EventPayload(command: command, ["hit_ids": JSONValue(ids)]).json,
-            sessionId: event.session,
-            ts: now
+    /// Has the notes shown in the answer to a search that this brain did not work out.
+    private func show(_ ids: [String], _ event: ConformanceCase.Event, _ db: StoreTransaction, at now: Int) throws {
+        let shown = RetrievalRecord(
+            sessionId: SessionId(event.session),
+            request: .search("", isExpression: false, RetrievalConditions()),
+            notes: ids.map { id in RetrievedNote(id, .matched) }
         )
-            .execute(db)
+        
+        try RetrievalLog(home.brain).append(db, shown, at: now)
+    }
+    
+    private func near(_ id: String, _ event: ConformanceCase.Event, _ db: StoreTransaction, at now: Int) throws {
+        let ask = { try home.retrievalService.neighbors(db, id: id, k: 10, sessionId: SessionId(event.session), at: now) }
+        
+        guard event.refused != true else {
+            #expect(throws: (any Error).self) { try ask() }
+            return
+        }
+        
+        try record(ask().record, db, at: now)
     }
     
     private func record(_ record: RetrievalRecord, _ db: StoreTransaction, at now: Int) throws {
-        let degraded = try RetrievalRecorder(learner: LinkLearner(home.brain), ledger: ReadingLedger(home.brain)).record(db, record, at: now)
+        let degraded = try RetrievalRecorder(home.brain).record(db, record, at: now)
         
         #expect(degraded.isEmpty)
     }
@@ -316,6 +326,6 @@ struct ConformanceReplay {
         
         try learner.learn(db, now: now)
         _ = try learner.removeForgotten(db, now: now)
-        _ = try learner.removeLearnedWindows(db, now: now)
+        _ = try learner.removePastWindows(db, now: now)
     }
 }

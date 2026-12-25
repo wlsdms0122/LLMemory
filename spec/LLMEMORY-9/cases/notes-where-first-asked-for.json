@@ -1,0 +1,50 @@
+{
+  "note": "A note asked for twice is opened once, where it was first asked for, and gives its words twice.",
+  "notes": [
+    {
+      "id": "garden.rose",
+      "title": "Rose",
+      "summary": "a flower",
+      "text": "one two three four"
+    },
+    {
+      "id": "garden.fern",
+      "title": "Fern",
+      "summary": "leaves",
+      "text": "# Water\nonce a week\n# Light\nshade"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "garden.rose",
+        "garden.fern",
+        "garden.rose"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 10,
+      "record": 0,
+      "retrievals": [
+        {
+          "at": 0,
+          "kind": "read",
+          "form": "whole",
+          "opened": [
+            {
+              "note": "garden.rose",
+              "words": 8
+            },
+            {
+              "note": "garden.fern",
+              "words": 8
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

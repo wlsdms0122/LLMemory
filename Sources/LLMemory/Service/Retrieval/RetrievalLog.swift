@@ -5,45 +5,81 @@
 //  Created by JSilver on 12/23/26.
 //
 
-/// The queries this brain has been asked, as far back as its events are kept.
+/// The record of retrievals (LLMEMORY-9).
 struct RetrievalLog: Sendable {
     // MARK: - Property
+    private let windows: ActivityWindowTracker
+    private let retentionSec: Int
+    
     // MARK: - Initializer
-    // MARK: - Public
-    /// The latest queries that can be run again, newest first.
-    func queries(_ db: StoreTransaction, limit: Int) throws -> [LoggedQuery] {
-        // Retrievals that log no text share the kind, so more events are read than queries are wanted.
-        let events = try FetchEventsOperation(kind: .retrieval, latest: limit * 4).execute(db)
+    init(_ brain: BrainContext) {
+        let tuning = ActivationTuning(brain)
         
-        return Array(events.lazy.compactMap(RetrievalEvent.init).compactMap(LoggedQuery.init).prefix(limit))
+        windows = ActivityWindowTracker(windowGapSec: tuning.windowGapSec)
+        retentionSec = tuning.retentionSec
+    }
+    
+    // MARK: - Public
+    func append(_ db: StoreTransaction, _ record: RetrievalRecord, at now: Int) throws {
+        let request = record.request
+        let retrievalId = try InsertRetrievalOperation(
+            windowId: windows.window(db, at: now, label: record.sessionId?.rawValue),
+            at: now,
+            kind: request.kind.rawValue,
+            text: request.text,
+            isExpression: request.isExpression,
+            conditions: request.conditionsJSON,
+            form: request.form?.rawValue,
+            parts: request.partsJSON
+        )
+            .execute(db)
+        
+        for note in record.notes {
+            try InsertRetrievalNoteOperation(retrievalId: retrievalId, role: note.role, noteId: note.id, words: note.words)
+                .execute(db)
+        }
+    }
+    
+    /// What was retrieved at `time` or later, in the order it was made. What is past is left out, removed or not.
+    func retrievals(_ db: StoreTransaction, from time: Int, at now: Int) throws -> [Retrieval] {
+        try FetchRetrievalsOperation(endedFrom: now - retentionSec, since: time).execute(db).compactMap(Retrieval.init)
+    }
+    
+    /// The latest texts that can be asked again, newest first.
+    func queries(_ db: StoreTransaction, limit: Int, at now: Int) throws -> [LoggedQuery] {
+        try FetchRetrievalsOperation(
+            endedFrom: now - retentionSec,
+            kinds: [RetrievalKind.search, .related].map(\.rawValue),
+            latest: limit
+        )
+            .execute(db)
+            .reversed()
+            .compactMap(LoggedQuery.init)
     }
     
     /// The stems of the query a session asked last before one that looks for `stems` (LLMEMORY-7). One that looked for
-    /// nothing, or for the same, is passed over. `eventId` is that of the query itself when it is in the log.
+    /// nothing, or for the same, is passed over. `retrievalId` is that of the query itself when it is in the record.
     func stemsAskedBefore(
         _ db: StoreTransaction,
         stems: [String],
         sessionId: SessionId?,
-        windowSec: Int,
+        searcher: NoteSearcher,
         at now: Int,
-        eventId: Int? = nil
+        retrievalId: Int? = nil
     ) throws -> [String] {
         guard let sessionId else { return [] }
         
         // By their bytes, since strings compare equal across normalization forms and the index does not.
         let own = Set(stems.map { stem in Array(stem.utf8) })
         
-        return try FetchEventsOperation(
-            kind: .retrieval,
-            beforeId: eventId,
-            since: now - windowSec,
-            sessionId: sessionId.rawValue
+        return try FetchAskedTextsOperation(
+            label: sessionId.rawValue,
+            since: now - searcher.tuning.primingWindowSec,
+            beforeId: retrievalId
         )
             .execute(db)
-            .reversed()
             .lazy
-            .compactMap(RetrievalEvent.init)
-            .map(\.stems)
+            .map(searcher.stems)
             .first { asked in !asked.isEmpty && Set(asked.map { stem in Array(stem.utf8) }) != own } ?? []
     }
     

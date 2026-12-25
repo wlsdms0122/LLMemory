@@ -2,57 +2,28 @@
 //  LoggedQuery.swift
 //  LLMemory
 //
-//  Created by JSilver on 12/23/26.
+//  Created by JSilver on 8/16/26.
 //
 
-/// A query from the log, with what it takes to run it again.
-struct LoggedQuery {
-    enum Replay {
-        case search(tags: [String], limit: Int)
-        case related
-        
-        var command: RetrievalCommand {
-            switch self {
-            case .search: .search
-            case .related: .related
-            }
-        }
-    }
-    
+/// A text that was asked, with what it takes to ask it again.
+struct LoggedQuery: Sendable {
     // MARK: - Property
     let id: Int
-    let ts: Int
-    let replay: Replay
+    let at: Int
     let text: String
+    let request: RetrievalRequest
     let sessionId: SessionId?
     
     // MARK: - Initializer
-    /// Nothing for a command that logs no text to run it with, or one this build does not know.
-    init?(_ event: RetrievalEvent) {
-        let text: String?
+    /// Nothing for a retrieval that has no text, or of a kind this build does not know.
+    init?(_ row: RetrievalRow) {
+        guard let text = row.text, !text.isEmpty, let request = RetrievalRequest(row) else { return nil }
         
-        switch event.command.flatMap(RetrievalCommand.init) {
-        case .search:
-            replay = .search(
-                tags: event.fields["tags"]?.strings ?? [],
-                limit: event.fields["limit"]?.integer ?? 5
-            )
-            text = event.fields["query"]?.string
-            
-        case .related:
-            replay = .related
-            text = event.fields["text"]?.string
-            
-        case .neighbors, .get, nil:
-            return nil
-        }
-        
-        guard let text, !text.isEmpty else { return nil }
-        
-        id = event.id
-        ts = event.ts
+        id = row.id
+        at = row.at
         self.text = text
-        sessionId = event.sessionId
+        self.request = request
+        sessionId = SessionId(row.label)
     }
     
     // MARK: - Public

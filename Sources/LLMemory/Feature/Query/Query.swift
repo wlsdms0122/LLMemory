@@ -140,6 +140,11 @@ public struct Query {
         try await retrieval.neighbors(id: id, k: k, sessionId: sessionId)
     }
 
+    /// The record of retrievals from `time` on, in the order they were made. Asking for it is not a retrieval.
+    public func retrievals(from time: Date) async throws -> [Retrieval] {
+        try await retrieval.retrievals(from: time)
+    }
+
     public func noteStats(
         id: String
     ) async throws -> NoteStats? {

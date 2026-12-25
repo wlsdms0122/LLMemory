@@ -1,0 +1,50 @@
+{
+  "note": "The parts asked for are kept, with the words that they gave.",
+  "notes": [
+    {
+      "id": "garden.rose",
+      "title": "Rose",
+      "summary": "a flower",
+      "text": "one two three four"
+    },
+    {
+      "id": "garden.fern",
+      "title": "Fern",
+      "summary": "leaves",
+      "text": "# Water\nonce a week\n# Light\nshade"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "garden.fern"
+      ],
+      "sections": [
+        "# Water"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 10,
+      "record": 0,
+      "retrievals": [
+        {
+          "at": 0,
+          "kind": "read",
+          "form": "parts",
+          "parts": [
+            "# Water"
+          ],
+          "opened": [
+            {
+              "note": "garden.fern",
+              "words": 5
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

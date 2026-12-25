@@ -43,7 +43,7 @@ A draft makes the changes it needs in accepted specs beside it, before it is rev
 
 LLMemory as it stands is every accepted spec that no accepted spec supersedes, the live set. Which specs those are is worked out from the heads and never written down. The specification is kept the way spec-series keeps one, and its tools check and write what this page decides without judgement.
 
-Links come first ([LLMEMORY-1](LLMEMORY-1/SPEC.md)), since what comes to mind is worked out over them. Then what several notes lead to over their links ([LLMEMORY-2](LLMEMORY-2/SPEC.md)), and which notes a text starts from ([LLMEMORY-3](LLMEMORY-3/SPEC.md)). What comes to mind without being asked for, by what is being done, is next ([LLMEMORY-4](LLMEMORY-4/SPEC.md)). All of them begin from what a note says, and how a file says it follows ([LLMEMORY-5](LLMEMORY-5/SPEC.md)). Then which notes are near one note, by its words, its entities and its links together ([LLMEMORY-6](LLMEMORY-6/SPEC.md)). What a session asked just before has a part in what its next text brings to mind ([LLMEMORY-7](LLMEMORY-7/SPEC.md)). Last, what the notes that were opened gave back to be read says which of them cost the most ([LLMEMORY-8](LLMEMORY-8/SPEC.md)).
+Links come first ([LLMEMORY-1](LLMEMORY-1/SPEC.md)), since what comes to mind is worked out over them. Then what several notes lead to over their links ([LLMEMORY-2](LLMEMORY-2/SPEC.md)), and which notes a text starts from ([LLMEMORY-3](LLMEMORY-3/SPEC.md)). What comes to mind without being asked for, by what is being done, is next ([LLMEMORY-4](LLMEMORY-4/SPEC.md)). All of them begin from what a note says, and how a file says it follows ([LLMEMORY-5](LLMEMORY-5/SPEC.md)). Then which notes are near one note, by its words, its entities and its links together ([LLMEMORY-6](LLMEMORY-6/SPEC.md)). What a session asked just before has a part in what its next text brings to mind ([LLMEMORY-7](LLMEMORY-7/SPEC.md)). What the notes that were opened gave back to be read says which of them cost the most ([LLMEMORY-8](LLMEMORY-8/SPEC.md)). Last, what is kept of every question and every reading, for whatever may be learned from it later ([LLMEMORY-9](LLMEMORY-9/SPEC.md)).
 
 ## Conformance
 
@@ -73,6 +73,7 @@ An event and an expectation have `at`, the seconds from the start of the case. A
 |---|---|
 | `read`, `show` | the notes are opened by id, or shown in the answer to a search, under the label `session` when it is given. With `recorded` false the caller asks for it not to be recorded. A `read` opens the notes whole, or its one note by the parts that `sections` lists, by as many words as `budget`, by its contents when `contents` is true, or by its frame as a template when `frame` is |
 | `ask`, `relate` | the text is searched for, or asked for what it is related to, under the label `session` when it is given. With `recorded` false the caller asks for it not to be recorded |
+| `near` | the neighbors of this note are asked for, under the label `session` when it is given. With `recorded` false the caller asks for it not to be recorded |
 | `propose` | a proposal for the pair, with `confidence` and `provenance` when given |
 | `withdraw` | the proposals of this provenance are withdrawn |
 | `assert` | a link of `kind` is made from the first note to the second. A `reference` is made by the first note's text, and a `sibling` is put there as a split would have left it |
@@ -105,7 +106,10 @@ An event with `refused` true is one that must be refused, and changes no note, l
 | `near`, and `limit` and `session` when given | `neighbors`: the notes near this one, each with its `score`, or `refused` true when the question must be refused. `limit` is 10 when not given |
 | `linked`, with `limit` and `count`, and `session` when given | `matches` and `answer`: a search for the text that asks for `limit` matches and `count` linked notes beside them |
 | nothing but `limit`, when given | `costs`: the costliest notes in order, each with its `words_per_day`, its `words_per_opening` and its `share`. `limit` is 20 when not given |
+| `record`, the seconds from the start of the case | `retrievals`: what the record holds from then on, each with the fields that [LLMEMORY-9](LLMEMORY-9/SPEC.md#what-is-kept-of-a-retrieval) gives it. `conditions` are left out and `expression` is `true` or `false` |
 | nothing at all | `oversized`: every note that is oversized, by id |
+
+In a retrieval of the record, `at` counts from the start of the case, `shown` lists each note as `note` with `by`, which is `matched`, `linked` or `vector` and which a neighbor has not, and `opened` lists each as `note` with its `words`. `of` is the id the note had then. A note whose id is another now, or was another at last, has that as `now`, and one that has ended has `ended` true. `session` is left out where there was no label, and so is a field that a retrieval of its kind or form does not have. A list that it has is there also when it is empty.
 
 An expectation that asks about a text or a note asks under the label `session` when it is given, and is not recorded.
 

@@ -72,16 +72,12 @@ struct ActionReminder: Sendable {
     
     // MARK: - Private
     private func heldNoteIds(_ db: StoreTransaction, sessionId: SessionId, since: Int) throws -> Set<String> {
-        let opened = try FetchEventsOperation(kind: .retrieval, since: since, sessionId: sessionId.rawValue)
-            .execute(db)
-            .compactMap(RetrievalEvent.init)
-            .filter { event in event.command == RetrievalCommand.get.rawValue }
-            .flatMap(\.hitIds)
+        let opened = try FetchOpenedNoteIdsOperation(label: sessionId.rawValue, since: since).execute(db)
         let given = try FetchEventsOperation(kind: .reminder, since: since, sessionId: sessionId.rawValue)
             .execute(db)
             .compactMap(ReminderEvent.init)
             .flatMap(\.noteIds)
         
-        return Set(opened + given)
+        return opened.union(given)
     }
 }

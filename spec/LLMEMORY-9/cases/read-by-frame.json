@@ -1,0 +1,45 @@
+{
+  "note": "The frame of a template opens a note and gives none of its words.",
+  "notes": [
+    {
+      "id": "garden.rose",
+      "title": "Rose",
+      "summary": "a flower",
+      "text": "one two three four"
+    },
+    {
+      "id": "garden.fern",
+      "title": "Fern",
+      "summary": "leaves",
+      "text": "# Water\nonce a week\n# Light\nshade"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "garden.fern"
+      ],
+      "frame": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 10,
+      "record": 0,
+      "retrievals": [
+        {
+          "at": 0,
+          "kind": "read",
+          "form": "frame",
+          "opened": [
+            {
+              "note": "garden.fern",
+              "words": 0
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

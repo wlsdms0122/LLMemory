@@ -46,11 +46,12 @@ CREATE INDEX IF NOT EXISTS idx_tag_aliases_canonical ON tag_aliases(canonical);
 --
 -- note_identities is every id something is kept under. What no file gives back hangs on it, and what the file says
 -- hangs on notes. A note whose file is away has an identity and no row in notes (LLMEMORY-1).
+-- Whatever hangs on either follows a change of the id, so renaming a note is one update here.
 CREATE TABLE IF NOT EXISTS note_identities (
   id TEXT PRIMARY KEY
 );
 CREATE TABLE IF NOT EXISTS notes (
-  id TEXT PRIMARY KEY REFERENCES note_identities(id) ON DELETE CASCADE,
+  id TEXT PRIMARY KEY REFERENCES note_identities(id) ON DELETE CASCADE ON UPDATE CASCADE,
   title TEXT NOT NULL,
   summary TEXT,
   priority TEXT NOT NULL DEFAULT 'lazy' CHECK (priority IN ('eager','lazy')),
@@ -73,14 +74,14 @@ CREATE TABLE IF NOT EXISTS notes (
 );
 -- note_usage = engram 의 활성 동역학 (memory-trace). 매 회상마다 갱신, 마크다운 밖.
 CREATE TABLE IF NOT EXISTS note_usage (
-  note_id TEXT PRIMARY KEY REFERENCES note_identities(id) ON DELETE CASCADE,
+  note_id TEXT PRIMARY KEY REFERENCES note_identities(id) ON DELETE CASCADE ON UPDATE CASCADE,
   hit_count INTEGER NOT NULL DEFAULT 0,
   last_retrieved_at INTEGER NOT NULL DEFAULT 0,
   created_at INTEGER NOT NULL DEFAULT 0
 );
 -- note_reading_costs = 노트를 열 때 돌려준 단어 수와 연 횟수. set_at 시각의 값이고 시간에 따라 줄어든다.
 CREATE TABLE IF NOT EXISTS note_reading_costs (
-  note_id  TEXT PRIMARY KEY REFERENCES note_identities(id) ON DELETE CASCADE,
+  note_id  TEXT PRIMARY KEY REFERENCES note_identities(id) ON DELETE CASCADE ON UPDATE CASCADE,
   words    REAL NOT NULL,
   openings REAL NOT NULL,
   set_at   INTEGER NOT NULL
@@ -91,7 +92,7 @@ CREATE TABLE IF NOT EXISTS note_reading_costs (
 -- 드리프트(관측 불가침)를 구분하는 근거. 메타데이터 관측(mtime)은 여기 없다: freshness 는
 -- 내용의 문제이고, 바이트가 달라도 같아질 수 있는 proxy 는 그 물음을 판정할 수 없다.
 CREATE TABLE IF NOT EXISTS note_source (
-  note_id TEXT PRIMARY KEY REFERENCES note_identities(id) ON DELETE CASCADE,
+  note_id TEXT PRIMARY KEY REFERENCES note_identities(id) ON DELETE CASCADE ON UPDATE CASCADE,
   source_hash TEXT,
   source_stale INTEGER NOT NULL DEFAULT 0 CHECK (source_stale IN (0,1)),
   decl_hash TEXT
@@ -110,7 +111,7 @@ CREATE INDEX IF NOT EXISTS idx_note_source_stale ON note_source(source_stale);
 -- ─────────────────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS note_lifecycle_events (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  note_id TEXT NOT NULL REFERENCES note_identities(id) ON DELETE CASCADE,
+  note_id TEXT NOT NULL REFERENCES note_identities(id) ON DELETE CASCADE ON UPDATE CASCADE,
   kind TEXT NOT NULL,
   -- vocabulary 자유 — 코드 (handlers) 가 정의. 일반: created/invalidated/
   -- restored/revalidated/promoted/flagged/flag_resolved.
@@ -126,7 +127,7 @@ CREATE INDEX IF NOT EXISTS idx_lifecycle_events_kind
 -- note↔tag 매핑
 -- ─────────────────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS tags (
-  note_id TEXT NOT NULL REFERENCES notes(id) ON DELETE CASCADE,
+  note_id TEXT NOT NULL REFERENCES notes(id) ON DELETE CASCADE ON UPDATE CASCADE,
   tag TEXT NOT NULL REFERENCES tag_vocab(tag) ON DELETE RESTRICT,
   PRIMARY KEY (note_id, tag)
 );
@@ -140,7 +141,7 @@ CREATE INDEX IF NOT EXISTS idx_tags_tag ON tags(tag);
 -- 지식만 옮긴 뇌가 이 값을 잃지 않는 이유가 그것.
 -- ─────────────────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS note_extra (
-  note_id TEXT NOT NULL REFERENCES notes(id) ON DELETE CASCADE,
+  note_id TEXT NOT NULL REFERENCES notes(id) ON DELETE CASCADE ON UPDATE CASCADE,
   key TEXT NOT NULL,
   value TEXT NOT NULL,
   PRIMARY KEY (note_id, key)
@@ -152,7 +153,7 @@ CREATE INDEX IF NOT EXISTS idx_note_extra_key ON note_extra(key, value);
 -- 행위는 노트가 아니라서 note_links 에 두지 않는다. 이름의 뜻은 부르는 쪽이 정한다.
 -- ─────────────────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS note_actions (
-  note_id TEXT NOT NULL REFERENCES notes(id) ON DELETE CASCADE,
+  note_id TEXT NOT NULL REFERENCES notes(id) ON DELETE CASCADE ON UPDATE CASCADE,
   action TEXT NOT NULL,
   PRIMARY KEY (note_id, action)
 );
@@ -169,8 +170,8 @@ CREATE INDEX IF NOT EXISTS idx_note_actions_action ON note_actions(action);
 -- 노이즈 모델 batch 단위 회수(purge_enrichment)를 위해 보관.
 -- ─────────────────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS note_links (
-  src TEXT NOT NULL REFERENCES note_identities(id) ON DELETE CASCADE,
-  dst TEXT NOT NULL REFERENCES note_identities(id) ON DELETE CASCADE,
+  src TEXT NOT NULL REFERENCES note_identities(id) ON DELETE CASCADE ON UPDATE CASCADE,
+  dst TEXT NOT NULL REFERENCES note_identities(id) ON DELETE CASCADE ON UPDATE CASCADE,
   kind TEXT NOT NULL,
   strength REAL,
   strengthened_at INTEGER,
@@ -196,7 +197,7 @@ CREATE INDEX IF NOT EXISTS idx_note_links_kind ON note_links(kind);
 -- 재검증 윈도 리셋에 created_at 갱신이 필요).
 -- ─────────────────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS note_retrieval_terms (
-  note_id    TEXT NOT NULL REFERENCES note_identities(id) ON DELETE CASCADE,
+  note_id    TEXT NOT NULL REFERENCES note_identities(id) ON DELETE CASCADE ON UPDATE CASCADE,
   kind       TEXT NOT NULL,            -- 'alias' | 'cue'
   term       TEXT NOT NULL,            -- alias 구(句) 또는 cue 질문
   status     TEXT NOT NULL DEFAULT 'pending'
@@ -224,7 +225,7 @@ CREATE INDEX IF NOT EXISTS idx_nrt_provenance ON note_retrieval_terms(provenance
 -- 쓰기는 RefreshReferenceLinksOperation 단일 경로. 본문 파생이라 reconstructable.
 -- ─────────────────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS note_ref_markers (
-  src TEXT NOT NULL REFERENCES notes(id) ON DELETE CASCADE,
+  src TEXT NOT NULL REFERENCES notes(id) ON DELETE CASCADE ON UPDATE CASCADE,
   marker TEXT NOT NULL,
   created_at INTEGER NOT NULL,
   PRIMARY KEY (src, marker)
@@ -232,7 +233,7 @@ CREATE TABLE IF NOT EXISTS note_ref_markers (
 CREATE INDEX IF NOT EXISTS idx_note_ref_markers_marker ON note_ref_markers(marker);
 
 CREATE TABLE IF NOT EXISTS note_vectors (
-  note_id  TEXT PRIMARY KEY REFERENCES notes(id) ON DELETE CASCADE,
+  note_id  TEXT PRIMARY KEY REFERENCES notes(id) ON DELETE CASCADE ON UPDATE CASCADE,
   dim      INTEGER NOT NULL,
   vec      BLOB NOT NULL,              -- dim × Float32, little-endian
   built_at INTEGER NOT NULL
@@ -259,10 +260,8 @@ CREATE VIRTUAL TABLE IF NOT EXISTS notes_fts USING fts5(
 );
 
 -- ─────────────────────────────────────────────────────────
--- events (mutation/hygiene/retrieval trace). vocabulary 자유 (CHECK 없음) —
--- caller (EventKind) 가 정의. 압축은 raw 삭제 — 단 retrieval 이벤트는 삭제 전에
--- activity_windows/retrieval_hits 로 승계된다 (Activation.deriveWindows, integrate 가
--- 순서 강제. 승계 후 폐기 — 뇌가 발화 로그 대신 흔적을 남기는 것과 같다).
+-- events — what was written, kept up and reminded of, as JSON. EventKind names the kinds. What was retrieved is in
+-- retrievals.
 -- ─────────────────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS events (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -284,7 +283,7 @@ CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);
 -- flag_count + last_flagged_at: 재발 신호 보존 (ON CONFLICT 시 increment).
 -- ─────────────────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS ripple_flags (
-  note_id TEXT NOT NULL REFERENCES note_identities(id) ON DELETE CASCADE,
+  note_id TEXT NOT NULL REFERENCES note_identities(id) ON DELETE CASCADE ON UPDATE CASCADE,
   flag TEXT NOT NULL,
   reason TEXT,
   created_at INTEGER NOT NULL,
@@ -300,7 +299,7 @@ CREATE INDEX IF NOT EXISTS idx_ripple_flags_unresolved ON ripple_flags(flag, res
 -- ─────────────────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS entity_index (
   entity TEXT NOT NULL,
-  note_id TEXT NOT NULL REFERENCES note_identities(id) ON DELETE CASCADE,
+  note_id TEXT NOT NULL REFERENCES note_identities(id) ON DELETE CASCADE ON UPDATE CASCADE,
   last_seen_at INTEGER NOT NULL,
   hit_count INTEGER NOT NULL DEFAULT 1,
   PRIMARY KEY (entity, note_id)
@@ -317,46 +316,59 @@ CREATE INDEX IF NOT EXISTS idx_entity_index_last_seen ON entity_index(last_seen_
 --   dismiss_count — 누적 기각 횟수. 재부상 역치가 이 값에 따라 깊어진다(ratchet).
 --   generation — 기각 시점의 전역 candidate_generation. 전역 격변(sensitization)이
 --                이 값을 bump 하면 더 낮은 generation 의 기각은 한 번 재개방된다.
--- 비투영 brain-state — NoteArtifactPolicy.identityTables 로 migrate/merge 생존.
+-- 비투영 brain-state — migrate/merge 생존.
 -- 판단(split/keep)은 LLM, 게이트 산술(언제 재부상)은 코드. 채널-특이적 — retrieval
 -- 엔 영향 0, 후보 쿼리만 게이트한다.
 -- ─────────────────────────────────────────────────────────
 -- ─────────────────────────────────────────────────────────
--- activity_windows / retrieval_hits — 활성화 기록 (기질 2층).
--- 윈도는 세션의 *추정*이다 (Type-Reality): label 은 호출자 correlation id
--- (--session-id) 가 있을 때만 사실이고, NULL-label 윈도는 시간 근접(gap)
--- 클러스터링의 휴리스틱이다. 추정임을 타입 이름에 남긴다 — retrieval_session 아님.
--- Windows are deleted, with their hits, once links have been learned from them and their retention has passed.
--- 파생은 Activation.deriveWindows 단일 경로, watermark 로 정확히 한 번.
+-- activity_windows / retrievals / retrieval_notes — the record of retrievals (LLMEMORY-9). A window goes with
+-- everything in it.
 -- ─────────────────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS activity_windows (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  started_at INTEGER NOT NULL,
-  ended_at INTEGER NOT NULL,
+  -- The session label its retrievals carried. NULL is for those that carried none.
   label TEXT,
-  query_count INTEGER NOT NULL DEFAULT 0
+  -- When its last retrieval was made.
+  ended_at INTEGER NOT NULL
 );
-CREATE INDEX IF NOT EXISTS idx_activity_windows_span ON activity_windows(started_at, ended_at);
-CREATE INDEX IF NOT EXISTS idx_activity_windows_label ON activity_windows(label);
+CREATE INDEX IF NOT EXISTS idx_activity_windows_label ON activity_windows(label, ended_at);
+CREATE INDEX IF NOT EXISTS idx_activity_windows_ended ON activity_windows(ended_at);
 
--- note_id 에 FK 없음: 노트가 나중에 삭제돼도 관측은 사실로 남는다.
--- used_signal 은 약한 타입 — 인과적 사용 증명이 아니다:
---   reported        호출자 신고 (mark_used, evidence 없음)
---   content_overlap 응답 텍스트와의 겹침 휴리스틱 통과 (mark_used + response)
-CREATE TABLE IF NOT EXISTS retrieval_hits (
+CREATE TABLE IF NOT EXISTS retrievals (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   window_id INTEGER NOT NULL REFERENCES activity_windows(id) ON DELETE CASCADE,
-  note_id TEXT NOT NULL,
-  -- The note was deleted or merged since, so a note that has the id now is another.
-  note_ended INTEGER NOT NULL DEFAULT 0 CHECK (note_ended IN (0,1)),
-  surfaced_at INTEGER NOT NULL,
-  cmd TEXT NOT NULL,
-  surface_kind TEXT NOT NULL CHECK (surface_kind IN ('hit','expand')),
+  at INTEGER NOT NULL,
+  kind TEXT NOT NULL,
+  -- Of a question: the whole text, whether it is an expression of the index, and what else was asked as a JSON object.
+  text TEXT,
+  is_expression INTEGER CHECK (is_expression IN (0,1)),
+  conditions TEXT,
+  -- Of a reading: how much was asked for, and the headings asked for as a JSON array.
+  form TEXT,
+  parts TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_retrievals_window ON retrievals(window_id);
+CREATE INDEX IF NOT EXISTS idx_retrievals_at ON retrievals(at);
+
+-- The notes of a retrieval, in the order of their ids here.
+-- used_signal is what a caller said and proves no use: `reported`, or `content_overlap` when the response repeats the
+-- note's words.
+CREATE TABLE IF NOT EXISTS retrieval_notes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  retrieval_id INTEGER NOT NULL REFERENCES retrievals(id) ON DELETE CASCADE,
+  role TEXT NOT NULL,
+  -- The id the note had then.
+  recorded_id TEXT NOT NULL,
+  -- The note under the id it has now. NULL once it has ended, and last_id is then the last id it had.
+  note_id TEXT REFERENCES note_identities(id) ON DELETE SET NULL ON UPDATE CASCADE,
+  last_id TEXT,
+  -- How many words the opening gave.
+  words INTEGER,
   used_signal TEXT CHECK (used_signal IN ('reported','content_overlap')),
   used_at INTEGER
 );
-CREATE INDEX IF NOT EXISTS idx_retrieval_hits_window ON retrieval_hits(window_id);
-CREATE INDEX IF NOT EXISTS idx_retrieval_hits_note ON retrieval_hits(note_id, surfaced_at);
+CREATE INDEX IF NOT EXISTS idx_retrieval_notes_retrieval ON retrieval_notes(retrieval_id);
+CREATE INDEX IF NOT EXISTS idx_retrieval_notes_note ON retrieval_notes(note_id);
 
 -- ─────────────────────────────────────────────────────────
 -- genome / genome_events — 가소성 파라미터의 브레인별 현재값 (기질 3층의 데이터 절반).
@@ -383,7 +395,7 @@ CREATE TABLE IF NOT EXISTS genome_events (
 CREATE INDEX IF NOT EXISTS idx_genome_events_gene ON genome_events(gene_id, ts);
 
 CREATE TABLE IF NOT EXISTS candidate_dismissals (
-  note_id TEXT NOT NULL REFERENCES note_identities(id) ON DELETE CASCADE,
+  note_id TEXT NOT NULL REFERENCES note_identities(id) ON DELETE CASCADE ON UPDATE CASCADE,
   kind TEXT NOT NULL,
   dismiss_count INTEGER NOT NULL DEFAULT 1,
   word_count INTEGER NOT NULL DEFAULT 0,

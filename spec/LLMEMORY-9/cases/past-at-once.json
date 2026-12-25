@@ -1,0 +1,38 @@
+{
+  "note": "When the parameter is lowered, what is older than it is past at once.",
+  "notes": [
+    {
+      "id": "garden.rose",
+      "title": "Rose",
+      "summary": "a flower",
+      "text": "one two three four"
+    },
+    {
+      "id": "garden.fern",
+      "title": "Fern",
+      "summary": "leaves",
+      "text": "# Water\nonce a week\n# Light\nshade"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "garden.rose"
+      ]
+    },
+    {
+      "at": 3456000,
+      "parameters": {
+        "record.retention_days": 30
+      }
+    }
+  ],
+  "expect": [
+    {
+      "at": 3456000,
+      "record": 0,
+      "retrievals": []
+    }
+  ]
+}

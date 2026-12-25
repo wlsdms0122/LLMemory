@@ -1,0 +1,64 @@
+{
+  "note": "A question is kept with its text, its label and what was shown, and the reading after it with what was opened.",
+  "notes": [
+    {
+      "id": "garden.rose",
+      "title": "Rose",
+      "summary": "a flower",
+      "text": "one two three four"
+    },
+    {
+      "id": "garden.fern",
+      "title": "Fern",
+      "summary": "leaves",
+      "text": "# Water\nonce a week\n# Light\nshade"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "ask": "rose",
+      "session": "s"
+    },
+    {
+      "at": 5,
+      "read": [
+        "garden.rose"
+      ],
+      "session": "s"
+    }
+  ],
+  "expect": [
+    {
+      "at": 10,
+      "record": 0,
+      "retrievals": [
+        {
+          "at": 0,
+          "session": "s",
+          "kind": "search",
+          "text": "rose",
+          "expression": false,
+          "shown": [
+            {
+              "note": "garden.rose",
+              "by": "matched"
+            }
+          ]
+        },
+        {
+          "at": 5,
+          "session": "s",
+          "kind": "read",
+          "form": "whole",
+          "opened": [
+            {
+              "note": "garden.rose",
+              "words": 4
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -20,6 +20,7 @@ import Foundation
 // reading.
 struct RetrievalReplay {
     // MARK: - Property
+    private let log: RetrievalLog
     private let baseline: RetrievalTuning
     private let candidate: RetrievalTuning
     private let keywords: any KeywordExtracting
@@ -27,11 +28,13 @@ struct RetrievalReplay {
 
     // MARK: - Initializer
     init(
+        log: RetrievalLog,
         baseline: RetrievalTuning,
         candidate: RetrievalTuning,
         keywords: any KeywordExtracting,
         entities: any EntityHinting
     ) {
+        self.log = log
         self.baseline = baseline
         self.candidate = candidate
         self.keywords = keywords
@@ -42,9 +45,10 @@ struct RetrievalReplay {
     func run(
         _ db: StoreTransaction,
         limit: Int,
-        sampleDivergences: Int
+        sampleDivergences: Int,
+        at now: Int
     ) throws -> RetrievalReplayResult {
-        let logged = try RetrievalLog().queries(db, limit: limit)
+        let logged = try log.queries(db, limit: limit, at: now)
 
         var divergences: [RetrievalDivergence] = []
         var changed = 0
@@ -60,7 +64,7 @@ struct RetrievalReplay {
             if divergences.count < sampleDivergences {
                 divergences.append(
                     RetrievalDivergence(
-                        query: "\(query.replay.command.rawValue): \(query.text)",
+                        query: "\(query.request.kind.rawValue): \(query.text)",
                         baseline: baselineIds,
                         candidate: candidateIds
                     )
@@ -82,26 +86,45 @@ struct RetrievalReplay {
         tuning: RetrievalTuning
     ) throws -> [String] {
         let searcher = NoteSearcher(keywords: keywords, tuning: tuning)
-        let stemsBefore = try RetrievalLog().stemsAskedBefore(
+        let isRaw = query.request.isExpression == true
+        let conditions = query.request.conditions
+        let stemsBefore = isRaw ? [] : try log.stemsAskedBefore(
             db,
             stems: searcher.stems(in: query.text),
             sessionId: query.sessionId,
-            windowSec: tuning.primingWindowSec,
-            at: query.ts,
-            eventId: query.id
+            searcher: searcher,
+            at: query.at,
+            retrievalId: query.id
         )
 
-        switch query.replay {
-        case let .search(tags, limit):
+        switch query.request.kind {
+        case .search:
             return try searcher
-                .search(db, query: query.text, stemsBefore: stemsBefore, tags: tags, limit: limit)
+                .search(
+                    db,
+                    query: query.text,
+                    raw: isRaw,
+                    stemsBefore: stemsBefore,
+                    tags: conditions?.tags ?? [],
+                    excludeTags: conditions?.excludeTags ?? [],
+                    includeStale: conditions?.includeStale ?? false,
+                    limit: conditions?.limit ?? 5
+                )
                 .map(\.id)
 
         case .related:
             let snapshot = try FramingBuilder(keywords: keywords, entities: entities, tuning: tuning)
-                .snapshot(db, text: query.text, stemsBefore: stemsBefore)
+                .snapshot(
+                    db,
+                    text: query.text,
+                    kind: conditions?.kind.flatMap(LinkKind.init),
+                    stemsBefore: stemsBefore
+                )
 
             return snapshot.similar.map(\.id) + snapshot.linked.map(\.id) + snapshot.vectorLinked.map(\.id)
+
+        case .neighbors, .read:
+            return []
         }
     }
 }

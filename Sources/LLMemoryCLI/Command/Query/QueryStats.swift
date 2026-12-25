@@ -100,8 +100,8 @@ struct QueryStats: AsyncParsableCommand {
             MODES
                 --id <note>     Per-note stats (age, hits, sections, tags, links).
                 --prefix <p>    Aggregates over everything at or under that id.
-                (neither)       Overall stats. Those of activation are of the
-                                last 180 days.
+                (neither)       Overall stats. Those of activation are of what
+                                `query retrievals --since 0` gives.
             
             EXAMPLES
                 llmemory query stats --home brain.llmemory

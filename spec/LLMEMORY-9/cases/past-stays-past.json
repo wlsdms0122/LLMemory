@@ -1,0 +1,41 @@
+{
+  "note": "What is past stays past when the parameter is raised.",
+  "parameters": {
+    "record.retention_days": 30
+  },
+  "notes": [
+    {
+      "id": "garden.rose",
+      "title": "Rose",
+      "summary": "a flower",
+      "text": "one two three four"
+    },
+    {
+      "id": "garden.fern",
+      "title": "Fern",
+      "summary": "leaves",
+      "text": "# Water\nonce a week\n# Light\nshade"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "garden.rose"
+      ]
+    },
+    {
+      "at": 3456000,
+      "parameters": {
+        "record.retention_days": 180
+      }
+    }
+  ],
+  "expect": [
+    {
+      "at": 3542400,
+      "record": 0,
+      "retrievals": []
+    }
+  ]
+}

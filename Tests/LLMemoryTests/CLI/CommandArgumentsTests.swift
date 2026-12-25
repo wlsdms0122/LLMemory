@@ -33,7 +33,7 @@ struct CommandArgumentsTests {
         // Then
         #expect(result.succeeded, "\(result.standardError)")
         #expect(result.ids() == ["harbor.pier"])
-        #expect(try brain.rows("SELECT DISTINCT session_id FROM events WHERE kind = 'retrieval'") == ["evening"])
+        #expect(try brain.rows("SELECT label FROM activity_windows") == ["evening"])
     }
     
     @Test("of an option given on both sides the one after the command counts")

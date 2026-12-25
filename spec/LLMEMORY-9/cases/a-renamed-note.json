@@ -1,0 +1,67 @@
+{
+  "note": "A note that was renamed keeps the id it was opened under, and the record says what it is now.",
+  "notes": [
+    {
+      "id": "garden.rose",
+      "title": "Rose",
+      "summary": "a flower",
+      "text": "one two three four"
+    },
+    {
+      "id": "garden.fern",
+      "title": "Fern",
+      "summary": "leaves",
+      "text": "# Water\nonce a week\n# Light\nshade"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "garden.rose"
+      ]
+    },
+    {
+      "at": 1,
+      "rename": "garden.rose",
+      "into": "plant.rose"
+    },
+    {
+      "at": 2,
+      "read": [
+        "plant.rose"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 10,
+      "record": 0,
+      "retrievals": [
+        {
+          "at": 0,
+          "kind": "read",
+          "form": "whole",
+          "opened": [
+            {
+              "note": "garden.rose",
+              "words": 4,
+              "now": "plant.rose"
+            }
+          ]
+        },
+        {
+          "at": 2,
+          "kind": "read",
+          "form": "whole",
+          "opened": [
+            {
+              "note": "plant.rose",
+              "words": 4
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

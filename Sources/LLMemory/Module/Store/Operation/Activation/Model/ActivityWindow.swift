@@ -8,7 +8,6 @@
 struct ActivityWindow: Sendable {
     // MARK: - Property
     let id: Int
-    let startedAt: Int
     let endedAt: Int
     
     // MARK: - Initializer

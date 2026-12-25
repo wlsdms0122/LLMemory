@@ -430,8 +430,7 @@ PY
 "$LLMEMORY" init --no-seed --home "$ROOT"
 
 # 4. Carry the non-projection state over. Ordering respects FKs
-#    (vocab before aliases, notes exist before every note_id FK,
-#    windows before hits). Projection tables are NOT copied — the
+#    (vocab before aliases, notes exist before every note_id FK). Projection tables are NOT copied — the
 #    reprojection in step 3 is their truth. -bail: one failed statement
 #    must roll the whole transaction back, never half-commit.
 sqlite3 -bail "$DB" <<SQL
@@ -528,18 +527,9 @@ INSERT OR REPLACE INTO corpus_dismissals
   SELECT target_key, kind, dismiss_count, generation, reason, last_dismissed_at
   FROM old.corpus_dismissals;
 
--- event trace + activation substrate (ids preserved: retrieval_hits FK windows)
+-- event trace. What was retrieved is carried by its own script below.
 INSERT INTO events (id, ts, kind, session_id, payload)
-  SELECT id, ts, kind, session_id, payload FROM old.events ORDER BY id;
-INSERT INTO activity_windows (id, started_at, ended_at, label, query_count)
-  SELECT id, started_at, ended_at, label, query_count FROM old.activity_windows ORDER BY id;
--- hits keep every row: a hit on a note that has since gone is still a hit, and
--- the id it names is rewritten only when the note is one we re-addressed.
-INSERT INTO retrieval_hits (id, window_id, note_id, surfaced_at, cmd, surface_kind, used_signal, used_at)
-  SELECT h.id, h.window_id, COALESCE(m.new_id, h.note_id), h.surfaced_at, h.cmd,
-         h.surface_kind, h.used_signal, h.used_at
-  FROM old.retrieval_hits h LEFT JOIN old.id_map m ON m.old_id = h.note_id
-  ORDER BY h.id;
+  SELECT id, ts, kind, session_id, payload FROM old.events WHERE kind <> 'retrieval' ORDER BY id;
 
 -- epigenome
 INSERT OR REPLACE INTO genome (gene_id, value, updated_at)
@@ -558,46 +548,15 @@ COMMIT;
 DETACH DATABASE old;
 SQL
 
-# 4.5. Retrieval events name notes inside their payload. The ones no activity
-#    window has taken up yet are still to be learned from, and under the old ids
-#    they would name nothing.
-python3 - "$DB" "$LEGACY" <<'PY'
-import json, sqlite3, sys
+# 4.5. The record of retrievals, under the new ids. The links are learned from it again in step 7.
+python3 "$(dirname "$0")/carry-record.py" "$LEGACY" "$DB"
 
-mapping = dict(sqlite3.connect(sys.argv[2]).execute("SELECT old_id, new_id FROM id_map"))
-db = sqlite3.connect(sys.argv[1])
-readdressed = 0
-
-for event_id, payload in list(db.execute("SELECT id, payload FROM events WHERE kind = 'retrieval'")):
-    try:
-        fields = json.loads(payload)
-    except ValueError:
-        continue
-
-    for key in ("hit_ids", "expand_ids"):
-        if isinstance(fields.get(key), list):
-            fields[key] = [mapping.get(note_id, note_id) for note_id in fields[key]]
-
-    if fields.get("anchor") in mapping:
-        fields["anchor"] = mapping[fields["anchor"]]
-
-    after = json.dumps(fields, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
-
-    if after != payload:
-        db.execute("UPDATE events SET payload = ? WHERE id = ?", (after, event_id))
-        readdressed += 1
-
-db.commit()
-print(f"re-addressed the notes named in {readdressed} event(s)")
-PY
-
-# 4.6. Prove the carry-over — old/new row counts side by side, before the first
-#    index pass derives more activity windows from the events. A shortfall is
+# 4.6. Prove the carry-over — old/new row counts side by side. A shortfall is
 #    legitimate only for note_id-guarded tables whose notes no longer project.
 echo "carried rows (old -> new):"
 for t in note_usage note_source note_lifecycle_events note_retrieval_terms \
-         entity_index ripple_flags candidate_dismissals corpus_dismissals events \
-         activity_windows retrieval_hits genome genome_events tag_vocab tag_aliases; do
+         entity_index ripple_flags candidate_dismissals corpus_dismissals \
+         genome genome_events tag_vocab tag_aliases; do
   o=$(sqlite3 -bail "$LEGACY" "SELECT COUNT(*) FROM $t")
   n=$(sqlite3 -bail "$DB" "SELECT COUNT(*) FROM $t")
   flag=""; [ "$o" != "$n" ] && flag="  <- CHECK"

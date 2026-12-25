@@ -97,7 +97,7 @@ An activity window is a stretch of events with no silence longer than G between 
 | a search, what a text is related to, what a note's neighbors are | none. The notes of the answer are shown |
 | reading notes by id | those of the notes given that [there are to open](../LLMEMORY-5/SPEC.md#when-files-are-read), whether whole, in part or by their contents |
 
-Events that carry the same session label are divided into windows among themselves, and so are the events that carry none. A retrieval that its caller asks not to be recorded is not an event, and nothing is kept of it. Nor is a reading by id that opens no note. A window is closed once more than G has passed since its last event, and a closed window is not opened again. When G is changed, a window that is closed stays so, and one that is open goes on under the new G.
+Events that carry the same session label are divided into windows among themselves, and so are the events that carry none. A retrieval that its caller asks not to be recorded is not an event, and nothing is kept of it. Nor is a reading by id that opens no note, or a retrieval that is refused. A window is closed once more than G has passed since its last event, and a closed window is not opened again. When G is changed, a window that is closed stays so, and one that is open goes on under the new G.
 
 Let R be the distinct notes opened in a closed window that are still notes when the window closes and whose priority is not `eager` then. A note that was renamed is the same note, and one that was deleted and made again under its id is another. Let n be how many there are. When n is at least 2, each pair of notes in R gains
 
@@ -107,7 +107,7 @@ g / (n - 1)
 
 in the strength of its `cooccur` link, dated at the window's last event. The strength at that time is worked out first and the gain is added to it. If the sum is less than s(ε), the strength is 0. A gain dated before the strength was last set, at t₀, is halved for the time between, 2^(-(t₀ - t) / h), and added to the strength at t₀. The floor is put to the sum and not to the gain. g, h and ε are what they are when the window closes.
 
-Each closed window gives its evidence once, and windows give it in the order of their last events. Gains to one pair with the same date are one gain, their sum. Being shown in an answer without being read is not evidence. What is stored of a window may be removed once it has given its evidence. Removing it then changes no answer.
+Each closed window gives its evidence once, and windows give it in the order of their last events. Gains to one pair with the same date are one gain, their sum. Being shown in an answer without being read is not evidence. What a window held is not needed here once it has given its evidence. How long it is kept is told in [LLMEMORY-9](../LLMEMORY-9/SPEC.md#how-long-it-is-kept).
 
 An answer given at a time counts the evidence of every window closed by then, whoever asks and whether or not the asking is recorded. The same holds of whatever changes the notes, which are an operation, a change of a parameter and a reading of the notes from their files: a window that closed before it gives its evidence before it.
 
@@ -187,7 +187,7 @@ A note whose file is gone when the notes are [read from their files](../LLMEMORY
 
 A change made while a note is away does to a link that is kept what it does to any other: the tables above, a withdrawal by provenance and a change of a parameter reach it. In a split the caller may say where an `assoc` link with a note that is away goes, as of any other. One of which nothing is said is divided like a `cooccur` link, whether or not the note that is split keeps some of its text.
 
-An operation is done to a note that is away only to end it, by deleting it or by merging it into another, and only while [no file is at its place](../LLMEMORY-5/SPEC.md#what-an-operation-writes). What is kept of it then goes, or goes over, by the tables above and by [LLMEMORY-3](../LLMEMORY-3/SPEC.md#notes-that-change). An operation that makes a note, or gives a note another id, under the id of a note that is away makes another note than that one: what is kept of the one that is away goes first. That a note of its id was opened stays in the record of use, whatever becomes of the note.
+An operation is done to a note that is away only to end it, by deleting it or by merging it into another, and only while [no file is at its place](../LLMEMORY-5/SPEC.md#what-an-operation-writes). What is kept of it then goes, or goes over, by the tables above and by [LLMEMORY-3](../LLMEMORY-3/SPEC.md#notes-that-change). An operation that makes a note, or gives a note another id, under the id of a note that is away makes another note than that one: what is kept of the one that is away goes first. That a note of its id was opened stays in the record for [as long as that is kept](../LLMEMORY-9/SPEC.md#how-long-it-is-kept), whatever becomes of the note.
 
 **Note.** Deleting is an operation, and says what was meant. A file that is gone does not.
 
@@ -199,6 +199,7 @@ An operation is done to a note that is away only to end it, by deleting it or by
 
 - [LLMEMORY-5](../LLMEMORY-5/SPEC.md) decides when files are read, and so when a note is away and when it is back.
 - [LLMEMORY-3](../LLMEMORY-3/SPEC.md) gives the retrieval terms, which are kept of a note that is away as its links are.
+- [LLMEMORY-9](../LLMEMORY-9/SPEC.md) says what is kept of a retrieval beyond what is needed here.
 
 ## Alternatives considered
 

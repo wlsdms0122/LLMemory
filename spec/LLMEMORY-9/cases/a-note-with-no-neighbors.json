@@ -1,0 +1,37 @@
+{
+  "note": "A question for the neighbors of a note that has none is kept with nothing shown.",
+  "notes": [
+    {
+      "id": "garden.rose",
+      "title": "Rose",
+      "summary": "a flower",
+      "text": "one two three four"
+    },
+    {
+      "id": "garden.fern",
+      "title": "Fern",
+      "summary": "leaves",
+      "text": "shade"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "near": "garden.rose"
+    }
+  ],
+  "expect": [
+    {
+      "at": 10,
+      "record": 0,
+      "retrievals": [
+        {
+          "at": 0,
+          "kind": "neighbors",
+          "of": "garden.rose",
+          "shown": []
+        }
+      ]
+    }
+  ]
+}

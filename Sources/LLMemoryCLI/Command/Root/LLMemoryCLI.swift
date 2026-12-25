@@ -56,6 +56,8 @@ struct LLMemoryCLI: AsyncParsableCommand {
                 consolidate candidates --kind all
                     What may be worth merging, splitting, linking or shortening.
                     `--kind costly` is what costs the most to read.
+                query retrievals --since <time>
+                    What was asked of the brain and read of it, in order.
                 consolidate integrate
                     Upkeep that changes no answer. Run it on a schedule.
             

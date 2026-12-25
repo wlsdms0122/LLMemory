@@ -24,7 +24,7 @@ struct SetHitUsedOperation: StoreOperation {
     // MARK: - Public
     func execute(_ db: Database) throws {
         try db.execute(
-            sql: "UPDATE retrieval_hits SET used_signal = ?, used_at = ? WHERE id = ?",
+            sql: "UPDATE retrieval_notes SET used_signal = ?, used_at = ? WHERE id = ?",
             arguments: [signal, usedAt, id]
         )
     }

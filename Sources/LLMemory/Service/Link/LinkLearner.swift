@@ -26,7 +26,7 @@ struct LinkLearner: Sendable {
     
     let plasticity: LinkPlasticity
     let windowGapSec: Int
-    let windowRetentionSec: Int
+    let retentionSec: Int
     
     // MARK: - Initializer
     init(_ brain: BrainContext) {
@@ -34,13 +34,11 @@ struct LinkLearner: Sendable {
         
         plasticity = LinkPlasticity(brain.genes)
         windowGapSec = activation.windowGapSec
-        windowRetentionSec = activation.windowRetentionSec
+        retentionSec = activation.retentionSec
     }
     
     // MARK: - Public
     func learn(_ db: StoreTransaction, now: Int) throws {
-        try ActivityWindowDeriver(windowGapSec: windowGapSec).derive(db)
-        
         let windows = try closedWindows(db, now: now)
         guard let last = windows.last else { return }
         
@@ -55,10 +53,9 @@ struct LinkLearner: Sendable {
         try SetConfigValueOperation(key: Self.watermarkKey, value: String(last.endedAt + 1)).execute(db)
     }
     
-    /// Whether a window that has closed by `now` may still have evidence to give.
+    /// Whether a window that has closed by `now` still has evidence to give.
     func isBehind(_ db: StoreTransaction, now: Int) throws -> Bool {
-        try ActivityWindowDeriver(windowGapSec: windowGapSec).hasEvents(db, before: now - windowGapSec)
-            || !closedWindows(db, now: now).isEmpty
+        try !closedWindows(db, now: now).isEmpty
     }
     
     /// Removes what is stored of the links that were already forgotten when the oldest open window could have ended. A
@@ -67,10 +64,10 @@ struct LinkLearner: Sendable {
         try LinkWriter(plasticity: plasticity).removeForgotten(db, at: now - windowGapSec)
     }
     
-    /// Removes the windows that ended longer ago than they are kept. It comes after `learn`, for one that has not given
-    /// its evidence would take it along.
-    func removeLearnedWindows(_ db: StoreTransaction, now: Int) throws -> Int {
-        try PruneActivityWindowsOperation(endedBefore: now - windowRetentionSec).execute(db)
+    /// Removes the windows that are past, with what was retrieved in them. It comes after `learn`, for one that has not
+    /// given its evidence would take it along.
+    func removePastWindows(_ db: StoreTransaction, now: Int) throws -> Int {
+        try PruneActivityWindowsOperation(endedBefore: now - retentionSec).execute(db)
     }
     
     // MARK: - Private
@@ -79,7 +76,7 @@ struct LinkLearner: Sendable {
         let learnedUntil = Int(try FetchConfigValueOperation(key: Self.watermarkKey, default: "0").execute(db)) ?? 0
         
         return try FetchWindowHitsOperation(
-            command: RetrievalCommand.get.rawValue,
+            role: .opened,
             endedFrom: learnedUntil,
             endedBefore: now - windowGapSec
         )

@@ -150,12 +150,9 @@ public struct NotesService: NotesServiceable {
         sessionId: SessionId?
     ) throws -> (found: [NoteView], missing: [String], record: RetrievalRecord?) {
         let (found, missing) = try open(db, ids: ids)
-        let givenWords = Dictionary(
-            found.map { note in (note.id, sectionEdit.wordCount(note.body)) },
-            uniquingKeysWith: +
-        )
+        let opened = found.map { note in (note, sectionEdit.wordCount(note.body)) }
         
-        return (found, missing, record(of: found, givenWords: givenWords, sessionId: sessionId))
+        return (found, missing, record(.read(.whole), of: opened, sessionId: sessionId))
     }
 
     func getSections(
@@ -177,7 +174,7 @@ public struct NotesService: NotesServiceable {
 
         let givenWords = slices.reduce(0) { sum, slice in sum + sectionEdit.wordCount(slice.text) }
         
-        return (note, slices, record(of: [note], givenWords: [note.id: givenWords], sessionId: sessionId))
+        return (note, slices, record(.read(.parts, parts: sections), of: [(note, givenWords)], sessionId: sessionId))
     }
 
     func getBudget(
@@ -190,7 +187,7 @@ public struct NotesService: NotesServiceable {
 
         let cut = budgetCut(of: note.body, budget: budget)
         
-        return (note, record(of: [note], givenWords: [note.id: cut.shownWords], sessionId: sessionId), cut)
+        return (note, record(.read(.budget), of: [(note, cut.shownWords)], sessionId: sessionId), cut)
     }
 
     func toc(
@@ -205,7 +202,7 @@ public struct NotesService: NotesServiceable {
             TocEntry(path: row.path, words: sectionEdit.wordCount(row.text))
         }
 
-        return (note, entries, record(of: [note], sessionId: sessionId))
+        return (note, entries, record(.read(.contents), of: [(note, 0)], sessionId: sessionId))
     }
 
     func template(
@@ -215,7 +212,7 @@ public struct NotesService: NotesServiceable {
     ) throws -> (note: NoteView, frame: [TemplateFrameNode], record: RetrievalRecord?) {
         let note = try open(db, id: id)
 
-        return (note, template.parseFrame(note.body), record(of: [note], sessionId: sessionId))
+        return (note, template.parseFrame(note.body), record(.read(.frame), of: [(note, 0)], sessionId: sessionId))
     }
 
     func structure(_ db: StoreTransaction, prefix: String?) throws -> StructureResult {
@@ -273,18 +270,24 @@ public struct NotesService: NotesServiceable {
         return note
     }
     
-    /// What opening these notes leaves behind. `givenWords` is empty where the answer holds none of their text.
+    /// What opening these notes leaves behind, each with how many of its words the answer holds. One asked for twice is
+    /// opened once, where it was first asked for, and gives what both hold.
     private func record(
-        of notes: [NoteView],
-        givenWords: [String: Int] = [:],
+        _ request: RetrievalRequest,
+        of opened: [(note: NoteView, words: Int)],
         sessionId: SessionId?
     ) -> RetrievalRecord? {
-        guard !notes.isEmpty else { return nil }
+        guard !opened.isEmpty else { return nil }
+        
+        let words = Dictionary(opened.map { note, words in (note.id, words) }, uniquingKeysWith: +)
+        var seen = Set<String>()
         
         return RetrievalRecord(
             sessionId: sessionId,
-            payload: EventPayload(command: .get, ["hit_ids": JSONValue(notes.map { note in note.id })]),
-            givenWords: givenWords
+            request: request,
+            notes: opened
+                .filter { note, _ in seen.insert(note.id).inserted }
+                .map { note, _ in RetrievedNote(note.id, .opened, words: words[note.id]) }
         )
     }
     

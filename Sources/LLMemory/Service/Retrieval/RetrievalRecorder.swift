@@ -7,14 +7,21 @@
 
 import Foundation
 
-/// Applies what a retrieval changed. Counting the use has to succeed; the learning signals and the event are
+/// Applies what a retrieval changed. Counting the use has to succeed; the learning signals and the record are
 /// attempts, and the ones that failed come back by name.
 struct RetrievalRecorder: Sendable {
     // MARK: - Property
-    let learner: LinkLearner
-    let ledger: ReadingLedger
+    private let log: RetrievalLog
+    private let learner: LinkLearner
+    private let ledger: ReadingLedger
     
     // MARK: - Initializer
+    init(_ brain: BrainContext) {
+        log = RetrievalLog(brain)
+        learner = LinkLearner(brain)
+        ledger = ReadingLedger(brain)
+    }
+    
     // MARK: - Public
     func record(
         _ db: StoreTransaction,
@@ -27,23 +34,19 @@ struct RetrievalRecorder: Sendable {
             do { try body() } catch { degraded.append("\(name): \(error)") }
         }
         
-        if !record.activateIds.isEmpty {
-            try ActivateNotesOperation(ids: record.activateIds, now: now).execute(db)
-        }
+        // Another caller may have deleted a note since the answer was read.
+        let isThere = { (id: String) in try NoteIdentityExistsOperation(nid: id).execute(db) }
+        let activateIds = try record.activateIds.filter(isThere)
         
-        attempt("event") {
-            try RecordEventOperation(
-                kind: .retrieval,
-                payload: record.payload.json,
-                sessionId: record.sessionId?.rawValue,
-                ts: now
-            )
-                .execute(db)
+        if !activateIds.isEmpty { try ActivateNotesOperation(ids: activateIds, now: now).execute(db) }
+        
+        attempt("record") {
+            try db.savepoint { try log.append(db, record, at: now) }.get()
         }
         
         attempt("reading cost") {
             try db.savepoint {
-                for (noteId, words) in record.givenWords { try ledger.add(db, noteId, words: words, at: now) }
+                for note in try record.notes.filter({ note in try isThere(note.id) }) { try ledger.add(db, note.id, words: note.words ?? 0, at: now) }
             }.get()
         }
         

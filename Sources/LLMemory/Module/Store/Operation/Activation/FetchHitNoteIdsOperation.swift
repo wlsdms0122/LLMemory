@@ -7,7 +7,7 @@
 
 import SQLiteKit
 
-/// Which of the notes have a hit at or after `since`, in the windows with this label when there is one.
+/// Which of the notes an answer had at or after `since`, in the windows with this label when there is one.
 struct FetchHitNoteIdsOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = ([String], Int, String?)
@@ -33,10 +33,12 @@ struct FetchHitNoteIdsOperation: StoreReadOperation {
                 let placeholders = chunk.map { _ in "?" }.joined(separator: ",")
                 
                 found.formUnion(try String.fetchAll(db, sql: """
-                    SELECT DISTINCT h.note_id FROM retrieval_hits h
-                    JOIN activity_windows w ON w.id = h.window_id
-                    WHERE h.note_id IN (\(placeholders)) AND h.surfaced_at >= ? AND w.label IS COALESCE(?, w.label)
-                    """, arguments: Arguments(chunk + [since, label] as [ValueConvertible?])))
+                    SELECT DISTINCT n.note_id
+                    FROM retrieval_notes n
+                    JOIN retrievals r ON r.id = n.retrieval_id
+                    JOIN activity_windows w ON w.id = r.window_id
+                    WHERE n.note_id IN (\(placeholders)) AND n.role != ? AND r.at >= ? AND w.label IS COALESCE(?, w.label)
+                    """, arguments: Arguments(chunk + [RetrievalNoteRole.anchor.rawValue, since, label] as [ValueConvertible?])))
             }
     }
     
