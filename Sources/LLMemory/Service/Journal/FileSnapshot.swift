@@ -9,7 +9,7 @@ import Foundation
 
 /// What was at a place before a request wrote there, to be put back as it was.
 struct FileSnapshot {
-    enum Content: Codable {
+    enum Content: Codable, Equatable {
         case absent
         case link(destination: String)
         case file(contents: Data, permissions: Int?, modifiedAt: Date?)
@@ -58,6 +58,9 @@ struct FileSnapshot {
     
     // MARK: - Public
     func restore() throws {
+        // A request keeps what was there before it writes, and may end before it does.
+        guard (try? FileSnapshot(of: file))?.content != content else { return }
+        
         let fileManager = FileManager.default
         
         if try NoteFile().isPresent(at: file) { try fileManager.removeItem(at: file) }
