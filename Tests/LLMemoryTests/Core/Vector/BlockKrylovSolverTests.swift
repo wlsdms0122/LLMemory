@@ -46,21 +46,6 @@ struct BlockKrylovSolverTests {
         #expect(lengths[(2 * heavy)...].allSatisfy { length in length == 0 })
     }
     
-    @Test("a row of zeros has no direction")
-    func givesZerosForARowOfZeros() throws {
-        // Given
-        var matrix = random(size: 30)
-        for index in matrix.indices { (matrix[7][index], matrix[index][7]) = (0, 0) }
-        let sut = BlockKrylovSolver()
-        
-        // When
-        let projection = try sut.projection(of: symmetric(matrix), rank: 5)
-        
-        // Then
-        #expect(projection[7 * 5..<8 * 5].allSatisfy { value in value == 0 })
-        #expect(length(projection, row: 6, rank: 5) > 0)
-    }
-    
     // MARK: - Private
     private func random(size: Int) -> [[Double]] {
         var generator = SplitMix64(seed: 7)

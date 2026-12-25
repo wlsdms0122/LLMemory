@@ -66,6 +66,25 @@ struct NoteFTSEntriesTests {
         #expect(try sections(of: "lamp") == ["", "## A", "## B"])
     }
     
+    @Test("the sweep takes the rows of an id that has no note and no other")
+    func sweepTakesOrphans() throws {
+        // Given
+        home.createNote(id: "lamp", content: "## A\none\n")
+        home.createNote(id: "harbor", content: "## A\none\n")
+        
+        // When
+        let output = try home.write { db in
+            try db.execute(sql: "DELETE FROM notes WHERE id = 'lamp'")
+            
+            return try CorpusReconciler().reconcileSearchIndex(StoreTransaction(db), home.brain)
+        }
+        
+        // Then
+        #expect(output.orphansPruned == 1)
+        #expect(try sections(of: "lamp").isEmpty)
+        #expect(try sections(of: "harbor") == ["", "## A"])
+    }
+    
     // MARK: - Private
     private func sections(of id: String) throws -> [String] {
         try home.read { db in
