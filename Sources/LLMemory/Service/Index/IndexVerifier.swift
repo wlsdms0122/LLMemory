@@ -85,6 +85,12 @@ struct IndexVerifier: Sendable {
             
         case let .indexUnexpected(table, index):
             return "L0\tindex-unexpected\t\(table).\(index)"
+            
+        case let .triggerMissing(table, trigger):
+            return "L0\ttrigger-missing\t\(table).\(trigger)"
+            
+        case let .triggerUnexpected(table, trigger):
+            return "L0\ttrigger-unexpected\t\(table).\(trigger)"
         }
     }
     
