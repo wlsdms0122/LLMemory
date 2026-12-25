@@ -17,7 +17,7 @@ struct CommandArguments {
     
     // MARK: - Initializer
     init(_ given: [String]) {
-        var rest = given[...]
+        var rest = given.flatMap(Self.split)[...]
         var leading: [String] = []
         
         while let argument = rest.first {
@@ -40,4 +40,18 @@ struct CommandArguments {
     
     // MARK: - Public
     // MARK: - Private
+    /// The options of every call and what goes with them, given as one argument, which is what a shell that does not
+    /// split a variable makes of one that holds them. No option has a space in its name.
+    private static func split(_ argument: String) -> [String] {
+        guard options.contains(where: { option in argument.hasPrefix(option + " ") }) else { return [argument] }
+        
+        return argument.split(separator: " ").reduce(into: []) { arguments, word in
+            if let last = arguments.last, !last.hasPrefix("--"), !word.hasPrefix("--") {
+                // A value may hold a space, as a path does.
+                arguments[arguments.count - 1] = "\(last) \(word)"
+            } else {
+                arguments.append(String(word))
+            }
+        }
+    }
 }
