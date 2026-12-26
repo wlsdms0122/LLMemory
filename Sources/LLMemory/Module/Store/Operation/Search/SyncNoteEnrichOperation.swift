@@ -20,8 +20,6 @@ struct SyncNoteEnrichOperation: StoreOperation {
 
     // MARK: - Public
     func execute(_ db: Database) throws {
-        guard try NoteExistsOperation(nid: noteId).execute(db) else { return }
-
         let enrich = try FetchNoteEnrichTextOperation(noteId: noteId).execute(db)
 
         try SetNoteFTSEnrichOperation(noteId: noteId, enrich: enrich).execute(db)
