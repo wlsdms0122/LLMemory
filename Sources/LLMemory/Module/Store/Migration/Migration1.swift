@@ -280,11 +280,7 @@ CREATE TABLE IF NOT EXISTS retrieval_notes (
   note_id TEXT REFERENCES note_identities(id) ON DELETE SET NULL ON UPDATE CASCADE,
   last_id TEXT,
   -- How many words the opening gave.
-  words INTEGER,
-  -- What a caller said, which proves no use: `reported`, or `content_overlap` when the response repeats the note's
-  -- words.
-  used_signal TEXT CHECK (used_signal IN ('reported','content_overlap')),
-  used_at INTEGER
+  words INTEGER
 );
 CREATE INDEX IF NOT EXISTS idx_retrieval_notes_retrieval ON retrieval_notes(retrieval_id);
 CREATE INDEX IF NOT EXISTS idx_retrieval_notes_note ON retrieval_notes(note_id);

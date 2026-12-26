@@ -223,8 +223,7 @@ struct QueryStats: AsyncParsableCommand {
                 let activationPairs: [(String, String)] = [
                     ("windows", String(activation.windows)),
                     ("labeled_windows", String(activation.labeledWindows)),
-                    ("surfaced", String(activation.surfaced)),
-                    ("used", String(activation.used))
+                    ("surfaced", String(activation.surfaced))
                 ]
                 
                 return [
@@ -238,9 +237,9 @@ struct QueryStats: AsyncParsableCommand {
                     .keyValue(activationPairs),
                     .table(
                         activation.byPrefix.map { entry in
-                            [entry.prefix, String(entry.surfaced), String(entry.used)]
+                            [entry.prefix, String(entry.surfaced)]
                         },
-                        headers: ["prefix", "surfaced", "used"]
+                        headers: ["prefix", "surfaced"]
                     )
                 ]
             }

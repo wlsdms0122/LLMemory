@@ -137,7 +137,7 @@ public struct OperationsEngine: Sendable {
     ) throws -> OperationsResult {
         try LinkLearner(brain).learn(db, now: now)
         
-        let applyContext = HandlerContext(sessionId: sessionId, now: now, brain: brain)
+        let applyContext = HandlerContext(now: now, brain: brain)
         
         if let (message, index) = rejectionOfForm(opsRaw) {
             return rejected(

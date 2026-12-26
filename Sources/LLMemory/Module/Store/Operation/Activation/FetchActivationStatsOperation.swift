@@ -30,10 +30,9 @@ struct FetchActivationStatsOperation: StoreReadOperation {
         // length of the record. The branch expression is shared rather than spelled out here.
         let byPrefix = try Row.fetchAll(db, sql: """
             SELECT \(NoteAddress.branchSQL(column: "note_id")) AS prefix,
-                   COUNT(*) AS surfaced,
-                   COUNT(used_signal) AS used
+                   COUNT(*) AS surfaced
             FROM (
-              SELECT COALESCE(n.note_id, n.last_id, n.recorded_id) AS note_id, n.used_signal
+              SELECT COALESCE(n.note_id, n.last_id, n.recorded_id) AS note_id
               FROM retrieval_notes n
               JOIN retrievals r ON r.id = n.retrieval_id
               JOIN activity_windows w ON w.id = r.window_id
@@ -41,13 +40,12 @@ struct FetchActivationStatsOperation: StoreReadOperation {
             )
             GROUP BY prefix ORDER BY surfaced DESC, prefix
             """, arguments: [endedFrom, RetrievalNoteRole.anchor.rawValue])
-            .map { row in ActivationStats.PrefixRow(prefix: row["prefix"], surfaced: row["surfaced"], used: row["used"]) }
+            .map { row in ActivationStats.PrefixRow(prefix: row["prefix"], surfaced: row["surfaced"]) }
         
         return ActivationStats(
             windows: windows?["total"] ?? 0,
             labeledWindows: windows?["labeled"] ?? 0,
             surfaced: byPrefix.reduce(0) { sum, row in sum + row.surfaced },
-            used: byPrefix.reduce(0) { sum, row in sum + row.used },
             byPrefix: byPrefix
         )
     }

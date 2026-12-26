@@ -73,7 +73,7 @@ def main(old_path, new_path):
     events = [event for event in events if event[0] <= taken]
 
     hits = list(old.execute(
-        f"SELECT id, window_id, note_id, {'note_ended' if has_ended else '0'}, surfaced_at, cmd, surface_kind, used_signal, used_at"
+        f"SELECT id, window_id, note_id, {'note_ended' if has_ended else '0'}, surfaced_at, cmd, surface_kind"
         " FROM retrieval_hits ORDER BY id"))
     windows = list(old.execute("SELECT id, label, started_at, ended_at FROM activity_windows ORDER BY id"))
 
@@ -116,7 +116,7 @@ def main(old_path, new_path):
             window = max(ends, default=0) + 1
             ends[window] = [label, at]
         ends[window][1] = max(ends[window][1], at)
-        own = [(None, window, note_id, 0, at, payload["cmd"], kind, None, None) for note_id, kind in ids]
+        own = [(None, window, note_id, 0, at, payload["cmd"], kind) for note_id, kind in ids]
         retrievals.append((at, window, payload["cmd"], payload, own, [note_id for note_id, _ in ids]))
 
     def known(note_id):
@@ -138,21 +138,19 @@ def main(old_path, new_path):
                 new.execute("INSERT INTO retrieval_notes (retrieval_id, role, recorded_id, note_id, last_id) VALUES (?, 'anchor', ?, ?, ?)",
                             (retrieval_id, anchor, *((current, None) if current in alive else (None, current))))
 
-            opened = {}
-            for index, (_, _, note_id, ended, _, _, kind, signal, used_at) in enumerate(own):
+            opened = set()
+            for index, (_, _, note_id, ended, _, _, kind) in enumerate(own):
                 current = known(note_id)
                 if command == "get":
                     # A note that was asked for twice was opened once.
                     if current in opened:
-                        if signal:
-                            new.execute("UPDATE retrieval_notes SET used_signal = ?, used_at = ? WHERE id = ?", (signal, used_at, opened[current]))
                         continue
+                    opened.add(current)
                 lives = not ended and current in alive
-                opened[current] = new.execute(
-                    "INSERT INTO retrieval_notes (retrieval_id, role, recorded_id, note_id, last_id, used_signal, used_at)"
-                    " VALUES (?, ?, ?, ?, ?, ?, ?)",
+                new.execute(
+                    "INSERT INTO retrieval_notes (retrieval_id, role, recorded_id, note_id, last_id) VALUES (?, ?, ?, ?, ?)",
                     (retrieval_id, SHOWN[command, kind], then[index] if then else note_id,
-                     current if lives else None, None if lives else current, signal, used_at)).lastrowid
+                     current if lives else None, None if lives else current))
 
         new.execute("DELETE FROM meta WHERE key LIKE '%activation.derive_watermark'")
 

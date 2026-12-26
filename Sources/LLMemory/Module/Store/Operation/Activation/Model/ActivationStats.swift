@@ -13,7 +13,6 @@ public struct ActivationStats: Encodable, Sendable {
         // MARK: - Property
         public let prefix: String
         public let surfaced: Int
-        public let used: Int
 
         // MARK: - Initializer
         // MARK: - Public
@@ -24,7 +23,6 @@ public struct ActivationStats: Encodable, Sendable {
     public let windows: Int
     public let labeledWindows: Int
     public let surfaced: Int
-    public let used: Int
     public let byPrefix: [PrefixRow]
 
     // MARK: - Initializer

@@ -79,7 +79,7 @@ REQUIRED = {
     "corpus_dismissals": "target_key kind dismiss_count generation reason last_dismissed_at",
     "events": "id ts kind session_id payload",
     "activity_windows": "id started_at ended_at label query_count",
-    "retrieval_hits": "id window_id note_id surfaced_at cmd surface_kind used_signal used_at",
+    "retrieval_hits": "id window_id note_id surfaced_at cmd surface_kind",
     "genome": "gene_id value",
     "genome_events": "id gene_id old_value new_value cause detail ts",
     "meta": "key value",
