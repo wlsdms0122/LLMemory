@@ -10,8 +10,8 @@ import Foundation
 import SQLiteKit
 @testable import LLMemory
 
-// A tag lives in three places at once: the vocabulary, each note's rows, and each note's frontmatter.
-// Renaming one has to reach all three, and the alias trail has to stay usable afterwards.
+// A tag is in each note's rows and in its frontmatter. Renaming one has to reach both, and the alias trail has to stay
+// usable afterwards.
 @Suite("TagLifecycle Tests", .serialized)
 struct TagLifecycleTests {
     // MARK: - Property
@@ -25,7 +25,7 @@ struct TagLifecycleTests {
     }
     
     // MARK: - Test
-    @Test("renaming a tag updates the rows, the vocabulary and every note's frontmatter")
+    @Test("renaming a tag updates the rows and every note's frontmatter")
     func renameTagUpdatesDatabaseAndFiles() throws {
         // Given
         lifecycle.create("tdb-rt1", tags: ["tdbtag-old", "shared"])
@@ -38,8 +38,6 @@ struct TagLifecycleTests {
         #expect(result.status == "ok", "\(result.error)")
         #expect(try lifecycle.tagUseCount("tdbtag-old") == 0)
         #expect(try lifecycle.tagUseCount("tdbtag-new") == 2)
-        #expect(try !lifecycle.vocabularyContains("tdbtag-old"))
-        #expect(try lifecycle.vocabularyContains("tdbtag-new"))
         
         for noteId in ["tdb-rt1", "tdb-rt2"] {
             let tags = try lifecycle.frontmatterTags(of: noteId)
@@ -79,6 +77,27 @@ struct TagLifecycleTests {
         }
         
         #expect(selfAliases == 0, "a tag must not end up as an alias of itself")
+    }
+    
+    @Test("a tag that only an earlier name stands for can be renamed, and one of no note and no alias cannot")
+    func renamesATagKeptByItsAlias() throws {
+        // Given
+        lifecycle.create("harbor", tags: ["tag-a"])
+        for operation in [
+            ["op": "rename_tag", "from_tag": "tag-a", "to_tag": "tag-b", "add_alias": true],
+            ["op": "delete_note", "id": "harbor", "reason": "test"]
+        ] as [[String: Any]] {
+            #expect(home.apply(operation).status == "ok")
+        }
+        
+        // When
+        let kept = home.apply(["op": "rename_tag", "from_tag": "tag-b", "to_tag": "tag-c"])
+        let gone = home.apply(["op": "rename_tag", "from_tag": "tag-b", "to_tag": "tag-d"])
+        
+        // Then
+        #expect(kept.status == "ok", "\(kept.error)")
+        #expect(try lifecycle.canonical(ofAlias: "tag-a") == "tag-c")
+        #expect(gone.error.contains("unknown from_tag"), "\(gone.error)")
     }
     
     @Test("renaming onto a spelling that already aliases something else is refused")

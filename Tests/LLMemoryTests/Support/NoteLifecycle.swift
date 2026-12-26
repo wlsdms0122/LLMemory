@@ -49,12 +49,6 @@ struct NoteLifecycle {
         }
     }
     
-    func vocabularyContains(_ tag: String) throws -> Bool {
-        try home.read { database in
-            try Int.fetchOne(database, sql: "SELECT 1 FROM tag_vocab WHERE tag = ?", arguments: [tag]) != nil
-        }
-    }
-    
     func canonical(ofAlias alias: String) throws -> String? {
         try home.read { database in
             try String.fetchOne(

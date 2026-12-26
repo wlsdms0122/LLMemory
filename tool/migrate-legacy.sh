@@ -67,8 +67,7 @@ REQUIRED = {
     # makes a second run refuse instead of setting the DB aside and then failing
     # halfway through re-addressing a corpus that is already addressed.
     "notes": "id axis path title summary priority",
-    "tag_vocab": "tag created_at",
-    "tag_aliases": "alias canonical created_at",
+    "tag_aliases": "alias canonical",
     "note_usage": "note_id hit_count last_retrieved_at created_at",
     "note_source": "note_id source_hash source_stale decl_hash",
     "note_lifecycle_events": "id note_id kind reason created_at",
@@ -429,7 +428,7 @@ PY
 "$LLMEMORY" init --no-seed --home "$ROOT"
 
 # 4. Carry the non-projection state over. Ordering respects FKs
-#    (vocab before aliases, notes exist before every note_id FK). Projection tables are NOT copied — the
+#    (notes exist before every note_id FK). Projection tables are NOT copied — the
 #    reprojection in step 3 is their truth. -bail: one failed statement
 #    must roll the whole transaction back, never half-commit.
 sqlite3 -bail "$DB" <<SQL
@@ -437,15 +436,9 @@ ATTACH DATABASE '$LEGACY' AS old;
 PRAGMA foreign_keys = ON;
 BEGIN;
 
--- vocabulary: preserve created_at and authored aliases (no REPLACE — a vocab
--- delete would trip the tags(tag) RESTRICT FK)
-INSERT OR IGNORE INTO tag_vocab (tag, created_at)
-  SELECT tag, created_at FROM old.tag_vocab;
-UPDATE tag_vocab SET created_at = (
-  SELECT created_at FROM old.tag_vocab WHERE old.tag_vocab.tag = tag_vocab.tag
-) WHERE tag IN (SELECT tag FROM old.tag_vocab);
-INSERT OR REPLACE INTO tag_aliases (alias, canonical, created_at)
-  SELECT alias, canonical, created_at FROM old.tag_aliases;
+-- the names tags had before
+INSERT OR REPLACE INTO tag_aliases (alias, canonical)
+  SELECT alias, canonical FROM old.tag_aliases;
 
 -- engram dynamics
 INSERT OR REPLACE INTO note_usage (note_id, hit_count, last_retrieved_at, created_at)
@@ -547,7 +540,7 @@ python3 "$(dirname "$0")/carry-record.py" "$LEGACY" "$DB"
 echo "carried rows (old -> new):"
 for t in note_usage note_source note_lifecycle_events note_retrieval_terms \
          ripple_flags candidate_dismissals corpus_dismissals \
-         genome genome_events tag_vocab tag_aliases; do
+         genome genome_events tag_aliases; do
   o=$(sqlite3 -bail "$LEGACY" "SELECT COUNT(*) FROM $t")
   n=$(sqlite3 -bail "$DB" "SELECT COUNT(*) FROM $t")
   flag=""; [ "$o" != "$n" ] && flag="  <- CHECK"

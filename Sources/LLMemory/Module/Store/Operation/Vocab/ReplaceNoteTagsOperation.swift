@@ -10,16 +10,14 @@ import SQLiteKit
 /// Replaces a note's tags, each stored as it is written.
 struct ReplaceNoteTagsOperation: StoreOperation {
     // MARK: - Property
-    typealias Parameter = (String, [String], Int)
+    typealias Parameter = (String, [String])
     let noteId: String
     let tags: [String]
-    let now: Int
     
     // MARK: - Initializer
-    init(noteId: String, tags: [String], now: Int) {
+    init(noteId: String, tags: [String]) {
         self.noteId = noteId
         self.tags = tags
-        self.now = now
     }
     
     // MARK: - Public
@@ -27,7 +25,6 @@ struct ReplaceNoteTagsOperation: StoreOperation {
         try db.execute(sql: "DELETE FROM tags WHERE note_id = ?", arguments: [noteId])
         
         for tag in tags {
-            try EnsureTagOperation(tag: tag, now: now).execute(db)
             try db.execute(
                 sql: "INSERT OR IGNORE INTO tags (note_id, tag) VALUES (?, ?)",
                 arguments: [noteId, tag]

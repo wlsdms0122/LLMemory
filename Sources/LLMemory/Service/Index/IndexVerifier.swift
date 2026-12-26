@@ -51,9 +51,7 @@ struct IndexVerifier: Sendable {
                 messages += verifyLinks(projection)
                 
                 if level.rawValue >= IntegrityLevel.l3.rawValue {
-                    let vocabulary = try FetchTagVocabularyOperation().execute(db)
-                    
-                    messages += verifyVocabulary(notes: notes, projection: projection, vocabulary: vocabulary)
+                    messages += verifyLinkKinds(projection)
                     messages += try verifyEagerCount(db, cap: brain.config.getInt("eager.max_count", default: 20))
                 }
             }
@@ -239,26 +237,10 @@ struct IndexVerifier: Sendable {
         }
     }
     
-    private func verifyVocabulary(
-        notes: [String: IndexedNote],
-        projection: IndexProjection,
-        vocabulary: TagVocabulary
-    ) -> [String] {
-        let noteMessages = notes.values
-            .sorted { lhs, rhs in lhs.id < rhs.id }
-            .flatMap { note -> [String] in
-                (projection.tagsByNote[note.id] ?? []).subtracting(vocabulary.tags).sorted()
-                    .map { tag in "L3\ttag-not-in-vocab\t\(note.id)\t\(tag)" }
-            }
-        let aliasMessages = vocabulary.aliases
-            .filter { _, canonical in !vocabulary.tags.contains(canonical) }
-            .sorted { lhs, rhs in lhs.key < rhs.key }
-            .map { alias, canonical in "L3\talias-canonical-missing\t\(alias)\t-> \(canonical)" }
-        let kindMessages = Set(projection.links.map(\.kind)).sorted()
+    private func verifyLinkKinds(_ projection: IndexProjection) -> [String] {
+        Set(projection.links.map(\.kind)).sorted()
             .filter { kind in LinkKind(rawValue: kind) == nil }
             .map { kind in "L3\tinvalid-link-kind\t\(kind)" }
-        
-        return noteMessages + aliasMessages + kindMessages
     }
     
     private func verifyEagerCount(_ db: StoreTransaction, cap: Int) throws -> [String] {

@@ -11,7 +11,6 @@ public struct IntegrateResult: Encodable, Sendable {
     public enum CodingKeys: String, CodingKey {
         case summary
         case tagReport = "tag_report"
-        case prune
         case integrityL1 = "integrity_l1"
     }
 
@@ -19,8 +18,6 @@ public struct IntegrateResult: Encodable, Sendable {
         public enum CodingKeys: String, CodingKey {
             case remindersPruned = "reminders_pruned"
             case rareTags = "rare_tags"
-            case unusedVocabTags = "unused_vocab_tags"
-            case unusedVocabPruned = "unused_vocab_pruned"
             case resolvedRipplePruned = "resolved_ripple_pruned"
             case ftsRefilled = "fts_refilled"
             case integrityL1Issues = "integrity_l1_issues"
@@ -42,8 +39,6 @@ public struct IntegrateResult: Encodable, Sendable {
         // MARK: - Property
         public let remindersPruned: Int
         public let rareTags: Int
-        public let unusedVocabTags: Int
-        public let unusedVocabPruned: Int
         public let resolvedRipplePruned: Int
         public let ftsRefilled: Int
         public var integrityL1Issues: Int
@@ -68,29 +63,6 @@ public struct IntegrateResult: Encodable, Sendable {
         // MARK: - Private
     }
 
-    public struct PruneReport: Encodable, Sendable {
-        public enum CodingKeys: String, CodingKey {
-            case tagVocab = "tag_vocab"
-        }
-
-        public struct GroupReport: Encodable, Sendable {
-            // MARK: - Property
-            public let pruned: [String]
-            public let count: Int
-
-            // MARK: - Initializer
-            // MARK: - Public
-            // MARK: - Private
-        }
-
-        // MARK: - Property
-        public let tagVocab: GroupReport
-
-        // MARK: - Initializer
-        // MARK: - Public
-        // MARK: - Private
-    }
-
     public struct IntegrityReport: Encodable, Sendable {
         // MARK: - Property
         public let checked: Int
@@ -104,7 +76,6 @@ public struct IntegrateResult: Encodable, Sendable {
     // MARK: - Property
     public var summary: Summary
     public let tagReport: ConsolidateTagReport
-    public let prune: PruneReport
     public var integrityL1: IntegrityReport
 
     // MARK: - Initializer

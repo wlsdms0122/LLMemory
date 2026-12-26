@@ -12,9 +12,9 @@ struct RenameTagHandler: OperationHandling {
     let schema = OperationSchema(
         summary: "rename a tag across all notes",
         fields: [
-            .required("from_tag", role: .text, "current tag; must exist (in vocab or in use)"),
+            .required("from_tag", role: .text, "current tag; must be on a note or have an alias"),
             .required("to_tag", role: .text, "new tag (lowercase + [a-z0-9-])"),
-            .optional("add_alias", "boolean; if true, persist from_tag → to_tag as a vocab alias")
+            .optional("add_alias", "boolean; if true, persist from_tag → to_tag as an alias")
         ],
         example: ##"{"op":"rename_tag","from_tag":"oldtag","to_tag":"newtag","add_alias":true}"##
     )
@@ -44,10 +44,7 @@ struct RenameTagHandler: OperationHandling {
             return "invalid to_tag format: \(toTag)"
         }
         
-        let exists = try TagVocabExistsOperation(tag: fromTag).execute(db)
-            || (try TagInUseOperation(tag: fromTag).execute(db))
-        
-        if !exists { return "unknown from_tag: \(fromTag)" }
+        if try !TagExistsOperation(tag: fromTag).execute(db) { return "unknown from_tag: \(fromTag)" }
         
         let canonical = try CanonicalizeTagOperation(tag: toTag).execute(db)
         
@@ -66,7 +63,6 @@ struct RenameTagHandler: OperationHandling {
         let fromTag = op["from_tag"] as! String
         let toTag = op["to_tag"] as! String
         let addAlias = (op["add_alias"] as? Bool) ?? false
-        let now = context.now
         let affectedIds = try FetchNotesWithTagOperation(tag: fromTag).execute(db)
         
         for noteId in affectedIds {
@@ -100,14 +96,8 @@ struct RenameTagHandler: OperationHandling {
             )
         }
         
-        try EnsureTagOperation(tag: toTag, now: now).execute(db)
         try DropTagAliasClaimOperation(alias: toTag).execute(db)
         
-        // The rewritten files are the truth now — reproject each note so
-        // tags, content_hash and FTS follow the rename, same as every
-        // other file-rewriting handler. Retirement must come after: the
-        // vocab delete is FK-blocked until reprojection clears the old
-        // tag's rows.
         for noteId in affectedIds {
             guard let path = try context.brain.notePath(db, noteId) else { continue }
             
@@ -115,7 +105,7 @@ struct RenameTagHandler: OperationHandling {
         }
         
         if addAlias {
-            try AddTagAliasOperation(alias: fromTag, canonical: toTag, now: now).execute(db)
+            try AddTagAliasOperation(alias: fromTag, canonical: toTag).execute(db)
         }
         
         try RetireTagOperation(tag: fromTag, successor: toTag).execute(db)

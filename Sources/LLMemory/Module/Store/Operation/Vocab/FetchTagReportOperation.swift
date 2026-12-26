@@ -31,13 +31,7 @@ struct FetchTagReportOperation: StoreReadOperation {
             .filter { entry in entry.1 <= lowFreq }
             .prefix(limit)
             .map { entry in TagCount(tag: entry.0, count: entry.1) }
-        let unused = try String.fetchAll(db, sql: """
-            SELECT tv.tag FROM tag_vocab tv
-            LEFT JOIN tags t ON t.tag = tv.tag WHERE t.tag IS NULL
-            ORDER BY tv.tag
-            """)
-        
-        return ConsolidateTagReport(rare: Array(rare), unused: unused)
+        return ConsolidateTagReport(rare: Array(rare))
     }
 
     // MARK: - Private

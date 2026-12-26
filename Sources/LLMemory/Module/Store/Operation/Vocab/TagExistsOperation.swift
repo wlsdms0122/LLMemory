@@ -1,5 +1,5 @@
 //
-//  TagVocabExistsOperation.swift
+//  TagExistsOperation.swift
 //  LLMemory
 //
 //  Created by JSilver on 8/15/26.
@@ -8,7 +8,8 @@
 import Foundation
 import SQLiteKit
 
-struct TagVocabExistsOperation: StoreReadOperation {
+/// Whether a note has the tag, or an earlier name stands for it.
+struct TagExistsOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = String
     let tag: String
@@ -22,8 +23,8 @@ struct TagVocabExistsOperation: StoreReadOperation {
     func execute(_ db: Database) throws -> Bool {
         try Int.fetchOne(
             db,
-            sql: "SELECT 1 FROM tag_vocab WHERE tag = ?",
-            arguments: [tag]
+            sql: "SELECT 1 FROM tags WHERE tag = ? UNION ALL SELECT 1 FROM tag_aliases WHERE canonical = ? LIMIT 1",
+            arguments: [tag, tag]
         ) != nil
     }
 

@@ -71,7 +71,7 @@ struct NoteIndexer: Sendable {
             try sourceBaseline.follow(db, noteId: noteId, paths: document.source)
         }
         
-        try ReplaceNoteTagsOperation(noteId: noteId, tags: document.tags, now: now).execute(db)
+        try ReplaceNoteTagsOperation(noteId: noteId, tags: document.tags).execute(db)
         try ReplaceNoteExtraOperation(noteId: noteId, extra: document.extra).execute(db)
         try ReplaceNoteActionsOperation(noteId: noteId, actions: document.governs).execute(db)
         try ReplaceNoteEntitiesOperation(noteId: noteId, entities: document.entities ?? []).execute(db)

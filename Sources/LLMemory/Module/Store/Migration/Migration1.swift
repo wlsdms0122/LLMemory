@@ -49,22 +49,10 @@ CREATE TABLE IF NOT EXISTS notes (
 CREATE INDEX IF NOT EXISTS idx_notes_priority ON notes(priority);
 CREATE INDEX IF NOT EXISTS idx_notes_template ON notes(template);
 
--- tag_vocab: the tags there are. tag_aliases: the tag that an earlier name stands for, which no file says.
-CREATE TABLE IF NOT EXISTS tag_vocab (
-  tag TEXT PRIMARY KEY,
-  created_at INTEGER NOT NULL
-);
-CREATE TABLE IF NOT EXISTS tag_aliases (
-  alias TEXT PRIMARY KEY,
-  canonical TEXT NOT NULL REFERENCES tag_vocab(tag) ON DELETE CASCADE,
-  created_at INTEGER NOT NULL
-);
-CREATE INDEX IF NOT EXISTS idx_tag_aliases_canonical ON tag_aliases(canonical);
-
 -- tags: the tags of a note as its file spells them, an earlier name among them.
 CREATE TABLE IF NOT EXISTS tags (
   note_id TEXT NOT NULL REFERENCES notes(id) ON DELETE CASCADE ON UPDATE CASCADE,
-  tag TEXT NOT NULL REFERENCES tag_vocab(tag) ON DELETE RESTRICT,
+  tag TEXT NOT NULL,
   PRIMARY KEY (note_id, tag)
 );
 CREATE INDEX IF NOT EXISTS idx_tags_tag ON tags(tag);
@@ -295,6 +283,13 @@ CREATE TABLE IF NOT EXISTS reminders (
 );
 
 -- ── The brain itself ────────────────────────────────────
+
+-- tag_aliases: the tag that an earlier name stands for.
+CREATE TABLE IF NOT EXISTS tag_aliases (
+  alias TEXT PRIMARY KEY,
+  canonical TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_tag_aliases_canonical ON tag_aliases(canonical);
 
 -- genome: the parameters this brain has its own values for. Genes declares them, and one with no row here has its
 -- default.

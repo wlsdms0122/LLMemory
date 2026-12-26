@@ -133,17 +133,8 @@ struct CutTotalOrderInvariantTests {
     // MARK: - Private
     private func seedTags(ids: [String], tags: (Int) -> [String]) throws {
         try home.write { database in
-            var vocabulary = Set<String>()
-            
             for (offset, noteId) in ids.enumerated().reversed() {
                 for tag in tags(offset) {
-                    if vocabulary.insert(tag).inserted {
-                        try database.execute(
-                            sql: "INSERT OR IGNORE INTO tag_vocab (tag, created_at) VALUES (?, ?)",
-                            arguments: [tag, home.now]
-                        )
-                    }
-                    
                     try database.execute(
                         sql: "INSERT INTO tags (note_id, tag) VALUES (?, ?)",
                         arguments: [noteId, tag]

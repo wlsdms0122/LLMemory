@@ -130,7 +130,6 @@ public struct ConsolidateService: ConsolidateServiceable {
         let tagSummary = try FetchTagReportOperation().execute(db)
         let sourceVerify = try SourceVerifier().verifyAll(db, brain)
 
-        let prunedTags = try PruneUnusedVocabTagsOperation().execute(db)
         let prunedRippleFlags = try PruneResolvedRippleFlagsOperation(now: now).execute(db)
 
         _ = try PruneOldLifecycleEventsOperation(
@@ -185,8 +184,6 @@ public struct ConsolidateService: ConsolidateServiceable {
         let summary = IntegrateResult.Summary(
             remindersPruned: remindersPruned,
             rareTags: tagSummary.rare.count,
-            unusedVocabTags: tagSummary.unused.count,
-            unusedVocabPruned: prunedTags.count,
             resolvedRipplePruned: prunedRippleFlags,
             ftsRefilled: searchIndex.refilled,
             integrityL1Issues: 0,
@@ -208,9 +205,6 @@ public struct ConsolidateService: ConsolidateServiceable {
         return IntegrateResult(
             summary: summary,
             tagReport: tagSummary,
-            prune: IntegrateResult.PruneReport(
-                tagVocab: .init(pruned: prunedTags, count: prunedTags.count)
-            ),
             integrityL1: IntegrateResult.IntegrityReport(checked: 0, issues: [])
         )
     }

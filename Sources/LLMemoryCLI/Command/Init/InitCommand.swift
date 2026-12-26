@@ -43,8 +43,8 @@ struct InitCommand: AsyncParsableCommand {
         abstract: "Make a brain: a bundle with cortex/ and data/memory.db.",
         discussion: """
             Idempotent — existing state is preserved and only missing pieces are
-            created. A fresh brain starts with no notes and no tag vocabulary —
-            everything grows through ops.
+            created. A fresh brain starts with no notes, and everything grows
+            through ops.
             
             Plants the seed notes, the knowledge this binary ships with, as
             `locked: true` notes. A seed id always carries the shipped copy, so an

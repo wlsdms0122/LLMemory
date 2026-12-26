@@ -21,20 +21,17 @@ struct ConsolidateReportTests {
     }
     
     // MARK: - Test
-    @Test("the tag report tells the tags of one note alone and the tags of none")
-    func tagReportTellsRareAndUnusedTags() throws {
+    @Test("the tag report tells the tags of one note alone")
+    func tagReportTellsRareTags() throws {
         // Given
         home.createNote(id: "harbor", tags: ["shared", "single"])
         home.createNote(id: "orchard", tags: ["shared"])
-        home.createNote(id: "lamp", tags: ["abandoned"])
-        home.apply(["op": "delete_note", "id": "lamp", "reason": "test"])
         
         // When
         let report = try home.read { database in try FetchTagReportOperation().execute(database) }
         
         // Then
         #expect(report.rare.map(\.tag) == ["single"])
-        #expect(report.unused == ["abandoned"])
     }
     
     // MARK: - Private

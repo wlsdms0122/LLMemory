@@ -17,7 +17,7 @@ struct FetchTagVocabOperation: StoreReadOperation {
 
     // MARK: - Public
     func execute(_ db: Database) throws -> [String] {
-        try String.fetchAll(db, sql: "SELECT tag FROM tag_vocab ORDER BY tag")
+        try String.fetchAll(db, sql: "SELECT tag FROM tags UNION SELECT canonical FROM tag_aliases ORDER BY 1")
     }
 
     // MARK: - Private

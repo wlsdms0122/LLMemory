@@ -111,7 +111,7 @@ struct TermValidator: Sendable {
                 isKnown = true
                 
                 if Double(frequency) / Double(noteCount) <= documentFrequencyCeiling { isDistinctive = true }
-            } else if try TagVocabExistsOperation(tag: token).execute(db)
+            } else if try TagExistsOperation(tag: token).execute(db)
                 || EntityExistsOperation(entity: token).execute(db) {
                 isKnown = true
                 isDistinctive = true

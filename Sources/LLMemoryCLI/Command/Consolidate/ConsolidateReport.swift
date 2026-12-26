@@ -23,12 +23,10 @@ struct ConsolidateReport: AsyncParsableCommand {
     struct ReportOutput: Encodable {
         enum CodingKeys: String, CodingKey {
             case rareTags = "rare_tags"
-            case unusedTags = "unused_tags"
         }
         
         // MARK: - Property
         let rareTags: [TagRow]
-        let unusedTags: [String]
         
         // MARK: - Initializer
         // MARK: - Public
@@ -40,7 +38,7 @@ struct ConsolidateReport: AsyncParsableCommand {
         commandName: "report",
         abstract: "Tag health report (plain text).",
         discussion: """
-            Surfaces rare tags (<=1 use) and unused vocab tags. What the id
+            Surfaces rare tags (<=1 use). What the id
             hierarchy looks like is `query tree`'s question, not this one — a
             branch holding one note is normal now, not a finding.
             
@@ -61,8 +59,7 @@ struct ConsolidateReport: AsyncParsableCommand {
         let report = ReportOutput(
             rareTags: tagReport.rare.map { entry in
                 TagRow(tag: entry.tag, count: entry.count)
-            },
-            unusedTags: tagReport.unused
+            }
         )
         
         CommandOutput().render(report, json: format.json) { report in
@@ -75,13 +72,6 @@ struct ConsolidateReport: AsyncParsableCommand {
                     headers: ["tag", "count"]
                 )
             )
-            
-            if !report.unusedTags.isEmpty {
-                blocks.append(.section("unused vocab tags"))
-                blocks.append(
-                    .text(report.unusedTags.map { tag in "  \(tag)" }.joined(separator: "\n"))
-                )
-            }
             
             return blocks
         }
