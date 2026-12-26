@@ -207,7 +207,7 @@ public struct OperationsEngine: Sendable {
                 
                 danglingCitations = try citations(ofNotesEndedBy: opsRaw, snapshots: snapshots, db: db)
                 
-                try SetJournalIdOperation(id: journalId).execute(db)
+                try SetMetaValueOperation(key: JournalKey.id, value: journalId).execute(db)
             }
         } catch {
             applied = .failure(error)
