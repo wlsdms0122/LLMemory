@@ -115,10 +115,10 @@ public struct OperationsService: OperationsServiceable {
         }
         
         // Most requests have nothing to give, and need no writer's lock.
-        guard !notes.isEmpty else { return [] }
+        guard !notes.isEmpty, sessionId != nil else { return notes }
         
         try await storage.write { db in
-            try reminder.record(db, notes, for: actions, sessionId: sessionId, now: now)
+            try reminder.record(db, notes, sessionId: sessionId, now: now)
         }
         
         return notes

@@ -285,18 +285,16 @@ CREATE TABLE IF NOT EXISTS retrieval_notes (
 CREATE INDEX IF NOT EXISTS idx_retrieval_notes_retrieval ON retrieval_notes(retrieval_id);
 CREATE INDEX IF NOT EXISTS idx_retrieval_notes_note ON retrieval_notes(note_id);
 
--- ── The brain itself ────────────────────────────────────
-
--- events: what was written, kept up and reminded of, as JSON. EventKind names the kinds.
-CREATE TABLE IF NOT EXISTS events (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  ts INTEGER NOT NULL,
-  kind TEXT NOT NULL,
-  session_id TEXT,
-  payload TEXT NOT NULL
+-- reminders: when a session was last given a note that governs what it did (LLMEMORY-4). The note is held back under
+-- the id it had then, so it is told by that alone.
+CREATE TABLE IF NOT EXISTS reminders (
+  label TEXT NOT NULL,
+  recorded_id TEXT NOT NULL,
+  at INTEGER NOT NULL,
+  PRIMARY KEY (label, recorded_id)
 );
-CREATE INDEX IF NOT EXISTS idx_events_ts ON events(ts);
-CREATE INDEX IF NOT EXISTS idx_events_session ON events(session_id);
+
+-- ── The brain itself ────────────────────────────────────
 
 -- genome: the parameters this brain has its own values for. Genes declares them, and one with no row here has its
 -- default.

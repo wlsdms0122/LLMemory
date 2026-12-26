@@ -59,7 +59,7 @@ struct NoRecordTests {
     // MARK: - Private
     /// Every row a query can write.
     private func trace() throws -> [String] {
-        try brain.rows("SELECT id || payload FROM events ORDER BY id")
+        try brain.rows("SELECT label || recorded_id || at FROM reminders ORDER BY label, recorded_id")
             + brain.rows("SELECT note_id || ' ' || hit_count || ' ' || last_retrieved_at FROM note_usage ORDER BY note_id")
             + brain.rows("SELECT src || dst || kind || COALESCE(strength, '') FROM note_links ORDER BY src, dst, kind")
             + brain.rows("SELECT id || kind || at FROM retrievals ORDER BY id")

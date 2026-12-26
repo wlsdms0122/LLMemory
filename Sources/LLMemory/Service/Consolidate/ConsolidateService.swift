@@ -120,15 +120,13 @@ public struct ConsolidateService: ConsolidateServiceable {
     // hygiene prunes, term validation, disagreement review, vector rebuild.
     func integrate(_ db: StoreTransaction) throws -> IntegrateResult {
         let now = Int(Date().timeIntervalSince1970)
-        let retentionSec = brain.config.getInt("events.retention_days", default: 30) * 24 * 60 * 60
-
         let learner = LinkLearner(brain)
         
         try learner.learn(db, now: now)
         let linksPruned = try learner.removeForgotten(db, now: now)
         let windowsPruned = try learner.removePastWindows(db, now: now)
 
-        let eventsCompacted = try CompactOldEventsOperation(now: now, retentionSec: retentionSec).execute(db).compacted
+        let remindersPruned = try ActionReminder(brain).removePast(db, now: now)
         let tagSummary = try FetchTagReportOperation().execute(db)
         let sourceVerify = try SourceVerifier().verifyAll(db, brain)
 
@@ -185,7 +183,7 @@ public struct ConsolidateService: ConsolidateServiceable {
         case .failure(let error): degrade("vector_build", error)
         }
         let summary = IntegrateResult.Summary(
-            eventsCompacted: eventsCompacted,
+            remindersPruned: remindersPruned,
             rareTags: tagSummary.rare.count,
             unusedVocabTags: tagSummary.unused.count,
             unusedVocabPruned: prunedTags.count,
@@ -206,19 +204,6 @@ public struct ConsolidateService: ConsolidateServiceable {
             vectorsBuilt: (vectorBuild?.skipped == false) ? (vectorBuild?.noteCount ?? 0) : 0,
             degradedPasses: degradedPasses
         )
-        var tracePayload: [String: JSONValue?] = [
-            "action": "integrate",
-            "events_compacted": .integer(eventsCompacted)
-        ]
-
-        // The summary is already a Codable shape, so it arrives as payload
-        // values rather than as Any that has to be re-inspected on the way in.
-        if let data = try? JSONEncoder().encode(summary),
-            let decoded = try? JSONDecoder().decode([String: JSONValue].self, from: data) {
-            for (key, value) in decoded { tracePayload[key] = value }
-        }
-
-        try? RecordEventOperation(kind: .consolidation, payload: EventPayload(tracePayload).json, ts: now).execute(db)
 
         return IntegrateResult(
             summary: summary,

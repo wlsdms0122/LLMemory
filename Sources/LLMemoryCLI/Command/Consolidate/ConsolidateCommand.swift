@@ -16,7 +16,7 @@ struct ConsolidateCommand: ParsableCommand {
         abstract: "Consolidation domain — mutating upkeep + read-only planning (LLM-free).",
         discussion: """
             The consolidation domain has two halves. The MUTATING one is
-            integrate, non-destructive upkeep: events compaction, source
+            integrate, non-destructive upkeep: learning, retention, source
             verify, hygiene, integrity L1, term validation, enrich review,
             vector rebuild. Idempotent, safe to run often.
             

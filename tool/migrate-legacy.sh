@@ -522,10 +522,6 @@ INSERT OR REPLACE INTO corpus_dismissals
   SELECT target_key, kind, dismiss_count, generation, reason, last_dismissed_at
   FROM old.corpus_dismissals;
 
--- event trace. What was retrieved is carried by its own script below.
-INSERT INTO events (id, ts, kind, session_id, payload)
-  SELECT id, ts, kind, session_id, payload FROM old.events WHERE kind <> 'retrieval' ORDER BY id;
-
 -- epigenome
 INSERT OR REPLACE INTO genome (gene_id, value)
   SELECT gene_id, value FROM old.genome;

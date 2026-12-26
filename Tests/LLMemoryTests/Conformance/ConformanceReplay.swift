@@ -45,7 +45,7 @@ struct ConformanceReplay {
                 #expect(home.apply(["op": "add_retrieval_terms", "id": note.id, "kind": "cue", "terms": terms]).status == "ok")
             }
         }
-        try home.write { database in try database.execute(sql: "DELETE FROM events") }
+        try home.write { database in try database.execute(sql: "DELETE FROM reminders") }
         
         var events = sut.events[...]
         

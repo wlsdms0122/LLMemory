@@ -14,6 +14,9 @@ import Foundation
 // a session is a judgement about attention, not something a row writer knows.
 struct ActivationTuning: Sendable {
     // MARK: - Property
+    /// The longest silence a brain can be set to end a window by.
+    static let longestWindowGapSec = Genes.gene("activation.window_gap_sec").map { gene in Int(gene.max) } ?? 0
+
     // Silence long enough to end one activity window and open the next.
     let windowGapSec: Int
 

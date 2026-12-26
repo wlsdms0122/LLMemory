@@ -120,14 +120,13 @@ public struct OperationsEngine: Sendable {
         do {
             result.governedBy = try reminder.remind(db, of: actions(of: payload), sessionId: sessionId, now: now)
         } catch {
-            result.degradedPasses.append("reminder")
+            result.degradedPasses.append("reminder: \(error)")
         }
         
         return result
     }
     
-    // The gated apply sequence — validate, snapshot, savepointed op run,
-    // post-checks, and the capture event that records the outcome.
+    /// Validates, takes snapshots, runs the operations in a savepoint and checks what they left.
     private func applySequence(
         _ db: StoreTransaction,
         opsRaw: [[String: Any]],
@@ -141,11 +140,8 @@ public struct OperationsEngine: Sendable {
         
         if let (message, index) = rejectionOfForm(opsRaw) {
             return rejected(
-                db,
-                opsRaw,
                 message: message,
                 index: index,
-                sessionId: sessionId,
                 rationale: rationale,
                 recoveryFailed: []
             )
@@ -227,11 +223,8 @@ public struct OperationsEngine: Sendable {
         
         if case let .failure(ApplyRollback.rejected(index, message)) = applied {
             return rejected(
-                db,
-                opsRaw,
                 message: message,
                 index: index,
-                sessionId: sessionId,
                 rationale: rationale,
                 recoveryFailed: restore(snapshots)
             )
@@ -243,21 +236,6 @@ public struct OperationsEngine: Sendable {
             } else {
                 (nil as Int?, "savepoint failed: \(error)")
             }
-            let recovery = restore(snapshots)
-            var payload: [String: JSONValue?] = [
-                "tx_status": "failed",
-                "error": .string(message),
-                "op_count": .integer(opsRaw.count),
-                "recovery_failed": JSONValue(recovery)
-            ]
-            
-            if let index { payload["failed_index"] = .integer(index) }
-            
-            try? RecordEventOperation(
-                kind: .capture,
-                payload: EventPayload(payload).json,
-                sessionId: sessionId?.rawValue
-            ).execute(db)
             
             return OperationsResult(
                 status: "failed",
@@ -265,50 +243,20 @@ public struct OperationsEngine: Sendable {
                 error: message,
                 rejectedIndex: index,
                 rationale: rationale,
-                recoveryFailed: recovery
+                recoveryFailed: restore(snapshots)
             )
         }
-        
-        let opsSummary = results.map { result in
-            JSONValue.object([
-                "op": .string(result.op),
-                "status": .string(result.status),
-                "ids": JSONValue(result.ids)
-            ])
-        }
-        
-        try? RecordEventOperation(
-            kind: .capture,
-            payload: EventPayload([
-                "tx_status": "ok",
-                "op_count": .integer(opsRaw.count),
-                "ops": .array(opsSummary)
-            ]).json,
-            sessionId: sessionId?.rawValue
-        ).execute(db)
         
         var degradedPasses: [String] = []
         let touched = enrichmentTouchedNotes(opsRaw)
         
         if !touched.isEmpty {
-            // Best-effort, but atomically so — a failed validation pass
-            // rolls back whole. The pass name rides the result; the error
-            // detail rides the trace event.
+            // Best-effort, but atomically so: a failed validation pass rolls back whole.
             if case .failure(let error)? =
                 try? db.savepoint({
                     try TermValidator(keywords: keywords, tuning: enrichment).validate(db, noteIds: touched)
                 }) {
-                degradedPasses.append("term_validation")
-                
-                try? RecordEventOperation(
-                    kind: .capture,
-                    payload: EventPayload([
-                        "tx_status": "degraded",
-                        "pass": "term_validation",
-                        "error": .string("\(error)")
-                    ]).json,
-                    sessionId: sessionId?.rawValue
-                ).execute(db)
+                degradedPasses.append("term_validation: \(error)")
             }
         }
         
@@ -391,28 +339,13 @@ public struct OperationsEngine: Sendable {
         return nil
     }
     
-    /// The answer to a request that is refused, which the event log keeps too.
     private func rejected(
-        _ db: StoreTransaction,
-        _ ops: [[String: Any]],
         message: String,
         index: Int?,
-        sessionId: SessionId?,
         rationale: String,
         recoveryFailed: [String]
     ) -> OperationsResult {
-        try? RecordEventOperation(
-            kind: .capture,
-            payload: EventPayload([
-                "tx_status": "rejected",
-                "error": .string(message),
-                "rejected_index": index.map { index in .integer(index) },
-                "op_count": .integer(ops.count)
-            ]).json,
-            sessionId: sessionId?.rawValue
-        ).execute(db)
-        
-        return OperationsResult(
+        OperationsResult(
             status: "rejected",
             opResults: [],
             error: message,
