@@ -15,7 +15,7 @@ struct ResetGeneOperation: StoreOperation {
     let oldValue: Double?
     let wildType: Double
     let cause: String
-    let ts: Int
+    let at: Int
 
     // MARK: - Initializer
     init(
@@ -23,13 +23,13 @@ struct ResetGeneOperation: StoreOperation {
         oldValue: Double?,
         wildType: Double,
         cause: String,
-        ts: Int
+        at: Int
     ) {
         self.geneId = geneId
         self.oldValue = oldValue
         self.wildType = wildType
         self.cause = cause
-        self.ts = ts
+        self.at = at
     }
 
     // MARK: - Public
@@ -42,7 +42,7 @@ struct ResetGeneOperation: StoreOperation {
             newValue: wildType,
             cause: cause,
             detail: "reset to wild-type",
-            ts: ts
+            at: at
         ))
             .execute(db)
     }

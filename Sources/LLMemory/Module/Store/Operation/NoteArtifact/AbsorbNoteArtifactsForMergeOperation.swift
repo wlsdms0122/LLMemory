@@ -23,8 +23,8 @@ struct AbsorbNoteArtifactsForMergeOperation: StoreOperation {
     // MARK: - Public
     func execute(_ db: Database) throws {
         try db.execute(sql: """
-            INSERT INTO note_usage (note_id, hit_count, last_retrieved_at, created_at)
-            SELECT ?, f.hit_count, f.last_retrieved_at, f.created_at
+            INSERT INTO note_usage (note_id, hit_count, last_retrieved_at)
+            SELECT ?, f.hit_count, f.last_retrieved_at
             FROM note_usage f WHERE f.note_id = ?
             ON CONFLICT(note_id) DO UPDATE SET
                 hit_count = hit_count + excluded.hit_count,
@@ -90,17 +90,6 @@ struct AbsorbNoteArtifactsForMergeOperation: StoreOperation {
                     reason = CASE WHEN (\(winnerIsFrom)) THEN excluded.reason ELSE reason END
                 """, arguments: [into, self.from])
         }
-        
-        try db.execute(sql: """
-            UPDATE entity_index SET
-              hit_count = hit_count + COALESCE((
-                SELECT f.hit_count FROM entity_index f
-                WHERE f.note_id = ? AND f.entity = entity_index.entity), 0),
-              last_seen_at = MAX(last_seen_at, COALESCE((
-                SELECT f.last_seen_at FROM entity_index f
-                WHERE f.note_id = ? AND f.entity = entity_index.entity), 0))
-            WHERE note_id = ? AND entity IN (SELECT entity FROM entity_index WHERE note_id = ?)
-            """, arguments: [self.from, self.from, into, self.from])
     }
 
     // MARK: - Private

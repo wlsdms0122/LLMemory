@@ -50,7 +50,7 @@ struct LinkLearner: Sendable {
         }
         
         // A window that ends at the same time closes at the same time, so none is left behind.
-        try SetConfigValueOperation(key: Self.watermarkKey, value: String(last.endedAt + 1)).execute(db)
+        try SetMetaValueOperation(key: Self.watermarkKey, value: String(last.endedAt + 1)).execute(db)
     }
     
     /// Whether a window that has closed by `now` still has evidence to give.
@@ -73,7 +73,7 @@ struct LinkLearner: Sendable {
     // MARK: - Private
     /// The windows notes were opened in that have closed and have not given their evidence.
     private func closedWindows(_ db: StoreTransaction, now: Int) throws -> [WindowHits] {
-        let learnedUntil = Int(try FetchConfigValueOperation(key: Self.watermarkKey, default: "0").execute(db)) ?? 0
+        let learnedUntil = Int(try FetchMetaValueOperation(key: Self.watermarkKey).execute(db) ?? "") ?? 0
         
         return try FetchWindowHitsOperation(
             role: .opened,

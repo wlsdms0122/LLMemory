@@ -67,7 +67,10 @@ extension MemoryHome {
     func seedBareNotes(ids: [String]) throws {
         try write { database in
             for noteId in ids {
-                try database.execute(sql: "INSERT INTO note_identities (id) VALUES (?)", arguments: [noteId])
+                try database.execute(
+                    sql: "INSERT INTO note_identities (id, created_at, edited_at, said_hash) VALUES (?, ?, ?, '')",
+                    arguments: [noteId, now, now]
+                )
                 try database.execute(sql: """
                     INSERT INTO notes (id, title, summary, priority)
                     VALUES (?, ?, '', 'lazy')
@@ -80,7 +83,7 @@ extension MemoryHome {
     
     func reindexFile(at file: URL) throws {
         try write { database in
-            _ = try NoteIndexer().reindex(StoreTransaction(database), brain, file: file)
+            _ = try NoteIndexer().reindex(StoreTransaction(database), brain, file: file, change: .byHand, at: now)
         }
     }
     

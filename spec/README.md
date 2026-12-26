@@ -8,7 +8,7 @@ This is where what is decided about LLMemory is kept. Whatever is built or done 
 
 LLMemory keeps what one agent knows as notes, and works out from the notes and from how they have been used which of them come to mind.
 
-- **The notes are the knowledge.** What a note says is in its file and nowhere else. What LLMemory holds beside the files is either worked out from them, and can be worked out again, or learned from use, and cannot.
+- **The notes are the knowledge.** What a note says is in its file and nowhere else. What LLMemory holds beside the files is worked out from them, and can be worked out again, or it is learned from use or tells when they changed, and cannot.
 - **Every answer is computed.** The same notes, the same record of use, the same parameters and the same time give the same answer. No language model takes part in an answer or in learning.
 - **Structure follows use.** What LLMemory learns is a function of the record of use. How often its upkeep runs is not use and changes nothing that is learned. What it is asked is use, and what that counts for is said where it counts. A change of the notes is another matter, and a reading of their files is one.
 - **It offers and does not judge.** What a note should say, whether two notes belong together and what to do with a finding are its user's. LLMemory gives what is needed to decide and the next place to look.
@@ -43,7 +43,7 @@ A draft makes the changes it needs in accepted specs beside it, before it is rev
 
 LLMemory as it stands is every accepted spec that no accepted spec supersedes, the live set. Which specs those are is worked out from the heads and never written down. The specification is kept the way spec-series keeps one, and its tools check and write what this page decides without judgement.
 
-Links come first ([LLMEMORY-1](LLMEMORY-1/SPEC.md)), since what comes to mind is worked out over them. Then what several notes lead to over their links ([LLMEMORY-2](LLMEMORY-2/SPEC.md)), and which notes a text starts from ([LLMEMORY-3](LLMEMORY-3/SPEC.md)). What comes to mind without being asked for, by what is being done, is next ([LLMEMORY-4](LLMEMORY-4/SPEC.md)). All of them begin from what a note says, and how a file says it follows ([LLMEMORY-5](LLMEMORY-5/SPEC.md)). Then which notes are near one note, by its words, its entities and its links together ([LLMEMORY-6](LLMEMORY-6/SPEC.md)). What a session asked just before has a part in what its next text brings to mind ([LLMEMORY-7](LLMEMORY-7/SPEC.md)). What the notes that were opened gave back to be read says which of them cost the most ([LLMEMORY-8](LLMEMORY-8/SPEC.md)). Last, what is kept of every question and every reading, for whatever may be learned from it later ([LLMEMORY-9](LLMEMORY-9/SPEC.md)).
+Links come first ([LLMEMORY-1](LLMEMORY-1/SPEC.md)), since what comes to mind is worked out over them. Then what several notes lead to over their links ([LLMEMORY-2](LLMEMORY-2/SPEC.md)), and which notes a text starts from ([LLMEMORY-3](LLMEMORY-3/SPEC.md)). What comes to mind without being asked for, by what is being done, is next ([LLMEMORY-4](LLMEMORY-4/SPEC.md)). All of them begin from what a note says, and how a file says it follows ([LLMEMORY-5](LLMEMORY-5/SPEC.md)). Then which notes are near one note, by its words, its entities and its links together ([LLMEMORY-6](LLMEMORY-6/SPEC.md)). What a session asked just before has a part in what its next text brings to mind ([LLMEMORY-7](LLMEMORY-7/SPEC.md)). What the notes that were opened gave back to be read says which of them cost the most ([LLMEMORY-8](LLMEMORY-8/SPEC.md)). Then what is kept of every question and every reading, for whatever may be learned from it later ([LLMEMORY-9](LLMEMORY-9/SPEC.md)). Last, when a note was made and when what it says last changed ([LLMEMORY-10](LLMEMORY-10/SPEC.md)).
 
 ## Conformance
 
@@ -85,7 +85,7 @@ An event and an expectation have `at`, the seconds from the start of the case. A
 | `govern` | the note's list of the actions it governs is set to `actions` |
 | `parameters` | the parameters are set |
 | `upkeep` | upkeep runs |
-| `write` | the file at this path from the brain's home is made to hold `content`, or the bytes that `base64` gives, by hand |
+| `write` | the file at this path from the brain's home is made to hold `content`, or the bytes that `base64` gives, by hand. Its time is that of the event, or `written` when that is given |
 | `remove` | the file or folder at this path is taken away by hand. A `write` puts one back |
 | `reading` | the notes are read from their files, all of them when it is true, and otherwise those at the paths it lists. `faults` are the faults it must name, each a path and a line, and `strays` the paths of the strays |
 | `set` | the note's front matter is set to `fields` |
@@ -105,6 +105,7 @@ An event with `refused` true is one that must be refused, and changes no note, l
 | `open` | `says`: what the note says when it is opened, its text under `text`, or `refused` true when there is no such note |
 | `near`, and `limit` and `session` when given | `neighbors`: the notes near this one, each with its `score`, or `refused` true when the question must be refused. `limit` is 10 when not given |
 | `linked`, with `limit` and `count`, and `session` when given | `matches` and `answer`: a search for the text that asks for `limit` matches and `count` linked notes beside them |
+| `dated`, a note | `created` and `edited`: when it was made and when it was last edited, seconds from the start of the case. `created` may be left out |
 | nothing but `limit`, when given | `costs`: the costliest notes in order, each with its `words_per_day`, its `words_per_opening` and its `share`. `limit` is 20 when not given |
 | `record`, the seconds from the start of the case | `retrievals`: what the record holds from then on, each with the fields that [LLMEMORY-9](LLMEMORY-9/SPEC.md#what-is-kept-of-a-retrieval) gives it. `conditions` are left out and `expression` is `true` or `false` |
 | nothing at all | `oversized`: every note that is oversized, by id |

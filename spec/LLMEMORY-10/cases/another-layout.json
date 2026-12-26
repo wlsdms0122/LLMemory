@@ -1,0 +1,32 @@
+{
+  "note": "The order of the fields, the spaces around a value, the line ends and an empty field say nothing.",
+  "notes": [],
+  "events": [
+    {
+      "at": 100,
+      "write": "cortex/garden/rose.md",
+      "content": "---\ntitle: Rose\npriority: lazy\ntags: [garden]\nsummary: a flower\n---\n\nonce a week\n"
+    },
+    {
+      "at": 200,
+      "reading": true
+    },
+    {
+      "at": 300,
+      "write": "cortex/garden/rose.md",
+      "content": "---\r\nsummary:   a flower\r\ntags: [ garden ]\r\nentities:\r\ntitle: Rose\r\n---\r\nonce a week\r\n"
+    },
+    {
+      "at": 400,
+      "reading": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 500,
+      "dated": "garden.rose",
+      "created": 100,
+      "edited": 100
+    }
+  ]
+}

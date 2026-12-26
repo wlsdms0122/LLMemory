@@ -1,0 +1,35 @@
+{
+  "note": "A part is made by the split, and a note that keeps some of its text is changed by it.",
+  "notes": [
+    {
+      "id": "garden.rose",
+      "title": "Rose",
+      "summary": "a flower",
+      "text": "## A\none\n## B\ntwo\n## C\nthree\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 300,
+      "split": "garden.rose",
+      "into": [
+        "garden.bud",
+        "garden.leaf"
+      ],
+      "keep": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 500,
+      "dated": "garden.bud",
+      "created": 300,
+      "edited": 300
+    },
+    {
+      "at": 500,
+      "dated": "garden.rose",
+      "edited": 300
+    }
+  ]
+}

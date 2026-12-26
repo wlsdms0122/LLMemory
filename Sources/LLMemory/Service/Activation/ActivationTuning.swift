@@ -14,11 +14,11 @@ import Foundation
 // a session is a judgement about attention, not something a row writer knows.
 struct ActivationTuning: Sendable {
     // MARK: - Property
+    /// The longest silence a brain can be set to end a window by.
+    static let longestWindowGapSec = Genes.gene("activation.window_gap_sec").map { gene in Int(gene.max) } ?? 0
+
     // Silence long enough to end one activity window and open the next.
     let windowGapSec: Int
-
-    // How far back a retrieval hit may be and still be claimable as used.
-    let usedLookbackSec: Int
 
     // How long a window is kept after it ended. Its least is far longer than the most a window may go on.
     let retentionSec: Int
@@ -26,7 +26,6 @@ struct ActivationTuning: Sendable {
     // MARK: - Initializer
     init(_ brain: BrainContext) {
         windowGapSec = brain.genes.int("activation.window_gap_sec")
-        usedLookbackSec = brain.config.getInt("activation.used_lookback_sec", default: 86_400)
         retentionSec = brain.genes.int("record.retention_days") * 86_400
     }
 

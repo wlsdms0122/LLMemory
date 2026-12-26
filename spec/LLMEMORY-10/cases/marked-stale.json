@@ -1,0 +1,28 @@
+{
+  "note": "Marking a note stale is a change.",
+  "notes": [],
+  "events": [
+    {
+      "at": 100,
+      "write": "cortex/garden/rose.md",
+      "content": "---\ntitle: Rose\npriority: lazy\ntags: [garden]\nsummary: a flower\n---\n\nonce a week\n"
+    },
+    {
+      "at": 200,
+      "reading": true
+    },
+    {
+      "at": 300,
+      "stale": "garden.rose",
+      "reason": "old"
+    }
+  ],
+  "expect": [
+    {
+      "at": 500,
+      "dated": "garden.rose",
+      "created": 100,
+      "edited": 300
+    }
+  ]
+}

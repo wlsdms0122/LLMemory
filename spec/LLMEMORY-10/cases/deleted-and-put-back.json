@@ -1,0 +1,36 @@
+{
+  "note": "The times of a note that is deleted go with it.",
+  "notes": [],
+  "events": [
+    {
+      "at": 100,
+      "write": "cortex/garden/rose.md",
+      "content": "---\ntitle: Rose\npriority: lazy\ntags: [garden]\nsummary: a flower\n---\n\nonce a week\n"
+    },
+    {
+      "at": 200,
+      "reading": true
+    },
+    {
+      "at": 300,
+      "delete": "garden.rose"
+    },
+    {
+      "at": 400,
+      "write": "cortex/garden/rose.md",
+      "content": "---\ntitle: Rose\npriority: lazy\ntags: [garden]\nsummary: a flower\n---\n\nonce a week\n"
+    },
+    {
+      "at": 500,
+      "reading": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 700,
+      "dated": "garden.rose",
+      "created": 400,
+      "edited": 400
+    }
+  ]
+}

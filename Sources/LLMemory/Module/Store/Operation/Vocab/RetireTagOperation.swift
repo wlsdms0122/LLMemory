@@ -30,7 +30,6 @@ struct RetireTagOperation: StoreOperation {
             sql: "UPDATE tag_aliases SET canonical = ? WHERE canonical = ?",
             arguments: [successor, tag]
         )
-        try db.execute(sql: "DELETE FROM tag_vocab WHERE tag = ?", arguments: [tag])
     }
 
     // MARK: - Private

@@ -16,9 +16,8 @@ struct GenomeShadow: AsyncParsableCommand {
         abstract: "Replay logged queries under a candidate gene value — offline reranking, not a counterfactual.",
         discussion: """
             Honest db, by design:
-              · raw-retention only — replays search/related retrieval events
-                still in the events table; compacted history is gone and no
-                replay ledger exists.
+              · what is kept only — replays the search/related questions the
+                record of retrievals still holds.
               · both runs use the CURRENT corpus — the diff isolates the gene
                 change; it does not claim what a past session would have been
                 (the agent's next query would have differed).

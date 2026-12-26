@@ -1,0 +1,28 @@
+{
+  "note": "A note that is renamed has the times it had, also when it cites itself.",
+  "notes": [],
+  "events": [
+    {
+      "at": 100,
+      "write": "cortex/garden/rose.md",
+      "content": "---\ntitle: Rose\npriority: lazy\ntags: [garden]\nsummary: a flower\n---\n\nSee [[garden.rose]].\n"
+    },
+    {
+      "at": 200,
+      "reading": true
+    },
+    {
+      "at": 300,
+      "rename": "garden.rose",
+      "into": "garden.peony"
+    }
+  ],
+  "expect": [
+    {
+      "at": 500,
+      "dated": "garden.peony",
+      "created": 100,
+      "edited": 100
+    }
+  ]
+}

@@ -65,6 +65,40 @@ struct ActionReminderTests {
         #expect(dryRun.governedBy.isEmpty)
     }
     
+    @Test("upkeep removes a reminder once no brain could still hold a note back for it")
+    func upkeepRemovesPastReminders() throws {
+        // Given
+        try home.write { database in
+            for (label, age) in [("past", 7_201), ("held", 7_100)] {
+                try RecordRemindersOperation(noteIds: ["rule"], label: label, now: home.now - age).execute(database)
+            }
+        }
+        
+        // When
+        let result = try home.write { database in try home.consolidateService.integrate(StoreTransaction(database)) }
+        
+        // Then
+        let left = try home.read { database in try String.fetchAll(database, sql: "SELECT label FROM reminders") }
+        
+        #expect(result.summary.remindersPruned == 1)
+        #expect(left == ["held"])
+    }
+    
+    @Test("a request that carries no label is given the note each time and leaves no reminder")
+    func unlabeledRequestLeavesNoReminder() async throws {
+        // When
+        let given = [
+            try await sut.remind(of: ["flag"], sessionId: nil),
+            await sut.apply(payloadJSON: Self.payload, sessionId: nil).governedBy
+        ]
+        
+        // Then
+        let count = try home.read { database in try Int.fetchOne(database, sql: "SELECT COUNT(*) FROM reminders") }
+        
+        #expect(given.map { notes in notes.map(\.id) } == [["rule"], ["rule"]])
+        #expect(count == 0)
+    }
+    
     @Test("a dry run that is rejected gives the note too")
     func rejectedDryRunGives() async {
         // When

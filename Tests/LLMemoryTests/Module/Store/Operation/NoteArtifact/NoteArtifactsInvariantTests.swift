@@ -112,8 +112,6 @@ struct NoteArtifactsInvariantTests {
         #expect(home.apply([["op": "create_note", "id": "rt-c", "title": "t",
             "tags": ["flow"], "summary": "s", "content": "## Body\nc\n",
             "source": [source.path]]]).status == "ok")
-        #expect(home.apply([["op": "set_frontmatter", "id": "rt-a",
-            "fields": ["entities": ["zephyrine"]]]]).status == "ok")
         
         try home.write { db in
             try db.execute(sql: "INSERT INTO ripple_flags (note_id, flag, created_at, last_flagged_at) VALUES ('rt-a','reconsolidate',1,1)")

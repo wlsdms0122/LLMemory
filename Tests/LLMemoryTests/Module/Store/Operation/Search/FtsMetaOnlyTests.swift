@@ -39,11 +39,11 @@ struct FtsMetaOnlyTests {
         try home.read { database in
             let total = try Int.fetchOne(
                 database,
-                sql: "SELECT COUNT(*) FROM notes_fts WHERE id = 'meta-note'"
+                sql: "SELECT COUNT(*) FROM note_entries WHERE note_id = 'meta-note'"
             ) ?? -1
             let head = try Int.fetchOne(
                 database,
-                sql: "SELECT COUNT(*) FROM notes_fts WHERE id = 'meta-note' AND section = ''"
+                sql: "SELECT COUNT(*) FROM note_entries WHERE note_id = 'meta-note' AND section = ''"
             ) ?? -1
             
             #expect(total == 1)

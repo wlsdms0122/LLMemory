@@ -12,7 +12,6 @@ public struct HandlerContext {
     // The batch's ambient facts — resolved once at the apply/dry-run entry
     // so no handler re-derives them from process globals. The initializer
     // requires them: an unseeded context does not compile.
-    public let sessionId: SessionId?
     public let now: Int
 
     // The brain this batch runs against — where its files live and what its
@@ -23,8 +22,7 @@ public struct HandlerContext {
     let brain: BrainContext
     
     // MARK: - Initializer
-    init(sessionId: SessionId?, now: Int, brain: BrainContext) {
-        self.sessionId = sessionId
+    init(now: Int, brain: BrainContext) {
         self.now = now
         self.brain = brain
     }

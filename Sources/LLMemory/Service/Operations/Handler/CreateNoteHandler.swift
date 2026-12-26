@@ -125,9 +125,8 @@ struct CreateNoteHandler: OperationHandling {
         
         // A note that is made is another than the one that is away under its id.
         try DeleteNoteIdentityOperation(nid: noteId).execute(db)
-        try noteIndexer.reindex(db, context.brain, file: path)
-        try StampNoteLifecycleOperation(noteId: noteId, now: now, isNew: true).execute(db)
-        try RecordNoteLifecycleEventOperation(nid: noteId,
+        try noteIndexer.reindex(db, context.brain, file: path, change: .operation, at: now)
+        try RecordNoteEventOperation(nid: noteId,
         kind: "created",
         reason: op["rationale"] as? String,
         now: now

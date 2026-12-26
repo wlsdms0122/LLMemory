@@ -55,7 +55,8 @@ struct SearchNotesFTSOperation: StoreReadOperation {
         }
         
         sql += """
-             JOIN notes n ON n.id = f.id
+             JOIN note_entries e ON e.id = f.rowid
+             JOIN notes n ON n.id = e.note_id
              LEFT JOIN note_usage u ON u.note_id = n.id
              WHERE notes_fts MATCH ?
             """

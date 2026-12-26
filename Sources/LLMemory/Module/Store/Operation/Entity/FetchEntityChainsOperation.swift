@@ -21,7 +21,7 @@ struct FetchEntityChainsOperation: StoreReadOperation {
         try Row.fetchAll(db, sql: """
             SELECT a, b FROM (
               SELECT LAG(e.note_id) OVER (PARTITION BY e.entity ORDER BY e.note_id) AS a, e.note_id AS b
-              FROM entity_index e JOIN notes n ON n.id = e.note_id
+              FROM note_entities e JOIN notes n ON n.id = e.note_id
               WHERE \(Policy.all(Policy.surface(), Policy.forgetExempt()))
             ) WHERE a IS NOT NULL
             """)

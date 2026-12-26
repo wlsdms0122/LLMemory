@@ -87,7 +87,7 @@ struct MigrateNoteHandler: OperationHandling {
             try RenameNoteIdentityOperation(from: targetId, to: newId).execute(db)
         }
         
-        try noteIndexer.reindex(db, context.brain, file: newPath)
+        try noteIndexer.reindex(db, context.brain, file: newPath, change: .renaming, at: now)
         
         var rewritten: [String] = []
         
@@ -96,10 +96,8 @@ struct MigrateNoteHandler: OperationHandling {
             
             // After the new id exists, so the rewritten citations resolve
             // to it on reindex rather than dangling for an instant.
-            rewritten = try citationRewriter.rewrite(db, context.brain, from: targetId, to: newId)
+            rewritten = try citationRewriter.rewrite(db, context.brain, from: targetId, to: newId, at: now)
         }
-        
-        try StampNoteLifecycleOperation(noteId: newId, now: now, isNew: false).execute(db)
         
         let citations = rewritten.isEmpty
             ? ""

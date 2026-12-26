@@ -25,9 +25,9 @@ struct FetchGenomeEventsOperation: StoreReadOperation {
         try Row.fetchAll(
             db,
             sql: """
-            SELECT gene_id, old_value, new_value, cause, detail, ts FROM genome_events
+            SELECT gene_id, old_value, new_value, cause, detail, at FROM genome_events
             \(geneId == nil ? "" : "WHERE gene_id = ?")
-            ORDER BY ts DESC, id DESC
+            ORDER BY at DESC, id DESC
             LIMIT ?
             """,
             arguments: Arguments((geneId.map { geneId in [geneId] } ?? []) + [limit] as [any ValueConvertible])

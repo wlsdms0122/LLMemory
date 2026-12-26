@@ -18,7 +18,7 @@ struct NoteWriteBookkeeper {
         opLabel: String,
         now: Int
     ) throws {
-        try RecordNoteLifecycleEventOperation(nid: nid, kind: "edited", reason: opLabel, now: now).execute(db)
+        try RecordNoteEventOperation(nid: nid, kind: "edited", reason: opLabel, now: now).execute(db)
     }
     
     // MARK: - Private

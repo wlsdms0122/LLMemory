@@ -67,21 +67,19 @@ REQUIRED = {
     # makes a second run refuse instead of setting the DB aside and then failing
     # halfway through re-addressing a corpus that is already addressed.
     "notes": "id axis path title summary priority",
-    "tag_vocab": "tag created_at",
-    "tag_aliases": "alias canonical created_at",
+    "tag_aliases": "alias canonical",
     "note_usage": "note_id hit_count last_retrieved_at created_at",
     "note_source": "note_id source_hash source_stale decl_hash",
     "note_lifecycle_events": "id note_id kind reason created_at",
     "note_links": "src dst kind weight created_at last_activated_at provenance",
     "note_retrieval_terms": "note_id kind term status provenance reject_reason created_at validated_at",
-    "entity_index": "entity note_id last_seen_at hit_count",
     "ripple_flags": "note_id flag reason created_at last_flagged_at flag_count resolved_at",
     "candidate_dismissals": "note_id kind dismiss_count word_count section_count generation reason last_dismissed_at",
     "corpus_dismissals": "target_key kind dismiss_count generation reason last_dismissed_at",
     "events": "id ts kind session_id payload",
     "activity_windows": "id started_at ended_at label query_count",
-    "retrieval_hits": "id window_id note_id surfaced_at cmd surface_kind used_signal used_at",
-    "genome": "gene_id value updated_at",
+    "retrieval_hits": "id window_id note_id surfaced_at cmd surface_kind",
+    "genome": "gene_id value",
     "genome_events": "id gene_id old_value new_value cause detail ts",
     "meta": "key value",
 }
@@ -430,7 +428,7 @@ PY
 "$LLMEMORY" init --no-seed --home "$ROOT"
 
 # 4. Carry the non-projection state over. Ordering respects FKs
-#    (vocab before aliases, notes exist before every note_id FK). Projection tables are NOT copied — the
+#    (notes exist before every note_id FK). Projection tables are NOT copied — the
 #    reprojection in step 3 is their truth. -bail: one failed statement
 #    must roll the whole transaction back, never half-commit.
 sqlite3 -bail "$DB" <<SQL
@@ -438,21 +436,29 @@ ATTACH DATABASE '$LEGACY' AS old;
 PRAGMA foreign_keys = ON;
 BEGIN;
 
--- vocabulary: preserve created_at and authored aliases (no REPLACE — a vocab
--- delete would trip the tags(tag) RESTRICT FK)
-INSERT OR IGNORE INTO tag_vocab (tag, created_at)
-  SELECT tag, created_at FROM old.tag_vocab;
-UPDATE tag_vocab SET created_at = (
-  SELECT created_at FROM old.tag_vocab WHERE old.tag_vocab.tag = tag_vocab.tag
-) WHERE tag IN (SELECT tag FROM old.tag_vocab);
-INSERT OR REPLACE INTO tag_aliases (alias, canonical, created_at)
-  SELECT alias, canonical, created_at FROM old.tag_aliases;
+-- the names tags had before
+INSERT OR REPLACE INTO tag_aliases (alias, canonical)
+  SELECT alias, canonical FROM old.tag_aliases;
 
 -- engram dynamics
-INSERT OR REPLACE INTO note_usage (note_id, hit_count, last_retrieved_at, created_at)
-  SELECT m.new_id, u.hit_count, u.last_retrieved_at, u.created_at
+INSERT OR REPLACE INTO note_usage (note_id, hit_count, last_retrieved_at)
+  SELECT m.new_id, u.hit_count, u.last_retrieved_at
   FROM old.note_usage u JOIN old.id_map m ON m.old_id = u.note_id
   WHERE m.new_id IN (SELECT id FROM notes);
+
+-- when each note was made, and when what it says last changed as far as its
+-- history tells. This script has written every file again, so their times
+-- tell nothing.
+UPDATE note_identities SET (created_at, edited_at) = (
+  SELECT u.created_at, MAX(u.created_at, COALESCE((
+    SELECT MAX(e.created_at) FROM old.note_lifecycle_events e
+    WHERE e.note_id = u.note_id AND e.kind IN ('created','edited','invalidated','revalidated','restored')
+  ), 0))
+  FROM old.note_usage u JOIN old.id_map m ON m.old_id = u.note_id
+  WHERE m.new_id = note_identities.id
+) WHERE id IN (
+  SELECT m.new_id FROM old.note_usage u JOIN old.id_map m ON m.old_id = u.note_id WHERE u.created_at > 0
+);
 
 -- source drift observations (source_checked_at is gone on purpose)
 INSERT OR REPLACE INTO note_source (note_id, source_hash, source_stale, decl_hash)
@@ -461,7 +467,7 @@ INSERT OR REPLACE INTO note_source (note_id, source_hash, source_stale, decl_has
   WHERE m.new_id IN (SELECT id FROM notes);
 
 -- lifecycle history
-INSERT INTO note_lifecycle_events (note_id, kind, reason, created_at)
+INSERT INTO note_events (note_id, kind, reason, at)
   SELECT m.new_id, e.kind, e.reason, e.created_at
   FROM old.note_lifecycle_events e JOIN old.id_map m ON m.old_id = e.note_id
   WHERE m.new_id IN (SELECT id FROM notes)
@@ -501,15 +507,11 @@ INSERT OR REPLACE INTO note_retrieval_terms
 UPDATE notes_fts
   SET enrich = (SELECT group_concat(term, char(10))
                 FROM (SELECT term FROM note_retrieval_terms t
-                      WHERE t.note_id = notes_fts.id AND t.status = 'active'
+                      WHERE t.note_id = (SELECT note_id FROM note_entries WHERE id = notes_fts.rowid)
+                        AND t.status = 'active'
                       ORDER BY t.kind, t.term))
-  WHERE section = '' AND id IN (SELECT note_id FROM note_retrieval_terms WHERE status = 'active');
-
--- entity recall counts (rows for reprojected entities get their history back)
-INSERT OR REPLACE INTO entity_index (entity, note_id, last_seen_at, hit_count)
-  SELECT e.entity, m.new_id, e.last_seen_at, e.hit_count
-  FROM old.entity_index e JOIN old.id_map m ON m.old_id = e.note_id
-  WHERE m.new_id IN (SELECT id FROM notes);
+  WHERE rowid IN (SELECT id FROM note_entries WHERE section = ''
+                  AND note_id IN (SELECT note_id FROM note_retrieval_terms WHERE status = 'active'));
 
 -- drift queue + habituation
 INSERT OR REPLACE INTO ripple_flags
@@ -527,14 +529,10 @@ INSERT OR REPLACE INTO corpus_dismissals
   SELECT target_key, kind, dismiss_count, generation, reason, last_dismissed_at
   FROM old.corpus_dismissals;
 
--- event trace. What was retrieved is carried by its own script below.
-INSERT INTO events (id, ts, kind, session_id, payload)
-  SELECT id, ts, kind, session_id, payload FROM old.events WHERE kind <> 'retrieval' ORDER BY id;
-
 -- epigenome
-INSERT OR REPLACE INTO genome (gene_id, value, updated_at)
-  SELECT gene_id, value, updated_at FROM old.genome;
-INSERT INTO genome_events (id, gene_id, old_value, new_value, cause, detail, ts)
+INSERT OR REPLACE INTO genome (gene_id, value)
+  SELECT gene_id, value FROM old.genome;
+INSERT INTO genome_events (id, gene_id, old_value, new_value, cause, detail, at)
   SELECT id, gene_id, old_value, new_value, cause, detail, ts FROM old.genome_events ORDER BY id;
 
 -- KV: everything except the retired write-only stamps
@@ -554,10 +552,10 @@ python3 "$(dirname "$0")/carry-record.py" "$LEGACY" "$DB"
 # 4.6. Prove the carry-over — old/new row counts side by side. A shortfall is
 #    legitimate only for note_id-guarded tables whose notes no longer project.
 echo "carried rows (old -> new):"
-for t in note_usage note_source note_lifecycle_events note_retrieval_terms \
-         entity_index ripple_flags candidate_dismissals corpus_dismissals \
-         genome genome_events tag_vocab tag_aliases; do
-  o=$(sqlite3 -bail "$LEGACY" "SELECT COUNT(*) FROM $t")
+for t in note_usage note_source note_events note_retrieval_terms \
+         ripple_flags candidate_dismissals corpus_dismissals \
+         genome genome_events tag_aliases; do
+  o=$(sqlite3 -bail "$LEGACY" "SELECT COUNT(*) FROM ${t/#note_events/note_lifecycle_events}")
   n=$(sqlite3 -bail "$DB" "SELECT COUNT(*) FROM $t")
   flag=""; [ "$o" != "$n" ] && flag="  <- CHECK"
   printf '  %-24s %6s -> %-6s%s\n' "$t" "$o" "$n" "$flag"

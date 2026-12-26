@@ -21,7 +21,6 @@ struct DeleteNoteRowOperation: StoreOperation {
     
     // MARK: - Public
     func execute(_ db: Database) throws {
-        try DropNoteFTSOperation(noteId: nid).execute(db)
         try db.execute(sql: "DELETE FROM notes WHERE id = ?", arguments: [nid])
         try db.execute(
             // The `+` keeps SQLite from reading every link of the kind instead of the note's.

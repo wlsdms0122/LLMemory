@@ -14,12 +14,19 @@ struct NoteIndexer: Sendable {
     private let noteFile = NoteFile()
     private let sectionEdit = SectionEdit()
     private let sourceBaseline = SourceBaseline()
+    private let changeRecorder = NoteChangeRecorder()
     
     // MARK: - Initializer
     // MARK: - Public
     /// Projects a file that an operation wrote. Returns the id the file is addressed by.
     @discardableResult
-    func reindex(_ db: StoreTransaction, _ brain: BrainContext, file: URL) throws -> String {
+    func reindex(
+        _ db: StoreTransaction,
+        _ brain: BrainContext,
+        file: URL,
+        change: NoteChange,
+        at now: Int
+    ) throws -> String {
         let contents = try noteFile.contents(of: file)
         
         return try index(
@@ -28,7 +35,8 @@ struct NoteIndexer: Sendable {
             file: file,
             reading: frontmatter.read(contents),
             contentHash: noteFile.contentHash(contents),
-            now: Int(Date().timeIntervalSince1970)
+            change: change,
+            now: now
         )
     }
     
@@ -40,15 +48,14 @@ struct NoteIndexer: Sendable {
         file: URL,
         reading: NoteReading,
         contentHash: String,
+        change: NoteChange,
         now: Int
     ) throws -> String {
         let noteId = try brain.requireNoteId(of: file)
         let document = reading.document
         let body = reading.body
-        let attributes = try FileManager.default.attributesOfItem(atPath: file.path)
-        let editedAt = Int((attributes[.modificationDate] as? Date)?.timeIntervalSince1970 ?? 0)
         
-        try DropNoteFTSOperation(noteId: noteId).execute(db)
+        try changeRecorder.record(db, noteId: noteId, file: file, reading: reading, change: change, at: now)
         try UpsertNoteRowOperation(
             note: NoteRow(
                 id: noteId,
@@ -59,7 +66,6 @@ struct NoteIndexer: Sendable {
                 template: document.template.flatMap { value in value.isEmpty ? nil : value },
                 locked: document.locked,
                 seed: document.seed,
-                editedAt: editedAt,
                 wordCount: sectionEdit.wordCount(body),
                 sectionCount: sectionEdit.sectionCount(body),
                 contentHash: contentHash
@@ -72,10 +78,10 @@ struct NoteIndexer: Sendable {
             try sourceBaseline.follow(db, noteId: noteId, paths: document.source)
         }
         
-        try ReplaceNoteTagsOperation(noteId: noteId, tags: document.tags, now: now).execute(db)
+        try ReplaceNoteTagsOperation(noteId: noteId, tags: document.tags).execute(db)
         try ReplaceNoteExtraOperation(noteId: noteId, extra: document.extra).execute(db)
         try ReplaceNoteActionsOperation(noteId: noteId, actions: document.governs).execute(db)
-        try ReconcileNoteEntitiesOperation(entities: document.entities ?? [], noteId: noteId, now: now).execute(db)
+        try ReplaceNoteEntitiesOperation(noteId: noteId, entities: document.entities ?? []).execute(db)
         try indexText(db, noteId: noteId, title: document.title, summary: document.summary, body: body)
         try RefreshReferenceLinksOperation(
             nid: noteId,
@@ -87,7 +93,7 @@ struct NoteIndexer: Sendable {
         return noteId
     }
     
-    /// Writes the search rows of a note that has none.
+    /// Writes the search entries of a note in place of those it has.
     func indexText(
         _ db: StoreTransaction,
         noteId: String,

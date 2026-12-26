@@ -30,7 +30,7 @@ struct ActionReminder: Sendable {
     ) throws -> [GoverningNote] {
         let notes = try notesDue(db, for: actions, sessionId: sessionId, now: now)
         
-        try record(db, notes, for: actions, sessionId: sessionId, now: now)
+        try record(db, notes, sessionId: sessionId, now: now)
         
         return notes
     }
@@ -51,32 +51,22 @@ struct ActionReminder: Sendable {
         return notes.filter { note in !held.contains(note.id) }
     }
     
-    /// Records that the notes were given. It is an event of its own kind, so it is no part of an activity window.
-    func record(
-        _ db: StoreTransaction,
-        _ notes: [GoverningNote],
-        for actions: [String],
-        sessionId: SessionId?,
-        now: Int
-    ) throws {
-        guard !notes.isEmpty else { return }
+    /// Records that the notes were given. Without a session there is none to hold them back from.
+    func record(_ db: StoreTransaction, _ notes: [GoverningNote], sessionId: SessionId?, now: Int) throws {
+        guard let sessionId else { return }
         
-        try RecordEventOperation(
-            kind: .reminder,
-            payload: ReminderEvent(actions: actions, noteIds: notes.map(\.id)).payload.json,
-            sessionId: sessionId?.rawValue,
-            ts: now
-        )
-            .execute(db)
+        try RecordRemindersOperation(noteIds: notes.map(\.id), label: sessionId.rawValue, now: now).execute(db)
+    }
+    
+    /// Removes the reminders that hold nothing back, however long a session is taken to have a note in mind.
+    func removePast(_ db: StoreTransaction, now: Int) throws -> Int {
+        try PruneRemindersOperation(before: now - ActivationTuning.longestWindowGapSec).execute(db)
     }
     
     // MARK: - Private
     private func heldNoteIds(_ db: StoreTransaction, sessionId: SessionId, since: Int) throws -> Set<String> {
         let opened = try FetchOpenedNoteIdsOperation(label: sessionId.rawValue, since: since).execute(db)
-        let given = try FetchEventsOperation(kind: .reminder, since: since, sessionId: sessionId.rawValue)
-            .execute(db)
-            .compactMap(ReminderEvent.init)
-            .flatMap(\.noteIds)
+        let given = try FetchRemindedNoteIdsOperation(label: sessionId.rawValue, since: since).execute(db)
         
         return opened.union(given)
     }

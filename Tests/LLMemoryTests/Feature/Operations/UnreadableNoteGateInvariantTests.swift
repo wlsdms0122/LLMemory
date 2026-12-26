@@ -104,8 +104,8 @@ struct UnreadableNoteGateInvariantTests {
         _ = try corrupt(id: "fts-bad")
         
         // When
-        let output = try home.write { database -> (orphansPruned: Int, refilled: Int, unreadable: [String]) in
-            try database.execute(sql: "DELETE FROM notes_fts WHERE id IN ('fts-ok','fts-bad')")
+        let output = try home.write { database -> (refilled: Int, unreadable: [String]) in
+            try database.execute(sql: "DELETE FROM note_entries WHERE note_id IN ('fts-ok','fts-bad')")
 
             return try CorpusReconciler().reconcileSearchIndex(StoreTransaction(database), home.brain)
         }

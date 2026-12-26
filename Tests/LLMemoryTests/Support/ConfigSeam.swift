@@ -20,7 +20,7 @@ extension Config {
         let text = "\(value)"
 
         try await session.store.driver.connect().write { db in
-            try SetConfigValueOperation(key: key, value: text).execute(db)
+            try SetMetaValueOperation(key: ConfigKey.prefix + key, value: text).execute(db)
         }
 
         await session.rewarm()

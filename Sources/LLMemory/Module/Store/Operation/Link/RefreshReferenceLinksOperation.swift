@@ -30,8 +30,8 @@ struct RefreshReferenceLinksOperation: StoreOperation {
 
         for marker in markers.sorted() {
             try db.execute(sql: """
-                INSERT INTO note_ref_markers (src, marker, created_at) VALUES (?, ?, ?)
-                """, arguments: [nid, marker, now])
+                INSERT INTO note_ref_markers (src, marker) VALUES (?, ?)
+                """, arguments: [nid, marker])
         }
 
         try db.execute(

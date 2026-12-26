@@ -90,7 +90,7 @@ struct AwayNoteTests {
         #expect(before.values.allSatisfy { count in count > 0 }, "\(before)")
         
         let found = try home.read { db in
-            try String.fetchAll(db, sql: "SELECT id FROM notes_fts WHERE notes_fts MATCH 'enrich:zephyrine'")
+            try String.fetchAll(db, sql: "SELECT e.note_id FROM notes_fts f JOIN note_entries e ON e.id = f.rowid WHERE notes_fts MATCH 'enrich:zephyrine'")
         }
         
         #expect(found == ["harbor"])
@@ -199,7 +199,7 @@ struct AwayNoteTests {
         try home.read { db in
             var counts: [String: Int] = [:]
             
-            for table in ["note_usage", "note_lifecycle_events", "note_retrieval_terms", "ripple_flags", "entity_index"] {
+            for table in ["note_usage", "note_events", "note_retrieval_terms", "ripple_flags"] {
                 counts[table] = try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM \(table) WHERE note_id = ?", arguments: [id])
             }
             

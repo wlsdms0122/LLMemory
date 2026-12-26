@@ -1,0 +1,30 @@
+{
+  "note": "A new layout that an operation gives a file is no change.",
+  "notes": [],
+  "events": [
+    {
+      "at": 100,
+      "write": "cortex/garden/rose.md",
+      "content": "---\nsummary: a flower\ntitle: Rose\ntags: [garden]\n---\nonce a week\n"
+    },
+    {
+      "at": 200,
+      "reading": true
+    },
+    {
+      "at": 300,
+      "set": "garden.rose",
+      "fields": {
+        "summary": "a flower"
+      }
+    }
+  ],
+  "expect": [
+    {
+      "at": 500,
+      "dated": "garden.rose",
+      "created": 100,
+      "edited": 100
+    }
+  ]
+}

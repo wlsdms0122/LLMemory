@@ -1,0 +1,33 @@
+{
+  "note": "The note that another is merged into is changed by it and was made when it was made.",
+  "notes": [],
+  "events": [
+    {
+      "at": 100,
+      "write": "cortex/garden/rose.md",
+      "content": "---\ntitle: Rose\npriority: lazy\ntags: [garden]\nsummary: a flower\n---\n\nonce a week\n"
+    },
+    {
+      "at": 110,
+      "write": "cortex/garden/fern.md",
+      "content": "---\ntitle: Fern\npriority: lazy\ntags: [garden]\nsummary: a flower\n---\n\nshade\n"
+    },
+    {
+      "at": 200,
+      "reading": true
+    },
+    {
+      "at": 300,
+      "merge": "garden.fern",
+      "into": "garden.rose"
+    }
+  ],
+  "expect": [
+    {
+      "at": 500,
+      "dated": "garden.rose",
+      "created": 100,
+      "edited": 300
+    }
+  ]
+}

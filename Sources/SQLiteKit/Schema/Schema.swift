@@ -44,6 +44,10 @@ public struct Schema: Equatable, Sendable {
                     .map { index in .indexMissing(table: name, index: index) }
                     + actual.indexes.subtracting(wanted.indexes).sorted()
                     .map { index in .indexUnexpected(table: name, index: index) }
+                    + wanted.triggers.subtracting(actual.triggers).sorted()
+                    .map { trigger in .triggerMissing(table: name, trigger: trigger) }
+                    + actual.triggers.subtracting(wanted.triggers).sorted()
+                    .map { trigger in .triggerUnexpected(table: name, trigger: trigger) }
             }
     }
     

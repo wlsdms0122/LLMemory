@@ -45,7 +45,7 @@ struct ConformanceReplay {
                 #expect(home.apply(["op": "add_retrieval_terms", "id": note.id, "kind": "cue", "terms": terms]).status == "ok")
             }
         }
-        try home.write { database in try database.execute(sql: "DELETE FROM events") }
+        try home.write { database in try database.execute(sql: "DELETE FROM reminders") }
         
         var events = sut.events[...]
         
@@ -87,7 +87,7 @@ struct ConformanceReplay {
         if let id = event.stale {
             try apply(["op": "invalidate", "id": id, "reason": event.reason ?? "case"], event, db, at: now)
         }
-        if let path = event.write { try write(event, at: path) }
+        if let path = event.write { try write(event, at: path, written: Self.start + (event.written ?? event.at)) }
         if let path = event.remove { try FileManager.default.removeItem(at: home.url.appendingPathComponent(path)) }
         if let reading = event.reading { try read(reading, event, db, at: now) }
         if let ids = event.read, event.recorded != false {
@@ -200,7 +200,7 @@ struct ConformanceReplay {
     }
     
     /// Writes a file as its user would, past everything that writes one for them.
-    private func write(_ event: ConformanceCase.Event, at path: String) throws {
+    private func write(_ event: ConformanceCase.Event, at path: String, written: Int) throws {
         let file = home.url.appendingPathComponent(path)
         let contents = try event.base64.map { text in try #require(Data(base64Encoded: text)) }
             ?? Data(try #require(event.content).utf8)
@@ -209,9 +209,12 @@ struct ConformanceReplay {
         
         // Foundation decomposes a name that is not ASCII, and a case is about the file that has the name it writes.
         let handle = try #require(fopen("\(file.deletingLastPathComponent().path)/\(path.split(separator: "/").last ?? "")", "w"))
-        defer { fclose(handle) }
-        
         #expect(contents.withUnsafeBytes { bytes in fwrite(bytes.baseAddress, 1, bytes.count, handle) } == contents.count)
+        #expect(fflush(handle) == 0)
+        
+        let time = timeval(tv_sec: written, tv_usec: 0)
+        #expect(futimes(fileno(handle), [time, time]) == 0)
+        fclose(handle)
     }
     
     private func read(

@@ -75,11 +75,10 @@ struct RenameSectionHandler: OperationHandling {
         let newBody = try sectionEdit.rename(body, path: sectionPath, newTitle: newTitle)
         
         try (frontmatter.dump(doc) + newBody).write(to: path, atomically: true, encoding: .utf8)
-        try noteIndexer.reindex(db, context.brain, file: path)
         
         let now = context.now
         
-        try StampNoteLifecycleOperation(noteId: noteId, now: now, isNew: false).execute(db)
+        try noteIndexer.reindex(db, context.brain, file: path, change: .operation, at: now)
         try bookkeeper.recordEdit(db, nid: noteId, opLabel: "rename_section", now: now)
         
         return [

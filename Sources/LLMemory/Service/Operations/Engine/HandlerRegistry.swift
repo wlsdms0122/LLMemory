@@ -31,7 +31,6 @@ struct HandlerRegistry: Sendable {
             "flag": FlagHandler(),
             "resolve_flag": ResolveFlagHandler(),
             "dismiss_candidate": DismissCandidateHandler(lint: lint),
-            "mark_used": MarkUsedHandler(),
             "set_gene": SetGeneHandler(),
             "invalidate": InvalidateHandler(),
             "revalidate": RevalidateHandler(),

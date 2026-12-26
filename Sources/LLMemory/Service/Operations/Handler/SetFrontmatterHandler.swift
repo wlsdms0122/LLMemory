@@ -93,11 +93,10 @@ struct SetFrontmatterHandler: OperationHandling {
         if fields["tags"] != nil { doc.tags = try composer.canonicalTags(db, doc.tags) }
         
         try (frontmatter.dump(doc) + body).write(to: path, atomically: true, encoding: .utf8)
-        try noteIndexer.reindex(db, context.brain, file: path)
         
         let now = context.now
         
-        try StampNoteLifecycleOperation(noteId: noteId, now: now, isNew: false).execute(db)
+        try noteIndexer.reindex(db, context.brain, file: path, change: .operation, at: now)
         
         let keys = fields.keys.sorted().joined(separator: ",")
         

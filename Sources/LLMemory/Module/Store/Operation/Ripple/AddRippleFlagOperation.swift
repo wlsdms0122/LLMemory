@@ -53,7 +53,7 @@ struct AddRippleFlagOperation: StoreOperation {
 
         if isNew || isReoccurrence {
             try db.execute(sql: """
-                INSERT INTO note_lifecycle_events (note_id, kind, reason, created_at)
+                INSERT INTO note_events (note_id, kind, reason, at)
                 VALUES (?, ?, ?, ?)
                 """, arguments: [noteId, "flagged", "\(kind): \(reason)", now])
         }

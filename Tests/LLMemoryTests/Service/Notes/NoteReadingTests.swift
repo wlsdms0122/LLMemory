@@ -27,7 +27,10 @@ struct NoteReadingTests {
     func openedNoteHasItsUse() throws {
         // Given
         try home.write { database in
-            try database.execute(sql: "UPDATE note_usage SET hit_count = 7, created_at = 5 WHERE note_id = 'harbor'")
+            try database.execute(sql: """
+                UPDATE note_usage SET hit_count = 7 WHERE note_id = 'harbor';
+                UPDATE note_identities SET created_at = 5 WHERE id = 'harbor';
+                """)
         }
         
         // When

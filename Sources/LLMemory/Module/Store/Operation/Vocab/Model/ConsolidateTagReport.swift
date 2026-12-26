@@ -10,7 +10,6 @@ import Foundation
 public struct ConsolidateTagReport: Encodable, Sendable {
     // MARK: - Property
     public let rare: [TagCount]
-    public let unused: [String]
 
     // MARK: - Initializer
     // MARK: - Public

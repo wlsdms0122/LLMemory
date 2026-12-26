@@ -54,7 +54,7 @@ struct GenomeTests {
             try GenomeWriter(config: home.config).set(
                 StoreTransaction(database),
                 geneId: "priming.weight", value: 0.9, cause: "set_gene",
-                ts: 1
+                at: 1
             )
         }
         

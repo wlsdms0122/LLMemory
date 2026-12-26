@@ -19,7 +19,7 @@ struct FetchFragmentationRowsOperation: StoreReadOperation {
     func execute(_ db: Database) throws -> [FragmentationRow] {
         try Row.fetchAll(db, sql: """
             SELECT n.id,
-                   (SELECT COUNT(*) FROM entity_index WHERE note_id = n.id) AS ent_n,
+                   (SELECT COUNT(*) FROM note_entities WHERE note_id = n.id) AS ent_n,
                    (SELECT COUNT(*) FROM tags WHERE note_id = n.id) AS tag_n
             FROM notes n
             WHERE \(Policy.notEager())

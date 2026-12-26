@@ -7,8 +7,7 @@
 
 import SQLiteKit
 
-/// Gives a note another id, which no note may have, and everything that is kept of it with it. The search index follows no
-/// id, so its rows go and indexing the note writes them again.
+/// Gives a note another id, which no note may have, and everything that is kept of it with it.
 struct RenameNoteIdentityOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = (String, String)
@@ -23,7 +22,6 @@ struct RenameNoteIdentityOperation: StoreOperation {
     
     // MARK: - Public
     func execute(_ db: Database) throws {
-        try DropNoteFTSOperation(noteId: from).execute(db)
         try db.execute(sql: "UPDATE note_identities SET id = ? WHERE id = ?", arguments: [to, from])
     }
     

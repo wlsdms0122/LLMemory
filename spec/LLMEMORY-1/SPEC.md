@@ -183,7 +183,7 @@ A note whose file is gone when the notes are [read from their files](../LLMEMORY
 | its `reference` links, both ways | go. They are again as the texts cite when it is a note again |
 | its other links | are kept, and are no links while either of their notes is away: they weigh nothing, no answer shows them and nothing is refused for them. Time halves a strength and forgets it as it does any other |
 | its [retrieval terms](../LLMEMORY-3/SPEC.md#what-is-searched) | are kept, and no text matches it by them |
-| what its file said | is not kept |
+| what its file said | is not kept, but for what [LLMEMORY-10](../LLMEMORY-10/SPEC.md#when-a-note-was-made-and-edited) takes to tell whether it says the same when it is back |
 
 A change made while a note is away does to a link that is kept what it does to any other: the tables above, a withdrawal by provenance and a change of a parameter reach it. In a split the caller may say where an `assoc` link with a note that is away goes, as of any other. One of which nothing is said is divided like a `cooccur` link, whether or not the note that is split keeps some of its text.
 

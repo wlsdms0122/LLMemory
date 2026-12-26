@@ -1,0 +1,38 @@
+{
+  "note": "A line at fault says nothing, so adding one is no change.",
+  "notes": [],
+  "events": [
+    {
+      "at": 100,
+      "write": "cortex/garden/rose.md",
+      "content": "---\ntitle: Rose\npriority: lazy\ntags: [garden]\nsummary: a flower\n---\n\nonce a week\n"
+    },
+    {
+      "at": 200,
+      "reading": true
+    },
+    {
+      "at": 300,
+      "write": "cortex/garden/rose.md",
+      "content": "---\ntitle: Rose\npriority: lazy\ntags: [garden]\nsummary: a flower\nstale: maybe\n---\n\nonce a week\n"
+    },
+    {
+      "at": 400,
+      "reading": true,
+      "faults": [
+        [
+          "cortex/garden/rose.md",
+          6
+        ]
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 700,
+      "dated": "garden.rose",
+      "created": 100,
+      "edited": 100
+    }
+  ]
+}

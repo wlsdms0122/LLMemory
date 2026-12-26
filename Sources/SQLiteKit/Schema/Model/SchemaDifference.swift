@@ -14,6 +14,8 @@ public enum SchemaDifference: Equatable, Sendable, CustomStringConvertible {
     case columnUnexpected(table: String, column: String)
     case indexMissing(table: String, index: String)
     case indexUnexpected(table: String, index: String)
+    case triggerMissing(table: String, trigger: String)
+    case triggerUnexpected(table: String, trigger: String)
     
     public var description: String {
         switch self {
@@ -37,6 +39,12 @@ public enum SchemaDifference: Equatable, Sendable, CustomStringConvertible {
             
         case let .indexUnexpected(table, index):
             return "index \(table).\(index) is unexpected"
+            
+        case let .triggerMissing(table, trigger):
+            return "trigger \(table).\(trigger) is missing"
+            
+        case let .triggerUnexpected(table, trigger):
+            return "trigger \(table).\(trigger) is unexpected"
         }
     }
 }

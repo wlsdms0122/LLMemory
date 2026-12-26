@@ -22,7 +22,7 @@ struct CountMatchingNotesOperation: StoreReadOperation {
         guard let expression = match.expression else { return 0 }
         
         return try Int.fetchOne(db, sql: """
-            SELECT COUNT(DISTINCT f.id) FROM notes_fts f JOIN notes n ON n.id = f.id
+            SELECT COUNT(DISTINCT n.id) FROM notes_fts f JOIN note_entries e ON e.id = f.rowid JOIN notes n ON n.id = e.note_id
             WHERE notes_fts MATCH ? AND \(Policy.surface())
             """, arguments: [expression]) ?? 0
     }

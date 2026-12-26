@@ -27,10 +27,7 @@ public struct OperationsResult: Encodable, Sendable {
     public let rationale: String
     public let recoveryFailed: [String]
     public let conflict: SplitConflict?
-    // Best-effort passes that failed and rolled back, by name — the
-    // caller distinguishes "nothing to do" from "pass degraded" without
-    // digging through the event log. Error detail lives in the trace
-    // event, keeping this a stable pass-name vocabulary.
+    /// The best-effort passes that failed and were rolled back, each as its name, a colon and what went wrong.
     public internal(set) var degradedPasses: [String]
     /// The notes about what was asked for, given without having been asked for.
     public internal(set) var governedBy: [GoverningNote] = []

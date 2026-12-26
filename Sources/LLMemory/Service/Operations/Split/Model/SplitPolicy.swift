@@ -21,7 +21,8 @@ enum SplitPolicy: Sendable {
         "note_extra": .rebuild,
         "note_actions": .rebuild,
         "note_ref_markers": .rebuild,
-        "entity_index": .rebuild,
+        "note_entities": .rebuild,
+        "note_entries": .rebuild,
         "note_source": .rebuild,
         "note_vectors": .rebuild,
         "note_retrieval_terms": .routeRevalidate,
@@ -29,7 +30,7 @@ enum SplitPolicy: Sendable {
         "note_usage": .drop,
         "note_reading_costs": .autoRedistribute,
         "candidate_dismissals": .drop,
-        "note_lifecycle_events": .drop
+        "note_events": .drop
     ]
     
     /// Whether the author of the split has to say which child it goes to.

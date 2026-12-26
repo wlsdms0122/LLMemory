@@ -95,7 +95,7 @@ struct EnrichmentReviewTests {
         
         // Then
         let resolved = try home.read { database in
-            try Int.fetchOne(database, sql: "SELECT COUNT(*) FROM note_lifecycle_events WHERE kind = 'flag_resolved'")
+            try Int.fetchOne(database, sql: "SELECT COUNT(*) FROM note_events WHERE kind = 'flag_resolved'")
         }
         
         #expect(try flaggedIds().isEmpty)

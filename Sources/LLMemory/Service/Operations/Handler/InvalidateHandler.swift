@@ -67,9 +67,9 @@ struct InvalidateHandler: OperationHandling {
         }
         
         try (frontmatter.dump(doc) + body).write(to: path, atomically: true, encoding: .utf8)
-        try noteIndexer.reindex(db, context.brain, file: path)
+        try noteIndexer.reindex(db, context.brain, file: path, change: .operation, at: now)
         try SetNoteStaleOperation(nid: noteId, stale: true).execute(db)
-        try RecordNoteLifecycleEventOperation(nid: noteId,
+        try RecordNoteEventOperation(nid: noteId,
         kind: "invalidated",
         reason: op["reason"] as? String,
         now: now

@@ -23,7 +23,7 @@ struct SessionBindingTests {
         
         // When
         first.createNote(id: "harbor")
-        try first.write { database in try SetConfigValueOperation(key: "probe", value: "first").execute(database) }
+        try first.write { database in try SetMetaValueOperation(key: ConfigKey.prefix + "probe", value: "first").execute(database) }
         
         // Then
         let counts = try [first, second].map { home in

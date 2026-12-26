@@ -23,14 +23,14 @@ struct FetchNoteHistoryOperation: StoreReadOperation {
     // MARK: - Public
     func execute(_ db: Database) throws -> [NoteHistoryEvent] {
         try Row.fetchAll(db, sql: """
-            SELECT kind, reason, created_at FROM note_lifecycle_events
+            SELECT kind, reason, at FROM note_events
             WHERE note_id = ? ORDER BY id DESC LIMIT ?
             """, arguments: [noteId, limit])
             .map { row in
                 NoteHistoryEvent(
                     kind: row["kind"],
                     reason: row["reason"] as String?,
-                    at: row["created_at"]
+                    at: row["at"]
                 )
             }
     }

@@ -68,7 +68,7 @@ struct LinkLineageHandler: OperationHandling {
         
         let reason = op["reason"] as? String
         
-        try RecordNoteLifecycleEventOperation(
+        try RecordNoteEventOperation(
             nid: src,
             kind: kind.rawValue,
             reason: reason,

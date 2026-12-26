@@ -1,0 +1,40 @@
+{
+  "note": "A note that was away and says what it said has the times it had.",
+  "notes": [],
+  "events": [
+    {
+      "at": 100,
+      "write": "cortex/garden/rose.md",
+      "content": "---\ntitle: Rose\npriority: lazy\ntags: [garden]\nsummary: a flower\n---\n\nonce a week\n"
+    },
+    {
+      "at": 200,
+      "reading": true
+    },
+    {
+      "at": 300,
+      "remove": "cortex/garden/rose.md"
+    },
+    {
+      "at": 400,
+      "reading": true
+    },
+    {
+      "at": 500,
+      "write": "cortex/garden/rose.md",
+      "content": "---\ntitle: Rose\npriority: lazy\ntags: [garden]\nsummary: a flower\n---\n\nonce a week\n"
+    },
+    {
+      "at": 600,
+      "reading": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 700,
+      "dated": "garden.rose",
+      "created": 100,
+      "edited": 100
+    }
+  ]
+}

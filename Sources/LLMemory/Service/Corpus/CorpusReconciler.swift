@@ -43,20 +43,14 @@ struct CorpusReconciler {
         return (ids.count, issues)
     }
 
-    // The FTS shadow agrees with the catalog: rows for notes that are gone go
-    // away, and notes with no row are re-projected from their files. A note
-    // whose file cannot be read is reported rather than dropped — an empty
-    // search result is not the way to learn a note became unreadable.
+    // Notes the search index has no words of are projected again from their files. One whose file cannot be read is
+    // reported — an empty search result is not the way to learn a note became unreadable.
     func reconcileSearchIndex(
         _ db: StoreTransaction,
         _ brain: BrainContext
-    ) throws -> (orphansPruned: Int, refilled: Int, unreadable: [String]) {
+    ) throws -> (refilled: Int, unreadable: [String]) {
         let noteIds = Set(try FetchNoteIdsOperation().execute(db))
         let ftsIds = Set(try FetchIndexedNoteIdsOperation().execute(db))
-        let orphans = ftsIds.subtracting(noteIds)
-
-        if !orphans.isEmpty { try DropOrphanFTSOperation().execute(db) }
-
         var refilled = 0
         var unreadable: [String] = []
 
@@ -89,7 +83,7 @@ struct CorpusReconciler {
             refilled += 1
         }
 
-        return (orphans.count, refilled, unreadable.sorted())
+        return (refilled, unreadable.sorted())
     }
 
     // MARK: - Private

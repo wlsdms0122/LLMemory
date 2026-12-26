@@ -13,6 +13,7 @@ public struct Table: Equatable, Sendable {
     public let definition: String
     public let columns: Set<String>
     public let indexes: Set<String>
+    public let triggers: Set<String>
     
     // MARK: - Initializer
     init(_ database: Database, name: String) throws {
@@ -28,18 +29,23 @@ public struct Table: Equatable, Sendable {
             sql: "SELECT name FROM pragma_table_info(?)",
             arguments: [name]
         ))
-        indexes = Set(try String.fetchAll(
-            database,
-            sql: """
-                SELECT name FROM sqlite_master
-                WHERE type = 'index' AND tbl_name = ? AND name NOT LIKE 'sqlite\\_%' ESCAPE '\\'
-                """,
-            arguments: [name]
-        ))
+        indexes = try Self.names(database, of: "index", on: name)
+        triggers = try Self.names(database, of: "trigger", on: name)
     }
     
     // MARK: - Public
     // MARK: - Private
+    private static func names(_ database: Database, of type: String, on table: String) throws -> Set<String> {
+        Set(try String.fetchAll(
+            database,
+            sql: """
+                SELECT name FROM sqlite_master
+                WHERE type = ? AND tbl_name = ? AND name NOT LIKE 'sqlite\\_%' ESCAPE '\\'
+                """,
+            arguments: [type, table]
+        ))
+    }
+    
     private static func normalized(_ sql: String) -> String {
         sql.split(separator: "\n", omittingEmptySubsequences: false)
             .map { line in line.range(of: "--").map { comment in line[..<comment.lowerBound] } ?? line }

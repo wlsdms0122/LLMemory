@@ -22,7 +22,7 @@ struct FetchNoteEntitySetOperation: StoreReadOperation {
     func execute(_ db: Database) throws -> Set<String> {
         Set(try String.fetchAll(
             db,
-            sql: "SELECT entity FROM entity_index WHERE note_id = ?",
+            sql: "SELECT entity FROM note_entities WHERE note_id = ?",
             arguments: [nid]
         ))
     }
