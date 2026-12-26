@@ -20,11 +20,9 @@ struct FetchNoteFTSBodyOperation: StoreReadOperation {
     
     // MARK: - Public
     func execute(_ db: Database) throws -> String? {
-        try String.fetchOne(
-            db,
-            sql: "SELECT body FROM notes_fts WHERE id = ? AND section = ''",
-            arguments: [noteId]
-        )
+        guard let head = try FetchNoteFTSEntriesOperation(noteId: noteId).execute(db).first else { return nil }
+        
+        return try String.fetchOne(db, sql: "SELECT body FROM notes_fts WHERE rowid = ?", arguments: [head])
     }
     
     // MARK: - Private
