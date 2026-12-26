@@ -167,7 +167,9 @@ public final class BrainStore: StoreAccessible {
     private func settle() throws {
         guard journal.isPresent else { return }
 
-        let kept = try StoreConnection(driver.connect()).read { db in try FetchJournalIdOperation().execute(db) }
+        let kept = try StoreConnection(driver.connect()).read { db in
+            try FetchMetaValueOperation(key: JournalKey.id).execute(db)
+        }
 
         try journal.settle(kept: kept)
     }
