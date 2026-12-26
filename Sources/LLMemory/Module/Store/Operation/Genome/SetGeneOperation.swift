@@ -16,7 +16,7 @@ struct SetGeneOperation: StoreOperation {
     let oldValue: Double?
     let cause: String
     let detail: String?
-    let ts: Int
+    let at: Int
 
     // MARK: - Initializer
     init(
@@ -25,14 +25,14 @@ struct SetGeneOperation: StoreOperation {
         oldValue: Double?,
         cause: String,
         detail: String?,
-        ts: Int
+        at: Int
     ) {
         self.geneId = geneId
         self.value = value
         self.oldValue = oldValue
         self.cause = cause
         self.detail = detail
-        self.ts = ts
+        self.at = at
     }
 
     // MARK: - Public
@@ -48,7 +48,7 @@ struct SetGeneOperation: StoreOperation {
             newValue: value,
             cause: cause,
             detail: detail,
-            ts: ts
+            at: at
         ))
             .execute(db)
     }

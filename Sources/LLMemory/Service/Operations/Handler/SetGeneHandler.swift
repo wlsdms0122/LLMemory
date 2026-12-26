@@ -68,7 +68,7 @@ struct SetGeneHandler: OperationHandling {
                 value: value,
                 cause: "set_gene",
                 detail: reason,
-                ts: now
+                at: now
             )
             
             note = "gene \(id): \(result.old) → \(result.new)"
@@ -77,7 +77,7 @@ struct SetGeneHandler: OperationHandling {
                 db,
                 geneId: id,
                 cause: "set_gene",
-                ts: now
+                at: now
             )
             
             note = "gene \(id): \(old) → wild-type"

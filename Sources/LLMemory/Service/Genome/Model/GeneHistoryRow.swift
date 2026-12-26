@@ -12,7 +12,7 @@ public struct GeneHistoryRow: Encodable, Sendable {
         case geneId = "gene_id"
         case oldValue = "old_value"
         case newValue = "new_value"
-        case cause, detail, ts
+        case cause, detail, at
     }
 
     // MARK: - Property
@@ -21,7 +21,7 @@ public struct GeneHistoryRow: Encodable, Sendable {
     public let newValue: Double
     public let cause: String
     public let detail: String?
-    public let ts: Int
+    public let at: Int
 
     // MARK: - Initializer
     // MARK: - Public

@@ -28,7 +28,7 @@ struct GenomeWriter: Sendable {
         value: Double,
         cause: String,
         detail: String? = nil,
-        ts: Int
+        at: Int
     ) throws -> (old: Double, new: Double) {
         if let rejection = Genes.rejection(geneId, value: value) {
             throw rejection
@@ -42,7 +42,7 @@ struct GenomeWriter: Sendable {
             oldValue: old,
             cause: cause,
             detail: detail,
-            ts: ts
+            at: at
         )
             .execute(db)
         
@@ -55,7 +55,7 @@ struct GenomeWriter: Sendable {
         _ db: StoreTransaction,
         geneId: String,
         cause: String,
-        ts: Int
+        at: Int
     ) throws -> Double {
         let gene = try declared(geneId)
         let old = try committed(db, gene: gene)
@@ -65,7 +65,7 @@ struct GenomeWriter: Sendable {
             oldValue: old,
             wildType: gene.wildType,
             cause: cause,
-            ts: ts
+            at: at
         )
             .execute(db)
         

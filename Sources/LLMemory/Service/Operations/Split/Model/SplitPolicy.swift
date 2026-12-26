@@ -30,7 +30,7 @@ enum SplitPolicy: Sendable {
         "note_usage": .drop,
         "note_reading_costs": .autoRedistribute,
         "candidate_dismissals": .drop,
-        "note_lifecycle_events": .drop
+        "note_events": .drop
     ]
     
     /// Whether the author of the split has to say which child it goes to.

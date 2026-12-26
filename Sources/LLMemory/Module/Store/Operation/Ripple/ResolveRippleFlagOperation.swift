@@ -38,7 +38,7 @@ struct ResolveRippleFlagOperation: StoreOperation {
             let trimmed = reason?.unicodeScalarPrefix(200)
 
             try db.execute(sql: """
-                INSERT INTO note_lifecycle_events (note_id, kind, reason, created_at)
+                INSERT INTO note_events (note_id, kind, reason, at)
                 VALUES (?, ?, ?, ?)
                 """, arguments: [noteId, "flag_resolved", "\(kind): \(trimmed ?? "")", now])
         }

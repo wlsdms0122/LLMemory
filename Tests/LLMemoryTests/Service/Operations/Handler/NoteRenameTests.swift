@@ -53,7 +53,7 @@ struct NoteRenameTests {
                 "note_usage": "hit_count || ' ' || last_retrieved_at",
                 "ripple_flags": "flag || ' ' || reason",
                 "candidate_dismissals": "kind || ' ' || reason",
-                "note_lifecycle_events": "kind"
+                "note_events": "kind"
             ]
                 .reduce(into: [:]) { kept, entry in
                     kept[entry.key] = try String.fetchAll(

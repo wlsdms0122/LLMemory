@@ -52,7 +52,7 @@ public struct GenomeService: GenomeServiceable {
                     newValue: event.newValue,
                     cause: event.cause,
                     detail: event.detail,
-                    ts: event.ts
+                    at: event.at
                 )
             }
     }

@@ -14,7 +14,7 @@ struct ResolveFlagHandler: OperationHandling {
         fields: [
             .required("id", role: .noteId, "target note id"),
             .required("kind", role: .text, "flag kind to resolve (reconsolidate / stale_ref / enrich_review)"),
-            .optional("reason", role: .text, "what changed to resolve it (recorded in note_lifecycle_events)")
+            .optional("reason", role: .text, "what changed to resolve it (recorded in note_events)")
         ],
         example: ##"{"op":"resolve_flag","id":"my-note","kind":"reconsolidate","reason":"merged with sibling"}"##
     )

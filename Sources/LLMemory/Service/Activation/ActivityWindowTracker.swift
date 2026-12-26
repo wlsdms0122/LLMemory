@@ -33,11 +33,11 @@ struct ActivityWindowTracker: Sendable {
     func seal(_ db: StoreTransaction, now: Int) throws {
         let sealedUntil = max(try sealedUntil(db), now - windowGapSec)
         
-        try SetConfigValueOperation(key: Self.sealedKey, value: String(sealedUntil)).execute(db)
+        try SetMetaValueOperation(key: Self.sealedKey, value: String(sealedUntil)).execute(db)
     }
     
     // MARK: - Private
     private func sealedUntil(_ db: StoreTransaction) throws -> Int {
-        Int(try FetchConfigValueOperation(key: Self.sealedKey, default: "0").execute(db)) ?? 0
+        Int(try FetchMetaValueOperation(key: Self.sealedKey).execute(db) ?? "") ?? 0
     }
 }

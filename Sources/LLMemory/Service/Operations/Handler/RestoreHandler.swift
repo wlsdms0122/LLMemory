@@ -82,7 +82,7 @@ struct RestoreHandler: OperationHandling {
         try FileManager.default.removeItem(at: trashFile)
         try noteIndexer.reindex(db, context.brain, file: destination)
         try TouchNoteUsageOperation(noteId: noteId, now: now).execute(db)
-        try RecordNoteLifecycleEventOperation(nid: noteId,
+        try RecordNoteEventOperation(nid: noteId,
         kind: "restored",
         reason: op["reason"] as? String,
         now: now

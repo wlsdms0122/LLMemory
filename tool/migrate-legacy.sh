@@ -453,7 +453,7 @@ INSERT OR REPLACE INTO note_source (note_id, source_hash, source_stale, decl_has
   WHERE m.new_id IN (SELECT id FROM notes);
 
 -- lifecycle history
-INSERT INTO note_lifecycle_events (note_id, kind, reason, created_at)
+INSERT INTO note_events (note_id, kind, reason, at)
   SELECT m.new_id, e.kind, e.reason, e.created_at
   FROM old.note_lifecycle_events e JOIN old.id_map m ON m.old_id = e.note_id
   WHERE m.new_id IN (SELECT id FROM notes)
@@ -518,7 +518,7 @@ INSERT OR REPLACE INTO corpus_dismissals
 -- epigenome
 INSERT OR REPLACE INTO genome (gene_id, value)
   SELECT gene_id, value FROM old.genome;
-INSERT INTO genome_events (id, gene_id, old_value, new_value, cause, detail, ts)
+INSERT INTO genome_events (id, gene_id, old_value, new_value, cause, detail, at)
   SELECT id, gene_id, old_value, new_value, cause, detail, ts FROM old.genome_events ORDER BY id;
 
 -- KV: everything except the retired write-only stamps
@@ -538,10 +538,10 @@ python3 "$(dirname "$0")/carry-record.py" "$LEGACY" "$DB"
 # 4.6. Prove the carry-over — old/new row counts side by side. A shortfall is
 #    legitimate only for note_id-guarded tables whose notes no longer project.
 echo "carried rows (old -> new):"
-for t in note_usage note_source note_lifecycle_events note_retrieval_terms \
+for t in note_usage note_source note_events note_retrieval_terms \
          ripple_flags candidate_dismissals corpus_dismissals \
          genome genome_events tag_aliases; do
-  o=$(sqlite3 -bail "$LEGACY" "SELECT COUNT(*) FROM $t")
+  o=$(sqlite3 -bail "$LEGACY" "SELECT COUNT(*) FROM ${t/#note_events/note_lifecycle_events}")
   n=$(sqlite3 -bail "$DB" "SELECT COUNT(*) FROM $t")
   flag=""; [ "$o" != "$n" ] && flag="  <- CHECK"
   printf '  %-24s %6s -> %-6s%s\n' "$t" "$o" "$n" "$flag"

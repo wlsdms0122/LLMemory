@@ -1,5 +1,5 @@
 //
-//  PruneOldLifecycleEventsOperation.swift
+//  PruneNoteEventsOperation.swift
 //  LLMemory
 //
 //  Created by JSilver on 8/15/26.
@@ -8,7 +8,7 @@
 import Foundation
 import SQLiteKit
 
-struct PruneOldLifecycleEventsOperation: StoreOperation {
+struct PruneNoteEventsOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = (Int, Int)
     let now: Int
@@ -25,7 +25,7 @@ struct PruneOldLifecycleEventsOperation: StoreOperation {
         let cutoff = now - retentionDays * 86400
         
         try db.execute(
-            sql: "DELETE FROM note_lifecycle_events WHERE created_at < ?",
+            sql: "DELETE FROM note_events WHERE at < ?",
             arguments: [cutoff]
         )
         

@@ -132,7 +132,7 @@ public struct ConsolidateService: ConsolidateServiceable {
 
         let prunedRippleFlags = try PruneResolvedRippleFlagsOperation(now: now).execute(db)
 
-        _ = try PruneOldLifecycleEventsOperation(
+        _ = try PruneNoteEventsOperation(
             now: now,
             retentionDays: brain.config.getInt("lifecycle.retention_days", default: 180)
         ).execute(db)

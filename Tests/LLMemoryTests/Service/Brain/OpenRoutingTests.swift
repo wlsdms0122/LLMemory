@@ -62,7 +62,7 @@ struct OpenRoutingTests {
         let landed = Gate()
         let writer = Task.detached {
             try await self.rival.run(
-                SetConfigValueOperation(key: "probe", value: "landed")
+                SetMetaValueOperation(key: "probe", value: "landed")
             )
 
             landed.open()

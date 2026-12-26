@@ -54,7 +54,7 @@ struct GenomeHistory: AsyncParsableCommand {
                 .table(
                     output.events.map { event in
                         [
-                            String(event.ts),
+                            String(event.at),
                             event.geneId,
                             event.oldValue.map { value in String(format: "%g", value) } ?? "-",
                             String(format: "%g", event.newValue),
@@ -62,7 +62,7 @@ struct GenomeHistory: AsyncParsableCommand {
                             event.detail ?? ""
                         ]
                     },
-                    headers: ["ts", "gene", "old", "new", "cause", "detail"]
+                    headers: ["at", "gene", "old", "new", "cause", "detail"]
                 )
             ]
         }

@@ -66,7 +66,7 @@ struct RevalidateHandler: OperationHandling {
         try (frontmatter.dump(doc) + body).write(to: path, atomically: true, encoding: .utf8)
         try noteIndexer.reindex(db, context.brain, file: path)
         try SetNoteStaleOperation(nid: noteId, stale: false).execute(db)
-        try RecordNoteLifecycleEventOperation(nid: noteId,
+        try RecordNoteEventOperation(nid: noteId,
         kind: "revalidated",
         reason: op["reason"] as? String,
         now: now

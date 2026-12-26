@@ -86,7 +86,7 @@ struct NoteHistoryTests {
         // Given
         try home.write { database in
             try database.execute(
-                sql: "UPDATE note_lifecycle_events SET created_at = ?",
+                sql: "UPDATE note_events SET at = ?",
                 arguments: [home.now - 181 * 86_400]
             )
         }
@@ -94,7 +94,7 @@ struct NoteHistoryTests {
         
         // When
         let pruned = try home.write { database in
-            try PruneOldLifecycleEventsOperation(now: home.now, retentionDays: 180).execute(database)
+            try PruneNoteEventsOperation(now: home.now, retentionDays: 180).execute(database)
         }
         
         // Then

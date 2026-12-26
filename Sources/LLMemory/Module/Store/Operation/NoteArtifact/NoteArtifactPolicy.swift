@@ -23,7 +23,7 @@ public struct NoteArtifactPolicy: Sendable {
         "note_links": .preserved,
         "note_retrieval_terms": .preserved,
         "ripple_flags": .preserved,
-        "note_lifecycle_events": .preserved,
+        "note_events": .preserved,
         "note_usage": .preserved,
         "note_source": .preserved,
         "note_reading_costs": .preserved,

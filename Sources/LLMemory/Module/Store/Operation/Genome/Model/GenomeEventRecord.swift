@@ -7,16 +7,16 @@ struct GenomeEventRecord {
     let newValue: Double
     let cause: String
     let detail: String?
-    let ts: Int
+    let at: Int
 
     // MARK: - Initializer
-    init(geneId: String, oldValue: Double?, newValue: Double, cause: String, detail: String?, ts: Int) {
+    init(geneId: String, oldValue: Double?, newValue: Double, cause: String, detail: String?, at: Int) {
         self.geneId = geneId
         self.oldValue = oldValue
         self.newValue = newValue
         self.cause = cause
         self.detail = detail
-        self.ts = ts
+        self.at = at
     }
 
     init(_ row: Row) {
@@ -26,7 +26,7 @@ struct GenomeEventRecord {
             newValue: row["new_value"],
             cause: row["cause"],
             detail: row["detail"],
-            ts: row["ts"]
+            at: row["at"]
         )
     }
 

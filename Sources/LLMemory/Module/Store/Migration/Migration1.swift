@@ -30,7 +30,7 @@ CREATE TABLE IF NOT EXISTS notes (
   id TEXT PRIMARY KEY REFERENCES note_identities(id) ON DELETE CASCADE ON UPDATE CASCADE,
   title TEXT NOT NULL,
   summary TEXT,
-  priority TEXT NOT NULL DEFAULT 'lazy' CHECK (priority IN ('eager','lazy')),
+  priority TEXT NOT NULL DEFAULT 'lazy',
   -- When the file was last written.
   edited_at INTEGER NOT NULL DEFAULT 0,
   stale INTEGER NOT NULL DEFAULT 0 CHECK (stale IN (0,1)),
@@ -168,7 +168,7 @@ CREATE TABLE IF NOT EXISTS note_retrieval_terms (
   note_id TEXT NOT NULL REFERENCES note_identities(id) ON DELETE CASCADE ON UPDATE CASCADE,
   kind TEXT NOT NULL,
   term TEXT NOT NULL,
-  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','active','rejected')),
+  status TEXT NOT NULL DEFAULT 'pending',
   provenance TEXT,
   reject_reason TEXT,
   created_at INTEGER NOT NULL,
@@ -178,15 +178,15 @@ CREATE TABLE IF NOT EXISTS note_retrieval_terms (
 CREATE INDEX IF NOT EXISTS idx_nrt_pending ON note_retrieval_terms(created_at) WHERE status = 'pending';
 CREATE INDEX IF NOT EXISTS idx_nrt_provenance ON note_retrieval_terms(provenance);
 
--- note_lifecycle_events: what happened to a note, in order.
-CREATE TABLE IF NOT EXISTS note_lifecycle_events (
+-- note_events: what happened to a note, in order.
+CREATE TABLE IF NOT EXISTS note_events (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   note_id TEXT NOT NULL REFERENCES note_identities(id) ON DELETE CASCADE ON UPDATE CASCADE,
   kind TEXT NOT NULL,
   reason TEXT,
-  created_at INTEGER NOT NULL
+  at INTEGER NOT NULL
 );
-CREATE INDEX IF NOT EXISTS idx_lifecycle_events_note ON note_lifecycle_events(note_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_note_events_note ON note_events(note_id, at DESC);
 
 -- ripple_flags: notes to look at again, and why. Raising a flag that is there counts it and opens it again.
 CREATE TABLE IF NOT EXISTS ripple_flags (
@@ -305,9 +305,9 @@ CREATE TABLE IF NOT EXISTS genome_events (
   new_value REAL NOT NULL,
   cause TEXT NOT NULL,
   detail TEXT,
-  ts INTEGER NOT NULL
+  at INTEGER NOT NULL
 );
-CREATE INDEX IF NOT EXISTS idx_genome_events_gene ON genome_events(gene_id, ts);
+CREATE INDEX IF NOT EXISTS idx_genome_events_gene ON genome_events(gene_id, at);
 
 -- meta: what there is one of.
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);
