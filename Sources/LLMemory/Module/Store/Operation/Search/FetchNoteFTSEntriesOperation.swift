@@ -42,10 +42,14 @@ struct FetchNoteFTSEntriesOperation: StoreReadOperation {
     
     // MARK: - Private
     private func head(_ db: Database, title: String) throws -> Int? {
-        try Int.fetchOne(
+        // A quotation mark or a NUL would end the phrase. Neither is part of a word.
+        let scalars = title.unicodeScalars.map { scalar -> Unicode.Scalar in scalar == "\"" || scalar == "\0" ? " " : scalar }
+        let phrase = String(String.UnicodeScalarView(scalars))
+        
+        return try Int.fetchOne(
             db,
             sql: "SELECT rowid FROM notes_fts WHERE notes_fts MATCH ? AND id = ? AND section = ''",
-            arguments: ["title : \"\(title.replacingOccurrences(of: "\"", with: "\"\""))\"", noteId]
+            arguments: ["title : \"\(phrase)\"", noteId]
         )
     }
 }
