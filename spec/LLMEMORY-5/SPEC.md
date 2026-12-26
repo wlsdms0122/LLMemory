@@ -91,14 +91,14 @@ What a field says is by its key:
 | `entities` | a list | names none |
 | `promoted_from` | a list | names none |
 | `governs` | a list, each item [an action](../LLMEMORY-4/SPEC.md#what-a-note-governs) | governs none |
-| `source` | an array of strings by the grammar of JSON (RFC 8259), none of them empty and each a text of Unicode characters, when it begins with `[`, and otherwise any, which is one source | has no source |
+| `source` | an array of strings by the grammar of JSON (RFC 8259), none of them empty and each a text of Unicode characters, when it begins with `[`, and otherwise any, which is one source. An empty array gives none | has no source |
 | `template` | an id | follows none |
 | `seed`, `locked`, `stale` | `true` or `false` | is not |
 | `invalidated_at` | a whole number from 1 to 2^63 - 1, in digits: seconds since 1970 | has no such time |
 | `invalidated_reason` | any | has none |
 | `trashed_at` | as `invalidated_at` | has no such time |
 | `trashed_reason` | any | has none |
-| `id` | none: the place says it | |
+| `id` | no value is of its form, since the place says it | |
 | any other | any | has no such field |
 
 ```
@@ -187,7 +187,7 @@ Such a file reads back, without a fault, as the note the operation meant ([proof
 | the text of a note, a reason | a text |
 | a field of the user's own | a text as for `title` with a character that is not a space, or null, which takes the field away. The key is of the form `key` |
 
-Anything else is refused, a number or a boolean among it, and so is any other key of the table when it is given as a field. Which operation gives those, and which of these an operation may leave out, is not decided here. For one that may be left out beside the operation's name, null is leaving it out. But for a source and the text of a note, spaces at the ends of what is given are no part of it.
+Anything else is refused, a number or a boolean among it, and so is any other key of the table when it is given as a field. Which operation gives those, and which of these an operation may leave out, is not decided here. For one that may be left out beside the operation's name, null is leaving it out. But for a source and the text of a note, spaces at the ends of what is given are no part of it. An operation may ask more than this of what it is given and of the notes it names, and then its description says what.
 
 A text that is given whole, to make a note or to stand for merged ones, is written less the empty lines at its start, which a file does not say, and with one line feed in place of all the spaces and line ends at its end.
 
@@ -234,6 +234,7 @@ A text that is given whole, to make a note or to stand for merged ones, is writt
 - which fault or path a refusal names
 - requests of several operations, dry runs, and that one that is not kept, or is cut short, leaves the files as they were
 - the operations a case has no event for, and what they take for a text
+- what an operation asks beyond what is told here, and that its description says it
 - the layout of a file an operation writes, beyond that it reads back
 - that a reading of some files is a reading of each by itself
 - that making a brain and bringing it up to a new version read its files

@@ -33,7 +33,7 @@ struct LinkExpander: Sendable {
         hops: Int = 1,
         limit: Int = 10,
         kind: LinkKind? = nil,
-        at now: Int = Int(Date().timeIntervalSince1970)
+        at now: Int
     ) throws -> [ExpandedNote] {
         var visited = Set<String>()
         var sources = noteIds

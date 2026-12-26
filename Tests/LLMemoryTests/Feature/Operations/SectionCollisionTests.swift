@@ -51,6 +51,27 @@ struct SectionCollisionTests {
         #expect(try home.bodyText(of: "harbor") == before)
     }
     
+    @Test("a patch that would put two sections on one path is refused in a note whose file is a link")
+    func patchOfALinkedNoteIsRefused() throws {
+        // Given
+        home.createNote(id: "harbor.pier", content: "## A\n### X\nbody\n")
+        
+        let file = home.layout.file(forId: "harbor.pier")
+        
+        try FileManager.default.moveItem(at: file, to: home.url.appendingPathComponent("outside.md"))
+        try FileManager.default.createSymbolicLink(atPath: file.path, withDestinationPath: "../../outside.md")
+        
+        // When
+        let result = home.apply([
+            "op": "patch_section", "id": "harbor.pier", "section": "## A",
+            "action": "append", "content": "\n### X\nagain\n"
+        ])
+        
+        // Then
+        #expect(result.status == "failed")
+        #expect(result.error.contains("section invariant violated"), "\(result.error)")
+    }
+    
     @Test("a rename that would put two sections on one path is refused")
     func renameIsRefused() {
         // Given

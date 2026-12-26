@@ -30,7 +30,7 @@ These are given to every rule here. What makes them so is a user's, or another s
 | text | [what its file holds after its front matter](../LLMEMORY-5/SPEC.md#what-a-file-holds), in Markdown |
 | priority | `eager`, for a note read whatever the work is, or `lazy` |
 | stale | whether its user has marked it as no longer holding. Nothing here marks it, and a note that another supersedes is not stale for that |
-| citations | the notes whose ids its text writes as `[[id]]`, or as `` `id` `` when the id is of three characters or more before its first `.` and starts with a letter. The note itself is not one |
+| citations | the notes whose ids its text writes as `[[id]]`, or as `` `id` `` when the id is of three characters or more before its first `.` and starts with a letter. The text is read from its start, and a backtick that ends one such id does not begin another, so `` `abc.d`efg.h` `` cites `abc.d` and not `efg.h`. The note itself is not one |
 
 ### Parameters
 

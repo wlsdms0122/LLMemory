@@ -54,8 +54,8 @@ struct RetrievalReplay {
         var changed = 0
 
         for query in logged {
-            let baselineIds = try rank(db, query, tuning: baseline)
-            let candidateIds = try rank(db, query, tuning: candidate)
+            let baselineIds = try rank(db, query, tuning: baseline, at: now)
+            let candidateIds = try rank(db, query, tuning: candidate, at: now)
 
             guard baselineIds != candidateIds else { continue }
 
@@ -83,7 +83,8 @@ struct RetrievalReplay {
     private func rank(
         _ db: StoreTransaction,
         _ query: LoggedQuery,
-        tuning: RetrievalTuning
+        tuning: RetrievalTuning,
+        at now: Int
     ) throws -> [String] {
         let searcher = NoteSearcher(keywords: keywords, tuning: tuning)
         let isRaw = query.request.isExpression == true
@@ -118,7 +119,8 @@ struct RetrievalReplay {
                     db,
                     text: query.text,
                     kind: conditions?.kind.flatMap(LinkKind.init),
-                    stemsBefore: stemsBefore
+                    stemsBefore: stemsBefore,
+                    at: now
                 )
 
             return snapshot.similar.map(\.id) + snapshot.linked.map(\.id) + snapshot.vectorLinked.map(\.id)

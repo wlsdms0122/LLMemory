@@ -42,6 +42,34 @@ struct CandidatesTests {
         #expect(result.status != "ok", "invalidate was allowed on an eager note — the handler guard is missing")
     }
     
+    @Test("near-duplicate detection passes over a note whose file goes while it looks")
+    func nearDuplicatesPassOverAFileThatGoes() async throws {
+        // Given
+        for id in ["garden.rose", "garden.fern", "garden.moss"] { home.createNote(id: id, content: "## A\nwater it at dawn\n") }
+        
+        let file = home.layout.file(forId: "garden.fern")
+        let aside = home.url.appendingPathComponent("aside.md")
+        
+        let mover = Task.detached {
+            while !Task.isCancelled {
+                guard rename(file.path, aside.path) == 0, rename(aside.path, file.path) == 0 else {
+                    throw TestFailure("not moved")
+                }
+            }
+        }
+        
+        // When
+        let found = Result {
+            try home.readScope { db in try (0..<300).map { _ in try detector.nearDuplicates(db, limit: 50).count } }
+        }
+        
+        mover.cancel()
+        try await mover.value
+        
+        // Then
+        #expect(throws: Never.self) { try found.get() }
+    }
+    
     @Test("near-duplicate detection leaves a stale note off the surface")
     func nearDuplicatesExcludeStale() throws {
         // Given
@@ -64,6 +92,22 @@ struct CandidatesTests {
         #expect(!touched.contains("ndup-stale"), "a stale note surfaced as a near-duplicate candidate")
         #expect(touched.contains("ndup-a") && touched.contains("ndup-b"),
             "the active pair was not found — the baseline itself is broken")
+    }
+    
+    @Test("two notes are near-duplicates when they share enough of all their words, though not of the smaller one's")
+    func nearDuplicatesByEitherMeasure() throws {
+        // Given
+        let shared = "boat harbor lamp orchard river stone"
+        
+        home.createNote(id: "first", content: "## A\n\(shared) meadow bridge\n")
+        home.createNote(id: "second", content: "## A\n\(shared) candle window\n")
+        
+        // When
+        let duplicates = try home.readScope { db in try detector.nearDuplicates(db) }
+        
+        // Then
+        #expect(duplicates.map { pair in [pair.a.id, pair.b.id] } == [["first", "second"]])
+        #expect(duplicates.first.map { pair in pair.containment < 0.85 && pair.jaccard >= 0.6 } == true)
     }
     
     @Test("two notes whose only links lead to a stale note count as unlinked")
@@ -89,6 +133,22 @@ struct CandidatesTests {
         let pairs = Set(edges.map { edge in "\(edge.a.id)|\(edge.b.id)" })
         #expect(pairs.contains("dead-a|dead-c"),
             "a link to a stale note counted")
+    }
+    
+    @Test("notes that name one entity are one cluster, and one that names it but is stale is not in it")
+    func clustersJoinNotesOfOneEntity() throws {
+        // Given
+        for id in ["boat", "harbor", "lamp", "orchard"] {
+            #expect(home.createNote(id: id, tags: [id], content: "## A\n\(id)\n", fields: ["entities": ["Lighthouse"]]).status == "ok")
+        }
+        
+        try markStale(ids: ["harbor"])
+        
+        // When
+        let clusters = try home.readScope { db in try detector.clusters(db) }
+        
+        // Then
+        #expect(clusters.map { cluster in cluster.members.map(\.id) } == [["boat", "lamp", "orchard"]])
     }
     
     // MARK: - Private

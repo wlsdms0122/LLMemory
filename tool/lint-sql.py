@@ -46,7 +46,7 @@ GATE_PREDICATES = re.compile(
 POLICY_OWNER = "Sources/LLMemory/Module/Store/Clause/Policy.swift"
 
 FTS_INSERT = "INSERT INTO notes_fts"
-FTS_OWNER = "Sources/LLMemory/Module/Store/Operation/Search/ReindexNoteFTSOperation.swift"
+FTS_OWNER = "Sources/LLMemory/Module/Store/Operation/Search/IndexNoteFTSOperation.swift"
 
 TRIPLE_QUOTED = re.compile(r'"""(.*?)"""', re.DOTALL)
 
@@ -231,7 +231,7 @@ def main():
         print()
 
     if fts:
-        print("INSERT INTO notes_fts outside ReindexNoteFTSTransaction — a second")
+        print("INSERT INTO notes_fts outside IndexNoteFTSOperation — a second")
         print("insert is a second definition of what an index row is:\n")
         print("\n".join(f"  {finding}" for finding in fts))
         print()

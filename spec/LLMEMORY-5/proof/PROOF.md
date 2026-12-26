@@ -63,7 +63,7 @@ To settle J is to look whether the database holds its name. If so, J is ended. I
 
 *Settling cut short.* J is ended last, so it is whole until every p in it holds F(p), and nothing was written to the database. Settling again begins from a brain of the first kind and ends as it would have. When some F(p) cannot be put, J is not ended, and the same holds.
 
-*Nothing comes between.* Whoever writes to the brain takes the lock, and settles a J that is there before anything else. So F and D are, for each request, what the one before it left whole, and no name but that of the last request committed is asked for. Whoever reads settles a J that is there first too, and waits for the lock to do so, which a request still at its steps holds. ∎
+*Nothing comes between.* Whoever writes to the brain takes the lock, and settles a J that is there before anything else. So F and D are, for each request, what the one before it left whole, and no name but that of the last request committed is asked for. Whoever reads settles a J that is there first too, and waits for the lock to do so, which a request still at its steps holds. Whoever opens files beside the database holds the lock until it has read both, shared with others that do the same, so no request is at its steps in between. A lint and a listing of candidates do not, since they take long and every request would wait for them. They change nothing, and may tell of a fault that is only a request at its steps. ∎
 
 The steps are taken to be there in the order they were done, which the system holds to for a process that ends and not for a machine that does.
 

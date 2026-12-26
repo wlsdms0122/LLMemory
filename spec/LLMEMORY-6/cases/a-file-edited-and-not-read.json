@@ -1,0 +1,54 @@
+{
+  "note": "The words looked for are those the note is known to say, whatever its file says since.",
+  "notes": [
+    {
+      "id": "garden.rose",
+      "title": "Rose",
+      "summary": "a flower",
+      "text": "red petals\n"
+    },
+    {
+      "id": "garden.pond",
+      "title": "Pond",
+      "summary": "water",
+      "text": "red petals on it\n"
+    },
+    {
+      "id": "garden.fern",
+      "title": "Fern",
+      "summary": "leaves",
+      "text": "green shade\n"
+    },
+    {
+      "id": "garden.moss",
+      "title": "Moss",
+      "summary": "low",
+      "text": "green stone\n"
+    },
+    {
+      "id": "garden.wall",
+      "title": "Wall",
+      "summary": "bricks",
+      "text": "clay\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 1,
+      "write": "cortex/garden/rose.md",
+      "content": "---\ntitle: Rose\npriority: lazy\ntags: [tech]\nsummary: a flower\n---\n\ngreen shade\n"
+    }
+  ],
+  "expect": [
+    {
+      "at": 1,
+      "near": "garden.rose",
+      "neighbors": [
+        {
+          "note": "garden.pond",
+          "score": 1.0
+        }
+      ]
+    }
+  ]
+}

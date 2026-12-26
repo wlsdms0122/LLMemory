@@ -19,7 +19,8 @@ struct PathCollisionRule: NoteLintRule {
     func check(_ note: NoteLintInput, _ index: LintCorpusIndex) -> [LintFinding] {
         sectionEdit.findPathCollisions(note.body).map { collision in
             .init(
-                "section path collision: \(collision.display())",
+                "section path collision: \(collision.display()) — no operation can tell them apart; "
+                    + "give them different titles in the file, then run `index build`",
                 key: "path:\(collision.path.display())"
             )
         }

@@ -173,14 +173,39 @@ struct RequestJournalTests {
         #expect(try files(of: home.url) == before)
     }
     
-    @Test("a request that fails is answered with what could not be put back, and holds up no command after it")
+    @Test("a request that fails is answered with what is not as it was, keeps its text, and holds up no command after it")
     func toldFailureHoldsUpNothing() async throws {
         // Given
         home.createNote(id: "garden.changed")
         
-        let engine = home.operationsEngine
         let file = home.layout.file(forId: "garden.changed")
-        let folder = file.deletingLastPathComponent().path
+        let engine = home.operationsEngine
+        
+        // When
+        let result = try await FileManager.default.refusingNewFiles(in: file.deletingLastPathComponent()) {
+            try await home.store.write { db in
+                engine.apply(db, ["ops": [
+                    ["op": "delete_note", "id": "garden.changed", "reason": "r"],
+                    ["op": "restore", "id": "garden.none"]
+                ]])
+            }
+        }
+        
+        // Then
+        #expect(result.status == "rejected")
+        #expect(result.recoveryFailed.first == file.path)
+        #expect(result.recoveryFailed.count == 2)
+        #expect(try String(contentsOfFile: result.recoveryFailed.last ?? "", encoding: .utf8).contains("body"))
+        #expect(await refusal() == "none")
+    }
+    
+    @Test("a file that the request had not written yet is not among what could not be put back")
+    func unwrittenFileNeedsNoPuttingBack() async throws {
+        // Given
+        home.createNote(id: "garden.changed")
+        
+        let engine = home.operationsEngine
+        let folder = home.layout.file(forId: "garden.changed").deletingLastPathComponent().path
         
         try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: folder)
         defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: folder) }
@@ -192,8 +217,7 @@ struct RequestJournalTests {
         
         // Then
         #expect(result.status == "failed")
-        #expect(result.recoveryFailed == [file.path])
-        #expect(await refusal() == "none")
+        #expect(result.recoveryFailed.isEmpty)
     }
     
     // MARK: - Private

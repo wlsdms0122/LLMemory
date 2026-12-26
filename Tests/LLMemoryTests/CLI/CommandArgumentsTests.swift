@@ -36,6 +36,47 @@ struct CommandArgumentsTests {
         #expect(try brain.rows("SELECT label FROM activity_windows") == ["evening"])
     }
     
+    @Test("the options of every call are taken from one argument that holds them", arguments: [false, true])
+    func takesOptionsFromOneArgument(isBeforeTheCommand: Bool) throws {
+        // Given
+        let options = ["--home \(brain.path) --session-id evening"]
+        let command = ["query", "search", "lamp", "--json"]
+        
+        // When
+        let result = runner.run(isBeforeTheCommand ? options + command : command + options)
+        
+        // Then
+        #expect(result.succeeded, "\(result.standardError)")
+        #expect(result.ids().contains("harbor.pier"))
+        #expect(try brain.rows("SELECT label FROM activity_windows") == ["evening"])
+    }
+    
+    @Test("a path that holds spaces is one value in it, as it is written")
+    func takesAPathWithSpaces() throws {
+        // Given
+        let copy = brain.url.deletingLastPathComponent().appendingPathComponent("llmemory  cli \(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: copy) }
+        
+        try FileManager.default.copyItem(at: brain.url, to: copy)
+        
+        // When
+        let result = runner.run(["query", "list", "--home  \(copy.path)  --json "])
+        
+        // Then
+        #expect(result.succeeded, "\(result.standardError)")
+        #expect(result.ids().count == 3)
+    }
+    
+    @Test("what comes after the end of the options is taken as it is")
+    func takesTextThatLooksLikeAnOption() {
+        // When
+        let result = runner.run(["query", "search", "--home", brain.path, "--json", "--", "--home lamp"])
+        
+        // Then
+        #expect(result.succeeded, "\(result.standardError)")
+        #expect(result.ids().contains("harbor.pier"))
+    }
+    
     @Test("of an option given on both sides the one after the command counts")
     func theLaterOptionCounts() {
         // When
@@ -53,6 +94,30 @@ struct CommandArgumentsTests {
         
         // Then
         #expect(result.exitCode == 64)
+    }
+    
+    @Test("a word that names no command is what the refusal is about", arguments: [
+        ["stats"],
+        ["query", "stat"]
+    ])
+    func refusesTheWordThatNamesNoCommand(words: [String]) {
+        // When
+        let after = runner.run(words + ["--home", brain.path, "--json"])
+        let before = runner.run(["--home", brain.path] + words)
+        
+        // Then
+        #expect([after.exitCode, before.exitCode] == [64, 64])
+        #expect(after.standardError.contains("'\(words.last ?? "")'"), "\(after.standardError)")
+        #expect(before.standardError == after.standardError)
+    }
+    
+    @Test("a group called by its other name takes the options of every call")
+    func takesOptionsAfterAnAlias() {
+        // When
+        let result = brain.run(["ops", "describe", "flag", "--json"])
+        
+        // Then
+        #expect(result.succeeded, "\(result.standardError)")
     }
     
     // MARK: - Private

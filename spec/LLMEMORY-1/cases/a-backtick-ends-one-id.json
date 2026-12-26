@@ -1,0 +1,42 @@
+{
+  "note": "A backtick that ends one cited id does not begin another, so of two ids that share one only the first is cited.",
+  "notes": [
+    {
+      "id": "m",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\n`garden.rose`garden.pond`\n"
+    },
+    {
+      "id": "garden.rose",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nx\n"
+    },
+    {
+      "id": "garden.pond",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nx\n"
+    }
+  ],
+  "events": [],
+  "expect": [
+    {
+      "at": 0,
+      "pair": [
+        "m",
+        "garden.rose"
+      ],
+      "weight": 1.0
+    },
+    {
+      "at": 0,
+      "pair": [
+        "m",
+        "garden.pond"
+      ],
+      "weight": 0.0
+    }
+  ]
+}

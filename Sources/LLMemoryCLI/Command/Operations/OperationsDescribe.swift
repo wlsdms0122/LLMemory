@@ -37,7 +37,8 @@ struct OperationsDescribe: AsyncParsableCommand {
             Plain-text output groups fields by required/optional and prints
             an apply-ready payload. Use --json for machine-readable output;
             in that mode `example` is the bare op (wrap as
-            {"ops":[<example>]} before passing to `apply`).
+            {"ops":[<example>]} before passing to `apply`). A required field
+            is refused when it is empty.
             
             Notes whose `governs` names the op come along as `governed_by`,
             once per session in a while. Read the ones that bear on what you
@@ -65,7 +66,8 @@ struct OperationsDescribe: AsyncParsableCommand {
         
         guard let schema = brain.operations.operationSchema(op) else {
             FileHandle.standardError.write(
-                "unknown op: \(op) (see `operations vocab`)\n".data(using: .utf8) ?? Data()
+                "unknown op: \(op) (there are: \(brain.operations.operationNames().joined(separator: ", ")))\n"
+                    .data(using: .utf8) ?? Data()
             )
             
             throw ExitCode(1)
@@ -100,7 +102,7 @@ struct OperationsDescribe: AsyncParsableCommand {
             }
             
             if !required.isEmpty {
-                lines.append("Required:")
+                lines.append("Required, and refused when empty:")
                 lines.append(contentsOf: required.map(fieldLine))
             }
             

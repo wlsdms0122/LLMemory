@@ -63,7 +63,7 @@ The `LLMEMORY` series is measured. A spec's cases are JSON files in `cases/` bes
 |---|---|
 | `note` | which rule it measures, and how |
 | `parameters` | the parameters it changes from their defaults before anything happens |
-| `notes` | the notes there are, each with `id`, `title`, `summary` and `text`, and with `tags`, `terms`, its cues, `entities`, and `governs`, the actions it names, when it has any. Without this field there is a note for each id the case names, and none cites another |
+| `notes` | the notes there are, each with `id`, `title`, `summary` and `text`, and with `tags`, `terms`, its cues, `entities`, and `governs`, the actions it names, when it has any. Without this field there is a note for each id the case names, but for one that is first named as what an operation makes. Its title is `title`, its summary `summary`, its one tag `flow`, and its text is the lines `## A`, `first part of <id>`, `## B`, `second part of <id>`, `## C` and `rest of <id>` |
 | `events` | what is done, in order |
 | `expect` | what is asked, and the answer |
 
@@ -79,7 +79,7 @@ An event and an expectation have `at`, the seconds from the start of the case. A
 | `assert` | a link of `kind` is made from the first note to the second. A `reference` is made by the first note's text, and a `sibling` is put there as a split would have left it |
 | `rename` | the note is renamed to `into` |
 | `merge` | the note is merged into `into`, whose text then cites nothing |
-| `split` | the note is split into the notes of `into`, and keeps some of its text when `keep` is true. `give` says to which of them its `assoc` link with another note goes |
+| `split` | the note is split into the notes of `into`, and keeps some of its text when `keep` is true. Each note made takes the next section of the text. What is left stays with the note that was split when `keep` is true, and otherwise goes to the last note made. `give` says to which of them its `assoc` link with another note goes |
 | `delete` | the note is deleted, and the caller insists when `insist` is true |
 | `stale`, `eager`, `lazy` | the note is marked stale, for the `reason` when it is given, or given the priority |
 | `govern` | the note's list of the actions it governs is set to `actions` |
@@ -101,7 +101,7 @@ An event with `refused` true is one that must be refused, and changes no note, l
 | `take`, with `session` when given | `given`: the notes given when operations of these names are applied under the label. Each operation gives its name alone, so all are refused. What is given here counts as given for the expectations after it |
 | `governs` | `governing`: the notes that govern the action, asked for by its name, or `refused` true when the question must be refused |
 | `known`, always true | `notes`: the ids of all the notes there are |
-| `note` | `says`: what the note is known to say, for each key given, `null` being that it says nothing there. Names of a list may be in any order |
+| `note` | `says`: what the note is known to say, for each key given, `null` being that it says nothing there, or says what a note without the field has, such as `priority: lazy`. Names of a list may be in any order |
 | `open` | `says`: what the note says when it is opened, its text under `text`, or `refused` true when there is no such note |
 | `near`, and `limit` and `session` when given | `neighbors`: the notes near this one, each with its `score`, or `refused` true when the question must be refused. `limit` is 10 when not given |
 | `linked`, with `limit` and `count`, and `session` when given | `matches` and `answer`: a search for the text that asks for `limit` matches and `count` linked notes beside them |

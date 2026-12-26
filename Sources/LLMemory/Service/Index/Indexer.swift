@@ -20,9 +20,14 @@ public struct Indexer: Sendable {
         /// The Markdown files that are at no note's place.
         public let strays: [String]
         
-        /// What there is to mend, a line each.
+        /// What there is to mend, a line each, by path and then by line.
         public var errors: [String] {
-            faults.map(\.description) + strays.map { path in "\(path): no note's place, so it is no note" }
+            let named = faults.map { fault in (path: fault.path, text: fault.description) }
+                + strays.map { path in (path: path, text: "\(path): no note's place, so it is no note") }
+            
+            return named
+                .sorted { lhs, rhs in lhs.path.utf8.lexicographicallyPrecedes(rhs.path.utf8) }
+                .map(\.text)
         }
         
         // MARK: - Initializer

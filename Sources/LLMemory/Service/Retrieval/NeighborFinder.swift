@@ -16,15 +16,11 @@ struct NeighborFinder: Sendable {
     
     let keywords: any KeywordExtracting
     let tuning: RetrievalTuning
-    let layout: BrainLayout
-    
-    private let noteFile = NoteFile()
     
     // MARK: - Initializer
-    init(keywords: any KeywordExtracting, tuning: RetrievalTuning, layout: BrainLayout) {
+    init(keywords: any KeywordExtracting, tuning: RetrievalTuning) {
         self.keywords = keywords
         self.tuning = tuning
-        self.layout = layout
     }
     
     // MARK: - Public
@@ -35,11 +31,12 @@ struct NeighborFinder: Sendable {
         at now: Int = Int(Date().timeIntervalSince1970)
     ) throws -> [NeighborScore] {
         guard limit >= 0 else { throw NeighborError.negativeLimit(limit) }
-        guard let title = try FetchNoteAnchorOperation(nid: noteId).execute(db) else {
+        guard let title = try FetchNoteAnchorOperation(nid: noteId).execute(db),
+            let body = try FetchNoteFTSBodyOperation(noteId: noteId).execute(db)
+        else {
             throw NotesError.unknownIds([noteId])
         }
         
-        let body = try noteFile.requireNote(at: layout.file(forId: noteId)).body
         let matches = try matches(db, of: noteId, text: "\(title)\n\(body)")
         let entities = try sharedEntities(db, of: noteId)
         let links = try links(db, of: noteId, at: now)
@@ -81,7 +78,6 @@ struct NeighborFinder: Sendable {
         guard count > 0 else { return [:] }
         
         let overlaps = try FetchEntityOverlapRowsOperation(nid: noteId).execute(db)
-            .filter { row in row.intersection > 0 }
         
         return Dictionary(uniqueKeysWithValues: overlaps.map { row in
             (row.id, Double(row.intersection) / Double(count + row.size - row.intersection))

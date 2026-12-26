@@ -74,7 +74,7 @@ public struct RetrievalService: RetrievalServiceable {
         sessionId: SessionId?,
         includeBodies: Bool
     ) async throws -> RelatedResult {
-        let outcome = try await storage.read { db in
+        let read: @Sendable (StoreTransaction) throws -> (result: RelatedResult, record: RetrievalRecord) = { db in
             try related(
                 db,
                 text: text,
@@ -83,6 +83,7 @@ public struct RetrievalService: RetrievalServiceable {
                 includeBodies: includeBodies
             )
         }
+        let outcome = includeBodies ? try await storage.readNotes(read) : try await storage.read(read)
 
         let degraded = try await applyRecord(outcome.record)
 
@@ -189,7 +190,8 @@ public struct RetrievalService: RetrievalServiceable {
                 db,
                 text: text,
                 kind: kind,
-                stemsBefore: stemsAskedBefore(db, stems: stems, sessionId: sessionId, at: now)
+                stemsBefore: stemsAskedBefore(db, stems: stems, sessionId: sessionId, at: now),
+                at: now
             )
 
         var bodies: [String: String] = [:]
@@ -222,7 +224,7 @@ public struct RetrievalService: RetrievalServiceable {
         sessionId: SessionId? = nil,
         at now: Int = Int(Date().timeIntervalSince1970)
     ) throws -> (scores: [NeighborScore], record: RetrievalRecord) {
-        let scores = try NeighborFinder(keywords: keywords, tuning: tuning, layout: brain.layout)
+        let scores = try NeighborFinder(keywords: keywords, tuning: tuning)
             .neighbors(db, of: id, limit: k, at: now)
         let record = RetrievalRecord(
             sessionId: sessionId,

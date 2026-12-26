@@ -21,9 +21,11 @@ struct SetNoteFTSEnrichOperation: StoreOperation {
     
     // MARK: - Public
     func execute(_ db: Database) throws {
+        guard let head = try FetchNoteFTSEntriesOperation(noteId: noteId).execute(db).first else { return }
+        
         try db.execute(
-            sql: "UPDATE notes_fts SET enrich = ? WHERE id = ? AND section = ''",
-            arguments: [enrich, noteId]
+            sql: "UPDATE notes_fts SET enrich = ? WHERE rowid = ? AND section = ''",
+            arguments: [enrich, head]
         )
     }
     

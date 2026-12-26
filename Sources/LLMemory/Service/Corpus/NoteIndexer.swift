@@ -48,6 +48,7 @@ struct NoteIndexer: Sendable {
         let attributes = try FileManager.default.attributesOfItem(atPath: file.path)
         let editedAt = Int((attributes[.modificationDate] as? Date)?.timeIntervalSince1970 ?? 0)
         
+        try DropNoteFTSOperation(noteId: noteId).execute(db)
         try UpsertNoteRowOperation(
             note: NoteRow(
                 id: noteId,
@@ -86,7 +87,7 @@ struct NoteIndexer: Sendable {
         return noteId
     }
     
-    /// Rewrites only the note's search index rows.
+    /// Writes the search rows of a note that has none.
     func indexText(
         _ db: StoreTransaction,
         noteId: String,
@@ -94,7 +95,7 @@ struct NoteIndexer: Sendable {
         summary: String,
         body: String
     ) throws {
-        try ReindexNoteFTSOperation(
+        try IndexNoteFTSOperation(
             noteId: noteId,
             title: title,
             summary: summary,

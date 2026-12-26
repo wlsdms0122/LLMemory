@@ -1,5 +1,5 @@
 //
-//  ReindexNoteFTSOperation.swift
+//  IndexNoteFTSOperation.swift
 //  LLMemory
 //
 //  Created by JSilver on 8/15/26.
@@ -8,7 +8,8 @@
 import Foundation
 import SQLiteKit
 
-struct ReindexNoteFTSOperation: StoreOperation {
+/// Writes the search rows of a note that has none: its head, and right after it a row for each section.
+struct IndexNoteFTSOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = (String, String, String?, String, [(path: String, text: String)])
     let noteId: String
@@ -30,7 +31,6 @@ struct ReindexNoteFTSOperation: StoreOperation {
     func execute(_ db: Database) throws {
         let enrich = try FetchNoteEnrichTextOperation(noteId: noteId).execute(db)
 
-        try db.execute(sql: "DELETE FROM notes_fts WHERE id = ?", arguments: [noteId])
         try db.execute(sql: """
             INSERT INTO notes_fts (id, section, title, summary, body, enrich)
             VALUES (?, '', ?, ?, ?, ?)
