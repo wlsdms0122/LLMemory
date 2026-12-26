@@ -64,9 +64,9 @@ struct ListNoteRowsOperation: StoreReadOperation {
         var sql = """
             SELECT n.id, n.title, n.summary, n.priority, n.stale,
                    COALESCE(s.source_stale, 0) AS source_stale,
-                   COALESCE(u.created_at, 0) AS created_at, n.edited_at
-            FROM notes n LEFT JOIN note_source s ON s.note_id = n.id
-                         LEFT JOIN note_usage u ON u.note_id = n.id
+                   i.created_at, i.edited_at
+            FROM notes n JOIN note_identities i ON i.id = n.id
+                         LEFT JOIN note_source s ON s.note_id = n.id
             \(clauses.isEmpty ? "" : "WHERE \(clauses.joined(separator: " AND "))")
             ORDER BY n.id
             """
@@ -82,8 +82,8 @@ struct ListNoteRowsOperation: StoreReadOperation {
                     priority: row["priority"],
                     stale: (row["stale"] as Int? ?? 0) != 0,
                     sourceStale: (row["source_stale"] as Int? ?? 0) != 0,
-                    createdAt: row["created_at"] as Int? ?? 0,
-                    editedAt: row["edited_at"] as Int? ?? 0
+                    createdAt: row["created_at"],
+                    editedAt: row["edited_at"]
                 )
             }
     }

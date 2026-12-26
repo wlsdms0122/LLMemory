@@ -233,9 +233,8 @@ struct SplitNoteHandler: OperationHandling {
                 encoding: .utf8
             )
             try DeleteNoteIdentityOperation(nid: childId).execute(db)
-            try noteIndexer.reindex(db, context.brain, file: childPath)
+            try noteIndexer.reindex(db, context.brain, file: childPath, change: .operation, at: now)
             try InheritSourceObservationOperation(from: fromId, to: childId).execute(db)
-            try StampNoteLifecycleOperation(noteId: childId, now: now, isNew: true).execute(db)
             
             written.append(childPath)
             newIds.append(childId)
@@ -251,8 +250,7 @@ struct SplitNoteHandler: OperationHandling {
                 atomically: true,
                 encoding: .utf8
             )
-            try noteIndexer.reindex(db, context.brain, file: srcPath)
-            try StampNoteLifecycleOperation(noteId: fromId, now: now, isNew: false).execute(db)
+            try noteIndexer.reindex(db, context.brain, file: srcPath, change: .operation, at: now)
         } else {
             _ = try FlagInboundReferrersOperation(
                 targetId: fromId,

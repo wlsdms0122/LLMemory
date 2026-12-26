@@ -30,7 +30,8 @@ struct CitationRewriter {
         _ db: StoreTransaction,
         _ brain: BrainContext,
         from: String,
-        to: String
+        to: String,
+        at now: Int
     ) throws -> [String] {
         guard from != to else { return [] }
 
@@ -45,7 +46,7 @@ struct CitationRewriter {
             guard updated != body else { continue }
 
             try (frontmatter.dump(document) + updated).write(to: file, atomically: true, encoding: .utf8)
-            try noteIndexer.reindex(db, brain, file: file)
+            try noteIndexer.reindex(db, brain, file: file, change: .renaming, at: now)
             rewritten.append(citer)
         }
 

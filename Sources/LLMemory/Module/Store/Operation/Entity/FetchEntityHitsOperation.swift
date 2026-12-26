@@ -29,7 +29,7 @@ struct FetchEntityHitsOperation: StoreReadOperation {
         for entity in entities where !entity.isEmpty {
             let sql = """
                 SELECT e.note_id, \(EntityHit.usageSQL), n.title, n.summary
-                FROM note_entities e JOIN notes n ON n.id = e.note_id JOIN note_usage u ON u.note_id = e.note_id
+                FROM \(EntityHit.sourceSQL)
                 WHERE e.entity = ? AND \(Policy.fresh())
                 ORDER BY last_seen_at DESC, e.note_id ASC LIMIT ?
                 """

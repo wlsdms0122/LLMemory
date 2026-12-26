@@ -24,18 +24,20 @@ struct NoteStatsOperation: StoreReadOperation {
     func execute(_ db: Database) throws -> NoteStats? {
         let row = try Row.fetchOne(db, sql: """
             SELECT notes.id, title, summary, priority,
-                   u.created_at, edited_at, u.hit_count, u.last_retrieved_at,
+                   i.created_at, i.edited_at, u.hit_count, u.last_retrieved_at,
                    word_count, section_count,
                    COALESCE(stale, 0) AS s,
                    (SELECT COUNT(*) FROM tags WHERE note_id = notes.id) AS tag_count
-            FROM notes LEFT JOIN note_usage u ON u.note_id = notes.id WHERE notes.id = ?
+            FROM notes JOIN note_identities i ON i.id = notes.id
+                       LEFT JOIN note_usage u ON u.note_id = notes.id
+            WHERE notes.id = ?
             """, arguments: [id])
 
         guard let row else { return nil }
 
         let now = Int(Date().timeIntervalSince1970)
-        let created: Int = row["created_at"] as Int? ?? 0
-        let edited: Int = row["edited_at"] as Int? ?? 0
+        let created: Int = row["created_at"]
+        let edited: Int = row["edited_at"]
         let lastRetrieved: Int = row["last_retrieved_at"] as Int? ?? 0
 
         return NoteStats(

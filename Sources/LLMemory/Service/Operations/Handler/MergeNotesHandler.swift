@@ -132,8 +132,7 @@ struct MergeNotesHandler: OperationHandling {
             atomically: true,
             encoding: .utf8
         )
-        try noteIndexer.reindex(db, context.brain, file: intoPath)
-        try StampNoteLifecycleOperation(noteId: intoId, now: now, isNew: false).execute(db)
+        try noteIndexer.reindex(db, context.brain, file: intoPath, change: .operation, at: now)
         
         for fromId in fromIds {
             _ = try FlagInboundReferrersOperation(

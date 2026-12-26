@@ -141,13 +141,11 @@ struct RelocateSectionHandler: OperationHandling {
             atomically: true,
             encoding: .utf8
         )
-        try noteIndexer.reindex(db, context.brain, file: srcPath)
-        try noteIndexer.reindex(db, context.brain, file: dstPath)
         
         let now = context.now
         
-        try StampNoteLifecycleOperation(noteId: fromId, now: now, isNew: false).execute(db)
-        try StampNoteLifecycleOperation(noteId: toId, now: now, isNew: false).execute(db)
+        try noteIndexer.reindex(db, context.brain, file: srcPath, change: .operation, at: now)
+        try noteIndexer.reindex(db, context.brain, file: dstPath, change: .operation, at: now)
         try bookkeeper.recordEdit(
             db,
             nid: fromId,

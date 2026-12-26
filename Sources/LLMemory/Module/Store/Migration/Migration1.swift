@@ -16,11 +16,18 @@ public struct Migration1: Migration {
     static let schema: String = #"""
 -- Two tables say what a table about notes hangs on. What no file gives back hangs on note_identities, and what a file
 -- says hangs on notes, so the second kind goes when the file is away and is written again when it is back. Either
--- follows a change of the id. Every time is in whole seconds since 1970.
+-- follows a change of the id. A fact is kept once, by whichever knows it. Kinds, states and priorities are words of the
+-- code, which no table lists. Every time is in whole seconds since 1970.
 
 -- note_identities: every id that something is kept under. A note whose file is away has one and no row in notes.
 CREATE TABLE IF NOT EXISTS note_identities (
-  id TEXT PRIMARY KEY
+  id TEXT PRIMARY KEY,
+  created_at INTEGER NOT NULL,
+  -- When what the note says last changed (LLMEMORY-10). The time of its file is another, since a file can be written
+  -- again with what it said.
+  edited_at INTEGER NOT NULL,
+  -- Of what the note said when it was last read, however its file was laid out.
+  said_hash TEXT NOT NULL
 );
 
 -- ── What the files say ──────────────────────────────────
@@ -31,8 +38,6 @@ CREATE TABLE IF NOT EXISTS notes (
   title TEXT NOT NULL,
   summary TEXT,
   priority TEXT NOT NULL DEFAULT 'lazy',
-  -- When the file was last written.
-  edited_at INTEGER NOT NULL DEFAULT 0,
   stale INTEGER NOT NULL DEFAULT 0 CHECK (stale IN (0,1)),
   -- The id of the template the note follows. One that follows a template is no candidate for upkeep, nor is a locked
   -- one.
@@ -117,12 +122,11 @@ CREATE TABLE IF NOT EXISTS note_vectors (
 
 -- ── What no file gives back ─────────────────────────────
 
--- note_usage: how often a search gave the note, and when it was made.
+-- note_usage: how often a search gave the note, and when it last did.
 CREATE TABLE IF NOT EXISTS note_usage (
   note_id TEXT PRIMARY KEY REFERENCES note_identities(id) ON DELETE CASCADE ON UPDATE CASCADE,
   hit_count INTEGER NOT NULL DEFAULT 0,
-  last_retrieved_at INTEGER NOT NULL DEFAULT 0,
-  created_at INTEGER NOT NULL DEFAULT 0
+  last_retrieved_at INTEGER NOT NULL DEFAULT 0
 );
 
 -- note_reading_costs: the words that opening a note gave and the openings, both as they were at set_at. They fade from
@@ -228,9 +232,10 @@ CREATE TABLE IF NOT EXISTS corpus_dismissals (
   PRIMARY KEY (target_key, kind)
 );
 
--- ── The record of retrievals (LLMEMORY-9) ───────────────
+-- ── What was asked and given ────────────────────────────
 
--- activity_windows: a window goes with everything in it.
+-- The record of retrievals (LLMEMORY-9) is activity_windows, retrievals and retrieval_notes. A window goes with
+-- everything in it.
 CREATE TABLE IF NOT EXISTS activity_windows (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   -- The session label its retrievals carried. NULL is for those that carried none.

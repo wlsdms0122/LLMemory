@@ -191,6 +191,7 @@ public struct Indexer: Sendable {
             file: note.file,
             reading: note.reading,
             contentHash: note.contentHash,
+            change: .byHand,
             now: now
         )
     }

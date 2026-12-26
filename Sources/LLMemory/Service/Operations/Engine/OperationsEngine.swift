@@ -25,6 +25,8 @@ public struct OperationsEngine: Sendable {
 
     private let frames = TemplateFrames()
     
+    private let changeRecorder = NoteChangeRecorder()
+    
     let keywords: any KeywordExtracting
     
     private let reminder: ActionReminder
@@ -167,7 +169,11 @@ public struct OperationsEngine: Sendable {
                             throw ApplyRollback.rejected(index: index, message: "op[\(index)] \(op["op"] ?? ""): \(rejection)")
                         }
                         
-                        for file in try handler.touches(op, applyContext, db)
+                        let files = try handler.touches(op, applyContext, db)
+                        
+                        try changeRecorder.recordHandEdits(db, brain, files: files, at: now)
+                        
+                        for file in files
                         where !snapshots.contains(where: { snapshot in snapshot.file.path == file.path }) {
                             let snapshot = try FileSnapshot(of: file)
                             

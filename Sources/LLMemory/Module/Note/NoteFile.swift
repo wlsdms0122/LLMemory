@@ -32,6 +32,22 @@ struct NoteFile: Sendable {
         return String(digest.map { byte in String(format: "%02x", byte) }.joined().prefix(16))
     }
     
+    /// A hash of what a file says, the same for each layout it can be said in: that of the file an operation would write.
+    func saidHash(of reading: NoteReading) throws -> String {
+        contentHash(Data((try frontmatter.dump(reading.document) + reading.body).utf8))
+    }
+    
+    /// When the file was last written. A link has a time of its own, which is not that of what it leads to.
+    func writtenAt(_ url: URL) throws -> Int {
+        do {
+            let attributes = try FileManager.default.attributesOfItem(atPath: url.resolvingSymlinksInPath().path)
+            
+            return Int((attributes[.modificationDate] as? Date)?.timeIntervalSince1970 ?? 0)
+        } catch {
+            throw NoteUnreadable(path: url.path, reason: error.localizedDescription)
+        }
+    }
+    
     /// Every id the body cites, in either citation form.
     func citations(in body: String) -> Set<String> {
         let text = body as NSString

@@ -15,7 +15,6 @@ struct NoteRow: Sendable {
     let template: String?
     let locked: Bool
     let seed: Bool
-    let editedAt: Int
     let wordCount: Int
     let sectionCount: Int
     let contentHash: String

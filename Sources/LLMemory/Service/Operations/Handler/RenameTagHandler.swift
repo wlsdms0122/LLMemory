@@ -101,7 +101,7 @@ struct RenameTagHandler: OperationHandling {
         for noteId in affectedIds {
             guard let path = try context.brain.notePath(db, noteId) else { continue }
             
-            try noteIndexer.reindex(db, context.brain, file: path)
+            try noteIndexer.reindex(db, context.brain, file: path, change: .renaming, at: context.now)
         }
         
         if addAlias {
