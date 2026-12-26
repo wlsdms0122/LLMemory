@@ -11,7 +11,8 @@ struct SetGeneHandler: OperationHandling {
     // MARK: - Property
     let schema = OperationSchema(
         summary: "set a gene's per-brain value directly. Works on every cataloged gene. Bounds-checked; "
-        + "recorded in genome_events with provenance. Pass value=null to reset to wild-type.",
+        + "recorded in genome_events with provenance. Pass value=null to reset to wild-type. "
+        + "Setting the value it already has leaves what was learned as it is.",
         fields: [
             .required("gene", role: .text, "gene id from `genome list`"),
             .optional("value", "new numeric value within the gene's bounds; null/absent resets to wild-type"),
@@ -51,14 +52,8 @@ struct SetGeneHandler: OperationHandling {
         let id = op["gene"] as! String
         let reason = op["reason"] as? String
         
-        // What went by went by under the value that is replaced, which an operation before this one may have set.
-        let brain = try context.brain.asWritten(db)
-        
-        try LinkWriter(plasticity: LinkPlasticity(brain.genes)).settle(db, at: now)
-        try ReadingLedger(brain).settle(db, at: now)
-        try ActivityWindowTracker(windowGapSec: ActivationTuning(brain).windowGapSec).seal(db, now: now)
-        _ = try LinkLearner(brain).removePastWindows(db, now: now)
-        
+        // An operation before this one may have set the gene too.
+        let before = try context.brain.asWritten(db)
         let note: String
         
         if let raw = op["value"], !(raw is NSNull), let value = number.value(of: raw) {
@@ -83,8 +78,17 @@ struct SetGeneHandler: OperationHandling {
             note = "gene \(id): \(old) → wild-type"
         }
         
-        // A shorter gap closes windows, and they give their evidence before what the request changes next.
-        try LinkLearner(context.brain.asWritten(db)).learn(db, now: now)
+        let after = try context.brain.asWritten(db)
+        
+        if before.genes.double(id) != after.genes.double(id) {
+            // What went by went by under the value that is replaced.
+            try LinkWriter(plasticity: LinkPlasticity(before.genes)).settle(db, at: now)
+            try ReadingLedger(before).settle(db, at: now)
+            try ActivityWindowTracker(windowGapSec: ActivationTuning(before).windowGapSec).seal(db, now: now)
+            _ = try LinkLearner(before).removePastWindows(db, now: now)
+            // A shorter gap closes windows, and they give their evidence before what the request changes next.
+            try LinkLearner(after).learn(db, now: now)
+        }
         
         return ["status": "ok", "ids": [id], "note": note]
     }

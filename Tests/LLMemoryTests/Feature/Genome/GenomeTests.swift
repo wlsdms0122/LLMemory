@@ -82,6 +82,30 @@ struct GenomeTests {
         #expect(links.count == 3)
     }
     
+    @Test("setting a gene to the value it has leaves when each strength and each cost was set", arguments: [7, nil])
+    func sameValueSettlesNothing(value: Int?) throws {
+        // Given
+        for id in ["harbor", "orchard"] { home.createNote(id: id) }
+        
+        let time = home.now - 100_000
+        
+        try home.linkNotes("harbor", "orchard", kind: "cooccur", at: time)
+        try home.write { database in
+            try ReadingLedger(home.brain).add(StoreTransaction(database), "harbor", words: 9, at: time)
+        }
+        
+        // When
+        let result = home.apply(["op": "set_gene", "gene": "links.half_life_days", "value": value.map { days in days as Any } ?? NSNull()])
+        
+        // Then
+        let link = try home.read { database in try FetchLinksOperation(kind: .cooccur).execute(database).first }
+        let cost = try home.read { database in try FetchReadingCostsOperation().execute(database).first }
+        
+        #expect(result.status == "ok", "\(result.error)")
+        #expect(link?.strengthenedAt == time)
+        #expect(cost?.setAt == time)
+    }
+    
     @Test("set_gene enforces bounds, refuses an unknown gene, and resets to wild-type without a value")
     func setGeneOp() async throws {
         // When
