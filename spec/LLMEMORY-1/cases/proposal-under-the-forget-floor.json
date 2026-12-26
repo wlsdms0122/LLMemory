@@ -1,0 +1,39 @@
+{
+  "note": "A proposal that gives less than the forget floor weighs nothing from the moment it is made, and one just over it weighs what it gives.",
+  "events": [
+    {
+      "at": 0,
+      "propose": [
+        "a",
+        "b"
+      ],
+      "confidence": 0.0171
+    },
+    {
+      "at": 0,
+      "propose": [
+        "a",
+        "c"
+      ],
+      "confidence": 0.017
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0.050006370310468506
+    },
+    {
+      "at": 0,
+      "pair": [
+        "a",
+        "c"
+      ],
+      "weight": 0.0
+    }
+  ]
+}

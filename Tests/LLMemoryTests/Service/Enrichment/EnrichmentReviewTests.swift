@@ -29,12 +29,10 @@ struct EnrichmentReviewTests {
     func statusCountsTermsAndProposals() throws {
         // Given
         home.createNote(id: "harbor", content: "## A\nzephyr quasar\n")
-        for id in ["orchard", "lamp"] {
-            home.createNote(id: id)
-            propose("harbor", id)
-        }
+        for id in ["orchard", "lamp"] { home.createNote(id: id) }
+        propose("harbor", "orchard")
+        propose("harbor", "lamp", confidence: 0.1)
         home.apply(["op": "add_retrieval_terms", "id": "harbor", "kind": "alias", "terms": ["zephyr quasar"]])
-        try home.linkNotes("harbor", "lamp", kind: "cooccur")
         
         // When
         let status = try home.readScope { db in try service.status(db) }
@@ -159,8 +157,15 @@ struct EnrichmentReviewTests {
     }
     
     // MARK: - Private
-    private func propose(_ source: String, _ destination: String, provenance: String = "test") {
-        let result = home.apply(["op": "propose_link", "src": source, "dst": destination, "provenance": provenance])
+    private func propose(
+        _ source: String,
+        _ destination: String,
+        provenance: String = "test",
+        confidence: Double = 1
+    ) {
+        let result = home.apply([
+            "op": "propose_link", "src": source, "dst": destination, "provenance": provenance, "confidence": confidence
+        ])
         
         #expect(result.status == "ok", "\(result.error)")
     }

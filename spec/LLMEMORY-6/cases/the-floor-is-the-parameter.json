@@ -26,7 +26,8 @@
       "propose": [
         "a",
         "b"
-      ]
+      ],
+      "confidence": 0.2
     },
     {
       "at": 0,
@@ -42,7 +43,7 @@
       "neighbors": [
         {
           "note": "b",
-          "score": 0.485
+          "score": 0.451188364
         }
       ]
     }

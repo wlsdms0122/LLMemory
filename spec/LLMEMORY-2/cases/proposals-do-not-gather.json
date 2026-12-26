@@ -1,19 +1,21 @@
 {
-  "note": "Proposals from two starting notes do not make a note found.",
+  "note": "Proposals too weak to be followed do not make a note found, though two starting notes have them.",
   "events": [
     {
       "at": 0,
       "propose": [
         "a",
         "c"
-      ]
+      ],
+      "confidence": 0.2
     },
     {
       "at": 0,
       "propose": [
         "b",
         "c"
-      ]
+      ],
+      "confidence": 0.2
     }
   ],
   "expect": [

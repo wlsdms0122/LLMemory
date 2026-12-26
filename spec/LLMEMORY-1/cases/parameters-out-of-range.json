@@ -82,32 +82,6 @@
     {
       "at": 0,
       "parameters": {
-        "links.proposed_initial_weight": 0.099
-      },
-      "refused": true
-    },
-    {
-      "at": 0,
-      "parameters": {
-        "links.proposed_initial_weight": 0.601
-      },
-      "refused": true
-    },
-    {
-      "at": 0,
-      "parameters": {
-        "links.proposed_initial_weight": 0.1
-      }
-    },
-    {
-      "at": 0,
-      "parameters": {
-        "links.proposed_initial_weight": 0.6
-      }
-    },
-    {
-      "at": 0,
-      "parameters": {
         "links.forget_floor": 0.009000000000000001
       },
       "refused": true

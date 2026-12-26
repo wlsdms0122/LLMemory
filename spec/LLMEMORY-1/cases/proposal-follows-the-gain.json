@@ -1,0 +1,27 @@
+{
+  "note": "What a proposal gives is a share of the read gain, whatever the neighbor floor is.",
+  "parameters": {
+    "links.read_gain": 1,
+    "links.neighbor_floor": 0.9
+  },
+  "events": [
+    {
+      "at": 0,
+      "propose": [
+        "a",
+        "b"
+      ],
+      "confidence": 0.5
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0.3934693402873666
+    }
+  ]
+}

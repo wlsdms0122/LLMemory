@@ -10,13 +10,13 @@ import Foundation
 struct ProposeLinkHandler: OperationHandling {
     // MARK: - Property
     let schema = OperationSchema(
-        summary: "propose an LLM semantic-association link (kind=assoc) between two notes. A proposal alone always weighs less than links.neighbor_floor, so retrieval does not follow it until the two notes are read together; one that nobody reads together fades and is forgotten. Proposing again renews it and adds nothing.",
+        summary: "propose an LLM semantic-association link (kind=assoc) between two notes. It counts as reading the two together once, times `confidence`: retrieval follows it at once, by default for about two weeks at confidence 1, and longer only as the two are read together. In an answer it takes the place of another linked note, so propose a pair when work on the one needs the other. Proposing again renews it and adds nothing.",
         fields: [
             .required("src", role: .noteId, "source note id"),
             .required("dst", role: .noteId, "destination note id (must differ from src)"),
             .optional("kind", role: .text, "link kind — only 'assoc' is accepted; default 'assoc'"),
             .optional("provenance", role: .text, "producer id; used for batch audit + purge_enrichment recall"),
-            .optional("confidence", "(0,1] LLM self-reported confidence; uncalibrated, so it only places the proposal between links.proposed_initial_weight and links.neighbor_floor, never at or above the floor. Default 1.0.")
+            .optional("confidence", "(0,1] how sure you are that work on the one needs the other. By default a link proposed with less than about 0.23 is not followed until the two are read together. Default 1.0.")
         ],
         example: ##"{"op":"propose_link","src":"note-a","dst":"note-b","kind":"assoc","confidence":0.8,"provenance":"forge:capture:claude-sonnet-4-6"}"##
     )
@@ -87,7 +87,7 @@ struct ProposeLinkHandler: OperationHandling {
         return [
             "status": "ok",
             "ids": [source, destination],
-            "note": "proposed \(LinkKind.assoc.rawValue) edge \(source)→\(destination) (weight \(String(format: "%.2f", weight)), dormant)"
+            "note": "proposed \(LinkKind.assoc.rawValue) edge \(source)→\(destination) (weight \(String(format: "%.2f", weight)))"
         ]
     }
     

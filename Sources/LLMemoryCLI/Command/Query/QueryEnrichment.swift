@@ -89,8 +89,9 @@ struct QueryEnrichment: AsyncParsableCommand {
                 assoc edges       LLM-proposed semantic edges: total, active
                                   (joins a pair that weighs links.neighbor_floor
                                   or more, so it is followed), dormant (not
-                                  yet; forgotten if the two are never read
-                                  together).
+                                  followed: faded, or proposed with little
+                                  confidence, and the two not read
+                                  together since).
                 vectors           build time, dim, and coverage (notes with a
                                   note_vectors row ÷ total notes).
                 provenance        per-producer assoc-edge disagreement rate

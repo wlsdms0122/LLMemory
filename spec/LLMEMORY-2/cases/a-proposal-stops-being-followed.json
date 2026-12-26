@@ -1,0 +1,35 @@
+{
+  "note": "A proposal nobody reads by is followed until time has brought it under the neighbor floor.",
+  "events": [
+    {
+      "at": 0,
+      "propose": [
+        "a",
+        "b"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 1278000,
+      "from": [
+        "a"
+      ],
+      "hops": 1,
+      "answer": [
+        {
+          "note": "b",
+          "activation": 0.5001522263140542
+        }
+      ]
+    },
+    {
+      "at": 1279000,
+      "from": [
+        "a"
+      ],
+      "hops": 1,
+      "answer": []
+    }
+  ]
+}

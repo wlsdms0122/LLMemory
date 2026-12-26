@@ -1,0 +1,43 @@
+{
+  "note": "A proposal gives by the read gain there is when it is made, and a later one does not change it.",
+  "events": [
+    {
+      "at": 0,
+      "propose": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 0,
+      "parameters": {
+        "links.read_gain": 1
+      }
+    },
+    {
+      "at": 0,
+      "propose": [
+        "a",
+        "c"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0.950212931632136
+    },
+    {
+      "at": 0,
+      "pair": [
+        "a",
+        "c"
+      ],
+      "weight": 0.6321205588285577
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "note": "A proposal is followed at once when what it gives weighs at least the neighbor floor, and not when it weighs less.",
+  "events": [
+    {
+      "at": 0,
+      "propose": [
+        "a",
+        "b"
+      ],
+      "confidence": 0.23105
+    },
+    {
+      "at": 0,
+      "propose": [
+        "a",
+        "c"
+      ],
+      "confidence": 0.23104
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "from": [
+        "a"
+      ],
+      "hops": 1,
+      "answer": [
+        {
+          "note": "b",
+          "activation": 0.5000014097180401
+        }
+      ]
+    }
+  ]
+}
