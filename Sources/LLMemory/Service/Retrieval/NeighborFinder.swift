@@ -78,7 +78,6 @@ struct NeighborFinder: Sendable {
         guard count > 0 else { return [:] }
         
         let overlaps = try FetchEntityOverlapRowsOperation(nid: noteId).execute(db)
-            .filter { row in row.intersection > 0 }
         
         return Dictionary(uniqueKeysWithValues: overlaps.map { row in
             (row.id, Double(row.intersection) / Double(count + row.size - row.intersection))

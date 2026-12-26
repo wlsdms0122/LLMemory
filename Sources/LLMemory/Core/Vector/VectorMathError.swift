@@ -9,12 +9,12 @@ import Foundation
 import Accelerate
 
 enum VectorMathError: Error, CustomStringConvertible {
-    case svdFailed(info: Int)
+    case eigenFailed(info: Int)
 
     var description: String {
         switch self {
-        case .svdFailed(let info):
-            return "SVD failed (LAPACK dgesvd info=\(info))"
+        case .eigenFailed(let info):
+            return "eigendecomposition failed (LAPACK dsyevd info=\(info))"
         }
     }
 }

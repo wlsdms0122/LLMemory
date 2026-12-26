@@ -10,6 +10,7 @@ import Foundation
 struct LintCorpusIndex {
     // MARK: - Property
     let ids: Set<String>
+    let names: NoteNameIndex
     let tagAliases: [String: String]
     // The thresholds a note rule judges size and growth by, resolved when
     // the corpus was read. Values, not the Config that answers them: a live

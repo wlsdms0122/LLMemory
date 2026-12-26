@@ -59,7 +59,8 @@ struct FetchLinksOperation: StoreReadOperation {
         var arguments: [ValueConvertible?] = arguments
         
         if let kind {
-            conditions.append("kind = ?")
+            // With notes to look up, the `+` keeps SQLite from reading every link of the kind instead.
+            conditions.append(noteIds == nil ? "kind = ?" : "+kind = ?")
             arguments.append(kind.rawValue)
         }
         

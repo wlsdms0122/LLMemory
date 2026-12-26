@@ -23,7 +23,7 @@ struct RenameNoteIdentityOperation: StoreOperation {
     
     // MARK: - Public
     func execute(_ db: Database) throws {
-        try db.execute(sql: "DELETE FROM notes_fts WHERE id = ?", arguments: [from])
+        try DropNoteFTSOperation(noteId: from).execute(db)
         try db.execute(sql: "UPDATE note_identities SET id = ? WHERE id = ?", arguments: [to, from])
     }
     

@@ -55,9 +55,7 @@ struct CorpusReconciler {
         let ftsIds = Set(try FetchIndexedNoteIdsOperation().execute(db))
         let orphans = ftsIds.subtracting(noteIds)
 
-        for orphan in orphans {
-            try DropNoteFTSOperation(noteId: orphan).execute(db)
-        }
+        if !orphans.isEmpty { try DropOrphanFTSOperation().execute(db) }
 
         var refilled = 0
         var unreadable: [String] = []

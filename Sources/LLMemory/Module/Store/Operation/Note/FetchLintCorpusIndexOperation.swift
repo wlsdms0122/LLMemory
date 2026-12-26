@@ -32,8 +32,11 @@ struct FetchLintCorpusIndexOperation: StoreReadOperation {
             aliases[row["alias"]] = row["canonical"]
         }
 
+        let ids = Set(try String.fetchAll(db, sql: "SELECT id FROM notes"))
+        
         return LintCorpusIndex(
-            ids: Set(try String.fetchAll(db, sql: "SELECT id FROM notes")),
+            ids: ids,
+            names: NoteNameIndex(ids),
             tagAliases: aliases,
             oversizedWords: oversizedWords,
             growthMinDatedSections: growthMinDatedSections,

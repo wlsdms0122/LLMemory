@@ -128,38 +128,30 @@ struct VectorsTests {
     
     @Test("a pair counts by how much more it weighs than chance, and for nothing when it weighs less")
     func ppmiWeighsAgainstChance() {
+        // Given
+        let weights = [[3.0, 1.0], [1.0, 3.0]]
+        
         // When
-        let ppmi = vectorMath.computePPMI([3, 1, 1, 3], n: 2)
+        let ppmi = vectorMath.ppmi(count: 2) { row in weights[row].enumerated().map { column, value in (column: column, value: value) } }
         
         // Then
-        #expect(zip(ppmi, [log(1.5), 0, 0, log(1.5)]).allSatisfy { value, expected in abs(value - expected) < 1e-12 }, "\(ppmi)")
+        #expect(ppmi.starts == [0, 1, 2] && ppmi.columns == [0, 1])
+        #expect(ppmi.values.allSatisfy { value in abs(value - log(1.5)) < 1e-12 }, "\(ppmi.values)")
     }
     
-    @Test("the decomposition keeps the products of the rows, and a lower rank keeps its first columns")
-    func decompositionKeepsProducts() throws {
+    @Test("a note that shares nothing with any other leads nowhere and is led to from none")
+    func expandLeavesOutANoteWithoutTies() throws {
         // Given
-        let size = 4
-        let matrix: [Double] = [
-            1.0, 0.5, 0.1, 0.0,
-            0.5, 1.0, 0.2, 0.1,
-            0.1, 0.2, 1.0, 0.6,
-            0.0, 0.1, 0.6, 1.0
-        ]
+        for id in ["boat", "harbor", "lamp"] { home.createNote(id: id, tags: ["flow", "group"]) }
+        home.createNote(id: "orchard", tags: ["alone"])
+        _ = try build()
         
         // When
-        let full = try vectorMath.truncatedSVD(matrix, n: size, k: size)
-        let truncated = try vectorMath.truncatedSVD(matrix, n: size, k: 2)
+        let from = { id in try home.read { db in try VectorExpander().expand(StoreTransaction(db), from: [id], limit: 5) } }
         
         // Then
-        for left in 0..<size {
-            for right in 0..<size {
-                let product = (0..<size).map { index in full[left * size + index] * full[right * size + index] }.reduce(0, +)
-                let expected = (0..<size).map { index in matrix[left * size + index] * matrix[right * size + index] }.reduce(0, +)
-                
-                #expect(abs(product - expected) < 1e-9)
-            }
-        }
-        #expect(truncated == (0..<size).flatMap { row in full[(row * size)..<(row * size + 2)] })
+        #expect(try from("orchard").isEmpty)
+        #expect(try Set(from("boat").map(\.id)) == ["harbor", "lamp"])
     }
     
     @Test("a note that went stale after the vectors were built is not found")
