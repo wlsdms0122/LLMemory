@@ -1,0 +1,23 @@
+{
+  "note": "A note that a reading finds was made when its file was written.",
+  "notes": [],
+  "events": [
+    {
+      "at": 100,
+      "write": "cortex/garden/rose.md",
+      "content": "---\ntitle: Rose\npriority: lazy\ntags: [garden]\nsummary: a flower\n---\n\nonce a week\n"
+    },
+    {
+      "at": 200,
+      "reading": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 300,
+      "dated": "garden.rose",
+      "created": 100,
+      "edited": 100
+    }
+  ]
+}

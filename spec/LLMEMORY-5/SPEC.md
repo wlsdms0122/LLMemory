@@ -25,7 +25,7 @@ A brain is kept in a folder, its **bundle**, and the brain's home is where that 
 | Entry | What it holds |
 |---|---|
 | `cortex/` | the notes' files |
-| `data/` | the database `memory.db`, with what is worked out from the files and what is learned from use, and the files that go with it |
+| `data/` | the database `memory.db`, with what is worked out from the files, what is learned from use and when the notes changed, and the files that go with it |
 
 Any other entry is not read and is left as it is.
 
@@ -35,7 +35,7 @@ A command given a folder with no `data/memory.db` refuses, except `init`, which 
 
 **Note.** A bundle is named with the extension `.llmemory`, such as `brain.llmemory`, so that what it is shows in its name. LLMemory reads what a bundle holds and not its name, so no command refuses another name.
 
-**Note.** `cortex/` alone is not the brain. What is learned from use is in `memory.db` and cannot be worked out from the files again. SQLite keeps recent transactions beside the database, in `memory.db-wal`, until it copies them in, so a copy of `memory.db` alone may lack them; SQLite's backup copies it whole.
+**Note.** `cortex/` alone is not the brain. What is learned from use and when the notes changed are in `memory.db` and cannot be worked out from the files again. SQLite keeps recent transactions beside the database, in `memory.db-wal`, until it copies them in, so a copy of `memory.db` alone may lack them; SQLite's backup copies it whole.
 
 **Note.** A bundle holds no manual. How LLMemory is used is the command's to say, in its help, and a copy kept in a bundle would go on describing the version that wrote it.
 
@@ -212,6 +212,7 @@ A text that is given whole, to make a note or to stand for merged ones, is writt
 - [LLMEMORY-1](../LLMEMORY-1/SPEC.md) gives what a note is and what happens to its links when it goes. Its front matter and its text are read by the rules here.
 - [LLMEMORY-3](../LLMEMORY-3/SPEC.md) looks for words in the title, the summary and the text. A line that says nothing gives no words to the title or the summary.
 - [LLMEMORY-4](../LLMEMORY-4/SPEC.md) gives the form of an action. A note whose last `governs` is not of its form governs none, and the reading says so.
+- [LLMEMORY-10](../LLMEMORY-10/SPEC.md) holds what a file says against what it said before, and keeps when that changed.
 
 ## Alternatives considered
 

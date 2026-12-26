@@ -1,0 +1,37 @@
+{
+  "note": "A note whose citation is written anew for a rename is not changed by it, nor at the next reading.",
+  "notes": [],
+  "events": [
+    {
+      "at": 100,
+      "write": "cortex/garden/rose.md",
+      "content": "---\ntitle: Rose\npriority: lazy\ntags: [garden]\nsummary: a flower\n---\n\nonce a week\n"
+    },
+    {
+      "at": 110,
+      "write": "cortex/garden/fern.md",
+      "content": "---\ntitle: Fern\npriority: lazy\ntags: [garden]\nsummary: a flower\n---\n\nBeside [[garden.rose]].\n"
+    },
+    {
+      "at": 200,
+      "reading": true
+    },
+    {
+      "at": 300,
+      "rename": "garden.rose",
+      "into": "garden.peony"
+    },
+    {
+      "at": 400,
+      "reading": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 500,
+      "dated": "garden.fern",
+      "created": 110,
+      "edited": 110
+    }
+  ]
+}

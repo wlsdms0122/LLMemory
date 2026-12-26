@@ -1,0 +1,24 @@
+{
+  "note": "A file whose time is still to come was written when it was read.",
+  "notes": [],
+  "events": [
+    {
+      "at": 100,
+      "write": "cortex/garden/rose.md",
+      "content": "---\ntitle: Rose\npriority: lazy\ntags: [garden]\nsummary: a flower\n---\n\nonce a week\n",
+      "written": 900
+    },
+    {
+      "at": 200,
+      "reading": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 300,
+      "dated": "garden.rose",
+      "created": 200,
+      "edited": 200
+    }
+  ]
+}

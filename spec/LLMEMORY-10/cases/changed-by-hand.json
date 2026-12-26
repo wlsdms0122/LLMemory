@@ -1,0 +1,32 @@
+{
+  "note": "A note whose file says something else was edited when the file was written, and was made when it was made.",
+  "notes": [],
+  "events": [
+    {
+      "at": 100,
+      "write": "cortex/garden/rose.md",
+      "content": "---\ntitle: Rose\npriority: lazy\ntags: [garden]\nsummary: a flower\n---\n\nonce a week\n"
+    },
+    {
+      "at": 200,
+      "reading": true
+    },
+    {
+      "at": 300,
+      "write": "cortex/garden/rose.md",
+      "content": "---\ntitle: Rose\npriority: lazy\ntags: [garden]\nsummary: a flower\n---\n\ntwice a week\n"
+    },
+    {
+      "at": 400,
+      "reading": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 500,
+      "dated": "garden.rose",
+      "created": 100,
+      "edited": 300
+    }
+  ]
+}
