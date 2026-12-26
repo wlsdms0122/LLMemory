@@ -77,4 +77,15 @@ struct OpsCommandTests {
         #expect(described.standardError.contains("delete_note"), "\(described.standardError)")
         #expect(applied.standardOutput.contains("delete_note"), "\(applied.standardOutput)")
     }
+    
+    @Test("a description says what the operation refuses beyond the form of its fields", arguments: [
+        ("invalidate", "Refused for an eager note"), ("create_note", "refused when empty")
+    ])
+    func descriptionSaysWhatIsRefused(operation: String, refusal: String) {
+        // When
+        let described = brain.run(["operations", "describe", operation])
+        
+        // Then
+        #expect(described.standardOutput.contains(refusal), "\(described.standardOutput)")
+    }
 }
