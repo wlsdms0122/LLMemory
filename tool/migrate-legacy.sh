@@ -441,10 +441,24 @@ INSERT OR REPLACE INTO tag_aliases (alias, canonical)
   SELECT alias, canonical FROM old.tag_aliases;
 
 -- engram dynamics
-INSERT OR REPLACE INTO note_usage (note_id, hit_count, last_retrieved_at, created_at)
-  SELECT m.new_id, u.hit_count, u.last_retrieved_at, u.created_at
+INSERT OR REPLACE INTO note_usage (note_id, hit_count, last_retrieved_at)
+  SELECT m.new_id, u.hit_count, u.last_retrieved_at
   FROM old.note_usage u JOIN old.id_map m ON m.old_id = u.note_id
   WHERE m.new_id IN (SELECT id FROM notes);
+
+-- when each note was made, and when what it says last changed as far as its
+-- history tells. This script has written every file again, so their times
+-- tell nothing.
+UPDATE note_identities SET (created_at, edited_at) = (
+  SELECT u.created_at, MAX(u.created_at, COALESCE((
+    SELECT MAX(e.created_at) FROM old.note_lifecycle_events e
+    WHERE e.note_id = u.note_id AND e.kind IN ('created','edited','invalidated','revalidated','restored')
+  ), 0))
+  FROM old.note_usage u JOIN old.id_map m ON m.old_id = u.note_id
+  WHERE m.new_id = note_identities.id
+) WHERE id IN (
+  SELECT m.new_id FROM old.note_usage u JOIN old.id_map m ON m.old_id = u.note_id WHERE u.created_at > 0
+);
 
 -- source drift observations (source_checked_at is gone on purpose)
 INSERT OR REPLACE INTO note_source (note_id, source_hash, source_stale, decl_hash)
