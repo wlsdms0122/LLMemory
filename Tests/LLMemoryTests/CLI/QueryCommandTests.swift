@@ -249,6 +249,24 @@ struct QueryCommandTests {
         #expect(similar.compactMap { row in row["id"] as? String } == ["harbor.pier"])
     }
     
+    @Test("related refuses an input without a text, and records nothing of it", arguments: [
+        ("{text: rope}", 2),
+        (#"["rope"]"#, 2),
+        (#"{"query":"rope"}"#, 1),
+        (#"{"text":" "}"#, 1)
+    ])
+    func relatedRefusesAnInputWithoutAText(input: String, exitCode: Int32) {
+        // When
+        let result = brain.run(["query", "related", "--input", input])
+        
+        // Then
+        let record = brain.run(["query", "retrievals", "--since", "0", "--json"])
+        
+        #expect(result.exitCode == exitCode)
+        #expect(!result.standardError.isEmpty)
+        #expect(record.jsonArray()?.isEmpty == true, "\(record.standardOutput)")
+    }
+    
     @Test("related read as text gives the notes before what the text was taken for")
     func relatedTextStartsWithTheNotes() throws {
         // When

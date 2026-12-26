@@ -9,7 +9,7 @@ import Foundation
 
 /// What was at a place before a request wrote there, to be put back as it was.
 struct FileSnapshot {
-    enum Content: Codable {
+    enum Content: Codable, Equatable {
         case absent
         case link(destination: String)
         case file(contents: Data, permissions: Int?, modifiedAt: Date?)
@@ -19,11 +19,18 @@ struct FileSnapshot {
     let file: URL
     let content: Content
     
-    /// What the file held, or nil when there was none.
+    /// What the file held, or nil when there was none. For a link it is asked of what the link led to, which a request
+    /// leaves as it is.
     var text: String? {
         switch content {
         case .absent: nil
-        case .link: (try? Data(contentsOf: file)).map { data in String(decoding: data, as: UTF8.self) }
+        case let .link(destination):
+            (try? Data(contentsOf: URL(
+                fileURLWithPath: destination,
+                relativeTo: file.deletingLastPathComponent()
+            )))
+                .map { data in String(decoding: data, as: UTF8.self) }
+        
         case let .file(contents, _, _): String(decoding: contents, as: UTF8.self)
         }
     }
@@ -58,15 +65,17 @@ struct FileSnapshot {
     
     // MARK: - Public
     func restore() throws {
-        let fileManager = FileManager.default
+        // A request keeps what was there before it writes, and may end before it does.
+        guard (try? FileSnapshot(of: file))?.content != content else { return }
         
-        if try NoteFile().isPresent(at: file) { try fileManager.removeItem(at: file) }
+        let fileManager = FileManager.default
         
         switch content {
         case .absent:
-            break
+            try removeIfPresent()
         
         case let .link(destination):
+            try removeIfPresent()
             try fileManager.createSymbolicLink(atPath: file.path, withDestinationPath: destination)
         
         case let .file(contents, permissions, modifiedAt):
@@ -74,10 +83,17 @@ struct FileSnapshot {
             attributes[.posixPermissions] = permissions
             attributes[.modificationDate] = modifiedAt
             
+            // The write replaces a file in one step, and one removed before it would be lost when the write is refused.
+            // It would follow a link.
+            if (try? fileManager.destinationOfSymbolicLink(atPath: file.path)) != nil { try removeIfPresent() }
+            
             try contents.write(to: file, options: .atomic)
             try fileManager.setAttributes(attributes, ofItemAtPath: file.path)
         }
     }
     
     // MARK: - Private
+    private func removeIfPresent() throws {
+        if try NoteFile().isPresent(at: file) { try FileManager.default.removeItem(at: file) }
+    }
 }

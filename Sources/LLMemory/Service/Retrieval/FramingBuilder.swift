@@ -25,7 +25,8 @@ struct FramingBuilder: Sendable {
         _ db: StoreTransaction,
         text: String,
         kind: LinkKind? = nil,
-        stemsBefore: [String] = []
+        stemsBefore: [String] = [],
+        at now: Int
     ) throws -> FramingSnapshot {
         let hints = entities.hints(in: text)
         let similar = try searcher.search(db, query: text, stemsBefore: stemsBefore, limit: tuning.similarLimit)
@@ -44,7 +45,7 @@ struct FramingBuilder: Sendable {
         
         let linked = attempt("linked") {
             try LinkExpander(plasticity: tuning.plasticity, siblingDiscount: tuning.siblingDiscount)
-                .expand(db, from: similarIds, hops: tuning.expandHops, kind: kind)
+                .expand(db, from: similarIds, hops: tuning.expandHops, kind: kind, at: now)
         }
         let vectorLinked = attempt("vector_linked") {
             try VectorExpander()

@@ -57,5 +57,23 @@ struct NoteEntryTests {
         #expect(found.map(\.id) == ["harbor.dock"])
     }
     
+    @Test("a note indexed again has the entries it has now and no other")
+    func indexingAgainReplacesEveryEntry() throws {
+        // When
+        try home.overwriteBody(of: "harbor.pier", with: "## Rope\nquartz\n\n## Bell\nquartz\n")
+        try home.reindexNote(id: "harbor.pier")
+        
+        // Then
+        let (sections, stale) = try home.read { database in
+            (
+                try String.fetchAll(database, sql: "SELECT section FROM note_entries WHERE note_id = 'harbor.pier' ORDER BY id"),
+                try Int.fetchOne(database, sql: "SELECT COUNT(*) FROM notes_fts WHERE notes_fts MATCH 'zephyrine'") ?? 0
+            )
+        }
+        
+        #expect(sections == ["", "## Rope", "## Bell"])
+        #expect(stale == 0)
+    }
+    
     // MARK: - Private
 }

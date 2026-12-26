@@ -360,6 +360,28 @@ struct NoteFileOperationTests {
         #expect(!FileManager.default.fileExists(atPath: home.layout.trash.appendingPathComponent("tmp.md").path))
     }
     
+    @Test("a request that a folder refuses to be written loses no note there")
+    func refusedByTheFolder() async throws {
+        // Given
+        home.createNote(id: "garden.a")
+        home.createNote(id: "sea.b")
+        
+        let folder = home.layout.cortexRoot.appendingPathComponent("sea")
+        let before = try ["garden.a", "sea.b"].map { id in try home.bodyText(of: id) }
+        
+        // When
+        let result = try await FileManager.default.refusingNewFiles(in: folder) {
+            home.apply(["garden.a", "sea.b"].map { id in
+                ["op": "set_frontmatter", "id": id, "fields": ["title": "x"]]
+            })
+        }
+        
+        // Then
+        #expect(result.status == "failed")
+        #expect(result.recoveryFailed.isEmpty)
+        #expect(try ["garden.a", "sea.b"].map { id in try home.bodyText(of: id) } == before)
+    }
+    
     @Test("what a dry run cannot be kept to is found by it", arguments: [
         ###"[{"op":"set_frontmatter","id":"gone","fields":{"title":"x"}}]"###,
         ###"[{"op":"migrate_note","id":"cited","new_id":"z"}]"###,

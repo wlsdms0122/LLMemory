@@ -6,95 +6,26 @@
 //
 
 import Foundation
-import Accelerate
 
-// Pure numerics over dense matrices — PPMI weighting, truncated SVD
-// (LAPACK), and cosine similarity. What the rows mean is the caller's.
+/// Pure numerics: how a matrix of weights is told from chance, and how alike two vectors are. What the rows mean is the
+/// caller's.
 struct VectorMath: Sendable {
     // MARK: - Property
     // MARK: - Initializer
     // MARK: - Public
-    func computePPMI(_ matrix: [Double], n: Int) -> [Double] {
-        var rowSum = [Double](repeating: 0, count: n)
-        var total = 0.0
-
-        for row in 0..<n {
-            var sum = 0.0
-
-            for column in 0..<n { sum += matrix[row * n + column] }
-
-            rowSum[row] = sum
-            total += sum
-        }
-
-        if total <= 0 { return [Double](repeating: 0, count: n * n) }
-
-        var ppmi = [Double](repeating: 0, count: n * n)
-
-        for row in 0..<n {
-            if rowSum[row] <= 0 { continue }
-
-            for column in 0..<n {
-                let cell = matrix[row * n + column]
-
-                if cell <= 0 { continue }
-
-                let pointwise = log((cell * total) / (rowSum[row] * rowSum[column]))
-                ppmi[row * n + column] = max(0, pointwise)
+    /// The positive pointwise mutual information of a symmetric matrix of weights: how much more a pair weighs than its
+    /// rows would by chance, and nothing when it weighs less. `row` gives the entries of a row that are not zero.
+    func ppmi(count: Int, row: (Int) -> [(column: Int, value: Double)]) -> SymmetricMatrix {
+        let sums = (0..<count).map { index in row(index).reduce(0) { sum, entry in sum + entry.value } }
+        let total = sums.reduce(0, +)
+        
+        return SymmetricMatrix(count: count) { index in
+            row(index).map { entry in
+                (entry.column, max(0, log((entry.value * total) / (sums[index] * sums[entry.column]))))
             }
         }
-
-        return ppmi
     }
-
-    func truncatedSVD(_ matrix: [Double], n: Int, k: Int) throws -> [Double] {
-        var columnMajor = matrix
-        var rowCount = __CLPK_integer(n)
-        var columnCount = __CLPK_integer(n)
-        var lda = __CLPK_integer(n)
-        var singularValues = [Double](repeating: 0, count: n)
-        var leftVectors = [Double](repeating: 0, count: n * n)
-        var ldu = __CLPK_integer(n)
-        var rightVectors = [Double](repeating: 0, count: n * n)
-        var ldvt = __CLPK_integer(n)
-        var jobu = Int8(UInt8(ascii: "A"))
-        var jobvt = Int8(UInt8(ascii: "N"))
-        var info = __CLPK_integer(0)
-        var workQuery = Double(0)
-        var lwork = __CLPK_integer(-1)
-
-        dgesvd_(
-            &jobu, &jobvt, &rowCount, &columnCount, &columnMajor, &lda,
-            &singularValues, &leftVectors, &ldu, &rightVectors, &ldvt,
-            &workQuery, &lwork, &info
-        )
-
-        lwork = __CLPK_integer(max(1, Int(workQuery)))
-
-        var work = [Double](repeating: 0, count: Int(lwork))
-
-        dgesvd_(
-            &jobu, &jobvt, &rowCount, &columnCount, &columnMajor, &lda,
-            &singularValues, &leftVectors, &ldu, &rightVectors, &ldvt,
-            &work, &lwork, &info
-        )
-
-        if info != 0 {
-            throw VectorMathError.svdFailed(info: Int(info))
-        }
-
-        var projection = [Double](repeating: 0, count: n * k)
-
-        for row in 0..<n {
-            for component in 0..<k {
-                projection[row * k + component] = leftVectors[component * n + row]
-                    * singularValues[component]
-            }
-        }
-
-        return projection
-    }
-
+    
     func cosine(_ lhs: [Float], _ rhs: [Float]) -> Double {
         guard lhs.count == rhs.count, !lhs.isEmpty else { return 0 }
 

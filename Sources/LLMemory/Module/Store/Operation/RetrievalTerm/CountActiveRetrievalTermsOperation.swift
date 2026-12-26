@@ -20,9 +20,10 @@ struct CountActiveRetrievalTermsOperation: StoreReadOperation {
 
     // MARK: - Public
     func execute(_ db: Database) throws -> Int {
+        // The `+` keeps SQLite from reading every active term instead of the note's.
         try Int.fetchOne(
             db,
-            sql: "SELECT COUNT(*) FROM note_retrieval_terms WHERE note_id = ? AND status = 'active'",
+            sql: "SELECT COUNT(*) FROM note_retrieval_terms WHERE note_id = ? AND +status = 'active'",
             arguments: [noteId]
         ) ?? 0
     }

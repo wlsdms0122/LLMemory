@@ -1,0 +1,53 @@
+{
+  "note": "A note whose file is gone has its neighbors until a reading finds it gone.",
+  "notes": [
+    {
+      "id": "garden.rose",
+      "title": "Rose",
+      "summary": "a flower",
+      "text": "red petals\n"
+    },
+    {
+      "id": "garden.pond",
+      "title": "Pond",
+      "summary": "water",
+      "text": "red petals on it\n"
+    },
+    {
+      "id": "garden.fern",
+      "title": "Fern",
+      "summary": "leaves",
+      "text": "green shade\n"
+    },
+    {
+      "id": "garden.moss",
+      "title": "Moss",
+      "summary": "low",
+      "text": "green stone\n"
+    },
+    {
+      "id": "garden.wall",
+      "title": "Wall",
+      "summary": "bricks",
+      "text": "clay\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 1,
+      "remove": "cortex/garden/rose.md"
+    }
+  ],
+  "expect": [
+    {
+      "at": 1,
+      "near": "garden.rose",
+      "neighbors": [
+        {
+          "note": "garden.pond",
+          "score": 1.0
+        }
+      ]
+    }
+  ]
+}

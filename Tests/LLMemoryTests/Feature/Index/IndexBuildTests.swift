@@ -40,5 +40,25 @@ struct IndexBuildTests {
         #expect(result.away == 1)
     }
     
+    @Test("what there is to mend comes by path, the faults and the strays in one order")
+    func errorsComeByPath() throws {
+        // Given
+        home.createNote(id: "garden.rose")
+        
+        try Data("---\ntitle: Rose\nred\n---\n\nwords\n".utf8).write(to: home.indexedPath(of: "garden.rose"))
+        
+        for name in ["README.md", "Tools.md"] {
+            try Data("words\n".utf8).write(to: home.layout.cortexRoot.appendingPathComponent(name))
+        }
+        
+        // When
+        let result = try indexer.buildLocked(home.connection(), home.brain, rebuild: false)
+        
+        // Then
+        #expect(result.errors.map { error in String(error.prefix { character in character != ":" }) } == [
+            "cortex/README.md", "cortex/Tools.md", "cortex/garden/rose.md"
+        ])
+    }
+    
     // MARK: - Private
 }

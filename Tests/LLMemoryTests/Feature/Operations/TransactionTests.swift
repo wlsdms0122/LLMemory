@@ -130,6 +130,71 @@ struct TransactionTests {
         #expect((bad.error ?? "").contains("section not found"))
     }
     
+    @Test("a request that ends a note says what still cites it, as its dry run does", arguments: [
+        ###"[{"op":"merge_notes","into_id":"garden.b","from_ids":["garden.a"],"merged_content":"x","summary":"s","tags":["t"]}]"###,
+        ###"[{"op":"split_note","from_id":"garden.a","into":[{"id":"garden.x","title":"t","summary":"s","tags":["t"],"sections":["## A"]},{"id":"garden.y","title":"t","summary":"s","tags":["t"],"sections":["## B"]}]}]"###,
+        ###"[{"op":"delete_note","id":"garden.a","reason":"r","force":true}]"###
+    ])
+    func endedNoteIsStillCited(operations: String) async throws {
+        // Given
+        home.createNote(id: "garden.a", content: "## A\nx\n## B\ny\n")
+        home.createNote(id: "garden.b")
+        home.createNote(id: "garden.citing", content: "## A\nsee `garden.a`\n")
+        
+        let mended = try home.operations(operations) + home.operations(
+            ###"[{"op":"patch_section","id":"garden.citing","section":"## A","action":"replace","content":"see nothing"}]"###
+        )
+        
+        // When
+        let mending = try await home.dryRun(mended)
+        let dryRun = try await home.dryRun(home.operations(operations))
+        let applied = home.apply(try home.operations(operations))
+        
+        // Then
+        #expect(applied.status == "ok", "\(applied.error)")
+        #expect(applied.danglingCitations == [DanglingCitation(id: "garden.citing", cites: "garden.a")])
+        #expect(dryRun.danglingCitations == applied.danglingCitations)
+        #expect(mending.status == "ok", "\(mending.error ?? "")")
+        #expect(mending.danglingCitations.isEmpty)
+    }
+    
+    @Test("a note that ends under the name the same request gave it is told of as still cited")
+    func renamedAndEndedNoteIsStillCited() async throws {
+        // Given
+        home.createNote(id: "garden.a")
+        home.createNote(id: "garden.citing", content: "## A\nsee `garden.a`\n")
+        
+        let operations: [[String: Any]] = [
+            ["op": "migrate_note", "id": "garden.a", "new_id": "garden.z"],
+            ["op": "delete_note", "id": "garden.z", "reason": "r", "force": true]
+        ]
+        
+        // When
+        let dryRun = try await home.dryRun(operations)
+        let applied = home.apply(operations)
+        
+        // Then
+        #expect(applied.status == "ok", "\(applied.error)")
+        #expect(applied.danglingCitations == [DanglingCitation(id: "garden.citing", cites: "garden.z")])
+        #expect(dryRun.danglingCitations == applied.danglingCitations)
+    }
+    
+    @Test("a note that was away already is told of as still cited when it ends")
+    func awayNoteThatEndsIsStillCited() throws {
+        // Given
+        home.createNote(id: "garden.a")
+        home.createNote(id: "garden.citing", content: "## A\nsee `garden.a`\n")
+        try FileManager.default.removeItem(at: home.indexedPath(of: "garden.a"))
+        _ = try Indexer().buildLocked(home.connection(), home.brain)
+        
+        // When
+        let applied = home.apply(["op": "delete_note", "id": "garden.a", "reason": "r", "force": true])
+        
+        // Then
+        #expect(applied.status == "ok", "\(applied.error)")
+        #expect(applied.danglingCitations == [DanglingCitation(id: "garden.citing", cites: "garden.a")])
+    }
+    
     @Test("a note is not made over one that the same request restored")
     func createAfterRestoreIsRejected() {
         // Given

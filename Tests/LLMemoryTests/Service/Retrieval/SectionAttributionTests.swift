@@ -69,7 +69,7 @@ struct SectionAttributionTests {
                 entities: PatternEntityHinter(),
                 tuning: home.retrievalTuning
             )
-                .snapshot(StoreTransaction(database), text: "qwombat")
+                .snapshot(StoreTransaction(database), text: "qwombat", at: home.now)
                 .similar
                 .first { similar in similar.id == "sim-note" }
         }

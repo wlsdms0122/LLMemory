@@ -24,7 +24,7 @@ struct SetNoteFTSMetaOnlyOperation: StoreOperation {
 
     // MARK: - Public
     func execute(_ db: Database) throws {
-        try ReindexNoteFTSOperation(noteId: nid, title: title, summary: summary ?? "", body: "", sections: [])
+        try IndexNoteFTSOperation(noteId: nid, title: title, summary: summary ?? "", body: "", sections: [])
             .execute(db)
     }
 

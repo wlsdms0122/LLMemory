@@ -14,7 +14,10 @@ import Foundation
 public enum OperationVocabulary {
     // MARK: - Property
     public static let tagRegex = try! NSRegularExpression(pattern: #"^[a-z0-9][a-z0-9-]*$"#)
-    public static let headingMarkerRegex = try! NSRegularExpression(pattern: #"^(#{1,6})\s+(.+?)\s*$"#)
+    public static let headingMarkerRegex = try! NSRegularExpression(
+        pattern: #"^(#{1,6})\s+(.+?)\s*$"#,
+        options: [.dotMatchesLineSeparators]
+    )
     
     public static let validPriority: Set<String> = ["eager", "lazy"]
     public static let creatableFlagKinds: Set<String> = ["reconsolidate", "stale_ref"]

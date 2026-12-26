@@ -18,7 +18,7 @@ extension MemoryHome {
     
     var candidateDetector: CandidateDetector { CandidateDetector(brain: brain, keywords: FrequencyKeywordExtractor()) }
     
-    var neighborFinder: NeighborFinder { NeighborFinder(keywords: FrequencyKeywordExtractor(), tuning: retrievalTuning, layout: brain.layout) }
+    var neighborFinder: NeighborFinder { NeighborFinder(keywords: FrequencyKeywordExtractor(), tuning: retrievalTuning) }
     
     var retrievalTuning: RetrievalTuning { RetrievalTuning(brain.genes) }
     

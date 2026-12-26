@@ -11,9 +11,6 @@ import Foundation
 /// by a truncated SVD.
 struct VectorIndexer: Sendable {
     // MARK: - Property
-    /// How much of an edge two notes with identical tags get when nothing stronger links them.
-    private static let tagAffinity = 0.3
-    
     /// The ceiling on the factorisation rank. A build takes the lower of this and what the corpus can support.
     private let dimension: Int
     private let links: LinkReader
@@ -43,8 +40,9 @@ struct VectorIndexer: Sendable {
         }
         
         let rank = min(dimension, noteCount - 1)
-        let ppmi = vectorMath.computePPMI(try affinity(db, noteIds: noteIds, at: now), n: noteCount)
-        let projection = try vectorMath.truncatedSVD(ppmi, n: noteCount, k: rank)
+        let affinity = try affinity(db, noteIds: noteIds, at: now)
+        let projection = try BlockKrylovSolver()
+            .projection(of: vectorMath.ppmi(count: noteCount, row: affinity.row), rank: rank)
         var vectors: [String: [Float]] = [:]
         
         for (index, noteId) in noteIds.enumerated() {
@@ -63,38 +61,17 @@ struct VectorIndexer: Sendable {
     }
     
     // MARK: - Private
-    /// The symmetric note-by-note matrix, row-major: link weights, with shared tags as the floor.
-    private func affinity(_ db: StoreTransaction, noteIds: [String], at now: Int) throws -> [Double] {
-        let noteCount = noteIds.count
-        let indexById = Dictionary(uniqueKeysWithValues: noteIds.enumerated().map { index, id in (id, index) })
-        var matrix = [Double](repeating: 0, count: noteCount * noteCount)
-        
-        for pair in try links.pairs(db, at: now) {
-            guard let source = indexById[pair.first], let destination = indexById[pair.second] else { continue }
-            
-            matrix[source * noteCount + destination] += pair.weight
-            matrix[destination * noteCount + source] += pair.weight
-        }
-        
+    private func affinity(_ db: StoreTransaction, noteIds: [String], at now: Int) throws -> NoteAffinity {
+        let places = Dictionary(uniqueKeysWithValues: noteIds.enumerated().map { place, id in (id, place) })
         let tagsByNote = try FetchTagsByNoteOperation(noteIds: noteIds).execute(db)
-        let tags = noteIds.map { id in Set(tagsByNote[id] ?? []) }
         
-        for left in 0..<noteCount where !tags[left].isEmpty {
-            for right in (left + 1)..<noteCount where !tags[right].isEmpty {
-                let shared = tags[left].intersection(tags[right]).count
+        return NoteAffinity(
+            tags: noteIds.map { id in Set(tagsByNote[id] ?? []) },
+            links: try links.pairs(db, at: now).compactMap { pair in
+                guard let first = places[pair.first], let second = places[pair.second] else { return nil }
                 
-                if shared == 0 { continue }
-                
-                let jaccard = Double(shared) / Double(tags[left].union(tags[right]).count)
-                let floor = jaccard * Self.tagAffinity
-                
-                if matrix[left * noteCount + right] < floor {
-                    matrix[left * noteCount + right] = floor
-                    matrix[right * noteCount + left] = floor
-                }
+                return (first: first, second: second, weight: pair.weight)
             }
-        }
-        
-        return matrix
+        )
     }
 }

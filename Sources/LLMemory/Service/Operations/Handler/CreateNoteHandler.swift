@@ -15,7 +15,7 @@ struct CreateNoteHandler: OperationHandling {
             .required("id", role: .noteId, "the note's address — dot-joined lowercase labels ([a-z0-9-]); `a.b.c` puts the file at cortex/a/b/c.md. unique across active notes"),
             .required("title", role: .text, "human-readable note title"),
             .required("tags", "non-empty string list — how the note is classified"),
-            .required("summary", role: .text, "one-line summary used by retrieval"),
+            .required("summary", role: .text, "one-line summary used by retrieval, of \(SummaryLongRule.limit) characters or fewer"),
             .required("content", unless: "template", role: .text, "markdown body (frontmatter is generated). optional when 'template' is set — the template frame is scaffolded as empty sections"),
             .optional("priority", role: .text, "'eager' | 'lazy' (default 'lazy'); eager has cap"),
             .optional("source", "string or list of source refs. Local absolute paths are drift-tracked (source_stale); URLs/dates/relative refs are kept as provenance only."),

@@ -1,0 +1,27 @@
+{
+  "note": "A character is taken in lower case by itself. The first two words are then one, and the last is the fifteenth. With a final sigma made of the one that ends a word they are two, and the last is left out.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nwnn\n"
+    },
+    {
+      "id": "other",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it\n"
+    }
+  ],
+  "events": [],
+  "expect": [
+    {
+      "at": 0,
+      "text": "ΟΔΟΣ οδοσ waa wbb wcc wdd wee wff wgg whh wii wjj wkk wll wmm wnn",
+      "matches": [
+        "a"
+      ]
+    }
+  ]
+}

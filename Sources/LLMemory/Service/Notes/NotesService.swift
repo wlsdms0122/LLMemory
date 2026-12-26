@@ -34,7 +34,7 @@ public struct NotesService: NotesServiceable {
         ids: [String],
         sessionId: SessionId?
     ) async throws -> (found: [NoteView], missing: [String]) {
-        let outcome = try await storage.read { db in
+        let outcome = try await storage.readNotes { db in
             try get(db, ids: ids, sessionId: sessionId)
         }
 
@@ -48,7 +48,7 @@ public struct NotesService: NotesServiceable {
         sections: [String],
         sessionId: SessionId?
     ) async throws -> (note: NoteView, slices: [SectionSlice]) {
-        let outcome = try await storage.read { db in
+        let outcome = try await storage.readNotes { db in
             try getSections(db, id: id, sections: sections, sessionId: sessionId)
         }
 
@@ -62,7 +62,7 @@ public struct NotesService: NotesServiceable {
         budget: Int,
         sessionId: SessionId?
     ) async throws -> (note: NoteView, cut: BudgetCut) {
-        let outcome = try await storage.read { db in
+        let outcome = try await storage.readNotes { db in
             try getBudget(db, id: id, budget: budget, sessionId: sessionId)
         }
 
@@ -75,7 +75,7 @@ public struct NotesService: NotesServiceable {
         id: String,
         sessionId: SessionId?
     ) async throws -> (note: NoteView, entries: [TocEntry]) {
-        let outcome = try await storage.read { db in try toc(db, id: id, sessionId: sessionId) }
+        let outcome = try await storage.readNotes { db in try toc(db, id: id, sessionId: sessionId) }
 
         try await retrieval.applyRecord(outcome.record)
 
@@ -86,7 +86,7 @@ public struct NotesService: NotesServiceable {
         id: String,
         sessionId: SessionId?
     ) async throws -> (note: NoteView, frame: [TemplateFrameNode]) {
-        let outcome = try await storage.read { db in try template(db, id: id, sessionId: sessionId) }
+        let outcome = try await storage.readNotes { db in try template(db, id: id, sessionId: sessionId) }
 
         try await retrieval.applyRecord(outcome.record)
 

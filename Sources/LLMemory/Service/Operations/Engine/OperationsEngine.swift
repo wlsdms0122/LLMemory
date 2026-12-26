@@ -155,6 +155,7 @@ public struct OperationsEngine: Sendable {
         let journalId = try journal.begin()
         var snapshots: [FileSnapshot] = []
         var results: [OperationOutcome] = []
+        var danglingCitations: [DanglingCitation] = []
         let eagerBefore = (try? CountEagerNotesOperation().execute(db)) ?? 0
         let applied: Result<Void, any Error>
         
@@ -201,6 +202,8 @@ public struct OperationsEngine: Sendable {
                 if let capError = checkEagerCap(db: db, before: eagerBefore) {
                     throw ApplyRollback.failed(index: nil, message: capError)
                 }
+                
+                danglingCitations = try citations(ofNotesEndedBy: opsRaw, snapshots: snapshots, db: db)
                 
                 try SetJournalIdOperation(id: journalId).execute(db)
             }
@@ -316,11 +319,29 @@ public struct OperationsEngine: Sendable {
             rejectedIndex: nil,
             rationale: rationale,
             recoveryFailed: [],
-            degradedPasses: degradedPasses
+            degradedPasses: degradedPasses,
+            danglingCitations: danglingCitations
         )
     }
     
     // MARK: - Private
+    /// The citations left of every note that the request ended, or whose file it touched, and that is no note after it.
+    private func citations(
+        ofNotesEndedBy ops: [[String: Any]],
+        snapshots: [FileSnapshot],
+        db: StoreTransaction
+    ) throws -> [DanglingCitation] {
+        let ended = ops.flatMap { op in (op["op"] as? String).flatMap { name in registry[name] }?.ends(op) ?? [] }
+        let touched = snapshots.compactMap { snapshot in brain.layout.id(ofFile: snapshot.file) }
+        
+        return try Set(ended + touched).sorted().flatMap { formerId -> [DanglingCitation] in
+            if try NoteExistsOperation(nid: formerId).execute(db) { return [] }
+            
+            return try FetchCitingNoteIdsOperation(marker: formerId).execute(db)
+                .map { citer in DanglingCitation(id: citer, cites: formerId) }
+        }
+    }
+    
     private func enrichmentTouchedNotes(_ ops: [[String: Any]]) -> [String] {
         var touched = Set<String>()
         
@@ -355,11 +376,11 @@ public struct OperationsEngine: Sendable {
         
         for (index, op) in ops.enumerated() {
             guard let name = op["op"] as? String, let handler = registry[name] else {
-                return ("op[\(index)] unknown: \(op["op"] ?? "nil")", index)
+                return ("op[\(index)] unknown: \(op["op"] ?? "nil") (there are: \(registry.names.joined(separator: ", ")))", index)
             }
             
             if let message = handler.schema.missingRequiredField(in: op) {
-                return ("op[\(index)] \(name): \(message)", index)
+                return ("op[\(index)] \(name): \(message) (see `operations describe \(name)`)", index)
             }
             
             if let field = handler.schema.mistypedText(in: op) {
@@ -446,12 +467,25 @@ public struct OperationsEngine: Sendable {
         return nil
     }
     
-    /// Puts every file back as it was, the last written first. Returns those that could not be, which whoever made the
-    /// request is told of, so the journal has nothing left to do.
+    /// Puts every file back as it was. Returns those that are not, which whoever made the request is told of, so the
+    /// journal has nothing left to do.
     private func restore(_ snapshots: [FileSnapshot]) -> [String] {
         defer { try? brain.layout.journal.end() }
         
-        return snapshots.reversed().compactMap { snapshot in
+        let failed = unrestored(snapshots.filter { snapshot in snapshot.content != .absent })
+        let made = snapshots.filter { snapshot in snapshot.content == .absent }
+        
+        // A file the request made may be the only one left that holds the text of one that could not be put back.
+        guard failed.isEmpty else {
+            return failed + made.map(\.file).filter { file in (try? NoteFile().isPresent(at: file)) != false }.map(\.path)
+        }
+        
+        return unrestored(made)
+    }
+    
+    /// Puts the files back, the last written first, and returns those that could not be.
+    private func unrestored(_ snapshots: [FileSnapshot]) -> [String] {
+        snapshots.reversed().compactMap { snapshot in
             do {
                 try snapshot.restore()
                 

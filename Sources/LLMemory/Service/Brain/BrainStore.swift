@@ -113,6 +113,25 @@ public final class BrainStore: StoreAccessible {
         }
     }
 
+    public func readNotes<T: Sendable>(_ body: @escaping @Sendable (StoreTransaction) throws -> T) async throws -> T {
+        do {
+            while true {
+                let result: T? = try await lock.shared {
+                    // No request is running, so the one that began it was cut short.
+                    guard !journal.isPresent else { return nil }
+
+                    return try await db.run(Perform(readOnly: true, body))
+                }
+
+                if let result { return result }
+
+                try await exclusive { }
+            }
+        } catch let error as DBError {
+            throw BrainStoreError(error, brainRoot: brainRoot)
+        }
+    }
+
     // The announcement is made in here, after the body and before the fence
     // comes down: outside it another process's committed values could be
     // clobbered by ours, and a cache warmed there would hold what the database

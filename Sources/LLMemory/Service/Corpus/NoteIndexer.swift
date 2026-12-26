@@ -86,7 +86,7 @@ struct NoteIndexer: Sendable {
         return noteId
     }
     
-    /// Rewrites only the note's search index rows.
+    /// Writes the search entries of a note in place of those it has.
     func indexText(
         _ db: StoreTransaction,
         noteId: String,
@@ -94,7 +94,7 @@ struct NoteIndexer: Sendable {
         summary: String,
         body: String
     ) throws {
-        try ReindexNoteFTSOperation(
+        try IndexNoteFTSOperation(
             noteId: noteId,
             title: title,
             summary: summary,

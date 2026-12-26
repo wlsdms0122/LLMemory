@@ -46,7 +46,7 @@ struct IndexVerifier: Sendable {
             if level.rawValue >= IntegrityLevel.l2.rawValue {
                 let projection = try FetchIndexProjectionOperation().execute(db)
                 
-                messages += verifyContent(files: files, notes: notes, projection: projection)
+                messages += verifyContent(files: files, notes: notes, projection: projection, layout: brain.layout)
                 messages += verifyFTS(noteIds: Set(notes.keys), projection: projection)
                 messages += verifyLinks(projection)
                 
@@ -105,9 +105,16 @@ struct IndexVerifier: Sendable {
     private func verifyContent(
         files: [String: URL],
         notes: [String: IndexedNote],
-        projection: IndexProjection
+        projection: IndexProjection,
+        layout: BrainLayout
     ) -> [String] {
-        files.sorted { lhs, rhs in lhs.key < rhs.key }
+        let references = projection.links
+            .filter { link in link.kind == LinkKind.reference.rawValue }
+            .reduce(into: [String: Set<String>]()) { references, link in
+                references[link.src, default: []].insert(link.dst)
+            }
+        
+        return files.sorted { lhs, rhs in lhs.key < rhs.key }
             .flatMap { id, file -> [String] in
                 let contents: Data
                 
@@ -128,6 +135,12 @@ struct IndexVerifier: Sendable {
                     + verifyTags(fields, note: note, indexed: projection.tagsByNote[id] ?? [])
                     + verifyExtra(fields, note: note, indexed: projection.extraByNote[id] ?? [:])
                     + verifyActions(fields, note: note, indexed: projection.actionsByNote[id] ?? [])
+                    + verifyReferences(
+                        cited: noteFile.citations(in: reading.body).subtracting([id]).filter { id in notes[id] != nil },
+                        note: note,
+                        indexed: references[id] ?? [],
+                        relativePath: layout.relativeFile(forId: id)
+                    )
                     + verifyHash(contents, note: note)
             }
     }
@@ -181,6 +194,24 @@ struct IndexVerifier: Sendable {
         guard declared != indexed else { return [] }
         
         return ["L2\taction-mismatch\t\(note.id)\tfile=\(declared.sorted()) db=\(indexed.sorted())"]
+    }
+    
+    /// `cited` holds only the notes there are, since a citation of any other id makes no link.
+    private func verifyReferences(
+        cited: Set<String>,
+        note: IndexedNote,
+        indexed: Set<String>,
+        relativePath: String
+    ) -> [String] {
+        guard cited != indexed else { return [] }
+        
+        let onlyFile = cited.subtracting(indexed).sorted()
+        let onlyDB = indexed.subtracting(cited).sorted()
+        
+        return [
+            "L2\treference-mismatch\t\(note.id)\tonly_in_file=\(onlyFile) only_in_db=\(onlyDB)"
+                + " (run index build --path \(relativePath))"
+        ]
     }
     
     private func verifyHash(_ contents: Data, note: IndexedNote) -> [String] {

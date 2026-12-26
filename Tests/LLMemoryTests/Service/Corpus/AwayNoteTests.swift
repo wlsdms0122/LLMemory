@@ -114,6 +114,47 @@ struct AwayNoteTests {
         #expect(left["ripple_flags"] == 0)
     }
     
+    @Test("a deleted note comes back with nothing that was kept of another, away under its id")
+    func restoresAnotherNote() throws {
+        // Given
+        #expect(home.apply(["op": "delete_note", "id": "harbor", "reason": "test", "force": true]).status == "ok")
+        home.createNote(id: "harbor", content: "## A\nanother\n")
+        try home.linkNotes("harbor", "other", kind: "cooccur")
+        try takeAway("harbor")
+        try index(rebuild: false)
+        
+        // When
+        let result = home.apply(["op": "restore", "id": "harbor"])
+        
+        // Then
+        let learned = try home.read { db in try FetchLinksOperation(kind: .cooccur, includesAway: true).execute(db) }
+        
+        #expect(result.status == "ok", "\(result.error)")
+        #expect(learned.isEmpty)
+    }
+    
+    @Test("a note put in the trash by hand comes back with what was kept of it")
+    func restoresTheNoteThatIsAway() throws {
+        // Given
+        let trash = home.layout.cortexRoot.appendingPathComponent(".trash")
+        
+        try FileManager.default.createDirectory(at: trash, withIntermediateDirectories: true)
+        try FileManager.default.moveItem(
+            at: home.layout.file(forId: "harbor"),
+            to: trash.appendingPathComponent("harbor.md")
+        )
+        try index(rebuild: false)
+        
+        // When
+        let result = home.apply(["op": "restore", "id": "harbor"])
+        
+        // Then
+        let learned = try home.read { db in try FetchLinksOperation(kind: .cooccur).execute(db) }
+        
+        #expect(result.status == "ok", "\(result.error)")
+        #expect(learned.count == 1)
+    }
+    
     @Test("deleting a note that is away leaves nothing of it")
     func deletesWhatWasKept() throws {
         // Given

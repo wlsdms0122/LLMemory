@@ -1,5 +1,5 @@
 {
-  "note": "A change of a parameter that no strength is worked out by, while a window is open and after the link it adds to was forgotten. Read as setting every strength at the change, the pair weighs 0. Read as setting none, it weighs 0.172. The text can be read either way.",
+  "note": "A change of any parameter sets every strength, also of one that no strength is worked out by. It is made while a window is open and after the link it adds to was forgotten, so the pair weighs 0. Were no strength set, it would weigh 0.172.",
   "parameters": {
     "links.read_gain": 0.5,
     "links.forget_floor": 0.1

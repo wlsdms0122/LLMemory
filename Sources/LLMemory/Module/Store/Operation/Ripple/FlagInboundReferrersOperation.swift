@@ -27,8 +27,9 @@ struct FlagInboundReferrersOperation: StoreOperation {
     // MARK: - Public
     @discardableResult
     func execute(_ db: Database) throws -> Int {
+        // The `+` keeps SQLite from reading every link of the kind instead of the note's.
         let referrers = try String.fetchAll(db, sql: """
-            SELECT DISTINCT src FROM note_links WHERE dst = ? AND src != ? AND kind = ?
+            SELECT DISTINCT src FROM note_links WHERE dst = ? AND src != ? AND +kind = ?
             """, arguments: [targetId, targetId, LinkKind.reference.rawValue])
 
         for referrer in referrers {

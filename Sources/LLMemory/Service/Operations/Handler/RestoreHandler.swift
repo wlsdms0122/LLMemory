@@ -61,6 +61,10 @@ struct RestoreHandler: OperationHandling {
         var doc = found.doc
         let body = found.body
         
+        // A note that was deleted has ended, and what is away under its id is another. One whose file was put in the trash
+        // by hand is itself what is away.
+        if doc.trashedAt != nil { try DeleteNoteIdentityOperation(nid: noteId).execute(db) }
+        
         doc.trashedAt = nil
         doc.trashedReason = nil
         

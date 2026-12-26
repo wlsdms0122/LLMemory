@@ -19,8 +19,6 @@ struct DanglingNoteRefRule: NoteLintRule {
         pattern: #"\[\[([a-z][a-z0-9-]*(?:\.[a-z0-9][a-z0-9-]*)*)\]\]"#
     )
     
-    private let distance = EditDistance()
-    
     // MARK: - Initializer
     // MARK: - Public
     func check(_ note: NoteLintInput, _ index: LintCorpusIndex) -> [LintFinding] {
@@ -49,7 +47,7 @@ struct DanglingNoteRefRule: NoteLintRule {
                     
                     guard let nearest = nearestId(
                         token,
-                        index.ids,
+                        index.names,
                         excluding: note.nid
                     ) else {
                         return
@@ -72,43 +70,28 @@ struct DanglingNoteRefRule: NoteLintRule {
     /// the only one it is the start or the end of. A citation without a branch is held against names alone.
     func nearestId(
         _ token: String,
-        _ ids: Set<String>,
+        _ names: NoteNameIndex,
         excluding nid: String
     ) -> String? {
         let isAddress = token.contains(".")
-        let name = lastLabel(of: token)
         let branch = token.prefix { character in character != "." } + "."
-        let mayBeMisplaced = !isAddress || ids.contains { id in id.hasPrefix(branch) }
-        var sameName: [String] = []
-        var edit1: [String] = []
-        var extensions: [String] = []
+        let mayBeMisplaced = !isAddress || !names.addresses.ids(startingWith: String(branch)).isEmpty
+        let sameName = mayBeMisplaced ? names.ids(named: NoteAddress.lastLabel(of: token)) : []
         
-        for id in ids where id != nid {
-            let candidate = isAddress ? id[...] : lastLabel(of: id)
-            
-            if mayBeMisplaced, lastLabel(of: id) == name {
-                sameName.append(id)
-            } else if abs(candidate.utf8.count - token.utf8.count) <= 1,
-                distance.withinOne(String(candidate), token) {
-                edit1.append(id)
-            } else if candidate.hasPrefix(token + "-") || candidate.hasSuffix("-" + token) {
-                extensions.append(id)
-            }
-        }
+        if let near = sameName.filter({ id in id != nid }).min() { return near }
         
-        if let near = sameName.min() ?? edit1.min() { return near }
+        let spellings = isAddress ? names.addresses : names.lastLabels
         
-        return extensions.count == 1 ? extensions[0] : nil
+        if let near = spellings.ids(oneEditFrom: token).filter({ id in id != nid }).min() { return near }
+        
+        let extensions = Set(spellings.ids(startingWith: token + "-") + spellings.ids(endingWith: "-" + token))
+            .subtracting([nid])
+        
+        return extensions.count == 1 ? extensions.first : nil
     }
     
     // MARK: - Private
     private func isSelf(_ token: String, _ nid: String) -> Bool {
-        token == nid || token[...] == lastLabel(of: nid)
-    }
-    
-    private func lastLabel(of id: String) -> Substring {
-        guard let dot = id.utf8.lastIndex(of: UInt8(ascii: ".")) else { return id[...] }
-        
-        return id[id.utf8.index(after: dot)...]
+        token == nid || token[...] == NoteAddress.lastLabel(of: nid)
     }
 }

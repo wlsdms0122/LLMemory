@@ -49,5 +49,39 @@ struct LearnedStoreTests {
         #expect(result.snapshot.linked.isEmpty)
     }
     
+    @Test("an answer weighs links as they are at the time it is asked for")
+    func weighsLinksAtTheTimeAsked() throws {
+        // Given
+        try home.write { database in
+            try database.execute(
+                sql: """
+                    INSERT INTO note_links (src, dst, kind, strength, strengthened_at, created_at)
+                    VALUES ('graph', 'other', 'cooccur', 1, ?, ?)
+                    """,
+                arguments: [home.now, home.now]
+            )
+        }
+        
+        let sut = home.retrievalService
+        
+        // When
+        let answers = try [0, 365].map { days in
+            try home.readScope { db in
+                try sut.related(
+                    db,
+                    text: "graph",
+                    kind: nil,
+                    sessionId: nil,
+                    includeBodies: false,
+                    at: home.now + days * 86_400
+                )
+            }
+            .result.snapshot.linked.map(\.id)
+        }
+        
+        // Then
+        #expect(answers == [["other"], []])
+    }
+    
     // MARK: - Private
 }

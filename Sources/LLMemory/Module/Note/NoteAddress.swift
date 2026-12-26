@@ -37,6 +37,12 @@ public enum NoteAddress {
         "cortex/" + labels(of: id).joined(separator: "/") + ".md"
     }
 
+    static func lastLabel(of id: String) -> Substring {
+        guard let dot = id.utf8.lastIndex(of: UInt8(ascii: ".")) else { return id[...] }
+        
+        return id[id.utf8.index(after: dot)...]
+    }
+    
     // The ancestor of `id` that is `depth` labels long, or nil if the id is
     // shorter than that. `branch(of: "a.b.c", depth: 1)` is "a".
     static func branch(of id: String, depth: Int) -> String? {
