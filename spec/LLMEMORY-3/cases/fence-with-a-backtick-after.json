@@ -1,0 +1,52 @@
+{
+  "note": "A line of backticks with another after them begins no fenced code, so the heading after it is one.",
+  "notes": [
+    {
+      "id": "garden.rose",
+      "title": "t",
+      "summary": "s",
+      "text": "one two three four five six seven eight nine ten\none two three four five six seven eight nine ten\none two three four five six seven eight nine ten\n```text``` red\n# Thorn\ngraph\n"
+    },
+    {
+      "id": "garden.fern",
+      "title": "t",
+      "summary": "s",
+      "text": "one two three four five six seven eight nine ten graph\n"
+    },
+    {
+      "id": "tool.saw",
+      "title": "t",
+      "summary": "s",
+      "text": "steel\n"
+    },
+    {
+      "id": "tool.axe",
+      "title": "t",
+      "summary": "s",
+      "text": "steel\n"
+    },
+    {
+      "id": "tool.file",
+      "title": "t",
+      "summary": "s",
+      "text": "steel\n"
+    },
+    {
+      "id": "tool.plane",
+      "title": "t",
+      "summary": "s",
+      "text": "steel\n"
+    }
+  ],
+  "events": [],
+  "expect": [
+    {
+      "at": 0,
+      "text": "graph",
+      "matches": [
+        "garden.rose",
+        "garden.fern"
+      ]
+    }
+  ]
+}
