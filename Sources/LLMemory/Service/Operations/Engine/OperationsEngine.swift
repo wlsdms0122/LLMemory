@@ -464,12 +464,25 @@ public struct OperationsEngine: Sendable {
         return nil
     }
     
-    /// Puts every file back as it was, the last written first. Returns those that could not be, which whoever made the
-    /// request is told of, so the journal has nothing left to do.
+    /// Puts every file back as it was. Returns those that are not, which whoever made the request is told of, so the
+    /// journal has nothing left to do.
     private func restore(_ snapshots: [FileSnapshot]) -> [String] {
         defer { try? brain.layout.journal.end() }
         
-        return snapshots.reversed().compactMap { snapshot in
+        let failed = unrestored(snapshots.filter { snapshot in snapshot.content != .absent })
+        let made = snapshots.filter { snapshot in snapshot.content == .absent }
+        
+        // A file the request made may be the only one left that holds the text of one that could not be put back.
+        guard failed.isEmpty else {
+            return failed + made.map(\.file).filter { file in (try? NoteFile().isPresent(at: file)) != false }.map(\.path)
+        }
+        
+        return unrestored(made)
+    }
+    
+    /// Puts the files back, the last written first, and returns those that could not be.
+    private func unrestored(_ snapshots: [FileSnapshot]) -> [String] {
+        snapshots.reversed().compactMap { snapshot in
             do {
                 try snapshot.restore()
                 
