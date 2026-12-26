@@ -203,7 +203,7 @@ public struct OperationsEngine: Sendable {
                     throw ApplyRollback.failed(index: nil, message: capError)
                 }
                 
-                danglingCitations = try citations(ofNotesEndedIn: snapshots, db: db)
+                danglingCitations = try citations(ofNotesEndedBy: opsRaw, snapshots: snapshots, db: db)
                 
                 try SetJournalIdOperation(id: journalId).execute(db)
             }
@@ -325,13 +325,16 @@ public struct OperationsEngine: Sendable {
     }
     
     // MARK: - Private
-    /// The citations left of every note that had a file before the request and is no note after it.
-    private func citations(ofNotesEndedIn snapshots: [FileSnapshot], db: StoreTransaction) throws -> [DanglingCitation] {
-        let formerIds = Set(snapshots.compactMap { snapshot in
-            snapshot.content == .absent ? nil : brain.layout.id(ofFile: snapshot.file)
-        })
+    /// The citations left of every note that the request ended, or whose file it touched, and that is no note after it.
+    private func citations(
+        ofNotesEndedBy ops: [[String: Any]],
+        snapshots: [FileSnapshot],
+        db: StoreTransaction
+    ) throws -> [DanglingCitation] {
+        let ended = ops.flatMap { op in (op["op"] as? String).flatMap { name in registry[name] }?.ends(op) ?? [] }
+        let touched = snapshots.compactMap { snapshot in brain.layout.id(ofFile: snapshot.file) }
         
-        return try formerIds.sorted().flatMap { formerId -> [DanglingCitation] in
+        return try Set(ended + touched).sorted().flatMap { formerId -> [DanglingCitation] in
             if try NoteExistsOperation(nid: formerId).execute(db) { return [] }
             
             return try FetchCitingNoteIdsOperation(marker: formerId).execute(db)
