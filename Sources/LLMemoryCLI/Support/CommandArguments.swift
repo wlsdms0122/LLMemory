@@ -18,7 +18,9 @@ struct CommandArguments {
     
     // MARK: - Initializer
     init(_ given: [String], of root: any ParsableCommand.Type) {
-        var rest = given.flatMap(Self.split)[...]
+        // What comes after `--` is no option, whatever it looks like.
+        let end = given.firstIndex(of: "--") ?? given.endIndex
+        var rest = (given[..<end].flatMap(Self.split) + given[end...])[...]
         var leading: [String] = []
         
         while let argument = rest.first {
@@ -64,13 +66,18 @@ struct CommandArguments {
     private static func split(_ argument: String) -> [String] {
         guard options.contains(where: { option in argument.hasPrefix(option + " ") }) else { return [argument] }
         
-        return argument.split(separator: " ").reduce(into: []) { arguments, word in
-            if let last = arguments.last, !last.hasPrefix("--"), !word.hasPrefix("--") {
-                // A value may hold a space, as a path does.
-                arguments[arguments.count - 1] = "\(last) \(word)"
-            } else {
-                arguments.append(String(word))
+        let arguments = argument.split(separator: " ", omittingEmptySubsequences: false)
+            .reduce(into: [String]()) { arguments, word in
+                if let last = arguments.last, !last.hasPrefix("--"), !word.hasPrefix("--") {
+                    // A value may hold spaces, as a path does.
+                    arguments[arguments.count - 1] = "\(last) \(word)"
+                } else if !word.isEmpty {
+                    arguments.append(String(word))
+                }
             }
+        
+        return arguments.map { argument in
+            String(argument.reversed().drop { character in character == " " }.reversed())
         }
     }
 }
