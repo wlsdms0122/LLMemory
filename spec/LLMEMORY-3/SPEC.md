@@ -18,7 +18,7 @@ Suppose a word is met only by the very same word. Korean writes a particle or an
 
 A query is given as a text, or as an expression of the index's own language when its caller says so. This spec is about texts.
 
-A word of a text is a letter or a number and then the longest run, of at least one character, of letters, marks and numbers after it. Those are the general categories L, M and N of Unicode 15, and a character that a later Unicode adds may be taken either way. A character is a code point, and a text is taken as it is written, without composing or decomposing it. A word is taken in lower case. Then the words in this table are left out:
+A word of a text is a letter or a number and then the longest run, of at least one character, of letters, marks and numbers after it. Those are the general categories L, M and N of Unicode 15, and a character that a later Unicode adds may be taken either way. A character is a code point, and a text is taken as it is written, without composing or decomposing it. A word is taken in lower case, each character by itself whatever stands beside it, so `ΟΔΟΣ` is `οδοσ`. Then the words in this table are left out:
 
 | | |
 |---|---|
@@ -53,6 +53,8 @@ These are given, beside [what a note has](../LLMEMORY-1/SPEC.md#what-a-note-has)
 | title, summary | what its front matter says of it, one line each |
 | retrieval terms | what it is to be found by beside its own words, each accepted for it before: an `alias`, another name for what it is about, or a `cue`, a question it answers |
 | headings | the lines of its text that are one to six `#`, white space and then a title, outside fenced code |
+
+Fenced code begins at a line of at most three spaces, then three or more `` ` `` or three or more `~`, and then anything, but no `` ` `` after a fence of them. It goes on to the next line of at most three spaces, then at least as many of the same character, and then nothing but white space, or to the end of the text when there is none.
 
 Each note is searched as several entries: one that holds its title, its summary, its whole text and its retrieval terms, and one for each heading that holds the text from that line to the next heading, of whatever level. An entry's words are what the `unicode61` tokenizer of SQLite's FTS5 makes of it with `remove_diacritics 2`. A stem is made into words the same way. A stem of one word occurs in an entry at every word that starts with it. A stem of several occurs where the entry has those words one after another in its title, its summary, its text or its terms, the last of them starting with the stem's last. A stem of none occurs nowhere. The terms are one after another in the entry, the aliases and then the cues, each kind by code point.
 

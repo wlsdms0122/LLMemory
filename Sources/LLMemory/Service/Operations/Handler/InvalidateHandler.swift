@@ -10,7 +10,7 @@ import Foundation
 struct InvalidateHandler: OperationHandling {
     // MARK: - Property
     let schema = OperationSchema(
-        summary: "mark a note stale (frontmatter + DB) and ripple-flag inbound links",
+        summary: "mark a note stale (frontmatter + DB) and ripple-flag inbound links. Refused for an eager note",
         fields: [
             .required("id", role: .noteId, "target note id"),
             .required("reason", role: .text, "why this note is stale; recorded in frontmatter + lifecycle")

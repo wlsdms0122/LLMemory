@@ -18,7 +18,7 @@ struct MergeNotesHandler: OperationHandling {
             .required("summary", role: .text, "new summary for the merged note, of \(SummaryLongRule.limit) characters or fewer"),
             .required("tags", "non-empty tag list for the merged note"),
             .optional("title", role: .text, "override title; defaults to existing or into_id"),
-            .optional("priority", role: .text, "'eager' | 'lazy'"),
+            .optional("priority", role: .text, "'eager' | 'lazy'; eager has cap"),
             .optional("source", "string or list of source refs. Local absolute paths are drift-tracked; URLs/dates/relative refs kept as provenance only.")
         ],
         example: ##"{"op":"merge_notes","into_id":"umbrella","from_ids":["a","b"],"merged_content":"...","summary":"...","tags":["persona"]}"##

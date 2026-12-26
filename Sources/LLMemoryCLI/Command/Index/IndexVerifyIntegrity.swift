@@ -31,7 +31,7 @@ struct IndexVerifyIntegrity: AsyncParsableCommand {
             LEVELS
                 0   schema shape (tables/columns/indexes match code)
                 1   row presence (frontmatter ↔ DB row parity)
-                2   FTS5 in sync with notes
+                2   fields, citations and FTS5 in sync with the files
                 3   semantic checks (tag vocab, id format)
                 4   (no L4 checks — derived caches removed)
             
