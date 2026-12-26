@@ -84,7 +84,7 @@ Its weight is `w(t) = 1 - e^(-S(t))`. A link whose strength is 0 is no link, and
 
 **Note.** The weight is at least 0 and always less than 1, so nothing learned weighs as much as something asserted, except by rounding: at the default gain, once a pair has been the whole of thirteen windows within a few hours. More strength always weighs more.
 
-A strength is set by a gain, by a proposal, and by a merge or a split that gives the pair something. A change of any parameter sets them all: each is worked out at the time of the change by what the parameters were, which is 0 for one that is forgotten, and from then on by what they are.
+A strength is set by a gain, by a proposal, and by a merge or a split that gives the pair something. A change of any parameter sets them all: each is worked out at the time of the change by what the parameters were, which is 0 for one that is forgotten, and from then on by what they are. Setting a parameter, here or in another spec, to the value it has is no change of it.
 
 **Note.** The strength at a time is the same whether it was worked out once or many times on the way, and, the forget floor aside, what is left of one piece of evidence does not depend on what other evidence there is. An exponential is the only continuous decay that does both ([proof](proof/PROOF.md#2-only-an-exponential-will-do)).
 

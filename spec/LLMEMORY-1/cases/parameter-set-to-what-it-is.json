@@ -1,0 +1,45 @@
+{
+  "note": "Setting a parameter to the value it has, given before or its default, changes nothing: no strength is set at that time, so a link forgotten while a window is open still counts for what was left of it at the window's last event. Were the strengths set, the pair would weigh 0.",
+  "parameters": {
+    "links.read_gain": 0.5,
+    "links.forget_floor": 0.1
+  },
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 1358739,
+      "read": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f",
+        "g"
+      ]
+    },
+    {
+      "at": 1359039,
+      "parameters": {
+        "links.read_gain": 0.5,
+        "links.sibling_rank_weight": 0.3
+      }
+    }
+  ],
+  "expect": [
+    {
+      "at": 1359640,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0.17179884429859088
+    }
+  ]
+}
