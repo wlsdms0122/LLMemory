@@ -10,13 +10,9 @@ import Foundation
 /// How a learned link's strength grows, fades and becomes a weight (LLMEMORY-1).
 struct LinkPlasticity: Sendable {
     // MARK: - Property
-    /// How far toward the neighbor floor a proposal of full confidence reaches.
-    private static let proposalReach = 0.9
-    
     let halfLifeDays: Double
     let readGain: Double
     let neighborFloor: Double
-    let proposedInitialWeight: Double
     let forgetFloor: Double
     
     private var decay: ExponentialDecay { ExponentialDecay(halfLifeDays: halfLifeDays) }
@@ -54,14 +50,9 @@ struct LinkPlasticity: Sendable {
         noteCount < 2 ? 0 : readGain / Double(noteCount - 1)
     }
     
+    /// What a proposal gives a pair: its confidence, times what a window of the two notes alone would give.
     func proposalStrength(confidence: Double) -> Double {
-        guard proposedInitialWeight < neighborFloor else {
-            return strength(ofWeight: Self.proposalReach * neighborFloor)
-        }
-        
-        let span = neighborFloor - proposedInitialWeight
-        
-        return strength(ofWeight: proposedInitialWeight + span * confidence * Self.proposalReach)
+        confidence * gain(noteCount: 2)
     }
     
     // MARK: - Private

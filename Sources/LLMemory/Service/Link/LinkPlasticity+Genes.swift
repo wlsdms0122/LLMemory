@@ -15,7 +15,6 @@ extension LinkPlasticity {
             halfLifeDays: genes.double("links.half_life_days"),
             readGain: genes.double("links.read_gain"),
             neighborFloor: genes.double("links.neighbor_floor"),
-            proposedInitialWeight: genes.double("links.proposed_initial_weight"),
             forgetFloor: genes.double("links.forget_floor")
         )
     }

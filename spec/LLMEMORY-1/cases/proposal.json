@@ -1,5 +1,5 @@
 {
-  "note": "A proposal weighs between the proposed initial weight and the neighbor floor, by its confidence.",
+  "note": "A proposal gives its confidence times what a window of the two notes alone gives.",
   "events": [
     {
       "at": 0,
@@ -17,7 +17,7 @@
         "a",
         "b"
       ],
-      "weight": 0.4175
+      "weight": 0.7768698398515702
     }
   ]
 }

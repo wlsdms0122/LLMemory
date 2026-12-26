@@ -1,5 +1,5 @@
 {
-  "note": "A proposal alone makes no neighbor.",
+  "note": "A proposal too weak to be followed makes no neighbor.",
   "notes": [
     {
       "id": "a",
@@ -26,7 +26,8 @@
       "propose": [
         "a",
         "b"
-      ]
+      ],
+      "confidence": 0.2
     }
   ],
   "expect": [

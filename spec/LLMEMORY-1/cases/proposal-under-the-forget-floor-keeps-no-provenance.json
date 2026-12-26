@@ -1,0 +1,36 @@
+{
+  "note": "A proposal that is forgotten as it is made is gone, so the next one is a new one with its own provenance.",
+  "events": [
+    {
+      "at": 0,
+      "propose": [
+        "a",
+        "b"
+      ],
+      "confidence": 0.017,
+      "provenance": "p"
+    },
+    {
+      "at": 0,
+      "propose": [
+        "a",
+        "b"
+      ],
+      "provenance": "q"
+    },
+    {
+      "at": 0,
+      "withdraw": "p"
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "pair": [
+        "a",
+        "b"
+      ],
+      "weight": 0.950212931632136
+    }
+  ]
+}

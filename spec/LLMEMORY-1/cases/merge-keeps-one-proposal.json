@@ -1,5 +1,5 @@
 {
-  "note": "Two proposals merged into one are one proposal, the stronger, and still not followed.",
+  "note": "Two proposals merged into one are one proposal, the stronger, and no stronger than it was.",
   "events": [
     {
       "at": 0,
@@ -29,7 +29,7 @@
         "b",
         "c"
       ],
-      "weight": 0.45175208657486343
+      "weight": 0.933938621562612
     }
   ]
 }

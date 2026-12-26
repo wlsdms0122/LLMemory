@@ -6,7 +6,8 @@
       "propose": [
         "a",
         "b"
-      ]
+      ],
+      "confidence": 0.2
     },
     {
       "at": 0,

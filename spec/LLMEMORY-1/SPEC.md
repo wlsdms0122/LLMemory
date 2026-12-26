@@ -4,19 +4,21 @@ Status: accepted
 
 ## Summary
 
-A link joins two notes and has a weight from 0 to 1. A link is either asserted, and weighs 1 for as long as what asserts it stands, or learned, and weighs what the record of use has earned it. A learned link has a strength that joint reading adds to and time halves, and its weight is that strength brought under 1. This spec decides the kinds of link, what counts as evidence, and how strength and weight are computed.
+A link joins two notes and has a weight from 0 to 1. A link is either asserted, and weighs 1 for as long as what asserts it stands, or learned, and weighs what joint reading or a caller's proposal has given it. A learned link has a strength that time halves, and the weight of two notes is what reading and proposals have left between them, added and brought under 1. This spec decides the kinds of link, what counts as evidence, and how strength and weight are computed.
 
 ## Motivation
 
 What comes to mind beside a note is worked out over its links, so the weights decide what is found. Only LLMemory sees every read, so its users cannot keep the weights themselves.
 
-A learned weight has to answer one question: how much have these two notes lately been needed together. Three choices decide whether it can.
+A learned weight has to answer one question: how much have these two notes lately been needed together. Four choices decide whether it can.
 
 The first is what counts as evidence. Notes that appear in one answer appear together because LLMemory put them there. Two notes that both match a search already share the words that matched, and a note shown because of a link would strengthen the link that showed it. Reading is the caller's choice, so notes read in one stretch of work are evidence LLMemory did not make.
 
 The second is what time does. Suppose a link is weakened by a fixed factor each time upkeep runs. Two brains with the same notes and the same reads then differ because one ran upkeep daily and the other never. Suppose a link reaches its full weight at the first piece of evidence. A pair read together once then weighs the same as a pair read together every day.
 
-The third is what a missing file does. A file can be away without anybody having decided so: another branch of a repository is checked out, or a folder is synced. The note's text comes back with its file. What was learned of it is in no file, so nothing brings it back once it is dropped.
+The third is what a caller's judgment counts for. Two notes can be needed together without anybody having read them so, and then no record of use joins them. A caller can see it, by reading what the notes say, and only LLMemory can let that reach an answer. It can also be wrong, so it has to give way when use does not bear it out.
+
+The fourth is what a missing file does. A file can be away without anybody having decided so: another branch of a repository is checked out, or a folder is synced. The note's text comes back with its file. What was learned of it is in no file, so nothing brings it back once it is dropped.
 
 ## Rules
 
@@ -37,9 +39,8 @@ These are given to every rule here. What makes them so is a user's, or another s
 | Name | Symbol | Default | Range | Meaning |
 |---|---|---|---|---|
 | `links.half_life_days` | h | 7 | 1 to 90 | the days in which an unused strength halves |
-| `links.read_gain` | g | 3 | 0.5 to 6 | the evidence one activity window gives each note read in it |
+| `links.read_gain` | g | 3 | 0.5 to 6 | the evidence one activity window gives each note read in it, and a proposal of confidence 1 its pair |
 | `links.neighbor_floor` | θ | 0.5 | 0.1 to 0.95 | the least weight at which a link is followed |
-| `links.proposed_initial_weight` | p | 0.35 | 0.1 to 0.6 | the weight a proposal of no confidence would begin at |
 | `links.forget_floor` | ε | 0.05 | 0.01 to 0.1 | the weight under which a learned link is forgotten |
 | `activation.window_gap_sec` | G | 900 | 60 to 7200, whole | the longest silence inside an activity window, in seconds |
 
@@ -82,7 +83,7 @@ S(t) = 0                           from the moment it is less
 
 Its weight is `w(t) = 1 - e^(-S(t))`. A link whose strength is 0 is no link, and nothing shows it. What is stored of it may be removed once every window closed by now has given its evidence and the strength was already 0 at G before now. Removing it then changes no answer.
 
-**Note.** The weight is at least 0 and always less than 1, so nothing learned weighs as much as something asserted, except by rounding: at the default gain, once a pair has been the whole of thirteen windows within a few hours. More strength always weighs more.
+**Note.** The weight is at least 0 and always less than 1, so nothing learned weighs as much as something asserted, except by rounding: at the default gain, once a pair has been the whole of thirteen windows within a few hours, or of twelve and is proposed. More strength always weighs more.
 
 A strength is set by a gain, by a proposal, and by a merge or a split that gives the pair something. A change of any parameter sets them all: each is worked out at the time of the change by what the parameters were, which is 0 for one that is forgotten, and from then on by what they are. Setting a parameter, here or in another spec, to the value it has is no change of it.
 
@@ -130,13 +131,12 @@ A caller may propose an `assoc` link between two notes. A proposal is
 and one that is not of this form is refused. The proposal's strength is
 
 ```
-s(p + (θ - p) · c · 0.9)      when p is less than θ
-s(0.9 · θ)                    otherwise
+c · g
 ```
 
-dated when it is made. Proposing the same pair again sets the strength to the greater of what is left and what the new proposal gives, dated at the new proposal, and the link keeps the provenance it had. A proposal that has been forgotten is gone, and proposing the pair then makes a new one. Proposals are withdrawn by provenance: every `assoc` link that has it is removed, and nothing that reading gave.
+dated when it is made. That is c times what a window in which only the two notes were read gives them. A proposal that gives less than s(ε) is forgotten as it is made, and leaves what there was. Proposing the same pair again sets the strength to the greater of what is left and what the new proposal gives, dated at the new proposal, and the link keeps the provenance it had. A proposal that has been forgotten is gone, and proposing the pair then makes a new one. Proposals are withdrawn by provenance: every `assoc` link that has it is removed, and nothing that reading gave.
 
-**Note.** While θ and p stand, a proposal alone always weighs less than θ, so it is never followed on its caller's word, however often it is repeated or merged ([proof](proof/PROOF.md#5-a-proposal-alone-is-never-followed)). Reading the pair together adds to it, so a good proposal needs less evidence to be followed than none.
+**Note.** While g stands, a proposal alone never weighs more than one such window, however often it is repeated or merged ([proof](proof/PROOF.md#5-a-proposal-alone-weighs-no-more-than-one-window)). With the defaults a proposal of confidence 1 is followed for about fifteen days and one of 0.5 for about eight, and one under 0.231 is not followed until reading adds to it. What keeps a pair followed after that is that its notes are read together, or that the pair is proposed again.
 
 ### The weight of a pair
 
@@ -207,6 +207,8 @@ An operation is done to a note that is away only to end it, by deleting it or by
 - **Weakening links at each run of upkeep.** The weights would depend on how often upkeep ran, which is not use.
 - **A clock that counts windows and not days.** A brain left alone would forget nothing, which suits structure following use. It needs a count kept beside the time of every event, and on the record the defaults were chosen by it did no better.
 - **Links from shared tags when a note is made.** Shared tags say what two notes are about and not that they were needed together, and they can be worked out at any time from the notes, so storing them as something learned would keep one fact in two places.
+- **Holding a proposal under θ until its notes are read together.** A caller's judgment would then never reach an answer by itself. A pair that is read together is linked by that alone, and a pair that nobody thinks to read together is what a proposal is for.
+- **Taking a proposal for an asserted link.** It would never end, and nothing in how the notes are used could tell a wrong one from a right one. A caller who is sure can cite the note in the text.
 - **Strengthening a proposal by a factor.** A factor leaves a strength of 0 at 0 and makes the gain depend on the order the evidence came in. Adding does neither, and keeps what reading gave apart from what was proposed.
 - **Taking a note whose file is gone for deleted.** What is learned would then depend on whether a reading happened to be done while the file was away, which is not use, and no file gives it back.
 - **Keeping what was learned of a note that is away for a set time.** The forget floor already ends every learned link by how strong it was, so a time of its own would be a second rule for one thing.
@@ -217,10 +219,12 @@ An operation is done to a note that is away only to end it, by deleting it or by
 
 **Note.** That these rules choose well is measured and not proven. They were compared on one agent's record of use, ten weeks of it, by predicting the next note read in a window from the links learned before the window, among ten candidates. Links learned from being shown together did no better than asserted links alone. The rules here did better, also on the reads left after the forty most read notes were taken out, where they found about a quarter more. On those reads the gain went away when strengths did not decay. Half-lives from three days to fourteen, and gains from 2 to 4, did about as well as each other, so the defaults are a choice within a range and not an optimum. The record came from a brain whose answers were made by other rules, which favours those rules.
 
+**Note.** That following a proposal at once finds more of what is needed is measured, and is not settled. One model named for each of 733 notes up to five that work on it would also need, and what 40 moments of one agent's work had asked was asked again, always for what the text is related to. Followed at once with the weight that a confidence of 1 gives, those links put 2.3 in 100 more of the needed notes in the answers (95% from 0.0 to 6.5), in answers as long as before. Needed were the notes without which the same model went wrong. By two gradings that models made by reading the notes it was 5.7 (1.9 to 9.7) and 4.1 (1.5 to 7.2) more. As many links between notes that share words did better by the first, mostly for one note, and worse by the other two. The proposals that the brain had, held under θ, changed no answer.
+
 **Note.** Forgetting has a cost that repeats. A pair that is only ever read among sixty notes or more, in one window at a time, gains less than the forget floor each time and is never linked, though without that floor reading it among sixty twice a day would come to weigh 0.65 ([proof](proof/PROOF.md#8-what-the-forget-floor-costs)).
 
 **Note.** Four things here have no case: reading a note in part or by its contents opens it as reading it whole does, a new note has no learned link, an answer counts what closed before it though nothing took it up, and a note that is made by itself under the id of one that is away has nothing that was kept of that. An implementation holds these by tests of its own. So it does that an unrecorded retrieval leaves nothing, of which the case not-recorded holds only what follows for the weights.
 
-**Note.** A new note has no learned link until it has been read beside another. Until then only its words, its tags, its entities and its citations lead to it.
+**Note.** A new note has no learned link until it has been read beside another or a link to it is proposed. Until then only its words, its tags, its entities and its citations lead to it.
 
 **Note.** Strength that use adds to and time takes away has the shape that models of human memory give it ([background](background/BACKGROUND.md)). The decay parts from them, for the reason [proven](proof/PROOF.md#2-only-an-exponential-will-do).

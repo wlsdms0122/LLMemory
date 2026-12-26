@@ -35,13 +35,15 @@ In a window of n notes each note is in n - 1 pairs, and gains (n - 1) · g / (n 
 
 A pair that has nothing else is followed after it exactly when g / (n - 1) ≥ s(θ), so when n ≤ 1 + g / s(θ), and for h · log2(g / ((n - 1) · s(θ))) after the window's last event. With the defaults that is n ≤ 5, and 14.8 days when n = 2. ∎
 
-## 5. A proposal alone is never followed
+## 5. A proposal alone weighs no more than one window
 
-While p and θ stand, the weight of an `assoc` strength is always less than θ.
+While g stands, an `assoc` strength is never more than g, which is what a window of two notes gives their pair, by 4.
 
-A new proposal weighs p + 0.9 · c · (θ - p) ≤ 0.1p + 0.9θ < θ when p < θ, and 0.9θ < θ otherwise. Everything else that sets the strength keeps it under s(θ) when it was: proposing again and merging take the greater of two such strengths, splitting takes a share of one, renaming takes it as it is, and time only lowers it. ∎
+A new proposal has the strength c · g ≤ g. Everything else that sets the strength keeps it at g or under when it was: proposing again and merging take the greater of two such strengths, splitting takes a share of one, renaming takes it as it is, and time only lowers it. ∎
 
-Adding strengths in a merge would break this. Two proposals of weight 0.485 would together weigh 0.735.
+A pair that has nothing else is followed when it is proposed exactly when c ≥ s(θ) / g, and for h · log2(c · g / s(θ)) after that. With the defaults the least such c is 0.2311, and the time is 14.8 days when c = 1 and 7.8 days when c = 0.5.
+
+Adding strengths in a merge would break this. Two proposals of confidence 1 would together weigh what two windows give.
 
 ## 6. Merging and splitting keep the evidence, the forget floor aside
 
@@ -71,7 +73,7 @@ Forgetting a strength loses less than κ, a weight less than ε. There is no suc
 
 A strength is worked out from the one stored and never stored again for being looked at, so 7 holds to the last bit: the same operations are done on the same numbers in the same order.
 
-3 does not: 1 - e^(-S) rounds to 1 once S is over 37.5. At the default gain a pair that is the whole of thirteen windows within a few hours reaches that, and then weighs what an asserted link does until time has lowered it.
+3 does not: 1 - e^(-S) rounds to 1 once S is over 37.5. At the default gain a pair that is the whole of thirteen windows within a few hours reaches that, or of twelve with a proposal beside them, and then weighs what an asserted link does until time has lowered it.
 
 ## 10. Being away changes nothing that was learned
 

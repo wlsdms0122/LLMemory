@@ -14,7 +14,8 @@
       "propose": [
         "a",
         "b"
-      ]
+      ],
+      "confidence": 0.2
     }
   ],
   "expect": [
@@ -27,7 +28,7 @@
       "answer": [
         {
           "note": "b",
-          "activation": 0.485
+          "activation": 0.4511883639059736
         }
       ]
     }

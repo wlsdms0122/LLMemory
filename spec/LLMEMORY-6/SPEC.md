@@ -46,7 +46,7 @@ rounded to the nearest number of nine decimal places, a half going up. Neighbors
 
 **Note.** What a link counts for here depends on that pair alone. While no text changes, a neighbor's score does not change when another link of a is made, strengthened or forgotten, and nothing rises by being left unused ([proof](proof/PROOF.md#3-a-link-says-nothing-of-another-note)).
 
-**Note.** While the parameters stand, [a proposal alone is never followed](../LLMEMORY-1/proof/PROOF.md#5-a-proposal-alone-is-never-followed), so nothing becomes a neighbor by a proposal alone.
+**Note.** A proposal makes a neighbor for as long as [it is followed](../LLMEMORY-1/SPEC.md#proposals).
 
 ## Interactions
 
@@ -58,7 +58,7 @@ rounded to the nearest number of nine decimal places, a half going up. Neighbors
 ## Alternatives considered
 
 - **Dividing by the strongest link of the note.** It makes the strongest link of every note count 1, whatever it weighs.
-- **Counting a link that is under the floor for its weight.** A proposal alone would then make a neighbor on its caller's word, which LLMEMORY-1 keeps from happening everywhere else.
+- **Counting a link that is under the floor for its weight.** Notes read together once among many, and proposals nobody took up, would then make neighbors long after a walk has stopped following them.
 - **Dividing a place by how many notes match, and not by 30.** Where fewer than 30 match, one more note that matches worse than all of them would raise every other but the best.
 - **The score of the match in place of the place.** It has no greatest value, so it needs a number to divide by, such as the score of the best match. Measured, it found a few more of the most read notes and no more of the others.
 - **Looking for every word of the note.** Measured as in the Notes, every stem found 33% where the first 15 cues found 29%, and every whole word 31%. Most of that is the forty most read notes. Of the others whole words found 1.4 in 100 more and stems 0.4, and of those that the opened note does not name both found fewer, none of it by more than the comparison could tell. It takes more than twenty times as long to answer, and a second rule for what of a text is looked for.

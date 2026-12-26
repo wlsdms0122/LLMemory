@@ -1,5 +1,5 @@
 {
-  "note": "A confidence that is not given is 1, which still weighs less than the neighbor floor.",
+  "note": "A confidence that is not given is 1, and the pair weighs what a window of the two notes alone gives.",
   "events": [
     {
       "at": 0,
@@ -16,7 +16,7 @@
         "a",
         "b"
       ],
-      "weight": 0.485
+      "weight": 0.950212931632136
     }
   ]
 }
