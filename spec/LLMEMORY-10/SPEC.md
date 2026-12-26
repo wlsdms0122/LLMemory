@@ -1,6 +1,6 @@
 # LLMEMORY-10: When a note changed
 
-Status: draft
+Status: accepted
 
 ## Summary
 
