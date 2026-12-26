@@ -42,9 +42,9 @@ struct NoteEntityTests {
         
         try home.write { database in
             try database.execute(sql: """
-                UPDATE note_usage SET created_at = 100;
+                UPDATE note_identities SET created_at = 100;
                 UPDATE note_usage SET last_retrieved_at = 300, hit_count = 2 WHERE note_id = 'orchard';
-                UPDATE note_usage SET created_at = 200 WHERE note_id = 'meadow';
+                UPDATE note_identities SET created_at = 200 WHERE id = 'meadow';
                 """)
         }
         

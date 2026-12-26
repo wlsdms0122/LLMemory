@@ -51,6 +51,7 @@ struct ConformanceCase: Decodable, Sendable, CustomTestStringConvertible {
         let write: String?
         let content: String?
         let base64: String?
+        let written: Int?
         let remove: String?
         let reading: Reading?
         let faults: [Fault]?
@@ -231,6 +232,9 @@ struct ConformanceCase: Decodable, Sendable, CustomTestStringConvertible {
         
         // MARK: - Property
         let at: Int
+        let dated: String?
+        let created: Int?
+        let edited: Int?
         let record: Int?
         let retrievals: [Retrieval]?
         let costs: [Cost]?
