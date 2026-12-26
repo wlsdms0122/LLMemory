@@ -21,7 +21,7 @@ struct NoteFTSEntriesTests {
     
     // MARK: - Test
     @Test("a note indexed again has the rows it has now and no other, whatever its title", arguments: [
-        "Old lamp", "the \"old\" lamp*", "lamp OR harbor", "!?", "Old"
+        "Old lamp", "the \"old\" lamp*", "lamp OR harbor", "!?", "Old", "old \"\u{301}lamp", "old\u{0}lamp"
     ])
     func indexingAgainReplacesEveryRow(title: String) throws {
         // Given

@@ -158,6 +158,43 @@ struct TransactionTests {
         #expect(mending.danglingCitations.isEmpty)
     }
     
+    @Test("a note that ends under the name the same request gave it is told of as still cited")
+    func renamedAndEndedNoteIsStillCited() async throws {
+        // Given
+        home.createNote(id: "garden.a")
+        home.createNote(id: "garden.citing", content: "## A\nsee `garden.a`\n")
+        
+        let operations: [[String: Any]] = [
+            ["op": "migrate_note", "id": "garden.a", "new_id": "garden.z"],
+            ["op": "delete_note", "id": "garden.z", "reason": "r", "force": true]
+        ]
+        
+        // When
+        let dryRun = try await home.dryRun(operations)
+        let applied = home.apply(operations)
+        
+        // Then
+        #expect(applied.status == "ok", "\(applied.error)")
+        #expect(applied.danglingCitations == [DanglingCitation(id: "garden.citing", cites: "garden.z")])
+        #expect(dryRun.danglingCitations == applied.danglingCitations)
+    }
+    
+    @Test("a note that was away already is told of as still cited when it ends")
+    func awayNoteThatEndsIsStillCited() throws {
+        // Given
+        home.createNote(id: "garden.a")
+        home.createNote(id: "garden.citing", content: "## A\nsee `garden.a`\n")
+        try FileManager.default.removeItem(at: home.indexedPath(of: "garden.a"))
+        _ = try Indexer().buildLocked(home.connection(), home.brain)
+        
+        // When
+        let applied = home.apply(["op": "delete_note", "id": "garden.a", "reason": "r", "force": true])
+        
+        // Then
+        #expect(applied.status == "ok", "\(applied.error)")
+        #expect(applied.danglingCitations == [DanglingCitation(id: "garden.citing", cites: "garden.a")])
+    }
+    
     @Test("a note is not made over one that the same request restored")
     func createAfterRestoreIsRejected() {
         // Given

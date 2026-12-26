@@ -173,7 +173,7 @@ struct RequestJournalTests {
         #expect(try files(of: home.url) == before)
     }
     
-    @Test("a request that fails is answered with what could not be put back, and holds up no command after it")
+    @Test("a request that fails is answered with what is not as it was, keeps its text, and holds up no command after it")
     func toldFailureHoldsUpNothing() async throws {
         // Given
         home.createNote(id: "garden.changed")
@@ -193,7 +193,9 @@ struct RequestJournalTests {
         
         // Then
         #expect(result.status == "rejected")
-        #expect(result.recoveryFailed == [file.path])
+        #expect(result.recoveryFailed.first == file.path)
+        #expect(result.recoveryFailed.count == 2)
+        #expect(try String(contentsOfFile: result.recoveryFailed.last ?? "", encoding: .utf8).contains("body"))
         #expect(await refusal() == "none")
     }
     

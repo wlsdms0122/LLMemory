@@ -51,20 +51,30 @@ struct CommandArgumentsTests {
         #expect(try brain.rows("SELECT label FROM activity_windows") == ["evening"])
     }
     
-    @Test("a path that holds a space is one value in it")
-    func takesAPathWithASpace() throws {
+    @Test("a path that holds spaces is one value in it, as it is written")
+    func takesAPathWithSpaces() throws {
         // Given
-        let copy = brain.url.deletingLastPathComponent().appendingPathComponent("llmemory cli \(UUID().uuidString)")
+        let copy = brain.url.deletingLastPathComponent().appendingPathComponent("llmemory  cli \(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: copy) }
         
         try FileManager.default.copyItem(at: brain.url, to: copy)
         
         // When
-        let result = runner.run(["query", "list", "--home \(copy.path) --json"])
+        let result = runner.run(["query", "list", "--home  \(copy.path)  --json "])
         
         // Then
         #expect(result.succeeded, "\(result.standardError)")
         #expect(result.ids().count == 3)
+    }
+    
+    @Test("what comes after the end of the options is taken as it is")
+    func takesTextThatLooksLikeAnOption() {
+        // When
+        let result = runner.run(["query", "search", "--home", brain.path, "--json", "--", "--home lamp"])
+        
+        // Then
+        #expect(result.succeeded, "\(result.standardError)")
+        #expect(result.ids().contains("harbor.pier"))
     }
     
     @Test("of an option given on both sides the one after the command counts")
