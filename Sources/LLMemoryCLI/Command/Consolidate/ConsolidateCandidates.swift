@@ -127,7 +127,6 @@ struct ConsolidateCandidates: AsyncParsableCommand {
         // MARK: - Property
         let a: Member
         let b: Member
-        let source: String
         let score: Double
         
         // MARK: - Initializer
@@ -236,7 +235,7 @@ struct ConsolidateCandidates: AsyncParsableCommand {
                     A few notes joined by links or entities, and joined to no others.
                     Merge the ones that state one fact. Being related is no reason.
                 missing_edge
-                    Two notes alike in meaning, or in words, with no link between them.
+                    A note that no link joins to any other, and one of like words.
                     If work on the one needs the other, `propose_link`. If a search in
                     other words would miss one, `add_retrieval_terms`. Being alike is
                     reason for neither.
@@ -255,17 +254,12 @@ struct ConsolidateCandidates: AsyncParsableCommand {
                 ripple
                     A note that points to one that was changed, moved or taken away.
                     Mend what it says of that note.
-                enrich_review
-                    A note with a proposed link to one far from it in meaning. If the
-                    link is right, resolve the flag on both notes. If it is wrong,
-                    leave it: it fades unless the two are read together.
             
                 aggregates: all, retrieval, structural
             
             CLOSE what you looked at and keep, or it is asked again
                 split, costly      `dismiss_candidate`, with the reason
                 reconsolidate      `resolve_flag`, and also after mending the note
-                enrich_review      `resolve_flag`
                 ripple             `resolve_flag`, where its kind is `stale_ref`
                 The others cannot be closed. They go when the notes change.
             
@@ -464,9 +458,9 @@ struct ConsolidateCandidates: AsyncParsableCommand {
         case .missingEdge(let items):
             return .table(
                 items.map { item in
-                    [item.a.id, item.b.id, item.source, String(format: "%.2f", item.score)]
+                    [item.a.id, item.b.id, String(format: "%.2f", item.score)]
                 },
-                headers: ["a", "b", "source", "score"]
+                headers: ["a", "b", "score"]
             )
         
         case .nearDuplicate(let items):
@@ -596,7 +590,6 @@ struct ConsolidateCandidates: AsyncParsableCommand {
                             title: edge.b.title,
                             summary: edge.b.summary
                         ),
-                        source: edge.source,
                         score: edge.score
                     )
                 }

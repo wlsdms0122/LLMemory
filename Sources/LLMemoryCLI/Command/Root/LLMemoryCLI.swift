@@ -78,7 +78,7 @@ struct LLMemoryCLI: AsyncParsableCommand {
                 --json             One line of JSON for a program. Without it, text to read,
                                    a note to a line. `list`, `neighbors` and `get` give an
                                    array of notes, `search` one in `rows`, and `related`
-                                   one each in `similar`, `linked` and `vector_linked`.
+                                   one each in `similar` and `linked`.
                 --verbose          More fields, in either form.
                 --no-record        Search or read without it counting as use.
             
