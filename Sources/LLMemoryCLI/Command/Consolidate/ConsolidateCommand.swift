@@ -21,12 +21,12 @@ struct ConsolidateCommand: ParsableCommand {
             vector rebuild. Idempotent, safe to run often.
             
             The READ-ONLY surfaces plan and inspect that upkeep (no writes):
-            candidates (restructure/cleanup candidates the agent acts on) and
-            report (tag health).
+            candidates (what may be worth restructuring, and the guide to one
+            round of looking after a brain) and report (tag health).
             
             SEMANTIC ENRICHMENT LIFECYCLE (integrate)
-                integrate drives the deterministic side of enrichment (LLM
-                emits via capture; llmemory owns slots, validation, retrieval):
+                An agent proposes terms and links, and integrate works out
+                which of them hold:
                   · retrieval terms — round-trip + IDF validation pass
                     (terms_activated / terms_rejected); terms stuck pending past
                     the age cutoff are finalized as rejected.

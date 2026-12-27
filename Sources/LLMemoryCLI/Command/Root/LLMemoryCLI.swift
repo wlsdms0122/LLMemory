@@ -60,7 +60,8 @@ struct LLMemoryCLI: AsyncParsableCommand {
                     `dismiss_candidate` closes one that was judged fine.
                 consolidate candidates --kind all
                     What may be worth merging, splitting, linking or shortening.
-                    `--kind costly` is what costs the most to read.
+                    Its --help is the guide to judging each, and to one round of
+                    looking after a brain.
                 query retrievals --since <seconds since 1970>
                     What was asked of the brain and read of it, in order.
                 consolidate integrate
