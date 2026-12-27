@@ -8,9 +8,8 @@
 import Foundation
 import LLMemory
 
-/// The plain rendering of an ops result — status, the index that was refused,
-/// and whatever the rollback could not put back. apply and dry-run print the
-/// same shape because they are the same answer at different commitment.
+/// Plain rendering of apply and dry-run results. Both report the status, any rejected index, dangling citations and
+/// governing notes. Only apply results list what recovery failed on.
 struct OperationsResultBlocks {
     // MARK: - Property
     // MARK: - Initializer

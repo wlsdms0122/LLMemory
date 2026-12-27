@@ -7,9 +7,8 @@
 
 import Foundation
 
-// How many terminal columns a string occupies. A table aligns by this, not by
-// character count — CJK and emoji are two columns wide, combining marks and
-// zero-width joiners are none.
+// The number of terminal columns the string occupies, for aligning table output. Wide characters such as CJK and emoji
+// count as two, and zero-width scalars add nothing.
 extension String {
     var displayWidth: Int {
         var width = 0

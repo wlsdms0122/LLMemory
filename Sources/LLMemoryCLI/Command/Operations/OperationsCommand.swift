@@ -26,8 +26,7 @@ struct OperationsCommand: ParsableCommand {
                 operations apply, operations vocab, operations describe
             """,
         subcommands: [OperationsApply.self, OperationsDryRun.self, OperationsVocab.self, OperationsDescribe.self],
-        // Owner call: the surface may stay short — `ops` aliases the
-        // spelled-out internal name, and both forms reach the same command.
+        // `ops` is a short alias for `operations`. Both reach the same command.
         aliases: ["ops"]
     )
     

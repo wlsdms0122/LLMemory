@@ -13,8 +13,8 @@ struct UpdateCommand: AsyncParsableCommand {
     struct UpdateOutput: Encodable {
         // MARK: - Property
         let home: String
-        // Whether the seeds were attempted at all — three empty lists read the
-        // same whether nothing needed doing or nothing was tried.
+        // Whether seeding was attempted. Empty seed lists alone cannot tell a run that had nothing to do from one that
+        // did not try.
         let seed: Bool
         let planted, refreshed, unchanged, retired, replaced, conflicts: [String]
         let indexed, changed: Int

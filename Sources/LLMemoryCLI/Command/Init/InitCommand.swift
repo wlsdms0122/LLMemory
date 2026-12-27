@@ -27,8 +27,8 @@ struct InitCommand: AsyncParsableCommand {
         let indexed: Int
         let changed: Int
         let errors: [String]
-        // Whether the seeds were attempted at all — three empty lists read the
-        // same whether nothing needed doing or nothing was tried.
+        // Whether seeding was attempted. The seed lists are empty both when it was not and when it had nothing to
+        // report.
         let seed: Bool
         let planted, refreshed, unchanged, retired, replaced, conflicts: [String]
         

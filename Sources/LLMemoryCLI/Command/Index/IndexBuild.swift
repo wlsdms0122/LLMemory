@@ -60,8 +60,8 @@ struct IndexBuild: AsyncParsableCommand {
         }
         
         // MARK: - Initializer
-        /// The single partition — stderr, both render formats, and the exit
-        /// code all derive from this one mapping.
+        /// Stderr, both output formats and the exit code all read this one mapping, so they agree on what failed. A
+        /// file with faults counts in `reindexed` but still makes `returnCode` 1.
         init(outcomes: [Indexer.ReindexOutcome]) {
             let files = outcomes.map { outcome -> File in
                 switch outcome.result {
@@ -147,8 +147,7 @@ struct IndexBuild: AsyncParsableCommand {
         if !path.isEmpty {
             if rebuild { throw ValidationError("--path and --rebuild are mutually exclusive") }
             
-            // The scope has committed by the time outcomes return — output
-            // here means committed, and the format owns the rendering.
+            // `reindex` has committed by the time it returns, so nothing is reported before it is committed.
             let output = ReindexOutput(outcomes: try await brain.index.reindex(filePaths: path))
             
             for failure in output.failures {

@@ -37,10 +37,8 @@ struct GlobalHomeOptions: ParsableArguments {
     )
     private var sessionId: String = ""
     
-    /// The session this invocation belongs to, resolved here and nowhere else.
-    /// The flag wins; otherwise the runtime's ambient MEMORY_SESSION_ID answers.
-    /// Below this line it is a value that was already decided — a service that
-    /// re-derived it would be a second answer to the same question.
+    /// The session this invocation belongs to. The flag wins over the MEMORY_SESSION_ID environment variable. Resolve
+    /// it only here and pass the value down. A service that derived it again could get a different answer.
     var session: SessionId? {
         SessionId(sessionId) ?? SessionId(ProcessInfo.processInfo.environment["MEMORY_SESSION_ID"])
     }

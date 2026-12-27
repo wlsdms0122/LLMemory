@@ -10,8 +10,8 @@ import Foundation
 import LLMemory
 
 struct QueryEntity: AsyncParsableCommand {
-    /// The command owns its JSON shape — the module's EntityHit carries
-    /// title for retrieval, but this surface never printed it.
+    /// The JSON shape of this command's output. It is kept separate from `EntityHit` so that the `title` carried there
+    /// for retrieval is not printed.
     struct Row: Encodable {
         enum CodingKeys: String, CodingKey {
             case entity, summary
