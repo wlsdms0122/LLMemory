@@ -29,6 +29,8 @@ struct FrontmatterTests {
         ("title: a\ntitle: b", "line 2: 'title' is given again further down, and the last one counts")
     ])
     func faultIsTold(line: String, message: String) {
+        // Given
+        
         // When
         let reading = sut.read(Data("---\n\(line)\n---\n".utf8))
         
@@ -38,6 +40,11 @@ struct FrontmatterTests {
     
     @Test("a file with a fault is not given to one who will write it again")
     func faultIsThrownToAWriter() {
+        // Given
+        
+        // When
+        
+        // Then
         #expect(throws: FrontmatterFault(line: 2, reason: .noField)) { try sut.parse("---\nx\n---\n") }
     }
     
@@ -53,6 +60,8 @@ struct FrontmatterTests {
         document.invalidatedAt = 5
         document.invalidatedReason = "r"
         document.extra = ["b": "2", "a": "1"]
+        
+        // When
         
         // Then
         #expect(try sut.dump(document) == """
@@ -89,6 +98,8 @@ struct FrontmatterTests {
             FrontmatterDocument(extra: ["own": "a\nlocked: true"])
         ]
         
+        // When
+        
         // Then
         for document in documents {
             #expect(throws: FrontmatterError.self) { try sut.dump(document) }
@@ -110,6 +121,8 @@ struct FrontmatterTests {
     
     @Test("a note without sources is written without the field", arguments: ["", "source: []\n"])
     func noSource(line: String) throws {
+        // Given
+        
         // When
         let (document, _) = try sut.parse("---\ntitle: t\n\(line)---\n\nbody\n")
         

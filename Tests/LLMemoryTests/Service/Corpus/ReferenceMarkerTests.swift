@@ -27,6 +27,8 @@ struct ReferenceMarkerTests {
         "the lamp is lit", "the `lamp_post` is lit", "see `Harbor/lamp.swift`"
     ])
     func unmarkedNameIsNoCitation(text: String) throws {
+        // Given
+        
         // When
         let references = try referencesFrom("\(text), and `orchard`\n", targets: ["lamp", "orchard"])
         
@@ -38,6 +40,8 @@ struct ReferenceMarkerTests {
     func forwardReferenceMaterializesWhenTargetAppears() throws {
         // Given
         try home.reindexFile(at: try home.writeNoteFile(id: "rm-early", body: "see `rm-late` for details\n"))
+        
+        // When
         
         // Then
         #expect(try links.referenceEdges(from: "rm-early", to: "rm-late") == 0)

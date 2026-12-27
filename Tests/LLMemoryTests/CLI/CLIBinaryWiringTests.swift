@@ -39,6 +39,8 @@ struct CLIBinaryWiringTests {
     
     @Test("the binary is present, so a missing build reports once instead of once per test")
     func binaryIsBuiltForTheIntegrationSuite() {
+        // Given
+        
         // When
         let runner = CLIRunner(source: source)
         

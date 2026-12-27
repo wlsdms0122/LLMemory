@@ -26,6 +26,8 @@ struct BrainStoreErrorTests {
         // Given
         let sut = BrainStoreError(error, brainRoot: "/brain")
         
+        // When
+        
         // Then
         #expect(sut.description.contains("/brain"))
         #expect(sut.description.contains(remedy))

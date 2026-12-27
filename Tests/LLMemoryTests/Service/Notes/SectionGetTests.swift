@@ -45,6 +45,8 @@ struct SectionGetTests {
         #expect(home.createNote(id: "doc2", tags: ["tech"], content: "## A\nbody\n")
             .status == "ok")
         
+        // When
+        
         // Then
         #expect(throws: SectionError.self) {
             _ = try home.readScope { db in try home.notesService.getSections(db, id: "doc2", sections: ["## Nope"], sessionId: nil) }

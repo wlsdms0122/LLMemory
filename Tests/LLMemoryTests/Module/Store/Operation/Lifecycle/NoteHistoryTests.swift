@@ -27,6 +27,8 @@ struct NoteHistoryTests {
         // Given
         home.apply(["op": "flag", "id": "harbor", "kind": "reconsolidate", "reason": "why"])
         
+        // When
+        
         // Then
         #expect(try kinds() == ["flagged", "created"])
         #expect(try kinds(limit: 1) == ["flagged"])
@@ -52,6 +54,8 @@ struct NoteHistoryTests {
     
     @Test("a note that is not stale cannot be made valid again")
     func revalidatingAFreshNote() {
+        // Given
+        
         // When
         let result = home.apply(["op": "revalidate", "id": "harbor", "reason": "checked"])
         
@@ -62,6 +66,8 @@ struct NoteHistoryTests {
     
     @Test("an edit of a section is kept with the operation that made it")
     func editingASection() throws {
+        // Given
+        
         // When
         home.apply(["op": "patch_section", "id": "harbor", "section": "## A", "action": "replace", "content": "new\n"])
         
@@ -74,6 +80,8 @@ struct NoteHistoryTests {
     
     @Test("an edit of the front matter is an edit")
     func editingTheFrontmatter() throws {
+        // Given
+        
         // When
         home.apply(["op": "set_frontmatter", "id": "harbor", "fields": ["summary": "other"]])
         

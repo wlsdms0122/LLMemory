@@ -45,6 +45,8 @@ struct FragmentationLintTests {
         create("seven", content: Self.datedSections(count: 7))
         create("eight", content: Self.datedSections(count: 8))
         
+        // When
+        
         // Then
         #expect(try subjects(of: "growth-unbounded") == ["eight"])
     }
@@ -55,6 +57,8 @@ struct FragmentationLintTests {
         for noteId in ["frag-log-260701", "frag-log-260701-06", "frag-log-260701-06-am"] {
             #expect(create(noteId, content: Self.datedSections(count: 12)).status == "ok")
         }
+        
+        // When
         
         // Then
         #expect(try subjects(of: "growth-unbounded").isEmpty,
@@ -67,6 +71,8 @@ struct FragmentationLintTests {
         let body = (1 ... 10).map { index in "## Background \(index) (decided 2026-07-01)\nprose\n" }.joined()
         
         #expect(create("frag-topics", content: body).status == "ok")
+        
+        // When
         
         // Then
         #expect(try subjects(of: "growth-unbounded").isEmpty)
@@ -98,6 +104,8 @@ struct FragmentationLintTests {
         #expect(create("harbor-run-beta", content: "## A\nsee `harbor-run-alpha`\n").status == "ok")
         #expect(create("harbor-run-gamma", content: "## A\nsee `harbor-run-alpha`\n").status == "ok")
         
+        // When
+        
         // Then
         #expect(try subjects(of: "fragment-unlinked").isEmpty, "members that cite each other are reachable")
         #expect(try subjects(of: "gist-missing").count == 1,
@@ -111,6 +119,8 @@ struct FragmentationLintTests {
         #expect(create("flow.shared-name-two", content: "## A\nb\n").status == "ok")
         #expect(create("persona.shared-name-three", content: "## A\nb\n").status == "ok")
         
+        // When
+        
         // Then
         #expect(try subjects(of: "fragment-unlinked").isEmpty)
     }
@@ -119,6 +129,8 @@ struct FragmentationLintTests {
     func fragmentIgnoresSingleSegmentStem() throws {
         // Given
         for suffix in ["one", "two", "three"] { create("harbor-\(suffix)", content: "## A\nb\n") }
+        
+        // When
         
         // Then
         #expect(try subjects(of: "fragment-unlinked").isEmpty)

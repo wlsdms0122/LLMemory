@@ -22,6 +22,8 @@ struct SectionCollisionTests {
     // MARK: - Test
     @Test("a note with two sections on one path is not made, and the path is named")
     func createIsRefused() {
+        // Given
+        
         // When
         let result = home.createNote(id: "harbor", content: "## A\n### X\nfoo\n### X\nbar\n")
         

@@ -1,5 +1,5 @@
 //
-//  OpsCommandTests.swift
+//  OperationsCommandTests.swift
 //  LLMemoryTests
 //
 //  Created by JSilver on 8/8/26.
@@ -9,7 +9,7 @@ import Foundation
 import Testing
 
 @Suite("OperationsCommand Tests", .serialized)
-struct OpsCommandTests {
+struct OperationsCommandTests {
     // MARK: - Property
     private let brain: CLIBrain
     
@@ -40,6 +40,8 @@ struct OpsCommandTests {
     
     @Test("input that is no JSON exits with 2, and what is missing is asked for by its option", arguments: ["", "{not json"])
     func inputThatIsNoJSONIsRefused(input: String) {
+        // Given
+        
         // When
         let result = brain.run(["operations", "apply", "--json"], standardInput: input)
         
@@ -51,7 +53,7 @@ struct OpsCommandTests {
     @Test("the answer names the note that still cites one that ended", arguments: ["dry-run", "apply"])
     func answerNamesTheCitingNote(command: String) {
         // Given
-        brain.applyOps(##"""
+        brain.applyOperations(##"""
             {"ops":[{"op":"create_note","id":"orchard.pear","title":"t","summary":"s","tags":["t"],"content":"x"},
             {"op":"create_note","id":"orchard.shed","title":"t","summary":"s","tags":["t"],"content":"see `orchard.pear`"}]}
             """##)
@@ -69,6 +71,8 @@ struct OpsCommandTests {
     
     @Test("an operation there is none of is answered with those there are")
     func unknownOperationIsAnsweredWithTheNames() {
+        // Given
+        
         // When
         let described = brain.run(["operations", "describe", "delete"])
         let applied = brain.run(["operations", "apply", "--input", ##"{"ops":[{"op":"delete","id":"orchard.pear"}]}"##])
@@ -82,6 +86,8 @@ struct OpsCommandTests {
         ("invalidate", "Refused for an eager note"), ("create_note", "refused when empty")
     ])
     func descriptionSaysWhatIsRefused(operation: String, refusal: String) {
+        // Given
+        
         // When
         let described = brain.run(["operations", "describe", operation])
         

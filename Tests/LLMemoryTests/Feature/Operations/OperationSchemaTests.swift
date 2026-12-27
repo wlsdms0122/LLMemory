@@ -38,6 +38,8 @@ struct OperationSchemaTests {
     
     @Test("every field that is named like an id says that it names a note")
     func idFieldsDeclareTheirRole() {
+        // Given
+        
         // When
         let undeclared = home.operationsEngine.registry.handlers.flatMap { name, handler in
             handler.schema.fields

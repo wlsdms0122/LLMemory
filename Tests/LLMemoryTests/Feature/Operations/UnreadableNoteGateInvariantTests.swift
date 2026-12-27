@@ -36,6 +36,8 @@ struct UnreadableNoteGateInvariantTests {
         try "words\n".write(to: unreadable, atomically: true, encoding: .utf8)
         try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: unreadable.path)
         
+        // When
+        
         // Then
         #expect(try noteFile.readNoteIfPresent(at: absent) == nil, "absence is an answer, not an error")
         #expect(throws: (any Error).self) { try noteFile.requireNote(at: absent) }
@@ -170,6 +172,8 @@ struct UnreadableNoteGateInvariantTests {
         home.createNote(id: "harbor")
         
         let file = try corrupt(id: "harbor")
+        
+        // When
         
         // Then
         #expect(throws: NoteUnreadable.self) { try home.reindexFile(at: file) }

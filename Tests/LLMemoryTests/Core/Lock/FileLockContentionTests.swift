@@ -89,8 +89,12 @@ struct FileLockContentionTests {
     
     @Test("a lock whose file cannot be created fails instead of waiting")
     func anUncreatableLockFileFails() async throws {
+        // Given
         let unreachable = url.appendingPathComponent("no-such-directory/lock")
         
+        // When
+        
+        // Then
         await #expect(throws: FileLockError.self) {
             try await FileLock(url: unreachable).exclusive { }
         }

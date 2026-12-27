@@ -61,6 +61,8 @@ struct RetrievalTermTests {
     
     @Test("terms for a note that does not exist are refused")
     func refusesUnknownNote() {
+        // Given
+        
         // When
         let result = add(["x"], to: "nowhere")
         

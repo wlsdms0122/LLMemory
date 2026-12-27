@@ -45,6 +45,8 @@ struct SetOverlapIndexTests {
         // Given
         let sut = SetOverlapIndex([["boat", "harbor", "lamp"], ["harbor", "lamp", "orchard", "river"], ["stone"]])
         
+        // When
+        
         // Then
         #expect(sut.overlap(0, 1) == 2)
         #expect(sut.overlap(1, 2) == 0)

@@ -17,7 +17,7 @@ struct GoverningNoteCommandTests {
     // MARK: - Initializer
     init() throws {
         brain = try CLIBrain(seeded: false)
-        brain.applyOps("""
+        brain.applyOperations("""
             {"ops":[{"op":"create_note","id":"rule","title":"Rule","summary":"how to flag","tags":["flow"],\
             "content":"## A\\nx\\n","governs":["flag","deploy"]}],"rationale":"test"}
             """)
@@ -30,6 +30,8 @@ struct GoverningNoteCommandTests {
         ["operations", "apply", "--input", #"{"ops":[{"op":"flag"}]}"#]
     ])
     func printsGoverningNotes(command: [String]) throws {
+        // Given
+        
         // When
         let plain = brain.run(command)
         let json = try #require(brain.run(command + ["--json"]).json() as? [String: Any])
@@ -59,6 +61,8 @@ struct GoverningNoteCommandTests {
     
     @Test("the notes about any action are listed by its name")
     func listsByName() throws {
+        // Given
+        
         // When
         let found = try #require(brain.run(["query", "list", "--governs", "deploy", "--json"]).json() as? [[String: Any]])
         let none = try #require(brain.run(["query", "list", "--governs", "commit", "--json"]).json() as? [[String: Any]])

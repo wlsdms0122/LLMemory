@@ -26,6 +26,8 @@ struct NoteArtifactsInvariantTests {
     
     @Test("every table that hangs on a note is classified by what it hangs on, its file or its identity")
     func everyNoteCascadeTableIsClassified() throws {
+        // Given
+        
         // When
         let (projected, kept) = try home.read { db in
             (
@@ -52,6 +54,8 @@ struct NoteArtifactsInvariantTests {
     
     @Test("every artifact declares what a split does with it, so none is silently dropped")
     func everyArtifactHasSplitPolicy() throws {
+        // Given
+        
         // When
         let cascade = Set(
             try home.read { db in
@@ -77,6 +81,8 @@ struct NoteArtifactsInvariantTests {
     
     @Test("every declared disposition names a table that actually exists")
     func dispositionEntriesAreRealCascadeTables() throws {
+        // Given
+        
         // When
         let cascade = Set(
             try home.read { db in
@@ -95,6 +101,8 @@ struct NoteArtifactsInvariantTests {
     
     @Test("a rebuild preserves every artifact declared as preserved")
     func rebuildPreservesEveryPreservedTable() throws {
+        // Given
+        
         // When
         home.createNote(id: "rt-a", content: "## Body\nzephyrine quasar distinct content\n")
         home.createNote(id: "rt-b", content: "## Body\nbravo distinct content\n")

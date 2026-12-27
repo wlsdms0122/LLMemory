@@ -10,8 +10,8 @@ import Foundation
 import SQLiteKit
 import Testing
 
-// `note_extra` is the queryable mirror of the frontmatter fields llmemory does not interpret. The file owns them, so
-// the table must follow each edit and be fully reproducible from the markdown.
+/// `note_extra` is the queryable mirror of the frontmatter fields llmemory does not interpret. The file owns them, so
+/// the table must follow each edit and be fully reproducible from the markdown.
 @Suite("NoteExtraProjection Tests", .serialized)
 struct NoteExtraProjectionTests {
     // MARK: - Property
@@ -34,6 +34,8 @@ struct NoteExtraProjectionTests {
             "op": "set_frontmatter", "id": "nx-a", "fields": ["affect": "high", "wave": "3"]
         ]).status == "ok")
         
+        // When
+        
         // Then
         #expect(try extras(of: "nx-a") == ["affect": "high", "wave": "3"])
         
@@ -48,6 +50,8 @@ struct NoteExtraProjectionTests {
     
     @Test("create_note keeps a custom field too: the note owns it from birth")
     func createCarriesCustomFields() throws {
+        // Given
+        
         // When
         home.createNote(id: "nx-born", tags: ["flow"], fields: ["affect": "high"])
         
@@ -88,6 +92,8 @@ struct NoteExtraProjectionTests {
         #expect(home.apply([
             "op": "set_frontmatter", "id": "nx-low", "fields": ["affect": "low"]
         ]).status == "ok")
+        
+        // When
         
         // Then
         #expect(try listed(.init(key: "affect", value: nil)) == ["nx-high", "nx-low"])

@@ -69,6 +69,8 @@ struct CommandArgumentsTests {
     
     @Test("what comes after the end of the options is taken as it is")
     func takesTextThatLooksLikeAnOption() {
+        // Given
+        
         // When
         let result = runner.run(["query", "search", "--home", brain.path, "--json", "--", "--home lamp"])
         
@@ -79,6 +81,8 @@ struct CommandArgumentsTests {
     
     @Test("of an option given on both sides the one after the command counts")
     func theLaterOptionCounts() {
+        // Given
+        
         // When
         let result = runner.run(["--home", "/no/such/folder", "query", "list", "--home", brain.path, "--json"])
         
@@ -89,6 +93,8 @@ struct CommandArgumentsTests {
     
     @Test("an option of one command is refused before it")
     func refusesAnotherOptionBeforeTheCommand() {
+        // Given
+        
         // When
         let result = runner.run(["--limit", "1", "query", "search", "lamp", "--home", brain.path])
         
@@ -101,6 +107,8 @@ struct CommandArgumentsTests {
         ["query", "stat"]
     ])
     func refusesTheWordThatNamesNoCommand(words: [String]) {
+        // Given
+        
         // When
         let after = runner.run(words + ["--home", brain.path, "--json"])
         let before = runner.run(["--home", brain.path] + words)
@@ -113,6 +121,8 @@ struct CommandArgumentsTests {
     
     @Test("a group called by its other name takes the options of every call")
     func takesOptionsAfterAnAlias() {
+        // Given
+        
         // When
         let result = brain.run(["ops", "describe", "flag", "--json"])
         

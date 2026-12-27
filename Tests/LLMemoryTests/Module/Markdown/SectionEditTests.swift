@@ -19,6 +19,8 @@ struct SectionEditTests {
     // MARK: - Test
     @Test("addressing a colliding path throws rather than picking one of them")
     func findSectionAmbiguousError() throws {
+        // Given
+        
         // When
         let body = "## A\nfirst\n## A\nsecond\n"
         let path = try sectionEdit.parsePath("## A")
@@ -31,6 +33,8 @@ struct SectionEditTests {
     
     @Test("extracting the same section twice throws rather than silently taking it once")
     func extractDuplicateSectionsThrowsNotTrap() throws {
+        // Given
+        
         // When
         let body = "## A\nbody A\n"
         
@@ -42,6 +46,8 @@ struct SectionEditTests {
     
     @Test("extracting a section and its own child throws rather than taking the body twice")
     func extractNestedOverlapThrowsNotTrap() throws {
+        // Given
+        
         // When
         let body = "## A\nintro\n### B\nbody B\n"
         
@@ -53,6 +59,8 @@ struct SectionEditTests {
     
     @Test("extracting sections that do not overlap succeeds")
     func extractDisjointSectionsSucceeds() throws {
+        // Given
+        
         // When
         let body = "## A\nbody A\n\n## B\nbody B\n"
         let (extracted, remaining) = try sectionEdit.extract(body, paths: [try path("## A"), try path("## B")])
@@ -66,6 +74,8 @@ struct SectionEditTests {
     
     @Test("replace touches the section it names and leaves its children in place")
     func replaceDefaultKeepsChildSections() throws {
+        // Given
+        
         // When
         let out = try sectionEdit.replace(nested, path: path("## A"), newContent: "NEW intro")
         
@@ -80,6 +90,8 @@ struct SectionEditTests {
     
     @Test("replace with subtree takes the children too: the caller asked for the whole branch")
     func replaceSubtreeWipesChildSections() throws {
+        // Given
+        
         // When
         let out = try sectionEdit.replace(nested, path: path("## A"), newContent: "only A", subtree: true)
         
@@ -91,6 +103,8 @@ struct SectionEditTests {
     
     @Test("on a leaf the two modes agree, because there is no branch to differ over")
     func replaceLeafSectionUnaffectedByMode() throws {
+        // Given
+        
         // When
         let leaf = "## A\nold body\n"
         let direct = try sectionEdit.replace(leaf, path: path("## A"), newContent: "new body")
@@ -104,6 +118,8 @@ struct SectionEditTests {
     
     @Test("a child section can be addressed and replaced on its own")
     func replaceChildSectionDirectly() throws {
+        // Given
+        
         // When
         let out = try sectionEdit.replace(nested, path: path("## A > ### B"), newContent: "patched B")
         
@@ -116,6 +132,8 @@ struct SectionEditTests {
     
     @Test("a section whose title contains an angle bracket is still addressable")
     func replaceSectionWithAngleBracketHeading() throws {
+        // Given
+        
         // When
         let body = "## Path (`a/<id>`)\nold text\n"
         let out = try sectionEdit.replace(body, path: path("## Path (`a/<id>`)"), newContent: "new text")
@@ -127,6 +145,8 @@ struct SectionEditTests {
     
     @Test("removing a section that has children is refused, and they are named")
     func removeNamesTheChildrenItWouldTake() throws {
+        // Given
+        
         // When
         let error = #expect(throws: SectionError.self) {
             try sectionEdit.remove(nested, path: path("## A"))
@@ -142,6 +162,8 @@ struct SectionEditTests {
     
     @Test("remove with subtree drops the section and its children together")
     func removeSubtreeDropsWholeSection() throws {
+        // Given
+        
         // When
         let out = try sectionEdit.remove(nested, path: path("## A"), subtree: true)
         
@@ -153,6 +175,8 @@ struct SectionEditTests {
     
     @Test("removing a leaf needs no flag, because nothing goes with it")
     func removeLeafSectionNeedsNoFlag() throws {
+        // Given
+        
         // When
         let body = "## A\nbody A\n\n## B\nbody B\n"
         let out = try sectionEdit.remove(body, path: path("## B"))
@@ -164,6 +188,8 @@ struct SectionEditTests {
     
     @Test("removing a child leaves its sibling and its parent alone")
     func removeChildSectionLeavesSiblingAndParent() throws {
+        // Given
+        
         // When
         let out = try sectionEdit.remove(nested, path: path("## A > ### B"))
         
@@ -175,6 +201,8 @@ struct SectionEditTests {
     
     @Test("the preamble is addressable, so a body with no headings can still be edited")
     func replacePreambleRewritesHeadingFreeBody() throws {
+        // Given
+        
         // When
         let flat = "| id | desc |\n|---|---|\n| a | one |\n"
         let out = sectionEdit.replacePreamble(flat, newContent: "| id | desc |\n|---|---|\n| b | two |")
@@ -186,6 +214,8 @@ struct SectionEditTests {
     
     @Test("appending to the preamble of a heading-free body adds at the end")
     func appendPreambleHeadingFreeAddsAtEnd() throws {
+        // Given
+        
         // When
         let flat = "| id | desc |\n|---|---|\n| a | one |\n"
         let out = sectionEdit.appendPreamble(flat, content: "| b | two |")
@@ -198,6 +228,8 @@ struct SectionEditTests {
     
     @Test("a preamble edit leaves the heading sections untouched")
     func preambleEditsPreserveHeadingSections() throws {
+        // Given
+        
         // When
         let body = "intro line\n\n## A\nbody A\n"
         let replaced = sectionEdit.replacePreamble(body, newContent: "new intro")
@@ -216,6 +248,8 @@ struct SectionEditTests {
     
     @Test("prepending to the preamble inserts above what was there")
     func prependPreambleInsertsAtTop() throws {
+        // Given
+        
         // When
         let body = "intro line\n\n## A\nbody A\n"
         let out = sectionEdit.prependPreamble(body, content: "header")
@@ -228,6 +262,8 @@ struct SectionEditTests {
     
     @Test("removing the preamble keeps the headings, and empties a note that was all preamble")
     func removePreambleKeepsHeadingsButEmptiesFlatNote() throws {
+        // Given
+        
         // When
         let body = "intro line\n\n## A\nbody A\n"
         let kept = sectionEdit.removePreamble(body)
@@ -244,6 +280,8 @@ struct SectionEditTests {
     
     @Test("append adds to a section's own text, and with subtree after its children")
     func appendAddsWhereItIsAsked() throws {
+        // Given
+        
         // When
         let own = try sectionEdit.append(nested, path: path("## A"), content: "added")
         let subtree = try sectionEdit.append(nested, path: path("## A"), content: "added", subtree: true)
@@ -268,6 +306,8 @@ struct SectionEditTests {
         """
         let titles = sectionEdit.splitSections(body).map { section in section.title }
         
+        // When
+        
         // Then
         #expect(titles == ["Real"], "an example heading inside a four-backtick fence was projected as a section: \(titles)")
         
@@ -278,6 +318,8 @@ struct SectionEditTests {
     
     @Test("a line that opens a fence with an info string does not close the one already open")
     func infoStringLineIsNotACloser() {
+        // Given
+        
         // When
         let lines = ["```", "code", "```swift", "## Nope", "```"]
         let scan = sectionEdit.scanFences(lines)
@@ -289,6 +331,8 @@ struct SectionEditTests {
     
     @Test("a fence closes on an indented, length-matched pair and not before")
     func indentedAndLengthMatchedFences() {
+        // Given
+        
         // When
         let lines = ["  ```json", "  # not a heading", "  ```", "# heading"]
         let scan = sectionEdit.scanFences(lines)
@@ -305,6 +349,8 @@ struct SectionEditTests {
     
     @Test("the scanner reports a fence that never closed")
     func unclosedFenceIsReportedByTheScanner() {
+        // Given
+        
         // When
         let scan = sectionEdit.scanFences(["intro", "```swift", "code", "## Nope"])
         
@@ -315,6 +361,8 @@ struct SectionEditTests {
     
     @Test("a backtick inside an info string does not open a fence")
     func backtickInfoStringIsNotAFence() {
+        // Given
+        
         // When
         let scan = sectionEdit.scanFences(["```a``b", "## Heading"])
         

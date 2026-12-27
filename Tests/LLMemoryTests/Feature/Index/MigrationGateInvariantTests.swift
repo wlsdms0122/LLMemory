@@ -30,6 +30,8 @@ struct MigrationGateInvariantTests {
         
         home.storage.disconnect()
         
+        // When
+        
         // Then
         #expect { try home.storage.migrateSchema() } throws: { error in
             guard case let DBError.schemaMismatch(differences) = error else { return false }
@@ -43,6 +45,8 @@ struct MigrationGateInvariantTests {
         // Given
         try setVersion(0)
         
+        // When
+        
         // Then
         #expect { try home.storage.connect() } throws: { error in
             if case DBError.migrationPending = error { true } else { false }
@@ -54,6 +58,8 @@ struct MigrationGateInvariantTests {
         // Given
         try setVersion(999)
         
+        // When
+        
         // Then
         #expect { try home.storage.connect() } throws: { error in
             if case DBError.migrationSuperseded = error { true } else { false }
@@ -64,6 +70,8 @@ struct MigrationGateInvariantTests {
     func migrationRefusesSupersededDatabase() throws {
         // Given
         try setVersion(999)
+        
+        // When
         
         // Then
         #expect { try home.storage.migrateSchema() } throws: { error in
@@ -77,6 +85,8 @@ struct MigrationGateInvariantTests {
         try await home.store.run(Perform(readOnly: readOnly) { _ in })
         try home.write { database in try database.execute(sql: "PRAGMA user_version = 999") }
         
+        // When
+        
         // Then
         await #expect {
             try await home.store.run(Perform(readOnly: readOnly) { _ in })
@@ -89,6 +99,8 @@ struct MigrationGateInvariantTests {
     func connectRefusesMissingDatabase() {
         // Given
         let file = home.url.appendingPathComponent("data/other.db")
+        
+        // When
         
         // Then
         #expect { try SQLiteStorage(databaseURL: file).connect() } throws: { error in

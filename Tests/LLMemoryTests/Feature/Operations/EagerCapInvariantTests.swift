@@ -24,6 +24,8 @@ struct EagerCapInvariantTests {
     // MARK: - Test
     @Test("a request that would pass the cap leaves nothing behind")
     func createsPastTheCapAreRefused() throws {
+        // Given
+        
         // When
         let result = home.apply(notes(cap + 1, priority: "eager"))
         

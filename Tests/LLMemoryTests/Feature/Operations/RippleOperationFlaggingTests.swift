@@ -1,5 +1,5 @@
 //
-//  RippleOpFlaggingTests.swift
+//  RippleOperationFlaggingTests.swift
 //  LLMemoryTests
 //
 //  Created by JSilver on 8/8/26.
@@ -10,7 +10,7 @@ import Foundation
 import Testing
 
 @Suite("RippleOpFlagging Tests", .serialized)
-struct RippleOpFlaggingTests {
+struct RippleOperationFlaggingTests {
     // MARK: - Property
     private let home: MemoryHome
     private let links: LinkGraph

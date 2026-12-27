@@ -25,7 +25,7 @@ struct BundleTests {
         defer { try? FileManager.default.removeItem(at: moved.deletingLastPathComponent()) }
         
         for note in ["bundle.first", "bundle.second"] {
-            let created = brain.applyOps("""
+            let created = brain.applyOperations("""
                 {"ops":[{"op":"create_note","id":"\(note)","title":"Harbor \(note)","tags":["bundle"],\
                 "summary":"where the harbor lies","content":"The harbor of `bundle.first`."}],"rationale":"bundle"}
                 """)

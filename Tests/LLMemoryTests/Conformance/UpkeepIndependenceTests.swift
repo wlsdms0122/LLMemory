@@ -151,7 +151,7 @@ struct UpkeepIndependenceTests {
         try ConformanceReplay(home: home).run(sut) { _, db, now in
             links = try LinkReader(plasticity: home.plasticity).links(db, at: now)
                 .map { weighed in
-                    "\(weighed.link.src) \(weighed.link.dst) \(weighed.link.kind) \(weighed.strength ?? -1)"
+                    "\(weighed.link.source) \(weighed.link.destination) \(weighed.link.kind) \(weighed.strength ?? -1)"
                 }
                 .sorted()
         }

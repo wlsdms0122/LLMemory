@@ -20,6 +20,8 @@ struct NoteNameIndexTests {
         // Given
         let sut = NoteNameIndex(["harbor.lamp", "harbor.orchard", "river.lamp"])
         
+        // When
+        
         // Then
         #expect(Set(sut.addresses.ids(oneEditFrom: token)) == ["harbor.lamp"])
     }
@@ -29,6 +31,8 @@ struct NoteNameIndexTests {
         // Given
         let sut = NoteNameIndex(["harbor.lamp", "river.stone"])
         
+        // When
+        
         // Then
         #expect(sut.addresses.ids(oneEditFrom: token).isEmpty)
     }
@@ -37,6 +41,8 @@ struct NoteNameIndexTests {
     func readsLastLabelsAlone() {
         // Given
         let sut = NoteNameIndex(["harbor.old-lamp", "river.old-lamp", "river.lamp-post"])
+        
+        // When
         
         // Then
         #expect(Set(sut.ids(named: "old-lamp")) == ["harbor.old-lamp", "river.old-lamp"])

@@ -80,6 +80,8 @@ struct IndexOrphanPopulationInvariantTests {
         try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: trash.path)
         defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: trash.path) }
         
+        // When
+        
         // Then
         #expect(try indexer.buildLocked(home.connection(), home.brain, rebuild: false).count == 1)
     }

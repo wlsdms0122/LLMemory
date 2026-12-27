@@ -1,5 +1,5 @@
 //
-//  ConfigSeam.swift
+//  Config+Set.swift
 //  LLMemoryTests
 //
 //  Created by JSilver on 8/10/26.

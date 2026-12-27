@@ -38,6 +38,8 @@ struct TemplateOperationTests {
     
     @Test("a template that is not there is refused")
     func createRefusesAnUnknownTemplate() {
+        // Given
+        
         // When
         let result = createDocument(content: "# Plan\nx\n")
         

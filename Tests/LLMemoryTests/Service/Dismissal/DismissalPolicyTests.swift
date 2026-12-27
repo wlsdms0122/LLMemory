@@ -203,6 +203,8 @@ struct DismissalPolicyTests {
     
     @Test("an untargeted corpus finding is a rule defect, reported as an error nobody can dismiss")
     func untargetedCorpusFindingFailsLoud() {
+        // Given
+        
         // When
         let untargeted = home.lintScanner.corpusIssue(
             code: "some-corpus-rule",

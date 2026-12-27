@@ -15,12 +15,22 @@ struct SessionIdTests {
     // MARK: - Test
     @Test("an empty string is not a session: it is the same absence as no string at all")
     func emptyIsAbsence() {
+        // Given
+        
+        // When
+        
+        // Then
         #expect(SessionId("") == nil)
         #expect(SessionId(nil) == nil)
     }
     
     @Test("anything else is carried through unchanged")
     func nonEmptyIsCarried() {
+        // Given
+        
+        // When
+        
+        // Then
         #expect(SessionId("task-a")?.rawValue == "task-a")
         #expect(SessionId(" ")?.rawValue == " ", "only emptiness is absence (whitespace is a caller's choice)")
     }

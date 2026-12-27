@@ -37,6 +37,8 @@ struct InitCommandTests {
     
     @Test("a bundle holds the notes and the database, and nothing beside them")
     func bundleHoldsNotesAndDatabase() throws {
+        // Given
+        
         // When
         let entries = try FileManager.default.contentsOfDirectory(atPath: brain.path)
         

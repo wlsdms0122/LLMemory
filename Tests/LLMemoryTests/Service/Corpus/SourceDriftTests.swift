@@ -73,6 +73,8 @@ struct SourceDriftTests {
     
     @Test("a source that names no file on this machine is not tracked")
     func opaqueSourceIsNotTracked() throws {
+        // Given
+        
         // When
         try writeNote("harbor", sources: ["https://example.com/x", "2026-06-25", "folder/x.txt"])
         
@@ -284,6 +286,7 @@ struct SourceDriftTests {
     
     @Test("a source that is no text is refused by a dry run and by the operation")
     func malformedSourceIsRefused() async throws {
+        // Given
         for source in [[123], [NSNull()], [""], [["key": "value"]]] as [Any] {
             // When
             let operation: [String: Any] = [
@@ -330,6 +333,8 @@ struct SourceDriftTests {
     
     @Test("a source given as one text is a list of one")
     func oneTextIsOneSource() throws {
+        // Given
+        
         // When
         let result = home.createNote(id: "harbor", fields: ["source": "/folder/a.txt"])
         

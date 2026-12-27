@@ -29,11 +29,6 @@ final class AtomicFileWriterTests {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     }
     
-    deinit {
-        try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: folder.path)
-        try? FileManager.default.removeItem(at: folder.deletingLastPathComponent())
-    }
-    
     // MARK: - Test
     @Test("a file that is written again keeps its permissions, and nothing else is left")
     func replacedFileKeepsPermissions() throws {
@@ -78,8 +73,14 @@ final class AtomicFileWriterTests {
         #expect(!FileManager.default.fileExists(atPath: temporaryFile.path))
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func permissions(of file: URL) throws -> Int? {
         try FileManager.default.attributesOfItem(atPath: file.path)[.posixPermissions] as? Int
+    }
+    
+    deinit {
+        try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: folder.path)
+        try? FileManager.default.removeItem(at: folder.deletingLastPathComponent())
     }
 }

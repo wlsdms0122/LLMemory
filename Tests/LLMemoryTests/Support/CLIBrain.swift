@@ -39,10 +39,6 @@ final class CLIBrain {
         if seeded { try applyFixtures() }
     }
     
-    deinit {
-        try? FileManager.default.removeItem(at: url)
-    }
-    
     // MARK: - Public
     @discardableResult
     func run(_ arguments: [String], standardInput: String? = nil) -> CLIResult {
@@ -50,7 +46,7 @@ final class CLIBrain {
     }
     
     @discardableResult
-    func applyOps(_ input: String) -> CLIResult {
+    func applyOperations(_ input: String) -> CLIResult {
         run(["operations", "apply", "--input", input, "--json"])
     }
     
@@ -71,7 +67,7 @@ final class CLIBrain {
     
     // MARK: - Private
     private func apply(_ input: String) throws {
-        let result = applyOps(input)
+        let result = applyOperations(input)
         
         guard result.succeeded else {
             throw TestFailure("""
@@ -99,5 +95,9 @@ final class CLIBrain {
            "confidence":0.8,"provenance":"test:fixture"}
         ],"rationale":"fixture"}
         """)
+    }
+    
+    deinit {
+        try? FileManager.default.removeItem(at: url)
     }
 }

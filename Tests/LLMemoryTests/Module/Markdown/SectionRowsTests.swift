@@ -18,6 +18,8 @@ struct SectionRowsTests {
     // MARK: - Test
     @Test("lines that end with a carriage return and a line feed are parted the same way")
     func carriageReturnsPartLines() {
+        // Given
+        
         // When
         let (preamble, rows) = sectionEdit.sectionRows("intro\r\n## A\r\na-body\r\n## B\r\nb-body\r\n")
         
@@ -70,6 +72,8 @@ struct SectionRowsTests {
     
     @Test("a body with no heading is all preamble and no rows")
     func headingFreeBodyIsAllPreamble() {
+        // Given
+        
         // When
         let (preamble, rows) = sectionEdit.sectionRows("just text\nno headings\n")
         

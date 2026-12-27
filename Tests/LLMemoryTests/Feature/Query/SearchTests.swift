@@ -25,6 +25,8 @@ struct SearchTests {
         home.createNote(id: "both", content: "## A\nharbor and orchard\n")
         home.createNote(id: "one", content: "## A\nharbor alone\n")
         
+        // When
+        
         // Then
         #expect(try search("harbor NOT orchard", raw: true) == ["one"])
     }
@@ -33,6 +35,8 @@ struct SearchTests {
     func emptyRawQueryFindsNothing() throws {
         // Given
         home.createNote(id: "harbor")
+        
+        // When
         
         // Then
         #expect(try search(" ", raw: true).isEmpty)
@@ -43,6 +47,8 @@ struct SearchTests {
         // Given
         home.createNote(id: "harbor")
         
+        // When
+        
         // Then
         #expect(throws: FTSMatchError.self) { try search("harbor \"", raw: true) }
     }
@@ -51,6 +57,8 @@ struct SearchTests {
     func strayOperatorIsText() throws {
         // Given
         home.createNote(id: "harbor", content: "## A\nharbor\n")
+        
+        // When
         
         // Then
         #expect(try search("harbor \"") == ["harbor"])
@@ -64,6 +72,8 @@ struct SearchTests {
         }
         
         home.createNote(id: "quokka-note", content: "## A\nquokka\n")
+        
+        // When
         
         // Then
         #expect(try search("harbor", keywords: FixedKeywords()) == ["quokka-note"])

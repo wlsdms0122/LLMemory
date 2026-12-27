@@ -26,7 +26,7 @@ extension MemoryHome {
         } catch {
             return OperationsResult(
                 status: "failed",
-                opResults: [],
+                operationResults: [],
                 error: "\(error)",
                 rejectedIndex: nil,
                 rationale: "",

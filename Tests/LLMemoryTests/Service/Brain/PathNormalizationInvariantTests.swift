@@ -25,6 +25,8 @@ struct PathNormalizationInvariantTests {
         // Given
         let root = home.layout.brainRoot
         
+        // When
+        
         // Then
         #expect(home.layout.relative(of: root.appendingPathComponent("cortex")) == "cortex")
         #expect(home.layout.relative(of: root.appendingPathComponent("cortex/absent.md"))
@@ -37,6 +39,10 @@ struct PathNormalizationInvariantTests {
     
     @Test("the two spellings of a temporary folder are one place")
     func aliasedRootsAreOnePlace() {
+        // Given
+        
+        // When
+        
         // Then
         for (root, file) in [("/private/tmp/harbor", "/tmp/harbor/cortex/a.md"), ("/tmp/harbor", "/private/tmp/harbor/cortex/a.md")] {
             #expect(BrainLayout(home: root).relative(of: URL(fileURLWithPath: file)) == "cortex/a.md")

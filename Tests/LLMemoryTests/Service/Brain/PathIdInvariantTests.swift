@@ -22,6 +22,11 @@ struct PathIdInvariantTests {
     // MARK: - Test
     @Test("a dot in the id is a directory separator, and the last label is the file")
     func idSpellsThePath() {
+        // Given
+        
+        // When
+        
+        // Then
         #expect(home.layout.relativeFile(forId: "principles") == "cortex/principles.md")
         #expect(home.layout.relativeFile(forId: "a.b") == "cortex/a/b.md")
         #expect(home.layout.relativeFile(forId: "journal.2026.08.harbor-4")
@@ -30,6 +35,10 @@ struct PathIdInvariantTests {
     
     @Test("reading the address back off the file returns the id it was built from")
     func pathAndIdAreInverses() {
+        // Given
+        
+        // When
+        
         // Then
         for id in ["principles", "a.b", "a.b.c.d", "journal.2026.08.harbor-4"] {
             #expect(home.layout.id(ofFile: home.layout.file(forId: id)) == id, "round trip broke for \(id)")
@@ -39,6 +48,11 @@ struct PathIdInvariantTests {
     
     @Test("only a dot-joined kebab id is an address: everything else is refused")
     func idSyntaxIsLabelsJoinedByDots() {
+        // Given
+        
+        // When
+        
+        // Then
         for accepted in ["a", "a-b", "a.b", "a.b-c.d", "2026", "a.2026.08.x"] {
             #expect(NoteAddress.isID(accepted), "refused a valid address: \(accepted)")
         }

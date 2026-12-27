@@ -74,6 +74,8 @@ struct NoteDeletionTests {
             try LinkSiblingsOperation(ids: family, now: home.now).execute(database)
         }
         
+        // When
+        
         // Then
         for noteId in family {
             let result = home.apply(["op": "delete_note", "id": noteId, "reason": "test"])

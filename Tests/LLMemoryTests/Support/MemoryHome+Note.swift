@@ -105,8 +105,8 @@ extension MemoryHome {
         try write { database in
             try AddLinkOperation(
                 LinkRow(
-                    src: source,
-                    dst: destination,
+                    source: source,
+                    destination: destination,
                     kind: kind,
                     strength: isLearned ? plasticity.strength(ofWeight: weight) : nil,
                     strengthenedAt: isLearned ? time ?? now : nil,
@@ -123,7 +123,7 @@ extension MemoryHome {
         try read { database in
             try LinkReader(plasticity: plasticity)
                 .links(StoreTransaction(database), kind: kind, touching: [first], at: now)
-                .first { weighed in Set([weighed.link.src, weighed.link.dst]) == [first, second] }?
+                .first { weighed in Set([weighed.link.source, weighed.link.destination]) == [first, second] }?
                 .weight
         }
     }

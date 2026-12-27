@@ -52,6 +52,8 @@ struct NoteFileOperationTests {
         try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: folder)
         defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: folder) }
         
+        // When
+        
         // Then
         #expect(throws: NoteUnreadable.self) {
             try home.readScope { db in try home.notesService.get(db, ids: ["shut.a"], sessionId: nil) }
@@ -79,6 +81,8 @@ struct NoteFileOperationTests {
         home.createNote(id: "log.2026")
         #expect(home.apply(["op": "delete_note", "id": "log.2026", "reason": "r"]).status == "ok")
         
+        // When
+        
         // Then
         #expect(home.apply(["op": "restore", "id": "log.2026"]).status == "ok")
     }
@@ -88,6 +92,8 @@ struct NoteFileOperationTests {
         // Given
         home.createNote(id: "a")
         home.createNote(id: "b", content: "keep me\n")
+        
+        // When
         
         // Then
         #expect(home.apply(merge("a", into: "b", content: 5)).status == "rejected")
@@ -204,6 +210,8 @@ struct NoteFileOperationTests {
         
         let payload = try home.operations(operations)
         
+        // When
+        
         // Then
         #expect(try await home.dryRun(payload).status == "ok")
         #expect(home.apply(payload).status == "ok")
@@ -219,6 +227,8 @@ struct NoteFileOperationTests {
         home.createNote(id: "a")
         
         let payload = try home.operations(operations)
+        
+        // When
         
         // Then
         #expect(try await home.dryRun(payload).status == "rejected")
@@ -405,6 +415,8 @@ struct NoteFileOperationTests {
         )
         
         let payload = try home.operations(operations)
+        
+        // When
         
         // Then
         #expect(try await home.dryRun(payload).status == "rejected")

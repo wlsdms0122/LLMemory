@@ -67,6 +67,7 @@ struct SeedTests {
     
     @Test("every seed reads without a fault, and is marked as a seed and locked")
     func everySeedIsMarked() throws {
+        // Given
         for seed in Seed.notes {
             // When
             let (fields, _) = try frontmatter.parse(seed.markdown)
@@ -228,7 +229,7 @@ struct SeedTests {
         left behind.
         """.write(to: retired, atomically: true, encoding: .utf8)
         
-        #expect(brain.applyOps("""
+        #expect(brain.applyOperations("""
             {"ops":[{"op":"create_note","id":"orchard.cites-gone","title":"t","tags":["flow"],\
             "summary":"s","content":"## A\\ncites `innate.gone`.\\n"}],"rationale":"test"}
             """).succeeded)
@@ -333,7 +334,7 @@ struct SeedTests {
         let brain = try CLIBrain(prefix: "llmemory-seed-db", seeded: false)
         let seed = try firstSeed()
         
-        #expect(brain.applyOps("""
+        #expect(brain.applyOperations("""
             {"ops":[{"op":"create_note","id":"orchard.tree","title":"t","tags":["flow"],\
             "summary":"s","content":"## A\\nleaves\\n"}],"rationale":"test"}
             """).succeeded)
@@ -372,7 +373,7 @@ struct SeedTests {
     }
     
     @Test("no operation gives a note the seed mark")
-    func opsCannotSetTheSeedMark() throws {
+    func operationsCannotSetTheSeedMark() throws {
         // Given
         home.createNote(id: "orchard")
         

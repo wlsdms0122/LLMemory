@@ -21,6 +21,8 @@ struct ConsolidateCommandTests {
     // MARK: - Test
     @Test("integrate leaves no pass undone")
     func integrateLeavesNoPassUndone() {
+        // Given
+        
         // When
         let result = brain.run(["consolidate", "integrate", "--json"])
         
@@ -31,6 +33,8 @@ struct ConsolidateCommandTests {
     
     @Test("report names the tags of a single note")
     func reportNamesRareTags() {
+        // Given
+        
         // When
         let result = brain.run(["consolidate", "report", "--json"])
         
@@ -43,6 +47,8 @@ struct ConsolidateCommandTests {
     
     @Test("the plain summary writes a count of none as a number")
     func plainSummaryWritesCounts() {
+        // Given
+        
         // When
         let result = brain.run(["consolidate", "integrate"])
         

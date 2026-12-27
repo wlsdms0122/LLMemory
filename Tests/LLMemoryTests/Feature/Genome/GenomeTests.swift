@@ -38,6 +38,10 @@ struct GenomeTests {
     
     @Test("a gene with no row reads as wild-type, config beats wild-type, and a genome row beats both")
     func valueResolution() async throws {
+        // Given
+        
+        // When
+        
         // Then
         #expect(home.genes.double("links.sibling_rank_weight") == 0.3)
         #expect(home.genes.source("links.sibling_rank_weight") == "wild_type")
@@ -107,7 +111,9 @@ struct GenomeTests {
     }
     
     @Test("set_gene enforces bounds, refuses an unknown gene, and resets to wild-type without a value")
-    func setGeneOp() async throws {
+    func setGeneOperation() async throws {
+        // Given
+        
         // When
         let outOfBounds = home.apply(["op": "set_gene", "gene": "links.sibling_rank_weight", "value": 5.0])
         let unknown = home.apply(["op": "set_gene", "gene": "no.such.gene", "value": 0.5])
@@ -135,6 +141,8 @@ struct GenomeTests {
     
     @Test("integer genes reject a fraction, and a boolean is not a number")
     func writeDoorGuards() {
+        // Given
+        
         // When
         let fraction = home.apply(["op": "set_gene", "gene": "related.expand_hops", "value": 1.5])
         let boolean = home.apply(["op": "set_gene", "gene": "links.neighbor_floor", "value": true])
@@ -146,6 +154,8 @@ struct GenomeTests {
     
     @Test("an integer gene takes an integer value, including one at its bound")
     func writeDoorTakesIntegers() {
+        // Given
+        
         // When
         let one = home.apply(["op": "set_gene", "gene": "related.expand_hops", "value": 1])
         let zero = home.apply(["op": "set_gene", "gene": "related.expand_hops", "value": 0])

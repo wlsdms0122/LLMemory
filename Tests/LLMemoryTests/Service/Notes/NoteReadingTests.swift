@@ -43,6 +43,8 @@ struct NoteReadingTests {
     
     @Test("a listed note comes with its summary")
     func listedNoteHasItsSummary() throws {
+        // Given
+        
         // When
         let rows = try list(.init())
         
@@ -69,6 +71,8 @@ struct NoteReadingTests {
     
     @Test("a list is no longer than its limit")
     func listIsLimited() throws {
+        // Given
+        
         // When
         let rows = try list(.init(limit: 1))
         

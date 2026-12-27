@@ -21,7 +21,9 @@ struct TransactionTests {
     
     // MARK: - Test
     @Test("a request with no operations is rejected")
-    func emptyOpsRejected() {
+    func emptyOperationsRejected() {
+        // Given
+        
         // When
         let result = home.apply([[String: Any]]())
         
@@ -31,9 +33,11 @@ struct TransactionTests {
     }
     
     @Test("an unknown operation is rejected, and its position is given")
-    func unknownOpRejectedWithIndex() {
+    func unknownOperationRejectedWithIndex() {
+        // Given
+        
         // When
-        let result = home.apply([createOp(id: "harbor"), ["op": "no_such_op"]])
+        let result = home.apply([createOperation(id: "harbor"), ["op": "no_such_op"]])
         
         // Then
         #expect(result.status == "rejected")
@@ -42,20 +46,24 @@ struct TransactionTests {
     
     @Test("creating a note writes the file and reports the id it created")
     func createNoteSucceeds() {
+        // Given
+        
         // When
         let result = home.createNote(id: "tx-create-1")
         
         // Then
         #expect(result.status == "ok")
-        #expect(result.opResults.count == 1)
-        #expect(result.opResults[0].ids == ["tx-create-1"])
+        #expect(result.operationResults.count == 1)
+        #expect(result.operationResults[0].ids == ["tx-create-1"])
         #expect(FileManager.default.fileExists(atPath: noteFile("tx-create-1").path))
     }
     
     @Test("dry-run validates without writing anything to disk")
     func dryRunDoesNotPersist() async throws {
+        // Given
+        
         // When
-        let result = try await home.dryRun([createOp(id: "tx-dry-1")])
+        let result = try await home.dryRun([createOperation(id: "tx-dry-1")])
         
         // Then
         #expect(result.status == "ok")
@@ -63,7 +71,7 @@ struct TransactionTests {
     }
     
     @Test("a later op sees the section an earlier op in the same batch created")
-    func stagedSectionIsVisibleToTheNextOp() async throws {
+    func stagedSectionIsVisibleToTheNextOperation() async throws {
         // Given
         #expect(home.createNote(id: "tx-staged-1", content: "## A\nbody\n").status == "ok")
         
@@ -72,8 +80,10 @@ struct TransactionTests {
                 "op": "patch_section", "id": "tx-staged-1", "section": "## A",
                 "action": "append", "subtree": true, "content": "## B\nnew\n"
             ],
-            patchOp(id: "tx-staged-1", section: "## B", content: "- tail")
+            patchOperation(id: "tx-staged-1", section: "## B", content: "- tail")
         ]
+        
+        // When
         
         // Then
         #expect(try await home.dryRun(staged).status == "ok")
@@ -81,7 +91,7 @@ struct TransactionTests {
     }
     
     @Test("a database-only op earlier in the batch does not suppress the section check")
-    func dbOnlyOpDoesNotSuppressSectionCheck() async throws {
+    func databaseOperationDoesNotSuppressSectionCheck() async throws {
         // Given
         #expect(home.createNote(id: "tx-dbo-1", content: "## A\nbody\n").status == "ok")
         
@@ -91,7 +101,7 @@ struct TransactionTests {
                 "op": "flag", "id": "tx-dbo-1", "kind": "reconsolidate",
                 "reason": "probe"
             ],
-            patchOp(id: "tx-dbo-1", section: "## NOPE")
+            patchOperation(id: "tx-dbo-1", section: "## NOPE")
         ])
         
         // Then
@@ -106,8 +116,8 @@ struct TransactionTests {
         
         // When
         let result = try await home.dryRun([
-            patchOp(id: "tx-chn-1", section: "## A", content: "- fine"),
-            patchOp(id: "tx-chn-1", section: "## NOPE")
+            patchOperation(id: "tx-chn-1", section: "## A", content: "- fine"),
+            patchOperation(id: "tx-chn-1", section: "## NOPE")
         ])
         
         // Then
@@ -118,11 +128,11 @@ struct TransactionTests {
     @Test("dry-run simulates a create the next op patches, and still catches a bad target")
     func createThenPatchChainSimulated() async throws {
         // Given
-        let create = createOp(id: "tx-cp-1")
+        let create = createOperation(id: "tx-cp-1")
         
         // When
-        let good = try await home.dryRun([create, patchOp(id: "tx-cp-1", section: "## A", content: "- ok")])
-        let bad = try await home.dryRun([create, patchOp(id: "tx-cp-1", section: "## NOPE")])
+        let good = try await home.dryRun([create, patchOperation(id: "tx-cp-1", section: "## A", content: "- ok")])
+        let bad = try await home.dryRun([create, patchOperation(id: "tx-cp-1", section: "## NOPE")])
         
         // Then
         #expect(good.status == "ok", "the created note must be visible to the patch that follows it")
@@ -202,7 +212,7 @@ struct TransactionTests {
         #expect(home.apply(["op": "delete_note", "id": "harbor", "reason": "test"]).status == "ok")
         
         // When
-        let result = home.apply([["op": "restore", "id": "harbor"], createOp(id: "harbor")])
+        let result = home.apply([["op": "restore", "id": "harbor"], createOperation(id: "harbor")])
         
         // Then
         #expect(result.status == "rejected")
@@ -217,7 +227,7 @@ struct TransactionTests {
         // When
         let result = home.apply([
             ["op": "restore", "id": "harbor"],
-            patchOp(id: "harbor", section: "## A", content: "appended")
+            patchOperation(id: "harbor", section: "## A", content: "appended")
         ])
         
         // Then
@@ -231,14 +241,14 @@ struct TransactionTests {
         home.layout.notes.appendingPathComponent("\(id).md")
     }
     
-    private func createOp(id: String) -> [String: Any] {
+    private func createOperation(id: String) -> [String: Any] {
         [
             "op": "create_note", "id": id, "title": "title",
             "summary": "summary", "tags": ["flow"], "content": "## A\nbody\n"
         ]
     }
     
-    private func patchOp(id: String, section: String, content: String = "- x") -> [String: Any] {
+    private func patchOperation(id: String, section: String, content: String = "- x") -> [String: Any] {
         ["op": "patch_section", "id": id, "section": section, "action": "append", "content": content]
     }
 }

@@ -34,6 +34,8 @@ struct AwayNoteTests {
     // MARK: - Test
     @Test("nothing kept of a note that is away is shown", arguments: [false, true])
     func showsNothingOfAnAwayNote(rebuild: Bool) throws {
+        // Given
+        
         // When
         try takeAway("harbor")
         try index(rebuild: rebuild)
