@@ -1,0 +1,5 @@
+plugins = ["jsilver"]
+source_roots = ["Sources/*", "Tests/*"]
+
+[rules.tier-direction]
+tier_folders = ["Core", "Module", "Service", "Feature"]
