@@ -12,8 +12,8 @@ import Foundation
 struct LinkLearner: Sendable {
     private struct Pair: Hashable {
         // MARK: - Property
-        let src: String
-        let dst: String
+        let source: String
+        let destination: String
         
         // MARK: - Initializer
         // MARK: - Public
@@ -25,16 +25,16 @@ struct LinkLearner: Sendable {
     private static let watermarkKey = "links.learned_until"
     
     let plasticity: LinkPlasticity
-    let windowGapSec: Int
-    let retentionSec: Int
+    let windowGapSeconds: Int
+    let retentionSeconds: Int
     
     // MARK: - Initializer
     init(_ brain: BrainContext) {
         let activation = ActivationTuning(brain)
         
         plasticity = LinkPlasticity(brain.genes)
-        windowGapSec = activation.windowGapSec
-        retentionSec = activation.retentionSec
+        windowGapSeconds = activation.windowGapSeconds
+        retentionSeconds = activation.retentionSeconds
     }
     
     // MARK: - Public
@@ -61,13 +61,13 @@ struct LinkLearner: Sendable {
     /// Removes what is stored of the links that were already forgotten when the oldest open window could have ended. A
     /// window still open may date its evidence that far back, where a link forgotten since then was still there.
     func removeForgotten(_ db: StoreTransaction, now: Int) throws -> Int {
-        try LinkWriter(plasticity: plasticity).removeForgotten(db, at: now - windowGapSec)
+        try LinkWriter(plasticity: plasticity).removeForgotten(db, at: now - windowGapSeconds)
     }
     
     /// Removes the windows that are past, with what was retrieved in them. It comes after `learn`, for one that has not
     /// given its evidence would take it along.
     func removePastWindows(_ db: StoreTransaction, now: Int) throws -> Int {
-        try PruneActivityWindowsOperation(endedBefore: now - retentionSec).execute(db)
+        try PruneActivityWindowsOperation(endedBefore: now - retentionSeconds).execute(db)
     }
     
     // MARK: - Private
@@ -78,7 +78,7 @@ struct LinkLearner: Sendable {
         return try FetchWindowHitsOperation(
             role: .opened,
             endedFrom: learnedUntil,
-            endedBefore: now - windowGapSec
+            endedBefore: now - windowGapSeconds
         )
             .execute(db)
     }
@@ -90,22 +90,22 @@ struct LinkLearner: Sendable {
             let gain = plasticity.gain(noteCount: noteIds.count)
             let ordered = noteIds.sorted()
             
-            for (index, src) in ordered.enumerated() {
-                for dst in ordered.dropFirst(index + 1) { gains[Pair(src: src, dst: dst), default: 0] += gain }
+            for (index, source) in ordered.enumerated() {
+                for destination in ordered.dropFirst(index + 1) { gains[Pair(source: source, destination: destination), default: 0] += gain }
             }
         }
         guard !gains.isEmpty else { return }
         
         let links = try FetchLinksAmongOperation(groups.flatMap { noteIds in noteIds }, kind: .cooccur).execute(db)
-            .reduce(into: [Pair: LinkRow]()) { links, link in links[Pair(src: link.src, dst: link.dst)] = link }
+            .reduce(into: [Pair: LinkRow]()) { links, link in links[Pair(source: link.source, destination: link.destination)] = link }
         let writer = LinkWriter(plasticity: plasticity)
         
         for (pair, gain) in gains {
             try writer.reinforce(
                 db,
                 links[pair],
-                src: pair.src,
-                dst: pair.dst,
+                source: pair.source,
+                destination: pair.destination,
                 kind: .cooccur,
                 by: gain,
                 at: endedAt

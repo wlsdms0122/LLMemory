@@ -20,7 +20,7 @@ struct PurgeEnrichmentHandler: OperationHandling {
     // MARK: - Initializer
     // MARK: - Public
     func validate(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> String? {
@@ -28,12 +28,12 @@ struct PurgeEnrichmentHandler: OperationHandling {
     }
     
     func write(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> [String: Any] {
         let now = context.now
-        let provenance = op["provenance"] as! String
+        let provenance = try operation.text("provenance")
         let (termsPurged, edgesPurged, affected) = try PurgeEnrichmentProvenanceOperation(
             provenance: provenance,
             now: now

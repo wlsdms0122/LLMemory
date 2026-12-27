@@ -26,11 +26,11 @@ struct RestoreHandler: OperationHandling {
     // MARK: - Initializer
     // MARK: - Public
     func validate(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> String? {
-        let noteId = op["id"] as? String ?? ""
+        let noteId = operation["id"] as? String ?? ""
         if try noteExistence.isTaken(noteId, context: context, db: db) {
             return "id collision: '\(noteId)' is already a live note, and restoring would overwrite it"
         }
@@ -45,11 +45,11 @@ struct RestoreHandler: OperationHandling {
     }
     
     func write(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> [String: Any] {
-        let noteId = op["id"] as! String
+        let noteId = try operation.text("id")
         let now = context.now
         
         guard let found = try TrashedNoteLookup(layout: context.brain.layout).findTrashedFile(noteId) else {
@@ -57,15 +57,15 @@ struct RestoreHandler: OperationHandling {
         }
         
         let trashFile = found.url
-        var doc = found.doc
+        var document = found.document
         let body = found.body
         
         // A note that was deleted has ended, and what is away under its id is another. One whose file was put in the trash
         // by hand is itself what is away.
-        if doc.trashedAt != nil { try DeleteNoteIdentityOperation(nid: noteId).execute(db) }
+        if document.trashedAt != nil { try DeleteNoteIdentityOperation(nid: noteId).execute(db) }
         
-        doc.trashedAt = nil
-        doc.trashedReason = nil
+        document.trashedAt = nil
+        document.trashedReason = nil
         
         let destination = context.brain.layout.file(forId: noteId)
         
@@ -73,13 +73,13 @@ struct RestoreHandler: OperationHandling {
             at: destination.deletingLastPathComponent(),
             withIntermediateDirectories: true
         )
-        try context.brain.layout.writer.write(frontmatter.dump(doc) + body, to: destination)
+        try context.brain.layout.writer.write(frontmatter.dump(document) + body, to: destination)
         try FileManager.default.removeItem(at: trashFile)
         try noteIndexer.reindex(db, context.brain, file: destination, change: .operation, at: now)
         try TouchNoteUsageOperation(noteId: noteId, now: now).execute(db)
         try RecordNoteEventOperation(nid: noteId,
         kind: "restored",
-        reason: op["reason"] as? String,
+        reason: operation["reason"] as? String,
         now: now
         ).execute(db)
         
@@ -92,11 +92,11 @@ struct RestoreHandler: OperationHandling {
     }
     
     func touches(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> [URL] {
-        let noteId = op["id"] as? String ?? ""
+        let noteId = operation["id"] as? String ?? ""
         
         guard let found = try TrashedNoteLookup(layout: context.brain.layout).findTrashedFile(noteId) else { return [] }
         

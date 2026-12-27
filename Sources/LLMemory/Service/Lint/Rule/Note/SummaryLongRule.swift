@@ -18,9 +18,9 @@ struct SummaryLongRule: NoteLintRule {
     // MARK: - Initializer
     // MARK: - Public
     func check(_ note: NoteLintInput, _ index: LintCorpusIndex) -> [LintFinding] {
-        guard note.doc.summary.count > Self.limit else { return [] }
+        guard note.frontmatter.summary.count > Self.limit else { return [] }
         
-        return [.init("summary \(note.doc.summary.count) chars (recommended ≤\(Self.limit))")]
+        return [.init("summary \(note.frontmatter.summary.count) chars (recommended ≤\(Self.limit))")]
     }
     
     // MARK: - Private

@@ -21,10 +21,10 @@ struct NoteFamilyIndex {
         var adjacency: [String: [String]] = [:]
         
         for link in graph.siblingLinks {
-            guard allIds.contains(link.src), allIds.contains(link.dst) else { continue }
+            guard allIds.contains(link.source), allIds.contains(link.destination) else { continue }
             
-            adjacency[link.src, default: []].append(link.dst)
-            adjacency[link.dst, default: []].append(link.src)
+            adjacency[link.source, default: []].append(link.destination)
+            adjacency[link.destination, default: []].append(link.source)
         }
         
         var components: [[String]] = []

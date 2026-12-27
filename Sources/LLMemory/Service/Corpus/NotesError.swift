@@ -11,6 +11,7 @@ enum NotesError: Error, CustomStringConvertible {
     case unknownIds([String])
     case invalidAction(String)
     
+    // MARK: - Property
     var description: String {
         switch self {
         case let .unknownIds(ids):
@@ -20,4 +21,8 @@ enum NotesError: Error, CustomStringConvertible {
             return "invalid action name: '\(action)' (a letter a-z, then letters, digits and _)"
         }
     }
+    
+    // MARK: - Initializer
+    // MARK: - Public
+    // MARK: - Private
 }

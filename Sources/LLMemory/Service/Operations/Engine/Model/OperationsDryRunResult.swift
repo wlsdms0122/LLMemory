@@ -10,7 +10,7 @@ import Foundation
 public struct OperationsDryRunResult: Encodable, Sendable {
     public enum CodingKeys: String, CodingKey {
         case status
-        case opCount = "op_count"
+        case operationCount = "op_count"
         case error
         case rejectedIndex = "rejected_index"
         case governedBy = "governed_by"
@@ -19,7 +19,7 @@ public struct OperationsDryRunResult: Encodable, Sendable {
     
     // MARK: - Property
     public let status: String
-    public let opCount: Int?
+    public let operationCount: Int?
     public let error: String?
     public let rejectedIndex: Int?
     /// The notes about what was asked for, given without having been asked for.
@@ -30,13 +30,13 @@ public struct OperationsDryRunResult: Encodable, Sendable {
     // MARK: - Initializer
     init(
         status: String,
-        opCount: Int?,
+        operationCount: Int?,
         error: String?,
         rejectedIndex: Int?,
         danglingCitations: [DanglingCitation] = []
     ) {
         self.status = status
-        self.opCount = opCount
+        self.operationCount = operationCount
         self.error = error
         self.rejectedIndex = rejectedIndex
         self.danglingCitations = danglingCitations
@@ -45,7 +45,7 @@ public struct OperationsDryRunResult: Encodable, Sendable {
     init(_ result: OperationsResult) {
         self.init(
             status: result.status,
-            opCount: result.status == "ok" ? result.opResults.count : nil,
+            operationCount: result.status == "ok" ? result.operationResults.count : nil,
             error: result.error.isEmpty ? nil : result.error,
             rejectedIndex: result.rejectedIndex,
             danglingCitations: result.danglingCitations
@@ -58,7 +58,7 @@ public struct OperationsDryRunResult: Encodable, Sendable {
         
         try container.encode(status, forKey: .status)
         
-        if let opCount { try container.encode(opCount, forKey: .opCount) }
+        if let operationCount { try container.encode(operationCount, forKey: .operationCount) }
         
         if let error { try container.encode(error, forKey: .error) }
         

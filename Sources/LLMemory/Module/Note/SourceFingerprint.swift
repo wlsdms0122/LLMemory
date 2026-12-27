@@ -13,8 +13,8 @@ public struct SourceFingerprint: Sendable {
     // MARK: - Property
     // MARK: - Initializer
     // MARK: - Public
-    public func isDriftCheckable(_ ref: String) -> Bool {
-        (ref as NSString).expandingTildeInPath.hasPrefix("/")
+    public func isDriftCheckable(_ path: String) -> Bool {
+        (path as NSString).expandingTildeInPath.hasPrefix("/")
     }
     
     func computeSha(path: URL) -> String? {
@@ -40,7 +40,7 @@ public struct SourceFingerprint: Sendable {
         return String(digest.map { byte in String(format: "%02x", byte) }.joined().prefix(16))
     }
     
-    func computeDeclHash(_ paths: [String]) -> String? {
+    func computeDeclarationHash(_ paths: [String]) -> String? {
         let checkable = paths.filter(isDriftCheckable)
         
         if checkable.isEmpty { return nil }

@@ -28,19 +28,19 @@ struct OverallStatsOperation: StoreReadOperation {
             sql: "SELECT COUNT(*) FROM notes WHERE \(Policy.stale(""))"
         ) ?? 0
         let tree = try FetchTreeOperation().execute(db)
-        let hitRow = try Row.fetchOne(db, sql: """
+        let hitRow = try Row.fetchExisting(db, sql: """
             SELECT COALESCE(SUM(CASE WHEN COALESCE(u.hit_count, 0) > 0 THEN 1 ELSE 0 END), 0) AS nz,
                    COALESCE(SUM(CASE WHEN COALESCE(u.hit_count, 0) = 0 THEN 1 ELSE 0 END), 0) AS z,
                    COALESCE(AVG(COALESCE(u.hit_count, 0)), 0) AS avg,
                    COALESCE(MAX(COALESCE(u.hit_count, 0)), 0) AS mx
             FROM notes n LEFT JOIN note_usage u ON u.note_id = n.id
-            """)!
-        let sizeRow = try Row.fetchOne(db, sql: """
+            """)
+        let sizeRow = try Row.fetchExisting(db, sql: """
             SELECT COALESCE(AVG(word_count), 0) AS aw,
                    COALESCE(MAX(word_count), 0) AS mw,
                    COALESCE(AVG(section_count), 0) AS as_
             FROM notes
-            """)!
+            """)
         
         return OverallStats(
             total: total,
@@ -48,11 +48,11 @@ struct OverallStatsOperation: StoreReadOperation {
             tree: tree,
             hitNonZero: hitRow["nz"] as Int? ?? 0,
             hitZero: hitRow["z"] as Int? ?? 0,
-            hitAvg: round((hitRow["avg"] as Double? ?? 0) * 100) / 100,
+            averageHits: round((hitRow["avg"] as Double? ?? 0) * 100) / 100,
             hitMax: hitRow["mx"] as Int? ?? 0,
-            avgWords: round((sizeRow["aw"] as Double? ?? 0) * 10) / 10,
+            averageWords: round((sizeRow["aw"] as Double? ?? 0) * 10) / 10,
             maxWords: sizeRow["mw"] as Int? ?? 0,
-            avgSections: round((sizeRow["as_"] as Double? ?? 0) * 10) / 10,
+            averageSections: round((sizeRow["as_"] as Double? ?? 0) * 10) / 10,
             activation: try FetchActivationStatsOperation(endedFrom: endedFrom).execute(db)
         )
     }

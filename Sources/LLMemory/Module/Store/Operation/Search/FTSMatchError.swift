@@ -10,6 +10,7 @@ import Foundation
 enum FTSMatchError: LocalizedError {
     case invalidRawQuery(String)
     
+    // MARK: - Property
     var errorDescription: String? {
         switch self {
         case let .invalidRawQuery(query):
@@ -17,4 +18,8 @@ enum FTSMatchError: LocalizedError {
                 + " (check quotes/operators, see `query search --help`)"
         }
     }
+    
+    // MARK: - Initializer
+    // MARK: - Public
+    // MARK: - Private
 }

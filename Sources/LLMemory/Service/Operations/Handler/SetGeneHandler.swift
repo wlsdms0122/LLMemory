@@ -26,14 +26,14 @@ struct SetGeneHandler: OperationHandling {
     // MARK: - Initializer
     // MARK: - Public
     func validate(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> String? {
-        let id = op["gene"] as? String ?? ""
+        let id = operation["gene"] as? String ?? ""
         var value: Double?
         
-        if let raw = op["value"], !(raw is NSNull) {
+        if let raw = operation["value"], !(raw is NSNull) {
             guard let parsed = number.value(of: raw) else { return "value must be numeric" }
             
             value = parsed
@@ -43,20 +43,20 @@ struct SetGeneHandler: OperationHandling {
     }
     
     func write(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> [String: Any] {
         let now = context.now
         let writer = GenomeWriter(config: context.brain.config)
-        let id = op["gene"] as! String
-        let reason = op["reason"] as? String
+        let id = try operation.text("gene")
+        let reason = operation["reason"] as? String
         
         // An operation before this one may have set the gene too.
         let before = try context.brain.asWritten(db)
         let note: String
         
-        if let raw = op["value"], !(raw is NSNull), let value = number.value(of: raw) {
+        if let raw = operation["value"], !(raw is NSNull), let value = number.value(of: raw) {
             let result = try writer.set(
                 db,
                 geneId: id,
@@ -84,7 +84,7 @@ struct SetGeneHandler: OperationHandling {
             // What went by went by under the value that is replaced.
             try LinkWriter(plasticity: LinkPlasticity(before.genes)).settle(db, at: now)
             try ReadingLedger(before).settle(db, at: now)
-            try ActivityWindowTracker(windowGapSec: ActivationTuning(before).windowGapSec).seal(db, now: now)
+            try ActivityWindowTracker(windowGapSeconds: ActivationTuning(before).windowGapSeconds).seal(db, now: now)
             _ = try LinkLearner(before).removePastWindows(db, now: now)
             // A shorter gap closes windows, and they give their evidence before what the request changes next.
             try LinkLearner(after).learn(db, now: now)

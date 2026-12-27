@@ -94,11 +94,11 @@ public struct RetrievalService: RetrievalServiceable {
     
     public func neighbors(
         id: String,
-        k: Int,
+        limit: Int,
         sessionId: SessionId?
     ) async throws -> [NeighborScore] {
         let outcome = try await storage.read { db in
-            try neighbors(db, id: id, k: k, sessionId: sessionId)
+            try neighbors(db, id: id, limit: limit, sessionId: sessionId)
         }
         
         try await applyRecord(outcome.record)
@@ -123,7 +123,6 @@ public struct RetrievalService: RetrievalServiceable {
         return try await storage.read { db in try RetrievalLog(brain).retrievals(db, from: time, at: now) }
     }
     
-    // MARK: - Internal
     func search(
         _ db: StoreTransaction,
         query: String,
@@ -206,15 +205,15 @@ public struct RetrievalService: RetrievalServiceable {
     func neighbors(
         _ db: StoreTransaction,
         id: String,
-        k: Int,
+        limit: Int,
         sessionId: SessionId? = nil,
         at now: Int = Int(Date().timeIntervalSince1970)
     ) throws -> (scores: [NeighborScore], record: RetrievalRecord) {
         let scores = try NeighborFinder(keywords: keywords, tuning: tuning)
-            .neighbors(db, of: id, limit: k, at: now)
+            .neighbors(db, of: id, limit: limit, at: now)
         let record = RetrievalRecord(
             sessionId: sessionId,
-            request: .neighbors(limit: k),
+            request: .neighbors(limit: limit),
             notes: [RetrievedNote(id, .anchor)] + scores.map { score in RetrievedNote(score.id, .neighbor) }
         )
         

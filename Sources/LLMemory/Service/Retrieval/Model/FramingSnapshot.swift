@@ -14,7 +14,7 @@ public struct FramingSnapshot: Sendable {
     public var linked: [ExpandedNote]
     public var topTags: [(String, Int)]
     public var cooccur: [(String, String, Int)]
-    public var vocab: [String]
+    public var vocabulary: [String]
     public var entityHints: [String]
     public var entityHits: [EntityHit]
     public var degraded: [String] = []

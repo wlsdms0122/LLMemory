@@ -48,7 +48,7 @@ struct FetchLinksOperation: StoreReadOperation {
         guard unique.count > Self.chunkSize else { return rows }
         
         // A link between two chunks comes back from both.
-        return Dictionary(rows.map { row in ([row.src, row.dst, row.kind], row) }) { first, _ in first }
+        return Dictionary(rows.map { row in ([row.source, row.destination, row.kind], row) }) { first, _ in first }
             .sorted { lhs, rhs in lhs.key.lexicographicallyPrecedes(rhs.key) }
             .map(\.value)
     }

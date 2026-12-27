@@ -29,17 +29,17 @@ struct MigrateNoteHandler: OperationHandling {
     // MARK: - Initializer
     // MARK: - Public
     func validate(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> String? {
-        let noteId = op["id"] as? String ?? ""
+        let noteId = operation["id"] as? String ?? ""
         
         if let rejection = try noteExistence.rejectionForUnknown(noteId, db: db) {
             return rejection
         }
         
-        let newId = (op["new_id"] as? String) ?? noteId
+        let newId = (operation["new_id"] as? String) ?? noteId
         
         guard NoteAddress.isID(newId) else { return "invalid new_id format: \(newId)" }
         
@@ -51,21 +51,21 @@ struct MigrateNoteHandler: OperationHandling {
     }
     
     func write(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> [String: Any] {
-        let targetId = op["id"] as! String
-        let newId = (op["new_id"] as? String) ?? targetId
+        let targetId = try operation.text("id")
+        let newId = (operation["new_id"] as? String) ?? targetId
         let newPath = context.brain.layout.file(forId: newId)
         
-        guard let srcPath = try context.brain.notePath(db, targetId),
-            FileManager.default.fileExists(atPath: srcPath.path)
+        guard let sourcePath = try context.brain.notePath(db, targetId),
+            FileManager.default.fileExists(atPath: sourcePath.path)
         else {
-            throw OperationError.noteFileMissing(op: "migrate_note", id: targetId)
+            throw OperationError.noteFileMissing(operation: "migrate_note", id: targetId)
         }
         
-        let (doc, body) = try noteFile.parse(at: srcPath)
+        let (document, body) = try noteFile.parse(at: sourcePath)
         
         try FileManager.default.createDirectory(
             at: newPath.deletingLastPathComponent(),
@@ -76,10 +76,10 @@ struct MigrateNoteHandler: OperationHandling {
         // What the note writes of its own id would otherwise cite whatever takes that id later.
         let ownText = noteFile.rewritingCitations(in: body, from: targetId, to: newId)
         
-        try context.brain.layout.writer.write(frontmatter.dump(doc) + ownText, to: newPath)
+        try context.brain.layout.writer.write(frontmatter.dump(document) + ownText, to: newPath)
         
-        if newPath != srcPath {
-            try FileManager.default.removeItem(at: srcPath)
+        if newPath != sourcePath {
+            try FileManager.default.removeItem(at: sourcePath)
         }
         
         if newId != targetId {
@@ -112,23 +112,23 @@ struct MigrateNoteHandler: OperationHandling {
     }
     
     func touches(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> [URL] {
         var paths: [URL] = []
         
-        if let noteId = op["id"] as? String, let src = try context.brain.notePath(db, noteId) {
-            paths.append(src)
+        if let noteId = operation["id"] as? String, let source = try context.brain.notePath(db, noteId) {
+            paths.append(source)
         }
         
-        guard let targetId = op["id"] as? String else { return paths }
+        guard let targetId = operation["id"] as? String else { return paths }
         
-        paths.append(context.brain.layout.file(forId: (op["new_id"] as? String) ?? targetId))
+        paths.append(context.brain.layout.file(forId: (operation["new_id"] as? String) ?? targetId))
         
         // The write rewrites the notes that cite this id, so they belong in the snapshot for a rollback to restore.
-        for src in try FetchCitingNoteIdsOperation(marker: targetId).execute(db) {
-            paths.append(context.brain.layout.file(forId: src))
+        for source in try FetchCitingNoteIdsOperation(marker: targetId).execute(db) {
+            paths.append(context.brain.layout.file(forId: source))
         }
         
         return paths

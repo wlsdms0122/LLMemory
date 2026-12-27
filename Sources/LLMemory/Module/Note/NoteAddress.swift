@@ -12,8 +12,8 @@ import Foundation
 public enum NoteAddress {
     // MARK: - Property
     /// An id is labels joined by dots, and the dots are directory separators.
-    private static let idRegex = try! NSRegularExpression(
-        pattern: #"^[a-z0-9][a-z0-9-]*(\.[a-z0-9][a-z0-9-]*)*\z"#
+    private static let idRegex = NSRegularExpression.fixed(
+        #"^[a-z0-9][a-z0-9-]*(\.[a-z0-9][a-z0-9-]*)*\z"#
     )
     
     // MARK: - Initializer
@@ -58,10 +58,8 @@ public enum NoteAddress {
     
     /// A SQL expression for the first label of the id in `column`. It is an expression so that SQLite can do the
     /// aggregation. The hit log only grows, so its rows should not be pulled into Swift to be grouped.
-    static func branchSQL(column: String, depth: Int = 1) -> String {
-        precondition(depth == 1, "only the first label has a SQL spelling today")
-        
-        return """
+    static func branchSQL(column: String) -> String {
+        """
             CASE WHEN instr(\(column), '.') > 0
                  THEN substr(\(column), 1, instr(\(column), '.') - 1)
                  ELSE \(column) END

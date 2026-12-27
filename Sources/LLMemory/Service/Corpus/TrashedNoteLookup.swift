@@ -50,7 +50,7 @@ struct TrashedNoteLookup {
     
     func findTrashedFile(
         _ nid: String
-    ) throws -> (url: URL, doc: FrontmatterDocument, body: String)? {
+    ) throws -> (url: URL, document: FrontmatterDocument, body: String)? {
         let fileManager = FileManager.default
         
         guard fileManager.fileExists(atPath: layout.trash.path) else { return nil }
@@ -63,20 +63,20 @@ struct TrashedNoteLookup {
             return nil
         }
         
-        var best: (url: URL, doc: FrontmatterDocument, body: String, key: (Int, Int))?
+        var best: (url: URL, document: FrontmatterDocument, body: String, key: (Int, Int))?
         var unreadable: [String] = []
         
         for case let url as URL in iterator {
             guard url.pathExtension == "md" else { continue }
             
-            let doc: FrontmatterDocument
+            let document: FrontmatterDocument
             let body: String
             do {
                 guard let read = try noteFile.readNoteIfPresent(at: url) else { continue }
                 
                 if let fault = read.faults.first { throw NoteUnreadable(path: url.path, reason: "\(fault)") }
                 
-                (doc, body) = (read.document, read.body)
+                (document, body) = (read.document, read.body)
             } catch let error as NoteUnreadable {
                 if trashStemId(url) == nid {
                     unreadable.append("\(url.lastPathComponent): \(error.reason)")
@@ -87,16 +87,18 @@ struct TrashedNoteLookup {
             
             guard trashStemId(url) == nid else { continue }
             
-            let key = (doc.trashedAt ?? 0, trashName(url).counter)
+            let key = (document.trashedAt ?? 0, trashName(url).counter)
             
-            if best == nil || key > best!.key { best = (url, doc, body, key) }
+            if let best, key <= best.key { continue }
+            
+            best = (url, document, body, key)
         }
         
         if !unreadable.isEmpty {
             throw TrashError.unreadable(nid: nid, files: unreadable, matched: best != nil)
         }
         
-        return best.map { found in (url: found.url, doc: found.doc, body: found.body) }
+        return best.map { found in (url: found.url, document: found.document, body: found.body) }
     }
     
     // MARK: - Private

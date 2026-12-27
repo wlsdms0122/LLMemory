@@ -38,41 +38,41 @@ struct CreateNoteHandler: OperationHandling {
     // MARK: - Initializer
     // MARK: - Public
     func validate(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> String? {
-        let hasTemplate = (op["template"] as? String).map { value in !value.isEmpty } ?? false
+        let hasTemplate = (operation["template"] as? String).map { value in !value.isEmpty } ?? false
         
-        if let rawLocked = op["locked"], !(rawLocked is Bool) { return "locked must be bool" }
+        if let rawLocked = operation["locked"], !(rawLocked is Bool) { return "locked must be bool" }
         
         if hasTemplate {
-            let templateId = op["template"] as! String
+            let templateId = try operation.text("template")
             
             if !(try NoteExistsOperation(nid: templateId).execute(db)) {
                 return "unknown template note: \(templateId)"
             }
         }
         
-        let noteId = op["id"] as? String ?? ""
+        let noteId = operation["id"] as? String ?? ""
         
         guard NoteAddress.isID(noteId) else { return "invalid id format: \(noteId)" }
         
-        guard let tags = op["tags"] as? [Any], !tags.isEmpty else {
+        guard let tags = operation["tags"] as? [Any], !tags.isEmpty else {
             return "tags must be non-empty list"
         }
         
-        let priority = op["priority"] as? String ?? "lazy"
+        let priority = operation["priority"] as? String ?? "lazy"
         
         if !OperationVocabulary.validPriority.contains(priority) { return "invalid priority: \(priority)" }
         
-        if let rejection = sourceInput.sourceInputError(op["source"]) { return rejection }
+        if let rejection = sourceInput.sourceInputError(operation["source"]) { return rejection }
         
         do {
             var probe = FrontmatterDocument()
             
-            try composer.mergeFields(&probe, op.filter { entry in ["title", "summary", "tags", "entities"].contains(entry.key) })
-            try composer.mergeFields(&probe, noteFields(of: op))
+            try composer.mergeFields(&probe, operation.fields.filter { entry in ["title", "summary", "tags", "entities"].contains(entry.key) })
+            try composer.mergeFields(&probe, noteFields(of: operation))
             _ = try frontmatter.dump(probe)
         } catch {
             return "\(error)"
@@ -86,12 +86,12 @@ struct CreateNoteHandler: OperationHandling {
     }
     
     func write(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> [String: Any] {
         let now = context.now
-        let noteId = op["id"] as! String
+        let noteId = try operation.text("id")
         let path = context.brain.layout.file(forId: noteId)
         
         try FileManager.default.createDirectory(
@@ -99,36 +99,36 @@ struct CreateNoteHandler: OperationHandling {
             withIntermediateDirectories: true
         )
         
-        let body = try composer.composeCreateBody(op, db, context.brain)
-        var doc = FrontmatterDocument(
-            title: op["title"] as? String ?? "",
-            priority: op["priority"] as? String ?? "lazy",
-            summary: op["summary"] as? String ?? "",
-            tags: (op["tags"] as? [Any])?.compactMap { tag in tag as? String } ?? []
+        let body = try composer.composeCreateBody(operation, db, context.brain)
+        var document = FrontmatterDocument(
+            title: operation["title"] as? String ?? "",
+            priority: operation["priority"] as? String ?? "lazy",
+            summary: operation["summary"] as? String ?? "",
+            tags: (operation["tags"] as? [Any])?.compactMap { tag in tag as? String } ?? []
         )
-        doc.template = (op["template"] as? String).flatMap { value in
+        document.template = (operation["template"] as? String).flatMap { value in
             value.isEmpty ? nil : value
         }
         
-        if (op["locked"] as? Bool) == true { doc.locked = true }
+        if (operation["locked"] as? Bool) == true { document.locked = true }
         
-        if op["source"] != nil {
-            doc.source = try sourceInput.finalizeSource(op["source"])
+        if operation["source"] != nil {
+            document.source = try sourceInput.finalizeSource(operation["source"])
         }
         
-        doc.entities = (op["entities"] as? [Any])?.compactMap { entity in entity as? String }
+        document.entities = (operation["entities"] as? [Any])?.compactMap { entity in entity as? String }
         
-        doc.tags = try composer.canonicalTags(db, doc.tags)
+        document.tags = try composer.canonicalTags(db, document.tags)
         
-        try composer.mergeFields(&doc, noteFields(of: op))
-        try context.brain.layout.writer.write(frontmatter.dump(doc) + body, to: path)
+        try composer.mergeFields(&document, noteFields(of: operation))
+        try context.brain.layout.writer.write(frontmatter.dump(document) + body, to: path)
         
         // A note that is made is another than the one that is away under its id.
         try DeleteNoteIdentityOperation(nid: noteId).execute(db)
         try noteIndexer.reindex(db, context.brain, file: path, change: .operation, at: now)
         try RecordNoteEventOperation(nid: noteId,
         kind: "created",
-        reason: op["rationale"] as? String,
+        reason: operation["rationale"] as? String,
         now: now
         ).execute(db)
         
@@ -141,17 +141,17 @@ struct CreateNoteHandler: OperationHandling {
     }
     
     func touches(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> [URL] {
-        (op["id"] as? String).map { id in [context.brain.layout.file(forId: id)] } ?? []
+        (operation["id"] as? String).map { id in [context.brain.layout.file(forId: id)] } ?? []
     }
     
     // MARK: - Private
     /// What the note keeps of the operation in its front matter as given.
-    private func noteFields(of op: [String: Any]) -> [String: Any] {
-        op.filter { entry in entry.key == "governs" }
-            .merging(schema.undeclaredFields(in: op)) { governs, _ in governs }
+    private func noteFields(of operation: OperationPayload) -> [String: Any] {
+        operation.fields.filter { entry in entry.key == "governs" }
+            .merging(schema.undeclaredFields(in: operation)) { governs, _ in governs }
     }
 }

@@ -28,4 +28,6 @@ public struct Perform<Result: Sendable>: StoreOperation {
     public func execute(_ db: Database) throws -> Result {
         try body(StoreTransaction(db))
     }
+    
+    // MARK: - Private
 }

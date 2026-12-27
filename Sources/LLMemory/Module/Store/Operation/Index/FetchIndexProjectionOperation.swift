@@ -29,7 +29,7 @@ struct FetchIndexProjectionOperation: StoreReadOperation {
                 actions[row["note_id"], default: []].insert(row["action"])
             }
         let links = try Row.fetchAll(db, sql: "SELECT src, dst, kind FROM note_links")
-            .map { row in IndexedLink(src: row["src"], dst: row["dst"], kind: row["kind"]) }
+            .map { row in IndexedLink(source: row["src"], destination: row["dst"], kind: row["kind"]) }
         
         return IndexProjection(
             tagsByNote: tagsByNote,

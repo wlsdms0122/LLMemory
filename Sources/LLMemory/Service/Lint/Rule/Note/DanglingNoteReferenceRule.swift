@@ -1,5 +1,5 @@
 //
-//  DanglingNoteRefRule.swift
+//  DanglingNoteReferenceRule.swift
 //  LLMemory
 //
 //  Created by JSilver on 8/15/26.
@@ -7,16 +7,16 @@
 
 import Foundation
 
-struct DanglingNoteRefRule: NoteLintRule {
+struct DanglingNoteReferenceRule: NoteLintRule {
     // MARK: - Property
     let code = "dangling-note-ref"
     let severity = LintSeverity.warn
     
-    private static let tokenRegex = try! NSRegularExpression(
-        pattern: #"`([a-z][a-z0-9-]*(?:\.[a-z0-9][a-z0-9-]*)*)`"#
+    private static let tokenRegex = NSRegularExpression.fixed(
+        #"`([a-z][a-z0-9-]*(?:\.[a-z0-9][a-z0-9-]*)*)`"#
     )
-    private static let wikilinkRegex = try! NSRegularExpression(
-        pattern: #"\[\[([a-z][a-z0-9-]*(?:\.[a-z0-9][a-z0-9-]*)*)\]\]"#
+    private static let wikilinkRegex = NSRegularExpression.fixed(
+        #"\[\[([a-z][a-z0-9-]*(?:\.[a-z0-9][a-z0-9-]*)*)\]\]"#
     )
     
     // MARK: - Initializer
@@ -56,7 +56,7 @@ struct DanglingNoteRefRule: NoteLintRule {
                     
                     findings.append(
                         .init(
-                            "body reference `\(token)` is not a note id (body line \(lineIndex + 1)). Nearest id: \(nearest)",
+                            "body reference `\(token)` is not a note id (body line \(lineIndex + 1)), nearest id: \(nearest)",
                             key: "tok:\(token)"
                         )
                     )

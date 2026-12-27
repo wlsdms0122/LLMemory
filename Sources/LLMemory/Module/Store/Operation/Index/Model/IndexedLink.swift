@@ -9,8 +9,8 @@ import Foundation
 
 struct IndexedLink: Sendable {
     // MARK: - Property
-    let src: String
-    let dst: String
+    let source: String
+    let destination: String
     let kind: String
     
     // MARK: - Initializer

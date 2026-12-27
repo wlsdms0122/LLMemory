@@ -17,12 +17,12 @@ public struct OperationSchema: Sendable, Encodable {
     
     // MARK: - Initializer
     // MARK: - Public
-    public func requiredNames(given op: [String: Any]) -> [String] {
+    func requiredNames(given operation: OperationPayload) -> [String] {
         fields.filter { field in
             guard field.required else { return false }
             
             if let waiver = field.requiredUnless,
-                let value = op[waiver] as? String, !value.isEmpty {
+                let value = operation[waiver] as? String, !value.isEmpty {
                 return false
             }
             
@@ -31,14 +31,14 @@ public struct OperationSchema: Sendable, Encodable {
     }
     
     /// The first field that has to be a text and is given as something else, by its name.
-    func mistypedText(in op: [String: Any]) -> String? {
+    func mistypedText(in operation: OperationPayload) -> String? {
         for field in fields {
             switch field.role {
             case .text, .noteId:
-                if !isText(op[field.name]) { return field.name }
+                if !isText(operation[field.name]) { return field.name }
             
             case .childSpecs:
-                for child in op[field.name] as? [[String: Any]] ?? [] {
+                for child in operation[field.name] as? [[String: Any]] ?? [] {
                     for name in ["id", "title", "summary", "priority", "content_prefix"] where !isText(child[name]) {
                         return "\(field.name).\(name)"
                     }
@@ -54,24 +54,24 @@ public struct OperationSchema: Sendable, Encodable {
     
     /// The entries of `op` that are not schema fields, `op` or `rationale`. For ops that author a note, these are
     /// custom frontmatter fields meant for the note.
-    public func undeclaredFields(in op: [String: Any]) -> [String: Any] {
+    func undeclaredFields(in operation: OperationPayload) -> [String: Any] {
         let declared = Set(fields.map(\.name)).union(["op", "rationale"])
         
-        return op.filter { entry in !declared.contains(entry.key) }
+        return operation.fields.filter { entry in !declared.contains(entry.key) }
     }
     
     /// Whether the payload carries what this schema says it must. The list of
     /// required names is the schema's own answer to the same payload, so asking
     /// and answering stay in one place.
-    public func missingRequiredField(in op: [String: Any]) -> String? {
-        for field in requiredNames(given: op) {
-            if op[field] == nil { return "missing/empty field: \(field)" }
+    func missingRequiredField(in operation: OperationPayload) -> String? {
+        for field in requiredNames(given: operation) {
+            if operation[field] == nil { return "missing/empty field: \(field)" }
             
-            if let value = op[field] as? String, value.isEmpty {
+            if let value = operation[field] as? String, value.isEmpty {
                 return "missing/empty field: \(field)"
             }
             
-            if op[field] is NSNull { return "missing/empty field: \(field)" }
+            if operation[field] is NSNull { return "missing/empty field: \(field)" }
         }
         
         return nil

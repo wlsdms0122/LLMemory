@@ -34,17 +34,17 @@ struct SplitNoteHandler: OperationHandling {
     // MARK: - Initializer
     // MARK: - Public
     func validate(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> String? {
-        let fromId = op["from_id"] as? String ?? ""
+        let fromId = operation["from_id"] as? String ?? ""
         
         if let rejection = try noteExistence.rejectionForUnknown(fromId, db: db) {
             return rejection
         }
         
-        guard let into = op["into"] as? [[String: Any]], into.count >= 2 else {
+        guard let into = operation["into"] as? [[String: Any]], into.count >= 2 else {
             return "into must be a list of at least 2 child specs"
         }
         
@@ -65,7 +65,7 @@ struct SplitNoteHandler: OperationHandling {
                 }
             }
             
-            let childId = child["id"] as! String
+            let childId = try OperationPayload(child).text("id")
             
             guard NoteAddress.isID(childId) else { return "into[\(index)] invalid id: \(childId)" }
             
@@ -123,16 +123,16 @@ struct SplitNoteHandler: OperationHandling {
             normalized[index]["sections"] = normalizedSections
         }
         
-        if let srcPath = try context.brain.notePath(db, fromId),
-            let srcBody = try noteFile.readNoteIfPresent(at: srcPath)?.body {
+        if let sourcePath = try context.brain.notePath(db, fromId),
+            let sourceBody = try noteFile.readNoteIfPresent(at: sourcePath)?.body {
             do {
-                _ = try sectionEdit.resolveDisjoint(srcBody, paths: allPaths)
+                _ = try sectionEdit.resolveDisjoint(sourceBody, paths: allPaths)
             } catch {
                 return "into sections do not form a valid split of '\(fromId)': \(error)"
             }
         }
         
-        let routing = parseRouting(op)
+        let routing = parseRouting(operation)
         
         for (_, targets) in routing {
             for target in targets where !newIds.contains(target) {
@@ -140,9 +140,9 @@ struct SplitNoteHandler: OperationHandling {
             }
         }
         
-        let keepSrc = (op["remainder"] as? [String: Any])?["keep"] as? Bool ?? false
+        let keepsSource = (operation["remainder"] as? [String: Any])?["keep"] as? Bool ?? false
         
-        if !keepSrc {
+        if !keepsSource {
             let uncovered = try uncoveredRouteArtifacts(db, context, fromId: fromId, routing: routing)
             
             if !uncovered.isEmpty {
@@ -154,28 +154,28 @@ struct SplitNoteHandler: OperationHandling {
     }
     
     func write(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> [String: Any] {
-        let fromId = op["from_id"] as! String
+        let fromId = try operation.text("from_id")
         
-        guard let srcPath = try context.brain.notePath(db, fromId),
-            FileManager.default.fileExists(atPath: srcPath.path)
+        guard let sourcePath = try context.brain.notePath(db, fromId),
+            FileManager.default.fileExists(atPath: sourcePath.path)
         else {
-            throw OperationError.noteFileMissing(op: "split_note", id: fromId)
+            throw OperationError.noteFileMissing(operation: "split_note", id: fromId)
         }
         
-        let (srcDoc, srcBody) = try noteFile.parse(at: srcPath)
+        let (sourceDocument, sourceBody) = try noteFile.parse(at: sourcePath)
         let plasticity = LinkPlasticity(context.brain.genes)
         let links = try LinkReader(plasticity: plasticity).links(db, touching: [fromId], includingAway: true, at: context.now)
-        let routing = parseRouting(op)
-        let srcTerms = try FetchRetrievalTermsOperation(status: .active, noteIds: [fromId]).execute(db)
+        let routing = parseRouting(operation)
+        let sourceTerms = try FetchRetrievalTermsOperation(status: .active, noteIds: [fromId]).execute(db)
         var written: [URL] = []
         var newIds: [String] = []
         let now = context.now
-        var remaining = srcBody
-        let intoChildren = (op["into"] as? [[String: Any]]) ?? []
+        var remaining = sourceBody
+        let intoChildren = (operation["into"] as? [[String: Any]]) ?? []
         var childTexts: [String] = []
         
         for child in intoChildren {
@@ -194,7 +194,7 @@ struct SplitNoteHandler: OperationHandling {
             childTexts.append(extracted)
         }
         
-        let keepRemainder = ((op["remainder"] as? [String: Any])?["keep"] as? Bool) ?? false
+        let keepRemainder = ((operation["remainder"] as? [String: Any])?["keep"] as? Bool) ?? false
         let sourceSurvives = keepRemainder
             && !remaining.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         
@@ -207,7 +207,7 @@ struct SplitNoteHandler: OperationHandling {
         }
         
         for (child, text) in zip(intoChildren, childTexts) {
-            let childId = child["id"] as! String
+            let childId = try OperationPayload(child).text("id")
             let childPath = context.brain.layout.file(forId: childId)
             
             try FileManager.default.createDirectory(
@@ -215,19 +215,19 @@ struct SplitNoteHandler: OperationHandling {
                 withIntermediateDirectories: true
             )
             
-            var childDoc = try childDocument(child)
-            childDoc.tags = try composer.canonicalTags(db, childDoc.tags)
-            childDoc.source = child["source"] != nil
+            var childDocument = try childDocument(child)
+            childDocument.tags = try composer.canonicalTags(db, childDocument.tags)
+            childDocument.source = child["source"] != nil
                 ? try sourceInput.finalizeSource(child["source"])
-                : srcDoc.source
-            childDoc.governs = sourceSurvives ? [] : srcDoc.governs
+                : sourceDocument.source
+            childDocument.governs = sourceSurvives ? [] : sourceDocument.governs
             
             let prefix = (child["content_prefix"] as? String).map { prefix in
                 composer.wholeText(prefix) + "\n"
             } ?? ""
             let content = prefix + text
             
-            try context.brain.layout.writer.write(frontmatter.dump(childDoc) + content, to: childPath)
+            try context.brain.layout.writer.write(frontmatter.dump(childDocument) + content, to: childPath)
             try DeleteNoteIdentityOperation(nid: childId).execute(db)
             try noteIndexer.reindex(db, context.brain, file: childPath, change: .operation, at: now)
             try InheritSourceObservationOperation(from: fromId, to: childId).execute(db)
@@ -241,8 +241,8 @@ struct SplitNoteHandler: OperationHandling {
             .divide(db, of: fromId, among: sourceSurvives ? newIds + [fromId] : newIds, at: now)
         
         if sourceSurvives {
-            try context.brain.layout.writer.write(frontmatter.dump(srcDoc) + remaining, to: srcPath)
-            try noteIndexer.reindex(db, context.brain, file: srcPath, change: .operation, at: now)
+            try context.brain.layout.writer.write(frontmatter.dump(sourceDocument) + remaining, to: sourcePath)
+            try noteIndexer.reindex(db, context.brain, file: sourcePath, change: .operation, at: now)
         } else {
             _ = try FlagInboundReferrersOperation(
                 targetId: fromId,
@@ -251,7 +251,7 @@ struct SplitNoteHandler: OperationHandling {
             ).execute(db)
             try DeleteNoteIdentityOperation(nid: fromId).execute(db)
             try Trash(layout: context.brain.layout).file(
-                srcPath,
+                sourcePath,
                 reason: "split into \(newIds.joined(separator: ", "))",
                 now: now
             )
@@ -272,7 +272,7 @@ struct SplitNoteHandler: OperationHandling {
         ).execute(db)
         
         if !sourceSurvives {
-            for row in srcTerms {
+            for row in sourceTerms {
                 let kind = row.kind
                 let term = row.term
                 let provenance = row.provenance
@@ -310,19 +310,19 @@ struct SplitNoteHandler: OperationHandling {
     }
     
     func touches(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> [URL] {
         var paths: [URL] = []
         
-        if let fromId = op["from_id"] as? String, let src = try context.brain.notePath(db, fromId) {
-            paths.append(src)
+        if let fromId = operation["from_id"] as? String, let source = try context.brain.notePath(db, fromId) {
+            paths.append(source)
             
-            if let trashPath = Trash(layout: context.brain.layout).destination(of: src) { paths.append(trashPath) }
+            if let trashPath = Trash(layout: context.brain.layout).destination(of: source) { paths.append(trashPath) }
         }
         
-        for child in (op["into"] as? [[String: Any]]) ?? [] {
+        for child in (operation["into"] as? [[String: Any]]) ?? [] {
             if let childId = child["id"] as? String {
                 paths.append(context.brain.layout.file(forId: childId))
             }
@@ -360,8 +360,8 @@ struct SplitNoteHandler: OperationHandling {
         
         for weighed in links {
             let link = weighed.link
-            let isOutbound = link.src == fromId
-            let other = isOutbound ? link.dst : link.src
+            let isOutbound = link.source == fromId
+            let other = isOutbound ? link.destination : link.source
             let targets: [String]
             let givenShare: Double
             
@@ -386,15 +386,15 @@ struct SplitNoteHandler: OperationHandling {
             
             // Taken away first, so what the surviving note keeps is its share and not its share on top of the whole.
             if weighed.strength != nil {
-                try DeleteLinkOperation(src: link.src, dst: link.dst, kind: link.kind).execute(db)
+                try DeleteLinkOperation(source: link.source, destination: link.destination, kind: link.kind).execute(db)
             }
             for noteId in targets {
                 try writer.give(
                     db,
                     weighed,
                     share: givenShare,
-                    src: isOutbound ? noteId : other,
-                    dst: isOutbound ? other : noteId,
+                    source: isOutbound ? noteId : other,
+                    destination: isOutbound ? other : noteId,
                     at: now
                 )
             }
@@ -428,10 +428,10 @@ struct SplitNoteHandler: OperationHandling {
         )
     }
     
-    private func parseRouting(_ op: [String: Any]) -> [String: [String]] {
+    private func parseRouting(_ operation: OperationPayload) -> [String: [String]] {
         var map: [String: [String]] = [:]
         
-        for entry in (op["routing"] as? [[String: Any]]) ?? [] {
+        for entry in (operation["routing"] as? [[String: Any]]) ?? [] {
             let type = entry["type"] as? String ?? ""
             let targets = (entry["to"] as? [Any])?.compactMap { target in target as? String } ?? []
             

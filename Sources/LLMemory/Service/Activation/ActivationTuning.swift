@@ -12,18 +12,18 @@ import Foundation
 struct ActivationTuning: Sendable {
     // MARK: - Property
     /// The longest silence a brain can be set to end a window by.
-    static let longestWindowGapSec = Genes.gene("activation.window_gap_sec").map { gene in Int(gene.max) } ?? 0
+    static let longestWindowGapSeconds = Genes.gene("activation.window_gap_sec").map { gene in Int(gene.max) } ?? 0
     
     /// Silence long enough to end one activity window and open the next.
-    let windowGapSec: Int
+    let windowGapSeconds: Int
     
     /// How long a window is kept after it ended. Its least is far longer than the most a window may go on.
-    let retentionSec: Int
+    let retentionSeconds: Int
     
     // MARK: - Initializer
     init(_ brain: BrainContext) {
-        windowGapSec = brain.genes.int("activation.window_gap_sec")
-        retentionSec = brain.genes.int("record.retention_days") * 86_400
+        windowGapSeconds = brain.genes.int("activation.window_gap_sec")
+        retentionSeconds = brain.genes.int("record.retention_days") * 86_400
     }
     
     // MARK: - Public

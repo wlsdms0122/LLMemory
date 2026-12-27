@@ -132,7 +132,6 @@ public struct NotesService: NotesServiceable {
         try await storage.read { db in try structure(db, prefix: prefix) }
     }
     
-    // MARK: - Internal
     /// Refuses an action no note could name, since an empty answer would hide the slip.
     func list(_ db: StoreTransaction, _ filter: NoteListFilter) throws -> [NoteListRow] {
         for action in filter.actions where ActionName(action) == nil { throw NotesError.invalidAction(action) }
@@ -290,7 +289,7 @@ public struct NotesService: NotesServiceable {
     }
     
     private func distribution(_ db: StoreTransaction, of links: [WeighedLink]) throws -> LinkDistribution {
-        let degrees = links.flatMap { weighed in [weighed.link.src, weighed.link.dst] }
+        let degrees = links.flatMap { weighed in [weighed.link.source, weighed.link.destination] }
             .reduce(into: [String: Int]()) { degrees, id in degrees[id, default: 0] += 1 }
         let top = degrees
             .sorted { lhs, rhs in lhs.value != rhs.value ? lhs.value > rhs.value : lhs.key < rhs.key }
@@ -304,9 +303,9 @@ public struct NotesService: NotesServiceable {
         )
     }
     
-    /// Cuts `body` to a word budget at a section boundary. If the text before the first section is over budget, or
-    /// there is no such text and the first section is over, it cuts between lines and names that part in
-    /// `truncatedWithin`. That cut keeps at least one line, even past the budget.
+    /// Cuts `body` to a word budget at a section boundary. A lone section that has subsections is cut at theirs. If the
+    /// text before the first of them is over budget, or there is none and the first section is over, it cuts between
+    /// lines and names that part in `truncatedWithin`. That cut keeps at least one line, even past the budget.
     private func budgetCut(of body: String, budget: Int) -> BudgetCut {
         let lines = body.textLines()
         let all = sectionEdit.splitSections(body)

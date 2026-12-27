@@ -14,14 +14,14 @@ struct SourceTracking: Sendable {
     // MARK: - Property
     let noteId: String
     let sourceHash: String?
-    let declHash: String?
+    let declarationHash: String?
     let stale: Bool
     
     // MARK: - Initializer
     init(_ row: Row) {
         noteId = row["note_id"]
         sourceHash = row["source_hash"] as String?
-        declHash = row["decl_hash"] as String?
+        declarationHash = row["decl_hash"] as String?
         stale = (row["source_stale"] as Int? ?? 0) == 1
     }
     

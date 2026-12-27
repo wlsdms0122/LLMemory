@@ -1,5 +1,5 @@
 //
-//  FetchTagVocabOperation.swift
+//  FetchTagVocabularyOperation.swift
 //  LLMemory
 //
 //  Created by JSilver on 8/15/26.
@@ -8,7 +8,7 @@
 import Foundation
 import SQLiteKit
 
-struct FetchTagVocabOperation: StoreReadOperation {
+struct FetchTagVocabularyOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = Never
     

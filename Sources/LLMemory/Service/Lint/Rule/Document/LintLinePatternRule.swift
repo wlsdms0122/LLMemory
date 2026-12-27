@@ -25,29 +25,29 @@ struct LintLinePatternRule: LintDocumentRule {
     ) {
         self.code = code
         self.severity = severity
-        self.pattern = try! NSRegularExpression(pattern: pattern)
+        self.pattern = NSRegularExpression.fixed(pattern)
         self.message = message
     }
     
     // MARK: - Public
-    func check(_ doc: LintDocument) -> [LintFinding] {
-        let hits = doc.contentLineIndices().filter { index in
-            let nsLine = doc.lines[index] as NSString
+    func check(_ document: LintDocument) -> [LintFinding] {
+        let hits = document.contentLineIndices().filter { index in
+            let nsLine = document.lines[index] as NSString
             
             return pattern.firstMatch(
-                in: doc.lines[index],
+                in: document.lines[index],
                 range: NSRange(location: 0, length: nsLine.length)
             ) != nil
         }
         
         return repeated.groupBySubject(hits) { index in
-            doc.lines[index].trimmingCharacters(in: .whitespaces)
+            document.lines[index].trimmingCharacters(in: .whitespaces)
         }
         .map { text, lineIndices in
             let lineNumbers = lineIndices.map { index in index + 1 }
             
             return .init(
-                message(lineNumbers[0], doc.lines[lineIndices[0]])
+                message(lineNumbers[0], document.lines[lineIndices[0]])
                     + repeated.repeatSuffix(lineNumbers),
                 key: "line:\(text)"
             )

@@ -30,6 +30,17 @@ public struct Seeding: Sendable {
         // MARK: - Private
     }
     
+    private enum Claimant {
+        case absent
+        case identical
+        /// Marked `seed: true` but not identical to the shipped copy, so it may be rewritten.
+        case ours
+        /// Someone else's note sitting at an address this release wants.
+        case foreign
+        case unreadable(String)
+    }
+    
+    // MARK: - Property
     private let layout: BrainLayout
     
     private let noteFile = NoteFile()
@@ -146,16 +157,6 @@ public struct Seeding: Sendable {
     }
     
     // MARK: - Private
-    private enum Claimant {
-        case absent
-        case identical
-        // Marked `seed: true` but not identical to the shipped copy, so it may be rewritten.
-        case ours
-        // Someone else's note sitting at an address this release wants.
-        case foreign
-        case unreadable(String)
-    }
-    
     private func claimant(of seed: Seed.Note) -> Claimant {
         let canonical = layout.file(forId: seed.id)
         

@@ -15,25 +15,7 @@ enum BrainStoreError: Error, CustomStringConvertible {
     case superseded(brainRoot: String)
     case schemaMismatch(brainRoot: String, differences: [SchemaDifference])
     
-    init(_ error: DBError, brainRoot: String) {
-        switch error {
-        case .databaseMissing:
-            self = .notInitialized(brainRoot: brainRoot)
-        
-        case let .directoryMissing(path):
-            self = .dataDirectoryMissing(path: path)
-        
-        case .migrationPending:
-            self = .outdated(brainRoot: brainRoot)
-        
-        case .migrationSuperseded:
-            self = .superseded(brainRoot: brainRoot)
-        
-        case let .schemaMismatch(differences):
-            self = .schemaMismatch(brainRoot: brainRoot, differences: differences)
-        }
-    }
-    
+    // MARK: - Property
     var description: String {
         switch self {
         case let .notInitialized(brainRoot):
@@ -68,6 +50,28 @@ enum BrainStoreError: Error, CustomStringConvertible {
         }
     }
     
+    // MARK: - Initializer
+    init(_ error: DBError, brainRoot: String) {
+        switch error {
+        case .databaseMissing:
+            self = .notInitialized(brainRoot: brainRoot)
+        
+        case let .directoryMissing(path):
+            self = .dataDirectoryMissing(path: path)
+        
+        case .migrationPending:
+            self = .outdated(brainRoot: brainRoot)
+        
+        case .migrationSuperseded:
+            self = .superseded(brainRoot: brainRoot)
+        
+        case let .schemaMismatch(differences):
+            self = .schemaMismatch(brainRoot: brainRoot, differences: differences)
+        }
+    }
+    
+    // MARK: - Public
+    // MARK: - Private
     /// Whether the difference is a table or a column that only a legacy v1 brain still has.
     private func isLegacy(_ difference: SchemaDifference) -> Bool {
         switch difference {

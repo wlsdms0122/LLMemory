@@ -9,9 +9,9 @@ import Foundation
 
 /// The closed vocabularies of the op language: the values an op may name, as opposed to the free text it may carry.
 public enum OperationVocabulary {
-    public static let tagRegex = try! NSRegularExpression(pattern: #"^[a-z0-9][a-z0-9-]*$"#)
-    public static let headingMarkerRegex = try! NSRegularExpression(
-        pattern: #"^(#{1,6})\s+(.+?)\s*$"#,
+    public static let tagRegex = NSRegularExpression.fixed(#"^[a-z0-9][a-z0-9-]*$"#)
+    public static let headingMarkerRegex = NSRegularExpression.fixed(
+        #"^(#{1,6})\s+(.+?)\s*$"#,
         options: [.dotMatchesLineSeparators]
     )
     
@@ -27,5 +27,5 @@ public enum OperationVocabulary {
         "stale", "invalidated_at", "invalidated_reason",
         "trashed_at", "trashed_reason"
     ]
-    public static let extraKeyRegex = try! NSRegularExpression(pattern: #"^[A-Za-z_][A-Za-z0-9_]*\z"#)
+    public static let extraKeyRegex = NSRegularExpression.fixed(#"^[A-Za-z_][A-Za-z0-9_]*\z"#)
 }

@@ -58,7 +58,7 @@ struct LintRuleRegistry: Sendable {
             EmptyBodyRule(),
             TinyBodyRule(),
             PathCollisionRule(),
-            DanglingNoteRefRule(),
+            DanglingNoteReferenceRule(),
             TagAliasViolationRule(),
             NoteOversizedRule(),
             GrowthUnboundedRule()

@@ -38,7 +38,7 @@ public struct StatsService: StatsServiceable {
     }
     
     public func overallStats() async throws -> OverallStats {
-        let endedFrom = Int(Date().timeIntervalSince1970) - ActivationTuning(brain).retentionSec
+        let endedFrom = Int(Date().timeIntervalSince1970) - ActivationTuning(brain).retentionSeconds
         
         return try await storage.run(OverallStatsOperation(endedFrom: endedFrom))
     }

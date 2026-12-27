@@ -37,13 +37,12 @@ public struct CandidateDetector: Sendable {
         NeighborFinder(keywords: keywords, tuning: RetrievalTuning(brain.genes))
     }
     
-    // MARK: - Property
     static let retrievalKinds: [String] = Kind.retrieval.map { kind in kind.rawValue }
     static let structuralKinds: [String] = Kind.structural.map { kind in kind.rawValue }
     
     static var validKinds: [String] { retrievalKinds + structuralKinds }
     
-    private static let wordRegex = try! NSRegularExpression(pattern: #"[A-Za-z0-9가-힣]{3,}"#)
+    private static let wordRegex = NSRegularExpression.fixed(#"[A-Za-z0-9가-힣]{3,}"#)
     
     // MARK: - Initializer
     init(brain: BrainContext, keywords: any KeywordExtracting) {
@@ -247,9 +246,9 @@ public struct CandidateDetector: Sendable {
         let fresh = Set(try FetchNoteIdsOperation(stale: false).execute(db))
         
         for weighed in try links.links(db, at: Int(Date().timeIntervalSince1970))
-        where fresh.contains(weighed.link.src) && fresh.contains(weighed.link.dst) {
-            linked.insert(weighed.link.src)
-            linked.insert(weighed.link.dst)
+        where fresh.contains(weighed.link.source) && fresh.contains(weighed.link.destination) {
+            linked.insert(weighed.link.source)
+            linked.insert(weighed.link.destination)
         }
         
         var meta: [String: CandidateMember] = [:]
@@ -262,17 +261,18 @@ public struct CandidateDetector: Sendable {
             )
         }
         
-        var best: [String: (score: Double, a: String, b: String)] = [:]
+        var best: [String: (score: Double, first: CandidateMember, second: CandidateMember)] = [:]
         
         func offer(_ left: String, _ right: String, score: Double) {
-            guard meta[left] != nil, meta[right] != nil, left != right else { return }
+            guard left != right,
+                let first = meta[min(left, right)], let second = meta[max(left, right)]
+            else { return }
             
-            let (a, b) = left < right ? (left, right) : (right, left)
-            let key = pairKey(a, b)
+            let key = pairKey(first.id, second.id)
             
             if let current = best[key], current.score <= score { return }
             
-            best[key] = (score, a, b)
+            best[key] = (score, first, second)
         }
         
         for anchor in meta.keys where !linked.contains(anchor) {
@@ -296,17 +296,13 @@ public struct CandidateDetector: Sendable {
         let sorted = best.values.sorted { lhs, rhs in
             if lhs.score != rhs.score { return lhs.score < rhs.score }
             
-            if lhs.a != rhs.a { return lhs.a < rhs.a }
+            if lhs.first.id != rhs.first.id { return lhs.first.id < rhs.first.id }
             
-            return lhs.b < rhs.b
+            return lhs.second.id < rhs.second.id
         }
         
         return sorted.prefix(limit).map { entry in
-            MissingEdge(
-                a: meta[entry.a]!,
-                b: meta[entry.b]!,
-                score: entry.score
-            )
+            MissingEdge(first: entry.first, second: entry.second, score: entry.score)
         }
     }
     
@@ -385,8 +381,8 @@ public struct CandidateDetector: Sendable {
                 
                 duplicates.append(
                     NearDuplicate(
-                        a: .init(id: id, title: title, summary: summary),
-                        b: .init(
+                        first: .init(id: id, title: title, summary: summary),
+                        second: .init(
                             id: neighbor.id,
                             title: neighbor.title,
                             summary: summaryById[neighbor.id] ?? nil
@@ -404,9 +400,9 @@ public struct CandidateDetector: Sendable {
         duplicates.sort { lhs, rhs in
             if lhs.fts != rhs.fts { return lhs.fts > rhs.fts }
             
-            if lhs.a.id != rhs.a.id { return lhs.a.id < rhs.a.id }
+            if lhs.first.id != rhs.first.id { return lhs.first.id < rhs.first.id }
             
-            return lhs.b.id < rhs.b.id
+            return lhs.second.id < rhs.second.id
         }
         
         return Array(duplicates.prefix(limit))
@@ -496,8 +492,8 @@ public struct CandidateDetector: Sendable {
             
             edges.append(
                 CandidateCluster.Edge(
-                    a: parts[0],
-                    b: parts[1],
+                    first: parts[0],
+                    second: parts[1],
                     fts: round(score.0 * 1000) / 1000,
                     entity: round(score.1 * 1000) / 1000,
                     link: round(score.2 * 1000) / 1000
@@ -511,7 +507,7 @@ public struct CandidateDetector: Sendable {
             
             if leftTotal != rightTotal { return leftTotal > rightTotal }
             
-            return (lhs.a, lhs.b) < (rhs.a, rhs.b)
+            return (lhs.first, lhs.second) < (rhs.first, rhs.second)
         }
         
         return edges
@@ -543,10 +539,10 @@ public struct CandidateDetector: Sendable {
         
         guard !tokens.isEmpty else { return [] }
         
-        let matchExpr = tokens.sorted().map { token in "\"\(token)\"" }.joined(separator: " OR ")
+        let matchExpression = tokens.sorted().map { token in "\"\(token)\"" }.joined(separator: " OR ")
         // The expression is made here, so one that cannot be read is a miss and not a failure.
         let rows = try? SearchBM25NeighborRowsOperation(
-            matchExpr: matchExpr,
+            matchExpression: matchExpression,
             excludeId: noteId,
             ceiling: maxBm25,
             limit: limit

@@ -109,7 +109,7 @@ struct IndexVerifier: Sendable {
         let references = projection.links
             .filter { link in link.kind == LinkKind.reference.rawValue }
             .reduce(into: [String: Set<String>]()) { references, link in
-                references[link.src, default: []].insert(link.dst)
+                references[link.source, default: []].insert(link.destination)
             }
         
         return files.sorted { lhs, rhs in lhs.key < rhs.key }
@@ -230,10 +230,10 @@ struct IndexVerifier: Sendable {
     
     private func verifyLinks(_ projection: IndexProjection) -> [String] {
         projection.links.flatMap { link -> [String] in
-            let edge = "\(link.src)->\(link.dst)/\(link.kind)"
+            let edge = "\(link.source)->\(link.destination)/\(link.kind)"
             
-            return (projection.identities.contains(link.src) ? [] : ["L2\tlink-src-missing\t\(edge)"])
-                + (projection.identities.contains(link.dst) ? [] : ["L2\tlink-dst-missing\t\(edge)"])
+            return (projection.identities.contains(link.source) ? [] : ["L2\tlink-src-missing\t\(edge)"])
+                + (projection.identities.contains(link.destination) ? [] : ["L2\tlink-dst-missing\t\(edge)"])
         }
     }
     

@@ -72,7 +72,7 @@ struct SourceVerifier {
                 continue
             }
             
-            if fingerprint.computeDeclHash(declared) != tracking.declHash {
+            if fingerprint.computeDeclarationHash(declared) != tracking.declarationHash {
                 try baseline.rebase(db, noteId: noteId, paths: declared)
                 result.rechecked += 1
                 

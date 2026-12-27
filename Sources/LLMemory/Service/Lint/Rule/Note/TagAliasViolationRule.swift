@@ -15,7 +15,7 @@ struct TagAliasViolationRule: NoteLintRule {
     // MARK: - Initializer
     // MARK: - Public
     func check(_ note: NoteLintInput, _ index: LintCorpusIndex) -> [LintFinding] {
-        note.doc.tags.compactMap { tag in
+        note.frontmatter.tags.compactMap { tag in
             guard let canonical = index.tagAliases[tag] else { return nil }
             
             return .init(

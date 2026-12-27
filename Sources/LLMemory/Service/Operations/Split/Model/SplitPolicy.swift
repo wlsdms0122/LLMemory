@@ -38,7 +38,7 @@ enum SplitPolicy: Sendable {
     // MARK: - Initializer
     init(_ kind: LinkKind) {
         self = switch kind {
-        case .assoc: .route
+        case .association: .route
         case .mergeAncestor, .supersedes, .promotedTo: .drop
         case .cooccur: .autoRedistribute
         case .reference: .rebuild

@@ -17,6 +17,7 @@ enum DBError: Error, CustomStringConvertible {
     /// The migrations ran, and the tables still are not the ones they describe.
     case schemaMismatch([SchemaDifference])
     
+    // MARK: - Property
     var description: String {
         switch self {
         case let .databaseMissing(path):
@@ -36,4 +37,8 @@ enum DBError: Error, CustomStringConvertible {
                 + differences.map(\.description).joined(separator: "\n")
         }
     }
+    
+    // MARK: - Initializer
+    // MARK: - Public
+    // MARK: - Private
 }

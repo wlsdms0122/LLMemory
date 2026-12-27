@@ -10,8 +10,8 @@ import Foundation
 public struct CandidateCluster: Sendable {
     public struct Edge: Sendable {
         // MARK: - Property
-        public let a: String
-        public let b: String
+        public let first: String
+        public let second: String
         public let fts: Double
         public let entity: Double
         public let link: Double

@@ -9,14 +9,14 @@
 struct RetrievalLog: Sendable {
     // MARK: - Property
     private let windows: ActivityWindowTracker
-    private let retentionSec: Int
+    private let retentionSeconds: Int
     
     // MARK: - Initializer
     init(_ brain: BrainContext) {
         let tuning = ActivationTuning(brain)
         
-        windows = ActivityWindowTracker(windowGapSec: tuning.windowGapSec)
-        retentionSec = tuning.retentionSec
+        windows = ActivityWindowTracker(windowGapSeconds: tuning.windowGapSeconds)
+        retentionSeconds = tuning.retentionSeconds
     }
     
     // MARK: - Public
@@ -28,9 +28,9 @@ struct RetrievalLog: Sendable {
             kind: request.kind.rawValue,
             text: request.text,
             isExpression: request.isExpression,
-            conditions: request.conditionsJSON,
+            conditions: try request.conditionsJSON,
             form: request.form?.rawValue,
-            parts: request.partsJSON
+            parts: try request.partsJSON
         )
             .execute(db)
         
@@ -42,13 +42,13 @@ struct RetrievalLog: Sendable {
     
     /// What was retrieved at `time` or later, in the order it was made. What is past is left out, removed or not.
     func retrievals(_ db: StoreTransaction, from time: Int, at now: Int) throws -> [Retrieval] {
-        try FetchRetrievalsOperation(endedFrom: now - retentionSec, since: time).execute(db).compactMap(Retrieval.init)
+        try FetchRetrievalsOperation(endedFrom: now - retentionSeconds, since: time).execute(db).compactMap(Retrieval.init)
     }
     
     /// The latest texts that can be asked again, newest first.
     func queries(_ db: StoreTransaction, limit: Int, at now: Int) throws -> [LoggedQuery] {
         try FetchRetrievalsOperation(
-            endedFrom: now - retentionSec,
+            endedFrom: now - retentionSeconds,
             kinds: [RetrievalKind.search, .related].map(\.rawValue),
             latest: limit
         )

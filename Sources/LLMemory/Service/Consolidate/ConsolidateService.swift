@@ -110,10 +110,8 @@ public struct ConsolidateService: ConsolidateServiceable {
         try await storage.run(FetchTagReportOperation())
     }
     
-    // MARK: - Internal
-    
-    // Runs link learning, pruning, source verification, search index reconciliation and term validation. `integrityL1`
-    // comes back empty here. The public `integrate()` fills it in.
+    /// Runs link learning, pruning, source verification, search index reconciliation and term validation. `integrityL1`
+    /// comes back empty here. The public `integrate()` fills it in.
     func integrate(_ db: StoreTransaction) throws -> IntegrateResult {
         let now = Int(Date().timeIntervalSince1970)
         let learner = LinkLearner(brain)

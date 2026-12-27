@@ -29,23 +29,23 @@ public struct EnrichmentService: EnrichmentServiceable {
         let plasticity = LinkPlasticity(brain.genes)
         let links = LinkReader(plasticity: plasticity)
         let now = Int(Date().timeIntervalSince1970)
-        let assocLinks = try links.links(db, kind: .assoc, at: now).map(\.link)
+        let associationLinks = try links.links(db, kind: .association, at: now).map(\.link)
         let followed = try links.pairs(db, at: now)
             .filter { pair in pair.weight >= plasticity.neighborFloor }
             .reduce(into: [String: Set<String>]()) { followed, pair in
                 followed[pair.first, default: []].insert(pair.second)
             }
-        let active = assocLinks.count { link in followed[link.src]?.contains(link.dst) ?? false }
+        let active = associationLinks.count { link in followed[link.source]?.contains(link.destination) ?? false }
         
         return EnrichmentStatus(
             termCounts: try CountRetrievalTermsOperation().execute(db),
-            assocTotal: assocLinks.count,
-            assocActive: active,
-            assocDormant: assocLinks.count - active,
-            provenanceStats: Dictionary(grouping: assocLinks) { link in link.provenance ?? "(none)" }
+            associationTotal: associationLinks.count,
+            associationActive: active,
+            associationDormant: associationLinks.count - active,
+            provenanceStats: Dictionary(grouping: associationLinks) { link in link.provenance ?? "(none)" }
                 .sorted { lhs, rhs in lhs.key < rhs.key }
                 .map { provenance, links in
-                    EnrichmentStatus.ProvenanceStat(provenance: provenance, assocEdges: links.count)
+                    EnrichmentStatus.ProvenanceStat(provenance: provenance, associationEdges: links.count)
                 }
         )
     }

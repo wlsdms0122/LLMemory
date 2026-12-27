@@ -18,7 +18,7 @@ struct IsolatedNoteRule: CorpusDBLintRule {
         let linked = Set(
             try LinkReader(plasticity: tuning.plasticity)
                 .links(db, at: Int(Date().timeIntervalSince1970))
-                .flatMap { weighed in [weighed.link.src, weighed.link.dst] }
+                .flatMap { weighed in [weighed.link.source, weighed.link.destination] }
         )
         
         return try FetchFragmentationRowsOperation().execute(db)

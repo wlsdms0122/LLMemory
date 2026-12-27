@@ -15,7 +15,7 @@ struct EmptyTitleRule: NoteLintRule {
     // MARK: - Initializer
     // MARK: - Public
     func check(_ note: NoteLintInput, _ index: LintCorpusIndex) -> [LintFinding] {
-        note.doc.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        note.frontmatter.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             ? [.init("title is empty")]
             : []
     }

@@ -113,8 +113,8 @@ struct BrainLayout: Sendable {
         }
     }
     
-    // The id gives the location: `a.b.c` lives at `cortex/a/b/c.md`. `file(forId:)` and `id(ofFile:)` are inverses. The
-    // location is derived and not stored, so it cannot drift from the id.
+    /// The id gives the location: `a.b.c` lives at `cortex/a/b/c.md`. `file(forId:)` and `id(ofFile:)` are inverses. The
+    /// location is derived and not stored, so it cannot drift from the id.
     func file(forId id: String) -> URL {
         let labels = NoteAddress.labels(of: id)
         

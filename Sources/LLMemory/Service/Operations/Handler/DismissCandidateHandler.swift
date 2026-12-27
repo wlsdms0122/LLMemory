@@ -37,13 +37,13 @@ struct DismissCandidateHandler: OperationHandling {
     // MARK: - Initializer
     // MARK: - Public
     func validate(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> String? {
-        let kind = op["kind"] as? String ?? ""
-        let hasId = !((op["id"] as? String) ?? "").isEmpty
-        let hasTarget = !((op["target"] as? String) ?? "").isEmpty
+        let kind = operation["kind"] as? String ?? ""
+        let hasId = !((operation["id"] as? String) ?? "").isEmpty
+        let hasTarget = !((operation["target"] as? String) ?? "").isEmpty
         
         if hasId && hasTarget {
             return "pass `id` (note-db) or `target` (corpus-db), not both: a finding has one target"
@@ -59,8 +59,8 @@ struct DismissCandidateHandler: OperationHandling {
             }
             
             let target: LintTarget = hasTarget
-                ? .corpus(op["target"] as! String)
-                : .note((op["id"] as? String) ?? "")
+                ? .corpus(try operation.text("target"))
+                : .note((operation["id"] as? String) ?? "")
             let allFindings = try lint.scan(db, id: nil, code: code, severity: nil, limit: nil, includeDismissed: true)
             let liveFindings = allFindings.filter { issue in issue.target == target }
             
@@ -75,14 +75,14 @@ struct DismissCandidateHandler: OperationHandling {
                     + (shown.isEmpty ? "" : " (live subjects: \(shown)\(more))")
             }
             
-            let selector = (op["finding"] as? String)?
+            let selector = (operation["finding"] as? String)?
                 .trimmingCharacters(in: .whitespacesAndNewlines)
             
             if let selector, !selector.isEmpty {
                 let hits = liveFindings.filter { issue in issue.message.contains(selector) }
                 
                 if hits.isEmpty {
-                    return "no '\(code)' finding on \(target.subject) contains \"\(selector.prefix(60))\" — "
+                    return "no '\(code)' finding on \(target.subject) contains \"\(selector.prefix(60))\", so "
                         + "dismiss the finding you actually reviewed"
                 }
                 
@@ -104,19 +104,21 @@ struct DismissCandidateHandler: OperationHandling {
             return "`target` is for corpus-db lint warns only. '\(kind)' is a note candidate, use `id`"
         }
         
-        return try noteExistence.rejectionForUnknown(op["id"] as? String ?? "", db: db)
+        return try noteExistence.rejectionForUnknown(operation["id"] as? String ?? "", db: db)
     }
     
     func write(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> [String: Any] {
         let now = context.now
-        let target: LintTarget = ((op["target"] as? String)
-            .map { value in value.isEmpty ? nil : value } ?? nil)
-            .map { subject in LintTarget.corpus(subject) } ?? .note(op["id"] as! String)
-        var kind = op["kind"] as! String
+        let target: LintTarget = if let subject = operation["target"] as? String, !subject.isEmpty {
+            .corpus(subject)
+        } else {
+            .note(try operation.text("id"))
+        }
+        var kind = try operation.text("kind")
         
         if let lintKind = LintDismissalKind(rawValue: kind), lintKind.fingerprint == nil {
             let code = lintKind.code
@@ -129,11 +131,13 @@ struct DismissCandidateHandler: OperationHandling {
                 includeDismissed: true
             )
                 .filter { issue in issue.target == target }
-            let selector = (op["finding"] as? String)?
+            let selector = (operation["finding"] as? String)?
                 .trimmingCharacters(in: .whitespacesAndNewlines)
-            let matched = (selector?.isEmpty == false)
-                ? liveFindings.first { issue in issue.message.contains(selector!) }
-                : (liveFindings.count == 1 ? liveFindings.first : nil)
+            let matched = if let selector, !selector.isEmpty {
+                liveFindings.first { issue in issue.message.contains(selector) }
+            } else {
+                liveFindings.count == 1 ? liveFindings.first : nil
+            }
             
             guard let matched else {
                 throw OperationError.findingVanished(code: code, subject: target.subject)
@@ -142,7 +146,7 @@ struct DismissCandidateHandler: OperationHandling {
             kind = LintDismissalKind(code: code, finding: matched.dismissalKey).rawValue
         }
         
-        let reason = op["reason"] as? String
+        let reason = operation["reason"] as? String
         let ids: [String]
         
         switch target {

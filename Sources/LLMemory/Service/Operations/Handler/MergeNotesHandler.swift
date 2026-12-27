@@ -36,17 +36,17 @@ struct MergeNotesHandler: OperationHandling {
     // MARK: - Initializer
     // MARK: - Public
     func validate(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> String? {
-        let intoId = op["into_id"] as? String ?? ""
+        let intoId = operation["into_id"] as? String ?? ""
         
         if let rejection = try noteExistence.rejectionForUnknown(intoId, db: db) {
             return "merge_notes.into_id must be an *existing* note id (or one created earlier in this transaction): '\(intoId)'. To merge into a fresh umbrella note, prepend a `create_note` op with the same id, then merge. (\(rejection))"
         }
         
-        guard let fromIds = op["from_ids"] as? [Any], !fromIds.isEmpty else {
+        guard let fromIds = operation["from_ids"] as? [Any], !fromIds.isEmpty else {
             return "from_ids must be non-empty list"
         }
         
@@ -62,18 +62,18 @@ struct MergeNotesHandler: OperationHandling {
             }
         }
         
-        guard let tags = op["tags"] as? [Any], !tags.isEmpty else {
+        guard let tags = operation["tags"] as? [Any], !tags.isEmpty else {
             return "tags must be non-empty list"
         }
         
-        if let rejection = sourceInput.sourceInputError(op["source"]) { return rejection }
+        if let rejection = sourceInput.sourceInputError(operation["source"]) { return rejection }
         
         do {
             var probe = FrontmatterDocument()
             
             try composer.mergeFields(
                 &probe,
-                op.filter { entry in ["title", "summary", "tags", "priority"].contains(entry.key) }
+                operation.fields.filter { entry in ["title", "summary", "tags", "priority"].contains(entry.key) }
             )
             _ = try frontmatter.dump(probe)
         } catch {
@@ -84,50 +84,50 @@ struct MergeNotesHandler: OperationHandling {
     }
     
     func write(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> [String: Any] {
-        let intoId = op["into_id"] as! String
-        let fromIds = (op["from_ids"] as? [Any])?.compactMap { id in id as? String } ?? []
+        let intoId = try operation.text("into_id")
+        let fromIds = (operation["from_ids"] as? [Any])?.compactMap { id in id as? String } ?? []
         
         guard let intoPath = try context.brain.notePath(db, intoId),
             FileManager.default.fileExists(atPath: intoPath.path)
         else {
-            throw OperationError.noteFileMissing(op: "merge_notes", id: intoId)
+            throw OperationError.noteFileMissing(operation: "merge_notes", id: intoId)
         }
         
-        var (intoDoc, _) = try noteFile.parse(at: intoPath)
-        intoDoc.title = (op["title"] as? String)
-            ?? (intoDoc.title.isEmpty ? intoId : intoDoc.title)
-        intoDoc.tags = try composer.canonicalTags(
+        var (intoDocument, _) = try noteFile.parse(at: intoPath)
+        intoDocument.title = (operation["title"] as? String)
+            ?? (intoDocument.title.isEmpty ? intoId : intoDocument.title)
+        intoDocument.tags = try composer.canonicalTags(
             db,
-            (op["tags"] as? [Any])?.compactMap { tag in tag as? String } ?? []
+            (operation["tags"] as? [Any])?.compactMap { tag in tag as? String } ?? []
         )
-        intoDoc.summary = (op["summary"] as? String) ?? intoDoc.summary
+        intoDocument.summary = (operation["summary"] as? String) ?? intoDocument.summary
         
-        if let priority = op["priority"] as? String { intoDoc.priority = priority }
+        if let priority = operation["priority"] as? String { intoDocument.priority = priority }
         
-        if op["source"] != nil {
-            intoDoc.source = try sourceInput.finalizeSource(op["source"])
+        if operation["source"] != nil {
+            intoDocument.source = try sourceInput.finalizeSource(operation["source"])
         }
         
-        let body = composer.wholeText(op["merged_content"] as? String ?? "")
+        let body = composer.wholeText(operation["merged_content"] as? String ?? "")
         var fromPaths: [URL] = []
         
         for fromId in fromIds {
             if let path = try context.brain.notePath(db, fromId),
                 FileManager.default.fileExists(atPath: path.path) {
-                let (fromDoc, _) = try noteFile.parse(at: path)
+                let (fromDocument, _) = try noteFile.parse(at: path)
                 
-                intoDoc.governs += fromDoc.governs.filter { action in !intoDoc.governs.contains(action) }
+                intoDocument.governs += fromDocument.governs.filter { action in !intoDocument.governs.contains(action) }
                 fromPaths.append(path)
             }
         }
         
         let now = context.now
         
-        try context.brain.layout.writer.write(frontmatter.dump(intoDoc) + body, to: intoPath)
+        try context.brain.layout.writer.write(frontmatter.dump(intoDocument) + body, to: intoPath)
         try noteIndexer.reindex(db, context.brain, file: intoPath, change: .operation, at: now)
         
         for fromId in fromIds {
@@ -157,22 +157,22 @@ struct MergeNotesHandler: OperationHandling {
         ]
     }
     
-    func ends(_ op: [String: Any]) -> [String] {
-        (op["from_ids"] as? [Any])?.compactMap { id in id as? String } ?? []
+    func ends(_ operation: OperationPayload) -> [String] {
+        (operation["from_ids"] as? [Any])?.compactMap { id in id as? String } ?? []
     }
     
     func touches(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> [URL] {
         var paths: [URL] = []
         
-        if let intoId = op["into_id"] as? String, let path = try context.brain.notePath(db, intoId) {
+        if let intoId = operation["into_id"] as? String, let path = try context.brain.notePath(db, intoId) {
             paths.append(path)
         }
         
-        let fromIds = (op["from_ids"] as? [Any])?.compactMap { id in id as? String } ?? []
+        let fromIds = (operation["from_ids"] as? [Any])?.compactMap { id in id as? String } ?? []
         
         for fromId in fromIds {
             if let path = try context.brain.notePath(db, fromId) {

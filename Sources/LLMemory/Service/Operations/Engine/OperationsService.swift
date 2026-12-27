@@ -7,8 +7,8 @@
 
 import Foundation
 
-/// Failure of a write is returned as a status, not thrown. "unavailable" means the database could not be used and
-/// nothing of the request was kept. It is distinct from "failed" (ran and rolled back) and "rejected" (payload
+/// `apply` and `dryRun` return failure as a status and do not throw. "unavailable" means the database could not be used
+/// and nothing of the request was kept. It is distinct from "failed" (ran and rolled back) and "rejected" (payload
 /// refused).
 public struct OperationsService: OperationsServiceable {
     // MARK: - Property
@@ -33,7 +33,7 @@ public struct OperationsService: OperationsServiceable {
         guard engine.decodePayload(payloadJSON) != nil else {
             return OperationsResult(
                 status: "rejected",
-                opResults: [],
+                operationResults: [],
                 error: "payload must be a JSON object",
                 rejectedIndex: nil,
                 rationale: "",
@@ -46,7 +46,7 @@ public struct OperationsService: OperationsServiceable {
                 guard let payload = engine.decodePayload(payloadJSON) else {
                     return OperationsResult(
                         status: "rejected",
-                        opResults: [],
+                        operationResults: [],
                         error: "payload must be a JSON object",
                         rejectedIndex: nil,
                         rationale: "",
@@ -62,7 +62,7 @@ public struct OperationsService: OperationsServiceable {
             // It could not be begun, or could not be committed and was taken back.
             return OperationsResult(
                 status: "unavailable",
-                opResults: [],
+                operationResults: [],
                 error: "\(error)",
                 rejectedIndex: nil,
                 rationale: "",
@@ -97,7 +97,7 @@ public struct OperationsService: OperationsServiceable {
         } catch {
             return OperationsDryRunResult(
                 status: "unavailable",
-                opCount: nil,
+                operationCount: nil,
                 error: "\(error)",
                 rejectedIndex: nil
             )

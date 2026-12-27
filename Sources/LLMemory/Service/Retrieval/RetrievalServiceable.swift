@@ -31,7 +31,7 @@ protocol RetrievalServiceable: Sendable {
     
     func neighbors(
         id: String,
-        k: Int,
+        limit: Int,
         sessionId: SessionId?
     ) async throws -> [NeighborScore]
     

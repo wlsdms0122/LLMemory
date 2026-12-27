@@ -25,17 +25,17 @@ struct DeleteNoteHandler: OperationHandling {
     // MARK: - Initializer
     // MARK: - Public
     func validate(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> String? {
-        let noteId = op["id"] as? String ?? ""
+        let noteId = operation["id"] as? String ?? ""
         
         if let rejection = try noteExistence.rejectionForEnding(noteId, context: context, db: db) {
             return rejection
         }
         
-        if (op["force"] as? Bool) == true { return nil }
+        if (operation["force"] as? Bool) == true { return nil }
         
         let inbound = try FetchInboundBlockersOperation(noteId: noteId).execute(db)
         
@@ -47,14 +47,14 @@ struct DeleteNoteHandler: OperationHandling {
     }
     
     func write(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> [String: Any] {
-        let noteId = op["id"] as! String
+        let noteId = try operation.text("id")
         let now = context.now
         
-        let src = context.brain.layout.file(forId: noteId)
+        let source = context.brain.layout.file(forId: noteId)
         
         try RemoveNoteRowsOperation(
             nid: noteId,
@@ -64,34 +64,34 @@ struct DeleteNoteHandler: OperationHandling {
         
         // Safe to move here: `touches` names both this file and its trash
         // destination, so a rollback of the surrounding batch restores them.
-        let trashPath = try Trash(layout: context.brain.layout).file(src, reason: op["reason"] as? String ?? "", now: now)
+        let trashPath = try Trash(layout: context.brain.layout).file(source, reason: operation["reason"] as? String ?? "", now: now)
         
-        let reasonShort = (op["reason"] as? String ?? "").unicodeScalarPrefix(80)
+        let reasonShort = (operation["reason"] as? String ?? "").unicodeScalarPrefix(80)
         
         return [
             "status": "ok",
             "ids": [noteId],
-            "path": (trashPath ?? src).path,
+            "path": (trashPath ?? source).path,
             "note": "deleted (backup at .trash/, reason: \(reasonShort))"
         ]
     }
     
-    func ends(_ op: [String: Any]) -> [String] {
-        [op["id"] as? String ?? ""]
+    func ends(_ operation: OperationPayload) -> [String] {
+        [operation["id"] as? String ?? ""]
     }
     
     func touches(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> [URL] {
-        guard let noteId = op["id"] as? String,
-            let src = try context.brain.notePath(db, noteId)
+        guard let noteId = operation["id"] as? String,
+            let source = try context.brain.notePath(db, noteId)
         else {
             return []
         }
         
-        return Trash(layout: context.brain.layout).destination(of: src).map { destination in [src, destination] } ?? [src]
+        return Trash(layout: context.brain.layout).destination(of: source).map { destination in [source, destination] } ?? [source]
     }
     
     // MARK: - Private

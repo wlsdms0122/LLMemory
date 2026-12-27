@@ -9,8 +9,8 @@ import Foundation
 
 public struct Template: Sendable {
     // MARK: - Property
-    private static let leadingMarkerRegex = try! NSRegularExpression(
-        pattern: #"^\s*(?:[0-9]+[.)]?|[①-⑳]|[-*•◦])\s+"#
+    private static let leadingMarkerRegex = NSRegularExpression.fixed(
+        #"^\s*(?:[0-9]+[.)]?|[①-⑳]|[-*•◦])\s+"#
     )
     
     private let sectionEdit = SectionEdit()
@@ -41,24 +41,11 @@ public struct Template: Sendable {
         
         if sections.isEmpty { return [] }
         
-        func parentOf(_ index: Int) -> Int? {
-            let section = sections[index]
-            var best: Int? = nil
-            
-            for (candidate, parent) in sections.enumerated() where candidate != index {
-                if parent.lineStart < section.lineStart && parent.lineEnd >= section.lineEnd {
-                    if best == nil || sections[best!].level < parent.level { best = candidate }
-                }
-            }
-            
-            return best
-        }
-        
         var childIndices: [Int: [Int]] = [:]
         var roots: [Int] = []
         
         for index in sections.indices {
-            if let parent = parentOf(index) {
+            if let parent = sectionEdit.parentIndex(of: index, in: sections) {
                 childIndices[parent, default: []].append(index)
             } else {
                 roots.append(index)
@@ -102,7 +89,7 @@ public struct Template: Sendable {
     func validate(documentBody: String, frame: [TemplateFrameNode]) -> String? {
         let documentTree = parseTree(documentBody, withGuides: false)
         
-        return matchLevel(frame: frame, doc: documentTree, pathPrefix: "")
+        return matchLevel(frame: frame, document: documentTree, pathPrefix: "")
     }
     
     func scaffold(_ frame: [TemplateFrameNode]) -> String {
@@ -130,7 +117,7 @@ public struct Template: Sendable {
     
     private func matchLevel(
         frame: [TemplateFrameNode],
-        doc: [TemplateFrameNode],
+        document: [TemplateFrameNode],
         pathPrefix: String
     ) -> String? {
         if frame.isEmpty { return nil }
@@ -143,13 +130,13 @@ public struct Template: Sendable {
         
         var matched: [Int] = []
         
-        for documentNode in doc {
+        for documentNode in document {
             guard let frameIndex = frame.firstIndex(where: { node in
                 node.level == documentNode.level && node.title == documentNode.title
             })
             else {
                 if let near = frame.first(where: { node in node.norm == documentNode.norm }) {
-                    return "section not in the frame: '\(pathPrefix)\(headingLabel(documentNode))'. The frame has '\(pathPrefix)\(headingLabel(near))', and level and title must be the same"
+                    return "section not in the frame: '\(pathPrefix)\(headingLabel(documentNode))', but the frame has '\(pathPrefix)\(headingLabel(near))', and level and title must be the same"
                 }
                 
                 return "section not in the frame: '\(pathPrefix)\(headingLabel(documentNode))'"
@@ -162,7 +149,7 @@ public struct Template: Sendable {
         
         while position < matched.count {
             if matched[position] < matched[position - 1] {
-                return "section out of the frame's order: '\(pathPrefix)\(headingLabel(doc[position]))'"
+                return "section out of the frame's order: '\(pathPrefix)\(headingLabel(document[position]))'"
             }
             
             position += 1
@@ -182,13 +169,13 @@ public struct Template: Sendable {
             }
         }
         
-        for (documentIndex, documentNode) in doc.enumerated() {
+        for (documentIndex, documentNode) in document.enumerated() {
             let frameNode = frame[matched[documentIndex]]
             let childPrefix = "\(pathPrefix)\(headingLabel(documentNode)) > "
             
             if let violation = matchLevel(
                 frame: frameNode.children,
-                doc: documentNode.children,
+                document: documentNode.children,
                 pathPrefix: childPrefix
             ) {
                 return violation

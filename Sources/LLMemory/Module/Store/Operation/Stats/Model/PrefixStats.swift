@@ -12,9 +12,9 @@ public struct PrefixStats: Sendable {
     public let total: Int
     public let stale: Int
     public let eager: Int
-    public let avgWords: Double
+    public let averageWords: Double
     public let maxWords: Int
-    public let avgSections: Double
+    public let averageSections: Double
     public let totalHits: Int
     
     // MARK: - Initializer

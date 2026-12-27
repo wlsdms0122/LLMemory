@@ -18,14 +18,14 @@ public enum LinkKind: String, CaseIterable, Sendable {
     case supersedes
     case promotedTo = "promoted_to"
     case sibling
-    case assoc
+    case association = "assoc"
     
     /// Whether the edge says the same thing read from either end. An
     /// undirected pair is stored with its endpoints ordered, so the same
     /// relation cannot arrive twice wearing opposite directions.
     var isUndirected: Bool {
         switch self {
-        case .cooccur, .assoc, .sibling: true
+        case .cooccur, .association, .sibling: true
         case .reference, .mergeAncestor, .supersedes, .promotedTo: false
         }
     }
@@ -34,7 +34,7 @@ public enum LinkKind: String, CaseIterable, Sendable {
     /// edges, because a relation nobody asserted may fade.
     var isLearned: Bool {
         switch self {
-        case .cooccur, .assoc: true
+        case .cooccur, .association: true
         case .reference, .mergeAncestor, .supersedes, .promotedTo, .sibling: false
         }
     }
@@ -44,7 +44,7 @@ public enum LinkKind: String, CaseIterable, Sendable {
     var isLineage: Bool {
         switch self {
         case .promotedTo, .supersedes, .mergeAncestor: true
-        case .cooccur, .assoc, .sibling, .reference: false
+        case .cooccur, .association, .sibling, .reference: false
         }
     }
     
@@ -55,7 +55,7 @@ public enum LinkKind: String, CaseIterable, Sendable {
     var blocksDelete: Bool {
         switch self {
         case .reference, .promotedTo, .supersedes, .mergeAncestor, .sibling: true
-        case .cooccur, .assoc: false
+        case .cooccur, .association: false
         }
     }
     
@@ -69,12 +69,12 @@ public enum LinkKind: String, CaseIterable, Sendable {
     
     /// The stored form of an edge: nothing links to itself, and an undirected
     /// pair is ordered so that (a, b) and (b, a) are one row rather than two.
-    func endpoints(src: String, dst: String) -> (src: String, dst: String)? {
-        guard src != dst else { return nil }
+    func endpoints(source: String, destination: String) -> (source: String, destination: String)? {
+        guard source != destination else { return nil }
         
-        if isUndirected, src > dst { return (dst, src) }
+        if isUndirected, source > destination { return (destination, source) }
         
-        return (src, dst)
+        return (source, destination)
     }
     
     // MARK: - Private

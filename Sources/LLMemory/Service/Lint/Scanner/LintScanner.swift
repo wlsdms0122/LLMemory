@@ -67,9 +67,7 @@ struct LintScanner: LintScanning {
         limit: Int?,
         includeDismissed: Bool
     ) throws -> [LintIssue] {
-        var issues = try id != nil
-            ? lintNote(db, nid: id!)
-            : lintAll(db)
+        var issues = try id.map { id in try lintNote(db, nid: id) } ?? lintAll(db)
         
         if !includeDismissed {
             issues = try suppressDismissed(db, issues)
@@ -166,11 +164,9 @@ struct LintScanner: LintScanning {
                 return dismissalPolicy.corpusGate(dismissal, globalGeneration: generation).surface
             
             case let .note(nid):
-                if shapes[nid] == nil {
-                    shapes[nid] = try FetchNoteShapeOperation(nid: nid).execute(db)
-                }
+                let shape = try shapes[nid] ?? FetchNoteShapeOperation(nid: nid).execute(db)
                 
-                let shape = shapes[nid]!
+                shapes[nid] = shape
                 
                 return dismissalPolicy.gate(
                     dismissal,
@@ -266,7 +262,7 @@ struct LintScanner: LintScanning {
         
         let note = NoteLintInput(
             nid: nid,
-            doc: reading.document,
+            frontmatter: reading.document,
             body: reading.body,
             document: rules.document(nid: nid, body: reading.body)
         )

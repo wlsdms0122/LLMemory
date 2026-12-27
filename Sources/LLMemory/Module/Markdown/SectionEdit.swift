@@ -88,18 +88,18 @@ struct SectionEdit: Sendable {
     // MARK: - Property
     static let preambleToken = "(preamble)"
     
-    private static let headingRegex: NSRegularExpression = try! NSRegularExpression(
-        pattern: #"^(#{1,6})\s+(.+?)\s*$"#,
+    private static let headingRegex: NSRegularExpression = .fixed(
+        #"^(#{1,6})\s+(.+?)\s*$"#,
         options: [.dotMatchesLineSeparators]
     )
     
-    private static let pathSepRegex: NSRegularExpression = try! NSRegularExpression(
-        pattern: #"\s*>\s*(?=#{1,6}\s)"#,
+    private static let pathSepRegex: NSRegularExpression = .fixed(
+        #"\s*>\s*(?=#{1,6}\s)"#,
         options: []
     )
     
-    private static let fenceRegex: NSRegularExpression = try! NSRegularExpression(
-        pattern: #"^ {0,3}((?:`{3,})|(?:~{3,}))(.*)$"#,
+    private static let fenceRegex: NSRegularExpression = .fixed(
+        #"^ {0,3}((?:`{3,})|(?:~{3,}))(.*)$"#,
         options: [.dotMatchesLineSeparators]
     )
     
@@ -169,7 +169,7 @@ struct SectionEdit: Sendable {
     func scanFences(_ lines: [String]) -> FenceScan {
         var mask = [Bool](repeating: false, count: lines.count)
         var openLine: Int? = nil
-        var openChar: Character = "`"
+        var openCharacter: Character = "`"
         var openLength = 0
         
         for (index, line) in lines.enumerated() {
@@ -191,7 +191,8 @@ struct SectionEdit: Sendable {
             
             let run = nsLine.substring(with: match.range(at: 1))
             let rest = nsLine.substring(with: match.range(at: 2))
-            let character = run.first!
+            
+            guard let character = run.first else { continue }
             
             if openLine == nil {
                 if character == "`" && rest.contains("`") {
@@ -200,7 +201,7 @@ struct SectionEdit: Sendable {
                 }
                 
                 openLine = index
-                openChar = character
+                openCharacter = character
                 openLength = run.count
                 mask[index] = true
             } else {
@@ -208,7 +209,7 @@ struct SectionEdit: Sendable {
                 
                 let bare = rest.trimmingCharacters(in: .whitespaces).isEmpty
                 
-                if character == openChar && run.count >= openLength && bare {
+                if character == openCharacter && run.count >= openLength && bare {
                     openLine = nil
                 }
             }
@@ -219,6 +220,19 @@ struct SectionEdit: Sendable {
     
     func fenceMask(_ lines: [String]) -> [Bool] {
         scanFences(lines).mask
+    }
+    
+    /// The nearest section that the one at `index` stands in, by its place. Nil for a section at the top.
+    func parentIndex(of index: Int, in sections: [Section]) -> Int? {
+        let section = sections[index]
+        
+        return sections.indices
+            .filter { candidate in
+                candidate != index
+                    && sections[candidate].lineStart < section.lineStart
+                    && sections[candidate].lineEnd >= section.lineEnd
+            }
+            .max { lhs, rhs in sections[lhs].level < sections[rhs].level }
     }
     
     func splitSections(_ body: String) -> [Section] {
@@ -569,23 +583,6 @@ struct SectionEdit: Sendable {
         
         if sections.isEmpty { return [] }
         
-        func parentOf(_ index: Int) -> Int? {
-            let section = sections[index]
-            var best: Int? = nil
-            
-            for (candidate, parent) in sections.enumerated() {
-                if candidate == index { continue }
-                
-                if parent.lineStart < section.lineStart && parent.lineEnd >= section.lineEnd {
-                    if best == nil || sections[best!].level < parent.level {
-                        best = candidate
-                    }
-                }
-            }
-            
-            return best
-        }
-        
         struct Key: Hashable {
             let parent: Int?
             let level: Int
@@ -596,7 +593,7 @@ struct SectionEdit: Sendable {
         var keyOrder: [Key] = []
         
         for (index, section) in sections.enumerated() {
-            let key = Key(parent: parentOf(index), level: section.level, title: section.title)
+            let key = Key(parent: parentIndex(of: index, in: sections), level: section.level, title: section.title)
             
             if groups[key] == nil { keyOrder.append(key) }
             
@@ -618,21 +615,7 @@ struct SectionEdit: Sendable {
                     .init(level: sections[current].level, title: sections[current].title)
                 )
                 
-                var outer: Int? = nil
-                let currentSection = sections[current]
-                
-                for (candidate, parent) in sections.enumerated() {
-                    if candidate == current { continue }
-                    
-                    if parent.lineStart < currentSection.lineStart
-                        && parent.lineEnd >= currentSection.lineEnd {
-                        if outer == nil || sections[outer!].level < parent.level {
-                            outer = candidate
-                        }
-                    }
-                }
-                
-                cursor = outer
+                cursor = parentIndex(of: current, in: sections)
             }
             
             var parts: [SectionPath.Part] = Array(chain.reversed())
@@ -658,7 +641,7 @@ struct SectionEdit: Sendable {
     }
     
     func wordCount(_ body: String) -> Int {
-        let regex = try! NSRegularExpression(pattern: "\\S+", options: [])
+        let regex = NSRegularExpression.fixed("\\S+")
         
         return regex.numberOfMatches(
             in: body,

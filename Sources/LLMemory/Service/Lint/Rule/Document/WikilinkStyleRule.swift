@@ -12,19 +12,19 @@ struct WikilinkStyleRule: LintDocumentRule {
     let code = "wikilink-style"
     let severity = LintSeverity.warn
     
-    private static let wikilinkRegex = try! NSRegularExpression(
-        pattern: #"\[\[([a-z0-9][a-z0-9-]*(?:\.[a-z0-9][a-z0-9-]*)*)\]\]"#
+    private static let wikilinkRegex = NSRegularExpression.fixed(
+        #"\[\[([a-z0-9][a-z0-9-]*(?:\.[a-z0-9][a-z0-9-]*)*)\]\]"#
     )
     
     private let repeated = RepeatedFinding()
     
     // MARK: - Initializer
     // MARK: - Public
-    func check(_ doc: LintDocument) -> [LintFinding] {
+    func check(_ document: LintDocument) -> [LintFinding] {
         var hits: [(id: String, line: Int)] = []
         
-        for index in doc.contentLineIndices() {
-            let line = doc.lines[index]
+        for index in document.contentLineIndices() {
+            let line = document.lines[index]
             let nsLine = line as NSString
             
             Self.wikilinkRegex.enumerateMatches(

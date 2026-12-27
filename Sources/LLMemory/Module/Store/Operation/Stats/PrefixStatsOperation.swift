@@ -22,7 +22,7 @@ struct PrefixStatsOperation: StoreReadOperation {
     
     // MARK: - Public
     func execute(_ db: Database) throws -> PrefixStats {
-        let row = try Row.fetchOne(db, sql: """
+        let row = try Row.fetchExisting(db, sql: """
             SELECT COUNT(*) AS total,
                    SUM(CASE WHEN \(Policy.stale()) THEN 1 ELSE 0 END) AS stale_count,
                    SUM(CASE WHEN \(Policy.eager()) THEN 1 ELSE 0 END) AS eager_count,
@@ -32,7 +32,7 @@ struct PrefixStatsOperation: StoreReadOperation {
                    COALESCE(SUM(COALESCE(u.hit_count, 0)), 0) AS total_hits
             FROM notes n LEFT JOIN note_usage u ON u.note_id = n.id
             WHERE n.id = ? OR n.id GLOB ?
-            """, arguments: [prefix, prefix + ".*"])!
+            """, arguments: [prefix, prefix + ".*"])
         // The `WHERE` clause must keep the same membership as `NoteAddress.id(_:isWithin:)`. `.*` matches all deeper
         // labels because GLOB's `*` also matches dots.
         
@@ -40,9 +40,9 @@ struct PrefixStatsOperation: StoreReadOperation {
             total: row["total"] as Int? ?? 0,
             stale: row["stale_count"] as Int? ?? 0,
             eager: row["eager_count"] as Int? ?? 0,
-            avgWords: (round((row["avg_words"] as Double? ?? 0) * 10) / 10),
+            averageWords: (round((row["avg_words"] as Double? ?? 0) * 10) / 10),
             maxWords: row["max_words"] as Int? ?? 0,
-            avgSections: (round((row["avg_sections"] as Double? ?? 0) * 10) / 10),
+            averageSections: (round((row["avg_sections"] as Double? ?? 0) * 10) / 10),
             totalHits: row["total_hits"] as Int? ?? 0
         )
     }

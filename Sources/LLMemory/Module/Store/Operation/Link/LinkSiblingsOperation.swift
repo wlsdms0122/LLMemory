@@ -28,7 +28,7 @@ struct LinkSiblingsOperation: StoreOperation {
         
         for (index, left) in sorted.enumerated() {
             for right in sorted.dropFirst(index + 1) {
-                guard let (src, dst) = LinkKind.sibling.endpoints(src: left, dst: right) else {
+                guard let (source, destination) = LinkKind.sibling.endpoints(source: left, destination: right) else {
                     continue
                 }
                 
@@ -36,7 +36,7 @@ struct LinkSiblingsOperation: StoreOperation {
                     INSERT OR IGNORE INTO note_links
                       (src, dst, kind, created_at)
                     VALUES (?, ?, ?, ?)
-                    """, arguments: [src, dst, LinkKind.sibling.rawValue, now])
+                    """, arguments: [source, destination, LinkKind.sibling.rawValue, now])
             }
         }
     }

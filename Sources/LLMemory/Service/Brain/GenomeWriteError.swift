@@ -14,6 +14,7 @@ public enum GenomeWriteError: Error, CustomStringConvertible {
     case outOfBounds(String, Double, Genes.Gene)
     case notInteger(String, Double)
     
+    // MARK: - Property
     public var description: String {
         switch self {
         case let .unknownGene(id):
@@ -26,4 +27,8 @@ public enum GenomeWriteError: Error, CustomStringConvertible {
             return "gene '\(id)' takes whole numbers, got \(value)"
         }
     }
+    
+    // MARK: - Initializer
+    // MARK: - Public
+    // MARK: - Private
 }

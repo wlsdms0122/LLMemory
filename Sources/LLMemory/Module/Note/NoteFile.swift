@@ -13,11 +13,11 @@ struct NoteFile: Sendable {
     // MARK: - Property
     // Both citation patterns accept dots because an id can contain them. A match that is not a real id may still add a
     // marker row, but an edge needs an exact match, so it links nothing.
-    private static let wikilinkRegex = try! NSRegularExpression(
-        pattern: #"\[\[([a-z0-9][a-z0-9-]*(?:\.[a-z0-9][a-z0-9-]*)*)\]\]"#
+    private static let wikilinkRegex = NSRegularExpression.fixed(
+        #"\[\[([a-z0-9][a-z0-9-]*(?:\.[a-z0-9][a-z0-9-]*)*)\]\]"#
     )
-    private static let backtickIdRegex = try! NSRegularExpression(
-        pattern: #"`([a-z][a-z0-9-]{2,}(?:\.[a-z0-9][a-z0-9-]*)*)`"#
+    private static let backtickIdRegex = NSRegularExpression.fixed(
+        #"`([a-z][a-z0-9-]{2,}(?:\.[a-z0-9][a-z0-9-]*)*)`"#
     )
     
     private let frontmatter = Frontmatter()

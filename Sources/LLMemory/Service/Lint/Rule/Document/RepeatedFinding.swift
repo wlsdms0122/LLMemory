@@ -21,18 +21,21 @@ struct RepeatedFinding {
         _ items: [Item],
         by subject: (Item) -> Subject
     ) -> [(subject: Subject, items: [Item])] {
-        var order: [Subject] = []
-        var bucket: [Subject: [Item]] = [:]
+        var groups: [(subject: Subject, items: [Item])] = []
+        var places: [Subject: Int] = [:]
         
         for item in items {
-            let key = subject(item)
+            let subject = subject(item)
             
-            if bucket[key] == nil { order.append(key) }
-            
-            bucket[key, default: []].append(item)
+            if let place = places[subject] {
+                groups[place].items.append(item)
+            } else {
+                places[subject] = groups.count
+                groups.append((subject, [item]))
+            }
         }
         
-        return order.map { key in (key, bucket[key]!) }
+        return groups
     }
     
     func repeatSuffix(_ lineNumbers: [Int]) -> String {

@@ -1,5 +1,5 @@
 //
-//  FetchSourceDeclHashOperation.swift
+//  FetchSourceDeclarationHashOperation.swift
 //  LLMemory
 //
 //  Created by JSilver on 12/23/26.
@@ -7,7 +7,7 @@
 
 import SQLiteKit
 
-struct FetchSourceDeclHashOperation: StoreReadOperation {
+struct FetchSourceDeclarationHashOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = String
     let noteId: String

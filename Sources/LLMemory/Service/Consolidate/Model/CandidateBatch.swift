@@ -15,6 +15,7 @@ public enum CandidateBatch: Sendable {
     case missingEdge([MissingEdge])
     case nearDuplicate([NearDuplicate])
     
+    // MARK: - Property
     public var count: Int {
         switch self {
         case let .split(items):
@@ -36,4 +37,8 @@ public enum CandidateBatch: Sendable {
             return items.count
         }
     }
+    
+    // MARK: - Initializer
+    // MARK: - Public
+    // MARK: - Private
 }

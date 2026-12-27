@@ -14,6 +14,7 @@ enum SectionError: Error, CustomStringConvertible {
     case guarded(String)
     case invariant([SectionEdit.PathCollision], noteId: String)
     
+    // MARK: - Property
     var description: String {
         switch self {
         case let .parse(message), let .notFound(message), let .ambiguous(message),
@@ -28,4 +29,8 @@ enum SectionError: Error, CustomStringConvertible {
             return "\(prefix)section path collision: \(details)"
         }
     }
+    
+    // MARK: - Initializer
+    // MARK: - Public
+    // MARK: - Private
 }

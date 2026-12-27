@@ -10,6 +10,14 @@ import Foundation
 /// A JSON value limited to the cases below. Decoding a `null` throws. `integer` and `number` are separate cases because
 /// a reader that asks for `integer` gets nil from a `number`.
 enum JSONValue: Codable, Sendable, Hashable {
+    /// Thrown to abandon the map in `strings` at a non-string member. `try?` there turns it into nil.
+    private struct Mismatch: Error {
+        // MARK: - Property
+        // MARK: - Initializer
+        // MARK: - Public
+        // MARK: - Private
+    }
+    
     // MARK: - Property
     case string(String)
     case integer(Int)
@@ -65,7 +73,7 @@ enum JSONValue: Codable, Sendable, Hashable {
         guard case let .array(values) = self else { return nil }
         
         return try? values.map { value in
-            guard case let .string(text) = value else { throw JSONValueMismatch() }
+            guard case let .string(text) = value else { throw Mismatch() }
             
             return text
         }
@@ -85,50 +93,4 @@ enum JSONValue: Codable, Sendable, Hashable {
     }
     
     // MARK: - Private
-}
-
-/// Thrown to abandon the map in `strings` at a non-string member. `try?` there turns it into nil.
-private struct JSONValueMismatch: Error {
-    // MARK: - Property
-    // MARK: - Initializer
-    // MARK: - Public
-    // MARK: - Private
-}
-
-// The literal conformances let a payload be written as a dictionary literal without wrapping each constant. A repeated
-// key keeps its last value.
-extension JSONValue: ExpressibleByStringLiteral {
-    init(stringLiteral value: String) {
-        self = .string(value)
-    }
-}
-
-extension JSONValue: ExpressibleByIntegerLiteral {
-    init(integerLiteral value: Int) {
-        self = .integer(value)
-    }
-}
-
-extension JSONValue: ExpressibleByFloatLiteral {
-    init(floatLiteral value: Double) {
-        self = .number(value)
-    }
-}
-
-extension JSONValue: ExpressibleByBooleanLiteral {
-    init(booleanLiteral value: Bool) {
-        self = .bool(value)
-    }
-}
-
-extension JSONValue: ExpressibleByArrayLiteral {
-    init(arrayLiteral elements: JSONValue...) {
-        self = .array(elements)
-    }
-}
-
-extension JSONValue: ExpressibleByDictionaryLiteral {
-    init(dictionaryLiteral elements: (String, JSONValue)...) {
-        self = .object(Dictionary(elements) { _, last in last })
-    }
 }

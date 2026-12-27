@@ -20,7 +20,7 @@ struct SplitRouter: Sendable {
                 RouteArtifact(
                     type: "link",
                     kind: link.kind,
-                    neighbor: link.src == noteId ? link.dst : link.src,
+                    neighbor: link.source == noteId ? link.destination : link.source,
                     term: nil
                 )
             }

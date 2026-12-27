@@ -8,6 +8,7 @@
 enum TrashError: Error, CustomStringConvertible {
     case unreadable(nid: String, files: [String], matched: Bool)
     
+    // MARK: - Property
     var description: String {
         switch self {
         case let .unreadable(nid, files, matched):
@@ -20,4 +21,8 @@ enum TrashError: Error, CustomStringConvertible {
                 + why + ": \(files.joined(separator: "; "))"
         }
     }
+    
+    // MARK: - Initializer
+    // MARK: - Public
+    // MARK: - Private
 }

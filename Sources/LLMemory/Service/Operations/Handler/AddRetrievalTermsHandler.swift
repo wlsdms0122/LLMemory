@@ -25,23 +25,23 @@ struct AddRetrievalTermsHandler: OperationHandling {
     // MARK: - Initializer
     // MARK: - Public
     func validate(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> String? {
-        let noteId = op["id"] as? String ?? ""
+        let noteId = operation["id"] as? String ?? ""
         
         if let rejection = try noteExistence.rejectionForUnknown(noteId, db: db) {
             return rejection
         }
         
-        let kind = op["kind"] as? String ?? ""
+        let kind = operation["kind"] as? String ?? ""
         
         if kind != "alias" && kind != "cue" {
             return "invalid kind: \(kind) (expected 'alias' or 'cue')"
         }
         
-        guard let terms = op["terms"] as? [Any], !terms.isEmpty else {
+        guard let terms = operation["terms"] as? [Any], !terms.isEmpty else {
             return "terms must be non-empty list"
         }
         
@@ -61,16 +61,16 @@ struct AddRetrievalTermsHandler: OperationHandling {
     }
     
     func write(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> [String: Any] {
         let now = context.now
-        let noteId = op["id"] as! String
-        let kind = op["kind"] as! String
-        let provenance = (op["provenance"] as? String)
+        let noteId = try operation.text("id")
+        let kind = try operation.text("kind")
+        let provenance = (operation["provenance"] as? String)
             .flatMap { value in value.isEmpty ? nil : value }
-        let terms = (op["terms"] as? [Any])?
+        let terms = (operation["terms"] as? [Any])?
             .compactMap { term in term as? String }
             .map { term in term.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { term in !term.isEmpty } ?? []

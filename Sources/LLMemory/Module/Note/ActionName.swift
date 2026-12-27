@@ -10,7 +10,7 @@ import Foundation
 /// The name of an action a note may govern.
 struct ActionName: Sendable, Hashable {
     // MARK: - Property
-    private static let regex = try! NSRegularExpression(pattern: #"^[a-z][a-z0-9_]*\z"#)
+    private static let regex = NSRegularExpression.fixed(#"^[a-z][a-z0-9_]*\z"#)
     
     let rawValue: String
     

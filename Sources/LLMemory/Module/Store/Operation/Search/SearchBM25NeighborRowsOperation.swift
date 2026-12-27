@@ -12,14 +12,14 @@ import SQLiteKit
 struct SearchBM25NeighborRowsOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = (String, String, Double, Int)
-    let matchExpr: String
+    let matchExpression: String
     let excludeId: String
     let ceiling: Double
     let limit: Int
     
     // MARK: - Initializer
-    init(matchExpr: String, excludeId: String, ceiling: Double, limit: Int) {
-        self.matchExpr = matchExpr
+    init(matchExpression: String, excludeId: String, ceiling: Double, limit: Int) {
+        self.matchExpression = matchExpression
         self.excludeId = excludeId
         self.ceiling = ceiling
         self.limit = limit
@@ -34,7 +34,7 @@ struct SearchBM25NeighborRowsOperation: StoreReadOperation {
             WHERE notes_fts MATCH ? AND rank <= ? AND n.id != ? AND \(Policy.all(Policy.surface(), Policy.notEager()))
             GROUP BY n.id
             ORDER BY s, n.id LIMIT ?
-            """, arguments: [matchExpr, ceiling, excludeId, limit]).map { row in
+            """, arguments: [matchExpression, ceiling, excludeId, limit]).map { row in
             (id: row["id"] as String, score: row["s"] as Double? ?? 0)
         }
     }

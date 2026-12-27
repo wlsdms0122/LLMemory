@@ -11,6 +11,7 @@ public enum LintTarget: Equatable, Hashable, Sendable {
     case note(String)
     case corpus(String)
     
+    // MARK: - Property
     public var db: String {
         switch self {
         case .note:
@@ -29,4 +30,8 @@ public enum LintTarget: Equatable, Hashable, Sendable {
     }
     
     var storageKey: String { "\(db)\u{0}\(subject)" }
+    
+    // MARK: - Initializer
+    // MARK: - Public
+    // MARK: - Private
 }

@@ -19,7 +19,7 @@ struct FieldTypoRule: NoteLintRule {
     // MARK: - Initializer
     // MARK: - Public
     func check(_ note: NoteLintInput, _ index: LintCorpusIndex) -> [LintFinding] {
-        note.doc.extra.keys.sorted().compactMap { field in
+        note.frontmatter.extra.keys.sorted().compactMap { field in
             guard let known = Frontmatter.knownFields.first(
                 where: { known in distance.withinOne(field, known) }
             )

@@ -10,7 +10,7 @@ import SQLiteKit
 /// An open transaction as the work above the store holds one: operations run in it, SQL does not.
 public struct StoreTransaction {
     // MARK: - Property
-    fileprivate let database: Database
+    private let database: Database
     
     // MARK: - Initializer
     init(_ database: Database) {
@@ -18,17 +18,15 @@ public struct StoreTransaction {
     }
     
     // MARK: - Public
+    @discardableResult
+    func run<Operation: StoreOperation>(_ operation: Operation) throws -> Operation.Result {
+        try operation.execute(database)
+    }
+    
     /// A boundary inside this transaction that rolls back alone.
     func savepoint<T>(_ body: () throws -> T) throws -> Result<T, any Error> {
         try database.savepoint(body)
     }
     
     // MARK: - Private
-}
-
-extension StoreOperation {
-    @discardableResult
-    func execute(_ transaction: StoreTransaction) throws -> Result {
-        try execute(transaction.database)
-    }
 }

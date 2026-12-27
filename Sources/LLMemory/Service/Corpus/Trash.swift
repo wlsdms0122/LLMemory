@@ -54,9 +54,9 @@ public struct Trash: Sendable {
         guard FileManager.default.fileExists(atPath: source.path) else { return nil }
         
         let relativePath = try layout.requireRelative(of: source)
-        var (doc, body) = try noteFile.parse(at: source)
-        doc.trashedAt = now
-        doc.trashedReason = frontmatter.reasonLine(reason)
+        var (document, body) = try noteFile.parse(at: source)
+        document.trashedAt = now
+        document.trashedReason = frontmatter.reasonLine(reason)
         
         let trashPath = try resolvePath(relativePath)
         
@@ -64,7 +64,7 @@ public struct Trash: Sendable {
             at: trashPath.deletingLastPathComponent(),
             withIntermediateDirectories: true
         )
-        try layout.writer.write(frontmatter.dump(doc) + body, to: trashPath)
+        try layout.writer.write(frontmatter.dump(document) + body, to: trashPath)
         try FileManager.default.removeItem(at: source)
         
         return trashPath

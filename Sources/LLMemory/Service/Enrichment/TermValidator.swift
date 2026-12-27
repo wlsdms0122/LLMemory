@@ -71,13 +71,13 @@ struct TermValidator: Sendable {
         return pass
     }
     
-    /// Gives up on terms that stayed pending longer than `maxAgeSec`.
+    /// Gives up on terms that stayed pending longer than `maxAgeSeconds`.
     @discardableResult
-    func rejectStale(_ db: StoreTransaction, maxAgeSec: Int = 86400) throws -> Int {
+    func rejectStale(_ db: StoreTransaction, maxAgeSeconds: Int = 86400) throws -> Int {
         let now = Int(Date().timeIntervalSince1970)
         
         return try RejectPendingTermsOperation(
-            createdUntil: now - maxAgeSec,
+            createdUntil: now - maxAgeSeconds,
             rejectReason: TermRejection.unreachable.rawValue,
             validatedAt: now
         )

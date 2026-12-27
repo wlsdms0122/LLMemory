@@ -27,7 +27,7 @@ struct BareHashLineRule: LintDocumentRule {
     }
     
     // MARK: - Public
-    func check(_ doc: LintDocument) -> [LintFinding] { pattern.check(doc) }
+    func check(_ document: LintDocument) -> [LintFinding] { pattern.check(document) }
     
     // MARK: - Private
 }

@@ -10,7 +10,7 @@ import Foundation
 public struct OperationsResult: Encodable, Sendable {
     public enum CodingKeys: String, CodingKey {
         case status, rationale, conflict
-        case opResults = "ops"
+        case operationResults = "ops"
         case error
         case rejectedIndex = "rejected_index"
         case recoveryFailed = "recovery_failed"
@@ -21,7 +21,7 @@ public struct OperationsResult: Encodable, Sendable {
     
     // MARK: - Property
     public let status: String
-    public let opResults: [OperationOutcome]
+    public let operationResults: [OperationOutcome]
     public let error: String
     public let rejectedIndex: Int?
     public let rationale: String
@@ -37,7 +37,7 @@ public struct OperationsResult: Encodable, Sendable {
     // MARK: - Initializer
     public init(
         status: String,
-        opResults: [OperationOutcome],
+        operationResults: [OperationOutcome],
         error: String,
         rejectedIndex: Int?,
         rationale: String,
@@ -47,7 +47,7 @@ public struct OperationsResult: Encodable, Sendable {
         danglingCitations: [DanglingCitation] = []
     ) {
         self.status = status
-        self.opResults = opResults
+        self.operationResults = operationResults
         self.error = error
         self.rejectedIndex = rejectedIndex
         self.rationale = rationale
@@ -63,7 +63,7 @@ public struct OperationsResult: Encodable, Sendable {
         
         try container.encode(status, forKey: .status)
         try container.encode(rationale, forKey: .rationale)
-        try container.encode(opResults, forKey: .opResults)
+        try container.encode(operationResults, forKey: .operationResults)
         
         if !error.isEmpty { try container.encode(error, forKey: .error) }
         

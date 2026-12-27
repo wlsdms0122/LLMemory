@@ -33,7 +33,7 @@ public struct Query {
         self.consolidate = consolidate
     }
     
-    // MARK: - Public (domain surface, delegates to the injected services)
+    // MARK: - Public
     public func search(
         query: String,
         tags: [String],
@@ -134,10 +134,10 @@ public struct Query {
     
     public func neighbors(
         id: String,
-        k: Int,
+        limit: Int,
         sessionId: SessionId? = nil
     ) async throws -> [NeighborScore] {
-        try await retrieval.neighbors(id: id, k: k, sessionId: sessionId)
+        try await retrieval.neighbors(id: id, limit: limit, sessionId: sessionId)
     }
     
     /// The record of retrievals from `time` on, in the order they were made. Asking for it is not a retrieval.

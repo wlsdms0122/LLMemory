@@ -19,7 +19,7 @@ struct TemplateDriftRule: NoteDBLintRule {
     // MARK: - Initializer
     // MARK: - Public
     func check(_ db: StoreTransaction, _ brain: BrainContext, note: NoteLintInput) throws -> [LintFinding] {
-        guard let templateId = note.doc.template, !templateId.isEmpty else { return [] }
+        guard let templateId = note.frontmatter.template, !templateId.isEmpty else { return [] }
         
         guard let frame = try frames.frame(db, brain, templateId: templateId) else {
             return [.init("template note '\(templateId)' not found, so the frame cannot be validated")]

@@ -10,7 +10,7 @@ import Foundation
 struct NoteLintInput {
     // MARK: - Property
     let nid: String
-    let doc: FrontmatterDocument
+    let frontmatter: FrontmatterDocument
     let body: String
     let document: LintDocument
     

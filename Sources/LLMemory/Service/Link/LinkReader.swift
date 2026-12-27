@@ -47,8 +47,8 @@ struct LinkReader: Sendable {
         
         return Dictionary(grouping: links) { weighed in
             Pair(
-                first: min(weighed.link.src, weighed.link.dst),
-                second: max(weighed.link.src, weighed.link.dst)
+                first: min(weighed.link.source, weighed.link.destination),
+                second: max(weighed.link.source, weighed.link.destination)
             )
         }
             .map { pair, links in
