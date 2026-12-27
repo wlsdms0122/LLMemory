@@ -32,7 +32,7 @@ struct CLIRunner {
     func run(_ arguments: [String], standardInput: String? = nil, sandbox: URL? = nil) -> CLIResult {
         guard let binary else {
             return CLIResult(exitCode: -1, standardOutput: "", standardError: """
-                harness: CLI binary not found — the integration suite drives the real executable, so \
+                harness: CLI binary not found. The integration suite drives the real executable, so \
                 this is a broken harness, not a product failure. Searched:
                 \(candidates.map(\.path).joined(separator: "\n"))
                 """)

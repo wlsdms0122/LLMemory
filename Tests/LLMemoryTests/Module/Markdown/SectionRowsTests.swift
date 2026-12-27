@@ -53,7 +53,7 @@ struct SectionRowsTests {
         #expect(rows[2].text.contains("b-body"))
     }
     
-    @Test("every line lands in exactly one row — the decomposition loses nothing")
+    @Test("every line lands in exactly one row: the decomposition loses nothing")
     func everyLineLandsInExactlyOneRow() {
         // Given
         let body = "pre\n## A\nx\n### B\ny\n#### C\nz\n## D\nw\n"

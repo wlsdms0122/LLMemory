@@ -78,7 +78,7 @@ struct SectionEditTests {
         #expect(out.contains("body C"))
     }
     
-    @Test("replace with subtree takes the children too — the caller asked for the whole branch")
+    @Test("replace with subtree takes the children too: the caller asked for the whole branch")
     func replaceSubtreeWipesChildSections() throws {
         // When
         let out = try sectionEdit.replace(nested, path: path("## A"), newContent: "only A", subtree: true)

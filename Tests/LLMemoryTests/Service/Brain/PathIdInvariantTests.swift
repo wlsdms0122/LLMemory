@@ -37,7 +37,7 @@ struct PathIdInvariantTests {
         #expect(home.layout.id(ofFile: home.layout.cortexRoot.appendingPathComponent("a/b.c.md")) == nil)
     }
     
-    @Test("only a dot-joined kebab id is an address — everything else is refused")
+    @Test("only a dot-joined kebab id is an address: everything else is refused")
     func idSyntaxIsLabelsJoinedByDots() {
         for accepted in ["a", "a-b", "a.b", "a.b-c.d", "2026", "a.2026.08.x"] {
             #expect(NoteAddress.isID(accepted), "refused a valid address: \(accepted)")

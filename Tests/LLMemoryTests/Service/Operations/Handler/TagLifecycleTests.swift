@@ -114,7 +114,7 @@ struct TagLifecycleTests {
         let result = home.apply(["op": "rename_tag", "from_tag": "tag-f", "to_tag": "tag-x"])
         
         // Then
-        #expect(result.status != "ok", "'tag-x' now means 'tag-x2' — got \(result.status)")
+        #expect(result.status != "ok", "'tag-x' now means 'tag-x2', got \(result.status)")
         #expect(result.error.contains("alias of"), "the reason must reach the caller: \(result.error)")
     }
     
@@ -134,7 +134,7 @@ struct TagLifecycleTests {
         let fileTags = try lifecycle.frontmatterTags(of: "tdb-nt2")
         let rowTags = try lifecycle.tags(of: "tdb-nt2")
         
-        #expect(fileTags.contains("newspell"), "the file must converge on the canonical tag — got \(fileTags)")
+        #expect(fileTags.contains("newspell"), "the file must converge on the canonical tag, got \(fileTags)")
         #expect(!fileTags.contains("oldspell"), "the alias spelling must not persist in the file")
         #expect(rowTags.contains("newspell"))
         #expect(!rowTags.contains("oldspell"), "the rows and the file must agree")

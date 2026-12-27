@@ -24,7 +24,7 @@ struct LinksTests {
     }
     
     // MARK: - Test
-    @Test("a kind decides its own endpoints — self-loops drop, undirected kinds order")
+    @Test("a kind decides its own endpoints: self-loops drop, undirected kinds order")
     func endpointsAreDecidedByTheKind() {
         #expect(LinkKind.assoc.endpoints(src: "a", dst: "a") == nil, "a self-loop must drop")
         #expect(endpoints(of: LinkKind.assoc.endpoints(src: "b", dst: "a")) == ["a", "b"],
@@ -52,7 +52,7 @@ struct LinksTests {
         #expect(links.count == 1)
     }
     
-    @Test("propose_link only proposes an association — a fact edge is not the caller's to assert")
+    @Test("propose_link only proposes an association: a fact edge is not the caller's to assert")
     func proposeLinkRejectsNonAssocKind() throws {
         // Given
         try seedPair()

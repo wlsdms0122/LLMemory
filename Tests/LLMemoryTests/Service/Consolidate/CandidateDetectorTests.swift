@@ -23,7 +23,7 @@ struct CandidatesTests {
     }
     
     // MARK: - Test
-    @Test("invalidate refuses an eager note — the boot set cannot be emptied by a candidate sweep")
+    @Test("invalidate refuses an eager note: the boot set cannot be emptied by a candidate sweep")
     func invalidateOpRejectsEagerNote() {
         // Given
         let created = home.createNote(
@@ -39,7 +39,7 @@ struct CandidatesTests {
         let result = home.apply(["op": "invalidate", "id": "cand-inv-eager1", "reason": "should be blocked"])
         
         // Then
-        #expect(result.status != "ok", "invalidate was allowed on an eager note — the handler guard is missing")
+        #expect(result.status != "ok", "invalidate was allowed on an eager note: the handler guard is missing")
     }
     
     @Test("near-duplicate detection passes over a note whose file goes while it looks")
@@ -91,7 +91,7 @@ struct CandidatesTests {
         
         #expect(!touched.contains("ndup-stale"), "a stale note surfaced as a near-duplicate candidate")
         #expect(touched.contains("ndup-a") && touched.contains("ndup-b"),
-            "the active pair was not found — the baseline itself is broken")
+            "the active pair was not found: the baseline itself is broken")
     }
     
     @Test("two notes are near-duplicates when they share enough of all their words, though not of the smaller one's")

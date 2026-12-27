@@ -124,7 +124,7 @@ struct FragmentationLintTests {
         #expect(try subjects(of: "fragment-unlinked").isEmpty)
     }
     
-    @Test("a clique is one family — a longer shared prefix must not split it into a phantom sub-family")
+    @Test("a clique is one family: a longer shared prefix must not split it into a phantom sub-family")
     func siblingCliqueSuppressesPrefixSubFamily() throws {
         // Given
         #expect(create("harbor-x", content: "## Map\nindex\n").status == "ok")

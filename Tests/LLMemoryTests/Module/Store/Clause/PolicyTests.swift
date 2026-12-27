@@ -15,7 +15,7 @@ struct PolicyTests {
     // MARK: - Property
     // MARK: - Initializer
     // MARK: - Test
-    @Test("surface and notSurface partition the corpus — every note is on exactly one side")
+    @Test("surface and notSurface partition the corpus: every note is on exactly one side")
     func surfaceAndNotSurfacePartitionAllNotes() throws {
         // Given: an in-memory table is enough because the subject is the SQL that `Policy` emits.
         let queue = try Connection()

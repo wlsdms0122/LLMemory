@@ -45,7 +45,7 @@ struct DismissalPolicyTests {
         #expect(try splitCandidateIds().contains("big-2"), "1.7x growth is over the 1.5x threshold")
     }
     
-    @Test("the threshold ratchets with each dismissal — the second one is harder to reopen than the first")
+    @Test("the threshold ratchets with each dismissal: the second one is harder to reopen than the first")
     func thresholdAccumulatesAcrossDismissals() throws {
         // Given
         #expect(createSplitCandidate("big-3", sections: 4, wordsPerSection: 100).status == "ok")
@@ -66,7 +66,7 @@ struct DismissalPolicyTests {
         #expect(!(try splitCandidateIds().contains("big-3")), "1.5x growth is under the accumulated 1.75x bar")
     }
     
-    @Test("a rebuild survives the dismissal but reopens it — the corpus itself was reorganised")
+    @Test("a rebuild survives the dismissal but reopens it: the corpus itself was reorganised")
     func rebuildBumpsGenerationAndReopens() throws {
         // Given
         #expect(createSplitCandidate("big-4").status == "ok")
@@ -88,7 +88,7 @@ struct DismissalPolicyTests {
         #expect(try splitCandidateIds().contains("big-4"), "the generation bump must reopen it")
     }
     
-    @Test("a dismissal silences one candidate surface and nothing else — search is untouched")
+    @Test("a dismissal silences one candidate surface and nothing else: search is untouched")
     func dismissalIsStimulusSpecific() throws {
         // Given
         #expect(home.apply([
@@ -150,7 +150,7 @@ struct DismissalPolicyTests {
             "--include-dismissed must still show it")
     }
     
-    @Test("a corpus dismissal reopens on reorganisation only — usage counts are not evidence")
+    @Test("a corpus dismissal reopens on reorganisation only: usage counts are not evidence")
     func corpusGateReopensOnGenerationOnly() throws {
         // Given
         try seedNearDuplicateTagPair()

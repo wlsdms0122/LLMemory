@@ -13,7 +13,7 @@ struct SessionIdTests {
     // MARK: - Property
     // MARK: - Initializer
     // MARK: - Test
-    @Test("an empty string is not a session — it is the same absence as no string at all")
+    @Test("an empty string is not a session: it is the same absence as no string at all")
     func emptyIsAbsence() {
         #expect(SessionId("") == nil)
         #expect(SessionId(nil) == nil)
@@ -22,7 +22,7 @@ struct SessionIdTests {
     @Test("anything else is carried through unchanged")
     func nonEmptyIsCarried() {
         #expect(SessionId("task-a")?.rawValue == "task-a")
-        #expect(SessionId(" ")?.rawValue == " ", "only emptiness is absence — whitespace is a caller's choice")
+        #expect(SessionId(" ")?.rawValue == " ", "only emptiness is absence (whitespace is a caller's choice)")
     }
     
     // MARK: - Public

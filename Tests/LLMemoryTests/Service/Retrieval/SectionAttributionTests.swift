@@ -40,7 +40,7 @@ struct SectionAttributionTests {
         #expect(hit?.section == "## Harbor")
     }
     
-    @Test("a match on the title alone names no section — there is none to point at")
+    @Test("a match on the title alone names no section: there is none to point at")
     func headOnlyMatchHasNilSection() throws {
         // Given
         #expect(home.createNote(

@@ -36,11 +36,11 @@ struct SeedTests {
             
             // Then
             #expect(onDisk == seed.markdown,
-                "\(seedFile(seed.id).path) and Seed.swift diverged — run tool/set-up.sh")
+                "\(seedFile(seed.id).path) and Seed.swift diverged: run tool/set-up.sh")
         }
     }
     
-    @Test("the embedded set is exactly the document tree — nothing missing, nothing extra")
+    @Test("the embedded set is exactly the document tree: nothing missing, nothing extra")
     func embeddedSeedsAreExactlyTheDocumentTree() throws {
         // Given
         let root = source.file("document/cortex")
@@ -60,7 +60,7 @@ struct SeedTests {
         // Then
         #expect(!onDisk.isEmpty, "no documents found under \(root.path)")
         #expect(onDisk.subtracting(embedded).isEmpty,
-            "documents no embedded seed addresses — run tool/set-up.sh: \(onDisk.subtracting(embedded).sorted())")
+            "documents no embedded seed addresses, run tool/set-up.sh: \(onDisk.subtracting(embedded).sorted())")
         #expect(embedded.subtracting(onDisk).isEmpty,
             "embedded seeds whose address holds no document: \(embedded.subtracting(onDisk).sorted())")
     }
@@ -303,7 +303,7 @@ struct SeedTests {
         #expect(try String(contentsOf: file, encoding: .utf8) == mine)
     }
     
-    @Test("--no-seed leaves the seed notes out — on init and on update alike")
+    @Test("--no-seed leaves the seed notes out, on init and on update alike")
     func noSeedSkipsPlanting() throws {
         // Given
         let brain = try CLIBrain(prefix: "llmemory-seed-none", seeded: false, seed: false)
@@ -327,7 +327,7 @@ struct SeedTests {
             "a plain update must plant: \(again.standardOutput)")
     }
     
-    @Test("update touches seed ids only — authored notes beside and beneath them are left alone")
+    @Test("update touches seed ids only: authored notes beside and beneath them are left alone")
     func updateLeavesAuthoredNotesAlone() throws {
         // Given
         let brain = try CLIBrain(prefix: "llmemory-seed-db", seeded: false)

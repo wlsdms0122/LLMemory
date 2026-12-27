@@ -20,7 +20,7 @@ struct PathNormalizationInvariantTests {
     }
     
     // MARK: - Test
-    @Test("relative() answers from the path alone — a note that does not exist yet still has one")
+    @Test("relative() answers from the path alone: a note that does not exist yet still has one")
     func relativeIsExistenceIndependent() {
         // Given
         let root = home.layout.brainRoot

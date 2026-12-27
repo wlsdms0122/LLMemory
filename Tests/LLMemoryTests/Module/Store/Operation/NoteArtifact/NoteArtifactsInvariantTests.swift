@@ -65,7 +65,7 @@ struct NoteArtifactsInvariantTests {
         // Then
         for table in cascade where table != "note_links" {
             #expect(SplitPolicy.byTable[table] != nil,
-                "cascade table '\(table)' has no SplitPolicy — classify it in SplitPolicy.byTable")
+                "cascade table '\(table)' has no SplitPolicy: classify it in SplitPolicy.byTable")
         }
         
         for (table, _) in SplitPolicy.byTable {
@@ -135,7 +135,7 @@ struct NoteArtifactsInvariantTests {
         let before = try counts(preserved)
         
         for table in preserved {
-            #expect(before[table]! > 0, "the round-trip fixture never fills '\(table)' — a newly preserved table needs data added above")
+            #expect(before[table]! > 0, "the round-trip fixture never fills '\(table)': a newly preserved table needs data added above")
         }
         
         _ = try indexer.buildLocked(home.connection(), home.brain, rebuild: true)

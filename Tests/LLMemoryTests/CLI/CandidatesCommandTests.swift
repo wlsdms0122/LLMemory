@@ -71,7 +71,7 @@ struct CandidatesCommandTests {
         #expect(left.jsonArray()?.isEmpty == true)
     }
     
-    @Test("--kind is required — a missing kind is refused, not silently defaulted")
+    @Test("--kind is required: a missing kind is refused, not silently defaulted")
     func missingKindIsRefused() {
         // When
         let result = brain.run(["consolidate", "candidates"])
