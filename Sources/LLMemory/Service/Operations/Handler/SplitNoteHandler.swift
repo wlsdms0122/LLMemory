@@ -227,11 +227,7 @@ struct SplitNoteHandler: OperationHandling {
             } ?? ""
             let content = prefix + text
             
-            try (frontmatter.dump(childDoc) + content).write(
-                to: childPath,
-                atomically: true,
-                encoding: .utf8
-            )
+            try context.brain.layout.writer.write(frontmatter.dump(childDoc) + content, to: childPath)
             try DeleteNoteIdentityOperation(nid: childId).execute(db)
             try noteIndexer.reindex(db, context.brain, file: childPath, change: .operation, at: now)
             try InheritSourceObservationOperation(from: fromId, to: childId).execute(db)
@@ -245,11 +241,7 @@ struct SplitNoteHandler: OperationHandling {
             .divide(db, of: fromId, among: sourceSurvives ? newIds + [fromId] : newIds, at: now)
         
         if sourceSurvives {
-            try (frontmatter.dump(srcDoc) + remaining).write(
-                to: srcPath,
-                atomically: true,
-                encoding: .utf8
-            )
+            try context.brain.layout.writer.write(frontmatter.dump(srcDoc) + remaining, to: srcPath)
             try noteIndexer.reindex(db, context.brain, file: srcPath, change: .operation, at: now)
         } else {
             _ = try FlagInboundReferrersOperation(

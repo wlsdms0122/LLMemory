@@ -110,7 +110,7 @@ struct PatchSectionHandler: OperationHandling {
         let subtree = op["subtree"] as? Bool ?? false
         let newBody = try patched(body, by: op)
         
-        try (frontmatter.dump(doc) + newBody).write(to: path, atomically: true, encoding: .utf8)
+        try context.brain.layout.writer.write(frontmatter.dump(doc) + newBody, to: path)
         
         let now = context.now
         

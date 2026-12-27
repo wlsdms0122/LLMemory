@@ -16,13 +16,15 @@ struct RequestJournal: Sendable {
     // MARK: - Property
     private let file: URL
     private let root: URL
+    private let writer: AtomicFileWriter
     
     var isPresent: Bool { FileManager.default.fileExists(atPath: file.path) }
     
     // MARK: - Initializer
-    init(file: URL, root: URL) {
+    init(file: URL, root: URL, writer: AtomicFileWriter) {
         self.file = file
         self.root = root
+        self.writer = writer
     }
     
     // MARK: - Public
@@ -59,6 +61,7 @@ struct RequestJournal: Sendable {
             }
         }
         
+        try writer.removeTemporaryFile()
         try end()
     }
     
@@ -73,7 +76,8 @@ struct RequestJournal: Sendable {
     
     private func putBack(_ entry: RequestJournalEntry) throws {
         do {
-            try FileSnapshot(file: root.appendingPathComponent(entry.path), content: entry.content).restore()
+            try FileSnapshot(file: root.appendingPathComponent(entry.path), content: entry.content)
+                .restore(with: writer)
         } catch {
             throw RequestJournalError.notPutBack(path: entry.path, reason: error.localizedDescription)
         }

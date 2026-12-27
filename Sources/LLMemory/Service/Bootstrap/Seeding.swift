@@ -143,7 +143,7 @@ public struct Seeding: Sendable {
                     at: canonical.deletingLastPathComponent(),
                     withIntermediateDirectories: true
                 )
-                try seed.markdown.write(to: canonical, atomically: true, encoding: .utf8)
+                try layout.writer.write(seed.markdown, to: canonical)
 
                 // Reported separately because overwriting is the one outcome a
                 // human could be surprised by — a run that rewrites an edit says

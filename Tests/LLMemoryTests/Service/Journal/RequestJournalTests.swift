@@ -89,6 +89,23 @@ struct RequestJournalTests {
         #expect(try files(of: home.url) == before)
     }
     
+    @Test("what a request was writing when it was cut short is gone with the next command")
+    func unfinishedWriteIsRemoved() async throws {
+        // Given
+        home.createNote(id: "garden.changed")
+        
+        let unfinished = home.layout.dataDirectory.appendingPathComponent("note.tmp")
+        
+        try writeHalf(over: "garden.changed")
+        try "half".write(to: unfinished, atomically: false, encoding: .utf8)
+        
+        // When
+        try await home.store.read { _ in }
+        
+        // Then
+        #expect(!FileManager.default.fileExists(atPath: unfinished.path))
+    }
+    
     @Test("a request that was committed is kept, though its journal is still there")
     func committedRequestIsKept() async throws {
         // Given

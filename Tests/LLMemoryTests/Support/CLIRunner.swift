@@ -27,8 +27,9 @@ struct CLIRunner {
     }
     
     // MARK: - Public
+    /// Given a sandbox, the command may write nowhere else, and is told that its temporary files go there.
     @discardableResult
-    func run(_ arguments: [String], standardInput: String? = nil) -> CLIResult {
+    func run(_ arguments: [String], standardInput: String? = nil, sandbox: URL? = nil) -> CLIResult {
         guard let binary else {
             return CLIResult(exitCode: -1, standardOutput: "", standardError: """
                 harness: CLI binary not found — the integration suite drives the real executable, so \
@@ -42,6 +43,15 @@ struct CLIRunner {
         process.executableURL = binary
         process.arguments = arguments
         process.environment = isolatedEnvironment()
+        
+        if let sandbox, let path = realpath(sandbox.path, nil).map({ path in String(cString: path) }) {
+            process.executableURL = URL(fileURLWithPath: "/usr/bin/sandbox-exec")
+            process.arguments = ["-p", """
+                (version 1)(allow default)(deny file-write*)
+                (allow file-write* (subpath "\(path)") (literal "/dev/null"))
+                """, binary.path] + arguments
+            process.environment?["TMPDIR"] = path
+        }
         
         let outputPipe = Pipe()
         let errorPipe = Pipe()
