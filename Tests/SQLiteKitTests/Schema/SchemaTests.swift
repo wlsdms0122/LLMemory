@@ -5,8 +5,8 @@
 //  Created by JSilver on 12/23/26.
 //
 
-import Testing
 @testable import SQLiteKit
+import Testing
 
 @Suite("Schema Tests")
 struct SchemaTests {
@@ -70,6 +70,7 @@ struct SchemaTests {
         #expect(expected.differences(from: expected).isEmpty)
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func schema(_ sql: String) throws -> Schema {
         let connection = try Connection()

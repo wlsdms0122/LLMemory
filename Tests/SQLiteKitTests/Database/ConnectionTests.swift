@@ -6,8 +6,8 @@
 //
 
 import Foundation
-import Testing
 @testable import SQLiteKit
+import Testing
 
 @Suite("Connection Tests")
 struct ConnectionTests {
@@ -120,6 +120,7 @@ struct ConnectionTests {
         }
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func count(_ table: String) throws -> Int {
         try sut.read { database in try Int.fetchOne(database, sql: "SELECT COUNT(*) FROM \(table)") } ?? 0

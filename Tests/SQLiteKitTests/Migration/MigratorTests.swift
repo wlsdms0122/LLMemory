@@ -5,8 +5,8 @@
 //  Created by JSilver on 12/23/26.
 //
 
-import Testing
 @testable import SQLiteKit
+import Testing
 
 @Suite("Migrator Tests")
 struct MigratorTests {
@@ -90,4 +90,7 @@ struct MigratorTests {
         #expect(try connection.read(sut.status) == .pending)
         #expect(try connection.read { database in try Schema(database) }.tables.isEmpty)
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }
