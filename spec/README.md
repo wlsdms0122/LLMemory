@@ -96,15 +96,15 @@ An event with `refused` true is one that must be refused, and changes no note, l
 |---|---|
 | `pair` | `weight`: what the two notes are to each other |
 | `from`, `hops`, and `limit` and `kind` when given | `answer`: the notes a walk from those notes finds, each with its `activation`. `limit` is 10 when not given |
-| `text`, and `limit` and `session` when given | `matches`: the notes the text matches. `limit` is 10 when not given |
-| `related`, and `session` when given | `matches` and `answer`: what the text is related to |
+| `text`, and `limit` when given | `matches`: the notes the text matches. `limit` is 10 when not given |
+| `related` | `matches` and `answer`: what the text is related to |
 | `take`, with `session` when given | `given`: the notes given when operations of these names are applied under the label. Each operation gives its name alone, so all are refused. What is given here counts as given for the expectations after it |
 | `governs` | `governing`: the notes that govern the action, asked for by its name, or `refused` true when the question must be refused |
 | `known`, always true | `notes`: the ids of all the notes there are |
 | `note` | `says`: what the note is known to say, for each key given, `null` being that it says nothing there, or says what a note without the field has, such as `priority: lazy`. Names of a list may be in any order |
 | `open` | `says`: what the note says when it is opened, its text under `text`, or `refused` true when there is no such note |
-| `near`, and `limit` and `session` when given | `neighbors`: the notes near this one, each with its `score`, or `refused` true when the question must be refused. `limit` is 10 when not given |
-| `linked`, with `limit` and `count`, and `session` when given | `matches` and `answer`: a search for the text that asks for `limit` matches and `count` linked notes beside them |
+| `near`, and `limit` when given | `neighbors`: the notes near this one, each with its `score`, or `refused` true when the question must be refused. `limit` is 10 when not given |
+| `linked`, with `limit` and `count` | `matches` and `answer`: a search for the text that asks for `limit` matches and `count` linked notes beside them |
 | `dated`, a note | `created` and `edited`: when it was made and when it was last edited, seconds from the start of the case. `created` may be left out |
 | nothing but `limit`, when given | `costs`: the costliest notes in order, each with its `words_per_day`, its `words_per_opening` and its `share`. `limit` is 20 when not given |
 | `record`, the seconds from the start of the case | `retrievals`: what the record holds from then on, each with the fields that [LLMEMORY-9](LLMEMORY-9/SPEC.md#what-is-kept-of-a-retrieval) gives it. `conditions` are left out and `expression` is `true` or `false` |
@@ -112,7 +112,7 @@ An event with `refused` true is one that must be refused, and changes no note, l
 
 In a retrieval of the record, `at` counts from the start of the case, `shown` lists each note as `note` with `by`, which is `matched` or `linked` and which a neighbor has not, and `opened` lists each as `note` with its `words`. `of` is the id the note had then. A note whose id is another now, or was another at last, has that as `now`, and one that has ended has `ended` true. `session` is left out where there was no label, and so is a field that a retrieval of its kind or form does not have. A list that it has is there also when it is empty.
 
-An expectation that asks about a text or a note asks under the label `session` when it is given, and is not recorded.
+An expectation that asks about a text or a note is not recorded.
 
 A number is met when it is within 1e-9 of the one expected.
 
