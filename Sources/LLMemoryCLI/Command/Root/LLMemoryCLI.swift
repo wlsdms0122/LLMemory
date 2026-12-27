@@ -65,7 +65,7 @@ struct LLMemoryCLI: AsyncParsableCommand {
                 query retrievals --since <seconds since 1970>
                     What was asked of the brain and read of it, in order.
                 consolidate integrate
-                    Upkeep that changes no answer. Run it on a schedule.
+                    Upkeep that changes no note. Run it on a schedule.
             
             IN EVERY CALL
                 --home <bundle>    Required, such as
