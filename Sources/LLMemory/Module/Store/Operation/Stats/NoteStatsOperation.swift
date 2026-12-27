@@ -13,13 +13,13 @@ struct NoteStatsOperation: StoreReadOperation {
     typealias Parameter = (String, Int)
     let id: String
     let linkCount: Int
-
+    
     // MARK: - Initializer
     init(id: String, linkCount: Int) {
         self.id = id
         self.linkCount = linkCount
     }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws -> NoteStats? {
         let row = try Row.fetchOne(db, sql: """
@@ -32,14 +32,14 @@ struct NoteStatsOperation: StoreReadOperation {
                        LEFT JOIN note_usage u ON u.note_id = notes.id
             WHERE notes.id = ?
             """, arguments: [id])
-
+        
         guard let row else { return nil }
-
+        
         let now = Int(Date().timeIntervalSince1970)
         let created: Int = row["created_at"]
         let edited: Int = row["edited_at"]
         let lastRetrieved: Int = row["last_retrieved_at"] as Int? ?? 0
-
+        
         return NoteStats(
             id: row["id"],
             title: row["title"],
@@ -58,6 +58,6 @@ struct NoteStatsOperation: StoreReadOperation {
             linkCount: linkCount
         )
     }
-
+    
     // MARK: - Private
 }

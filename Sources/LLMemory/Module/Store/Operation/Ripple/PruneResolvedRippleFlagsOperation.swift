@@ -13,13 +13,13 @@ struct PruneResolvedRippleFlagsOperation: StoreOperation {
     typealias Parameter = (Int, Int)
     let now: Int
     let retentionDays: Int
-
+    
     // MARK: - Initializer
     init(now: Int, retentionDays: Int = 30) {
         self.now = now
         self.retentionDays = retentionDays
     }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws -> Int {
         let cutoff = now - retentionDays * 86400
@@ -31,6 +31,6 @@ struct PruneResolvedRippleFlagsOperation: StoreOperation {
         
         return db.changesCount
     }
-
+    
     // MARK: - Private
 }

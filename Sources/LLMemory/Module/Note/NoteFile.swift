@@ -5,11 +5,11 @@
 //  Created by JSilver on 8/7/26.
 //
 
-import Foundation
 import CryptoKit
+import Foundation
 
-// File-level note mechanics — parsing, hashing, path mapping. Row and FTS
-// projections are note operations.
+/// File-level note mechanics — parsing, hashing, path mapping. Row and FTS
+/// projections are note operations.
 struct NoteFile: Sendable {
     // MARK: - Property
     // Markers carry dots now that an id does. Widening only adds marker rows —
@@ -23,7 +23,7 @@ struct NoteFile: Sendable {
     )
     
     private let frontmatter = Frontmatter()
-
+    
     // MARK: - Initializer
     // MARK: - Public
     func contentHash(_ data: Data) -> String {

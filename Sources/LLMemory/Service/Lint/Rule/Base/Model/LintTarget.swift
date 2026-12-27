@@ -23,7 +23,7 @@ public enum LintTarget: Equatable, Hashable, Sendable {
     
     public var subject: String {
         switch self {
-        case .note(let subject), .corpus(let subject):
+        case let .note(subject), let .corpus(subject):
             return subject
         }
     }

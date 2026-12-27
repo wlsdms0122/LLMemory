@@ -13,12 +13,12 @@ struct TagExistsOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = String
     let tag: String
-
+    
     // MARK: - Initializer
     init(tag: String) {
         self.tag = tag
     }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws -> Bool {
         try Int.fetchOne(
@@ -27,6 +27,6 @@ struct TagExistsOperation: StoreReadOperation {
             arguments: [tag, tag]
         ) != nil
     }
-
+    
     // MARK: - Private
 }

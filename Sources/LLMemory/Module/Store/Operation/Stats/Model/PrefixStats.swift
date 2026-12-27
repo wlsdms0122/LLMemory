@@ -16,7 +16,7 @@ public struct PrefixStats: Sendable {
     public let maxWords: Int
     public let avgSections: Double
     public let totalHits: Int
-
+    
     // MARK: - Initializer
     // MARK: - Public
     // MARK: - Private

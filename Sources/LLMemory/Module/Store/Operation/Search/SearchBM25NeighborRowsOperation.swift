@@ -16,7 +16,7 @@ struct SearchBM25NeighborRowsOperation: StoreReadOperation {
     let excludeId: String
     let ceiling: Double
     let limit: Int
-
+    
     // MARK: - Initializer
     init(matchExpr: String, excludeId: String, ceiling: Double, limit: Int) {
         self.matchExpr = matchExpr
@@ -24,7 +24,7 @@ struct SearchBM25NeighborRowsOperation: StoreReadOperation {
         self.ceiling = ceiling
         self.limit = limit
     }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws -> [(id: String, score: Double)] {
         // Told by its score first, a row that is out costs no reading of the note it is of.
@@ -38,6 +38,6 @@ struct SearchBM25NeighborRowsOperation: StoreReadOperation {
             (id: row["id"] as String, score: row["s"] as Double? ?? 0)
         }
     }
-
+    
     // MARK: - Private
 }

@@ -14,13 +14,13 @@ struct FetchInboundBlockersOperation: StoreReadOperation {
     typealias Parameter = (String, Int)
     let noteId: String
     let limit: Int
-
+    
     // MARK: - Initializer
     init(noteId: String, limit: Int = 5) {
         self.noteId = noteId
         self.limit = limit
     }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws -> [String] {
         let directed = LinkKind.rawValues { kind in kind.blocksDelete && !kind.isUndirected }
@@ -33,7 +33,7 @@ struct FetchInboundBlockersOperation: StoreReadOperation {
         arguments.append(contentsOf: symmetric as [ValueConvertible?])
         arguments.append(noteId)
         arguments.append(limit)
-
+        
         return try String.fetchAll(db, sql: """
             SELECT other FROM (
               SELECT src AS other FROM note_links WHERE dst = ? AND kind IN (\(directedPlaceholders))
@@ -43,6 +43,6 @@ struct FetchInboundBlockersOperation: StoreReadOperation {
             ) WHERE \(Policy.present("other", "?")) ORDER BY other LIMIT ?
             """, arguments: Arguments(arguments))
     }
-
+    
     // MARK: - Private
 }

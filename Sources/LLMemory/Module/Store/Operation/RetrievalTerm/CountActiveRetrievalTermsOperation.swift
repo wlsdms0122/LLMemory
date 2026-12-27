@@ -12,12 +12,12 @@ struct CountActiveRetrievalTermsOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = String
     let noteId: String
-
+    
     // MARK: - Initializer
     init(noteId: String) {
         self.noteId = noteId
     }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws -> Int {
         // The `+` keeps SQLite from reading every active term instead of the note's.
@@ -27,6 +27,6 @@ struct CountActiveRetrievalTermsOperation: StoreReadOperation {
             arguments: [noteId]
         ) ?? 0
     }
-
+    
     // MARK: - Private
 }

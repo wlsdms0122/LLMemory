@@ -7,19 +7,19 @@
 
 import Foundation
 
-// The dependency container — the single wiring point for services.
-// Cross-service collaborators are injected here, so no service (and no
-// handler) ever reaches for a sibling through a global. The invariant is
-// *where wiring happens*, not instance count: services are stateless
-// values over storage, so assembling the container twice is semantically
-// the same container (which is exactly what test fixtures do). Owned by
-// Brain, the composition root; features receive only what they need.
-//
-// It holds contracts, not implementations. This is the one place in the
-// package that names a concrete service type — everything downstream sees
-// `any XServiceable`, so a collaborator can be swapped or faked without a
-// single call site changing, and nothing can quietly reach past a
-// contract into an implementation detail.
+/// The dependency container — the single wiring point for services.
+/// Cross-service collaborators are injected here, so no service (and no
+/// handler) ever reaches for a sibling through a global. The invariant is
+/// *where wiring happens*, not instance count: services are stateless
+/// values over storage, so assembling the container twice is semantically
+/// the same container (which is exactly what test fixtures do). Owned by
+/// Brain, the composition root; features receive only what they need.
+///
+/// It holds contracts, not implementations. This is the one place in the
+/// package that names a concrete service type — everything downstream sees
+/// `any XServiceable`, so a collaborator can be swapped or faked without a
+/// single call site changing, and nothing can quietly reach past a
+/// contract into an implementation detail.
 struct Container: Sendable {
     // MARK: - Property
     let retrieval: any RetrievalServiceable
@@ -31,7 +31,7 @@ struct Container: Sendable {
     let index: any IndexServiceable
     let genome: any GenomeServiceable
     let operations: any OperationsServiceable
-
+    
     // MARK: - Initializer
     init(storage: any StoreAccessible, brain: BrainContext, recordsUse: Bool) {
         let storage = LearnedStore(storage: storage, brain: brain)
@@ -52,7 +52,7 @@ struct Container: Sendable {
         let lintRules = LintRuleRegistry()
         let scanner = LintScanner(rules: lintRules, brain: brain)
         let lint = LintService(storage: storage, brain: brain, scanner: scanner)
-
+        
         self.retrieval = retrieval
         self.notes = NotesService(storage: storage, brain: brain, retrieval: retrieval)
         self.stats = StatsService(storage: storage, brain: brain)
@@ -67,7 +67,7 @@ struct Container: Sendable {
             reminder: ActionReminder(brain)
         )
     }
-
+    
     // MARK: - Public
     // MARK: - Private
 }

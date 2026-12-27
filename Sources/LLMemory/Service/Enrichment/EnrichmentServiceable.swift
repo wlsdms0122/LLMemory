@@ -7,8 +7,8 @@
 
 import Foundation
 
-// The semantic layer's own observation surface — term validation state,
-// association edges, and how many each producer proposed.
+/// The semantic layer's own observation surface — term validation state,
+/// association edges, and how many each producer proposed.
 protocol EnrichmentServiceable: Sendable {
     func status() async throws -> EnrichmentStatus
 }

@@ -9,8 +9,8 @@ import Foundation
 
 public struct OperationsEngine: Sendable {
     // MARK: - Property
-    // Assembled with the engine — handlers needing a collaborator captured
-    // it at wiring time, so the registry is per-engine, not process-global.
+    /// Assembled with the engine — handlers needing a collaborator captured
+    /// it at wiring time, so the registry is per-engine, not process-global.
     let registry: HandlerRegistry
     
     private let lintRules: LintRuleRegistry
@@ -22,7 +22,7 @@ public struct OperationsEngine: Sendable {
     private let noteFile = NoteFile()
     
     private let template = Template()
-
+    
     private let frames = TemplateFrames()
     
     private let changeRecorder = NoteChangeRecorder()
@@ -30,12 +30,12 @@ public struct OperationsEngine: Sendable {
     let keywords: any KeywordExtracting
     
     private let reminder: ActionReminder
-    // The enrichment keys and defaults have one owner; this resolves them
-    // from this brain each time they are needed.
+    /// The enrichment keys and defaults have one owner; this resolves them
+    /// from this brain each time they are needed.
     var enrichment: EnrichmentTuning { EnrichmentTuning(brain.config) }
-
+    
     let brain: BrainContext
-
+    
     // MARK: - Initializer
     init(lintRules: LintRuleRegistry, keywords: any KeywordExtracting, brain: BrainContext) {
         self.registry = HandlerRegistry(lint: LintScanner(rules: lintRules, brain: brain))
@@ -51,7 +51,7 @@ public struct OperationsEngine: Sendable {
         OperationsEngine(lintRules: lintRules, keywords: keywords, brain: brain)
     }
     
-    // The one place the raw payload string re-enters the [String: Any] world.
+    /// The one place the raw payload string re-enters the [String: Any] world.
     func decodePayload(_ json: String) -> [String: Any]? {
         guard
             let data = json.data(using: .utf8),
@@ -62,7 +62,7 @@ public struct OperationsEngine: Sendable {
         return payload
     }
     
-    // Catalog reads — the schema vocabulary the registry carries.
+    /// Catalog reads — the schema vocabulary the registry carries.
     func operationNames() -> [String] {
         registry.names
     }
@@ -76,8 +76,8 @@ public struct OperationsEngine: Sendable {
         (payload["ops"] as? [[String: Any]] ?? []).compactMap { op in op["op"] as? String }
     }
     
-    // Runs inside the caller's write scope — OperationsService provides the
-    // cross-process write lock via `storage.write`.
+    /// Runs inside the caller's write scope — OperationsService provides the
+    /// cross-process write lock via `storage.write`.
     public func apply(
         _ db: StoreTransaction,
         _ payload: [String: Any],
@@ -258,7 +258,7 @@ public struct OperationsEngine: Sendable {
         
         if !touched.isEmpty {
             // Best-effort, but atomically so: a failed validation pass rolls back whole.
-            if case .failure(let error)? =
+            if case let .failure(error)? =
                 try? db.savepoint({
                     try TermValidator(keywords: keywords, tuning: enrichment).validate(db, noteIds: touched)
                 }) {

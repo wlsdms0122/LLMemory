@@ -14,7 +14,7 @@ public struct Template: Sendable {
     )
     
     private let sectionEdit = SectionEdit()
-
+    
     // MARK: - Initializer
     // MARK: - Public
     public func parseFrame(_ body: String) -> [TemplateFrameNode] {
@@ -146,7 +146,8 @@ public struct Template: Sendable {
         for documentNode in doc {
             guard let frameIndex = frame.firstIndex(where: { node in
                 node.level == documentNode.level && node.title == documentNode.title
-            }) else {
+            })
+            else {
                 if let near = frame.first(where: { node in node.norm == documentNode.norm }) {
                     return "section not in the frame: '\(pathPrefix)\(headingLabel(documentNode))' — the frame has '\(pathPrefix)\(headingLabel(near))', and level and title must be the same"
                 }

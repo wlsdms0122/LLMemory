@@ -49,7 +49,8 @@ struct DanglingNoteRefRule: NoteLintRule {
                         token,
                         index.names,
                         excluding: note.nid
-                    ) else {
+                    )
+                    else {
                         return
                     }
                     

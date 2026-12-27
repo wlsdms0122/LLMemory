@@ -14,12 +14,12 @@ struct FetchNoteCascadeTablesOperation: StoreReadOperation {
     typealias Parameter = String
     
     let anchor: String
-
+    
     // MARK: - Initializer
     init(anchor: String) {
         self.anchor = anchor
     }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws -> [String] {
         let tables = try String.fetchAll(
@@ -40,6 +40,6 @@ struct FetchNoteCascadeTablesOperation: StoreReadOperation {
         
         return cascading
     }
-
+    
     // MARK: - Private
 }

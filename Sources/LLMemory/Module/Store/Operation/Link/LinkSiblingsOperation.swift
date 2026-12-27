@@ -13,25 +13,25 @@ struct LinkSiblingsOperation: StoreOperation {
     typealias Parameter = ([String], Int)
     let ids: [String]
     let now: Int
-
+    
     // MARK: - Initializer
     init(ids: [String], now: Int) {
         self.ids = ids
         self.now = now
     }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws {
         let sorted = ids.sorted()
-
+        
         guard sorted.count >= 2 else { return }
-
+        
         for (index, left) in sorted.enumerated() {
             for right in sorted.dropFirst(index + 1) {
                 guard let (src, dst) = LinkKind.sibling.endpoints(src: left, dst: right) else {
                     continue
                 }
-
+                
                 try db.execute(sql: """
                     INSERT OR IGNORE INTO note_links
                       (src, dst, kind, created_at)
@@ -40,6 +40,6 @@ struct LinkSiblingsOperation: StoreOperation {
             }
         }
     }
-
+    
     // MARK: - Private
 }

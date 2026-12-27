@@ -14,7 +14,7 @@ public struct NoteView: Sendable {
     public let body: String
     public let hitCount, createdAt, editedAt: Int
     public let priority: String
-
+    
     // MARK: - Initializer
     // MARK: - Public
     // MARK: - Private

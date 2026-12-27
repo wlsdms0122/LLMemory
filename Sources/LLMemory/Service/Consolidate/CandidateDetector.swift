@@ -7,28 +7,14 @@
 
 import Foundation
 
-// The restructuring detector — what counts as a candidate (split shapes,
-// stale flags, clusters, missing edges, near-duplicates) is decided here,
-// and the candidate operations only fetch the rows it judges.
-//
-// It is not a service. An XxxService instance is an effectful surface over
-// storage — it owns the async doors and the container wires it. This is
-// stateless judgement over a scope somebody else opened.
+/// The restructuring detector — what counts as a candidate (split shapes,
+/// stale flags, clusters, missing edges, near-duplicates) is decided here,
+/// and the candidate operations only fetch the rows it judges.
+///
+/// It is not a service. An XxxService instance is an effectful surface over
+/// storage — it owns the async doors and the container wires it. This is
+/// stateless judgement over a scope somebody else opened.
 public struct CandidateDetector: Sendable {
-    // MARK: - Property
-    // The brain being judged — its config and genes set the thresholds, and
-    // its layout says where a note id lives. A scope cannot answer either.
-    let brain: BrainContext
-    let keywords: any KeywordExtracting
-
-    private let sectionEdit = SectionEdit()
-    private let noteFile = NoteFile()
-    private let dismissalPolicy = DismissalPolicy()
-    private var links: LinkReader { LinkReader(plasticity: LinkPlasticity(brain.genes)) }
-    private var neighborFinder: NeighborFinder {
-        NeighborFinder(keywords: keywords, tuning: RetrievalTuning(brain.genes))
-    }
-
     // The closed candidate vocabulary — the compiler owns exhaustiveness;
     // strings exist only at the API boundary.
     public enum Kind: String, CaseIterable, Sendable {
@@ -39,11 +25,25 @@ public struct CandidateDetector: Sendable {
         case costly
         case reconsolidate
         case ripple
-
+        
         public static let retrieval: [Kind] = [.clusters, .missingEdge, .nearDuplicate]
         public static let structural: [Kind] = [.split, .costly, .reconsolidate, .ripple]
     }
-
+    
+    // MARK: - Property
+    // The brain being judged — its config and genes set the thresholds, and
+    // its layout says where a note id lives. A scope cannot answer either.
+    let brain: BrainContext
+    let keywords: any KeywordExtracting
+    
+    private let sectionEdit = SectionEdit()
+    private let noteFile = NoteFile()
+    private let dismissalPolicy = DismissalPolicy()
+    private var links: LinkReader { LinkReader(plasticity: LinkPlasticity(brain.genes)) }
+    private var neighborFinder: NeighborFinder {
+        NeighborFinder(keywords: keywords, tuning: RetrievalTuning(brain.genes))
+    }
+    
     // MARK: - Property
     static let retrievalKinds: [String] = Kind.retrieval.map { kind in kind.rawValue }
     static let structuralKinds: [String] = Kind.structural.map { kind in kind.rawValue }
@@ -57,7 +57,7 @@ public struct CandidateDetector: Sendable {
         self.brain = brain
         self.keywords = keywords
     }
-
+    
     // MARK: - Public
     func splitCandidates(_ db: StoreTransaction, limit: Int = 20) throws -> [SplitCandidate] {
         let minWords = brain.config.getInt("split.min_words", default: 400)

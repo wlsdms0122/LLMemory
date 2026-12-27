@@ -12,12 +12,12 @@ struct FetchNoteShapeOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = String
     let nid: String
-
+    
     // MARK: - Initializer
     init(nid: String) {
         self.nid = nid
     }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws -> (words: Int, sections: Int) {
         let row = try Row.fetchOne(
@@ -25,12 +25,12 @@ struct FetchNoteShapeOperation: StoreReadOperation {
             sql: "SELECT word_count, section_count FROM notes WHERE id = ?",
             arguments: [nid]
         )
-
+        
         return (
             row?["word_count"] as Int? ?? 0,
             row?["section_count"] as Int? ?? 0
         )
     }
-
+    
     // MARK: - Private
 }

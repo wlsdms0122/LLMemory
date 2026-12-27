@@ -7,8 +7,8 @@
 
 import Foundation
 
-// Whether two strings are one edit apart — the judgement behind "you
-// probably meant this one". Callers decide what a near miss is worth.
+/// Whether two strings are one edit apart — the judgement behind "you
+/// probably meant this one". Callers decide what a near miss is worth.
 struct EditDistance {
     // MARK: - Property
     // MARK: - Initializer

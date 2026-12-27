@@ -16,23 +16,23 @@ struct FetchFlaggedRowsOperation: StoreReadOperation {
         let createdAt: Int
         let title: String
         let summary: String?
-
+        
         // MARK: - Initializer
         // MARK: - Public
         // MARK: - Private
     }
-
+    
     // MARK: - Property
     typealias Parameter = (String, Int)
     let flag: String
     let limit: Int
-
+    
     // MARK: - Initializer
     init(flag: String, limit: Int) {
         self.flag = flag
         self.limit = limit
     }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws -> [FlaggedNote] {
         try Row.fetchAll(db, sql: """
@@ -53,6 +53,6 @@ struct FetchFlaggedRowsOperation: StoreReadOperation {
             )
         }
     }
-
+    
     // MARK: - Private
 }

@@ -15,7 +15,7 @@ struct LintLinePatternRule: LintDocumentRule {
     let message: @Sendable (Int, String) -> String
     
     private let repeated = RepeatedFinding()
-
+    
     // MARK: - Initializer
     init(
         code: String,

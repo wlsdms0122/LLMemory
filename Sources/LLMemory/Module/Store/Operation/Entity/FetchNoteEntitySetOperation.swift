@@ -12,12 +12,12 @@ struct FetchNoteEntitySetOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = String
     let nid: String
-
+    
     // MARK: - Initializer
     init(nid: String) {
         self.nid = nid
     }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws -> Set<String> {
         Set(try String.fetchAll(
@@ -26,6 +26,6 @@ struct FetchNoteEntitySetOperation: StoreReadOperation {
             arguments: [nid]
         ))
     }
-
+    
     // MARK: - Private
 }

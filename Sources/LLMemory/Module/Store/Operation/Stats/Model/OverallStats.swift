@@ -20,7 +20,7 @@ public struct OverallStats: Sendable {
     public let maxWords: Int
     public let avgSections: Double
     public let activation: ActivationStats
-
+    
     // MARK: - Initializer
     // MARK: - Public
     // MARK: - Private

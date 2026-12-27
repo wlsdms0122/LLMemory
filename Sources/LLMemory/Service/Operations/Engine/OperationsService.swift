@@ -7,12 +7,12 @@
 
 import Foundation
 
-// Ops-domain service — the mutation surface. apply runs the atomic write
-// transaction; the op catalog is code-owned and needs no connection.
-// The ops contract is "failure is a status, not an exception": connect/lock
-// errors are normalized here as "unavailable" — a first-class state distinct
-// from "failed" (ran and rolled back) and "rejected" (payload refused),
-// because the database could not be used and nothing of the request was kept.
+/// Ops-domain service — the mutation surface. apply runs the atomic write
+/// transaction; the op catalog is code-owned and needs no connection.
+/// The ops contract is "failure is a status, not an exception": connect/lock
+/// errors are normalized here as "unavailable" — a first-class state distinct
+/// from "failed" (ran and rolled back) and "rejected" (payload refused),
+/// because the database could not be used and nothing of the request was kept.
 public struct OperationsService: OperationsServiceable {
     // MARK: - Property
     let storage: any StoreAccessible
@@ -124,8 +124,8 @@ public struct OperationsService: OperationsServiceable {
         return notes
     }
     
-    // Code-owned catalog — no connection, no session. Callable directly by any
-    // surface (the CLI included).
+    /// Code-owned catalog — no connection, no session. Callable directly by any
+    /// surface (the CLI included).
     public func operationNames() -> [String] {
         engine.operationNames()
     }

@@ -7,8 +7,8 @@
 
 import Foundation
 
-// One heading and the span it owns, with the full heading path that addresses
-// it — the same path `query get --section` takes.
+/// One heading and the span it owns, with the full heading path that addresses
+/// it — the same path `query get --section` takes.
 struct LintSection {
     // MARK: - Property
     let level: Int
@@ -16,7 +16,7 @@ struct LintSection {
     let lineStart: Int
     let lineEnd: Int
     let path: String
-
+    
     // MARK: - Initializer
     // MARK: - Public
     // MARK: - Private

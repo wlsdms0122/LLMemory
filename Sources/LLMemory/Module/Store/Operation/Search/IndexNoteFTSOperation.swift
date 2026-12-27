@@ -17,7 +17,7 @@ struct IndexNoteFTSOperation: StoreOperation {
     let summary: String?
     let body: String
     let sections: [(path: String, text: String)]
-
+    
     // MARK: - Initializer
     init(noteId: String, title: String, summary: String?, body: String, sections: [(path: String, text: String)]) {
         self.noteId = noteId
@@ -26,19 +26,19 @@ struct IndexNoteFTSOperation: StoreOperation {
         self.body = body
         self.sections = sections
     }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws {
         let enrich = try FetchNoteEnrichTextOperation(noteId: noteId).execute(db)
-
+        
         try db.execute(sql: "DELETE FROM note_entries WHERE note_id = ?", arguments: [noteId])
         try insert(db, section: "", title: title, summary: summary, body: body.trimmingTrailingNewlines(), enrich: enrich)
-
+        
         for section in sections {
             try insert(db, section: section.path, title: "", summary: "", body: section.text, enrich: "")
         }
     }
-
+    
     // MARK: - Private
     private func insert(
         _ db: Database,

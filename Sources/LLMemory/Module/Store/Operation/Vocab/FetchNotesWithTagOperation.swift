@@ -12,12 +12,12 @@ struct FetchNotesWithTagOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = String
     let tag: String
-
+    
     // MARK: - Initializer
     init(tag: String) {
         self.tag = tag
     }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws -> [String] {
         try String.fetchAll(
@@ -26,6 +26,6 @@ struct FetchNotesWithTagOperation: StoreReadOperation {
             arguments: [tag]
         )
     }
-
+    
     // MARK: - Private
 }

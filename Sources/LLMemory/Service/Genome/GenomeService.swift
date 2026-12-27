@@ -7,19 +7,19 @@
 
 import Foundation
 
-// Genome-domain service — the observation surfaces: the catalog with this
-// brain's values, the provenance of every mutation, and offline reranking
-// under a candidate value.
-//
-// It does not own the plasticity rules. What a gene admits is the catalog's
-// (Genes.rejection), and writing a value is GenomeWriter's.
+/// Genome-domain service — the observation surfaces: the catalog with this
+/// brain's values, the provenance of every mutation, and offline reranking
+/// under a candidate value.
+///
+/// It does not own the plasticity rules. What a gene admits is the catalog's
+/// (Genes.rejection), and writing a value is GenomeWriter's.
 public struct GenomeService: GenomeServiceable {
     // MARK: - Property
     let storage: any StoreAccessible
     let brain: BrainContext
     let keywords: any KeywordExtracting
     let entities: any EntityHinting
-
+    
     // MARK: - Initializer
     init(
         storage: any StoreAccessible,
@@ -32,14 +32,14 @@ public struct GenomeService: GenomeServiceable {
         self.keywords = keywords
         self.entities = entities
     }
-
+    
     // MARK: - Public
-    // Maps the catalog against values fetched in this run — no cache mutation on
-    // the read path (reads read; only gated writers warm).
+    /// Maps the catalog against values fetched in this run — no cache mutation on
+    /// the read path (reads read; only gated writers warm).
     public func list() async throws -> [GeneListRow] {
         catalogRows(brain.genes, values: try await storage.run(FetchGenomeValuesOperation()))
     }
-
+    
     public func history(
         gene: String?,
         limit: Int
@@ -56,11 +56,11 @@ public struct GenomeService: GenomeServiceable {
                 )
             }
     }
-
-    // Offline reranking — the replay runs against the current corpus under a
-    // candidate gene value. The candidate never reaches the brain's cache: it is
-    // resolved into the numbers the replay takes, so a concurrent reader of this
-    // brain cannot see it and nothing has to be put back afterwards.
+    
+    /// Offline reranking — the replay runs against the current corpus under a
+    /// candidate gene value. The candidate never reaches the brain's cache: it is
+    /// resolved into the numbers the replay takes, so a concurrent reader of this
+    /// brain cannot see it and nothing has to be put back afterwards.
     public func shadow(
         gene: String,
         value: Double,
@@ -68,7 +68,7 @@ public struct GenomeService: GenomeServiceable {
         sampleDiffs: Int
     ) async throws -> GenomeShadowResult {
         if let rejection = Genes.rejection(gene, value: value) { throw rejection }
-
+        
         let replay = RetrievalReplay(
             log: RetrievalLog(brain),
             baseline: RetrievalTuning(brain.genes),
@@ -84,7 +84,7 @@ public struct GenomeService: GenomeServiceable {
                 at: Int(Date().timeIntervalSince1970)
             )
         }
-
+        
         return GenomeShadowResult(
             gene: gene,
             baselineValue: brain.genes.double(gene),
@@ -94,7 +94,7 @@ public struct GenomeService: GenomeServiceable {
             diffs: outcome.divergences.map { divergence in
                 let baseline = Set(divergence.baseline)
                 let candidate = Set(divergence.candidate)
-
+                
                 return GenomeShadowResult.QueryDiff(
                     query: divergence.query,
                     baseline: divergence.baseline,
@@ -105,16 +105,16 @@ public struct GenomeService: GenomeServiceable {
             }
         )
     }
-
+    
     // MARK: - Private
-    // Catalog mapping over an explicit value snapshot — the list reports
-    // committed state, so the genome value comes from the read rather than
-    // from the process cache. Which value wins and what it is called is
-    // Genes.resolve's answer, not a second copy of it.
+    /// Catalog mapping over an explicit value snapshot — the list reports
+    /// committed state, so the genome value comes from the read rather than
+    /// from the process cache. Which value wins and what it is called is
+    /// Genes.resolve's answer, not a second copy of it.
     private func catalogRows(_ genes: Genes, values: [String: Double]) -> [GeneListRow] {
         Genes.catalog.map { gene in
             let resolved = genes.resolve(gene, stored: values[gene.id])
-
+            
             return GeneListRow(
                 id: gene.id,
                 value: resolved.value,

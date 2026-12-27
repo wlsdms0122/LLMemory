@@ -13,13 +13,13 @@ struct AbsorbNoteArtifactsForMergeOperation: StoreOperation {
     typealias Parameter = (String, String)
     let from: String
     let into: String
-
+    
     // MARK: - Initializer
     init(from: String, into: String) {
         self.from = from
         self.into = into
     }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws {
         try db.execute(sql: """
@@ -91,6 +91,6 @@ struct AbsorbNoteArtifactsForMergeOperation: StoreOperation {
                 """, arguments: [into, self.from])
         }
     }
-
+    
     // MARK: - Private
 }

@@ -140,7 +140,8 @@ struct SectionEdit: Sendable {
             guard let match = Self.headingRegex.firstMatch(
                 in: segment,
                 range: NSRange(location: 0, length: nsSegment.length)
-            ) else {
+            )
+            else {
                 throw SectionError.parse(
                     "invalid heading in path segment: '\(segment)' \(Self.parsePathHint)"
                 )
@@ -457,11 +458,11 @@ struct SectionEdit: Sendable {
         case .atEnd:
             insertAt = lines.count
         
-        case .after(let path):
+        case let .after(path):
             let section = try findSection(body, path: path)
             insertAt = section.lineEnd
         
-        case .before(let path):
+        case let .before(path):
             let section = try findSection(body, path: path)
             insertAt = section.lineStart
         }

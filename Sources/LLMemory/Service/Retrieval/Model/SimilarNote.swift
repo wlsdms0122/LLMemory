@@ -14,7 +14,7 @@ public struct SimilarNote: Sendable {
     public let summary: String?
     public let tags: [String]
     public let section: String?
-
+    
     // MARK: - Initializer
     init(_ row: SearchRow) {
         id = row.id

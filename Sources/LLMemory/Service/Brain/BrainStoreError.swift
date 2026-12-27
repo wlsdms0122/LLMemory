@@ -19,16 +19,16 @@ enum BrainStoreError: Error, CustomStringConvertible {
         switch error {
         case .databaseMissing:
             self = .notInitialized(brainRoot: brainRoot)
-            
+        
         case let .directoryMissing(path):
             self = .dataDirectoryMissing(path: path)
-            
+        
         case .migrationPending:
             self = .outdated(brainRoot: brainRoot)
-            
+        
         case .migrationSuperseded:
             self = .superseded(brainRoot: brainRoot)
-            
+        
         case let .schemaMismatch(differences):
             self = .schemaMismatch(brainRoot: brainRoot, differences: differences)
         }
@@ -38,20 +38,20 @@ enum BrainStoreError: Error, CustomStringConvertible {
         switch self {
         case let .notInitialized(brainRoot):
             return "brain not initialized at \(brainRoot) — run 'llmemory init --home <path>' first"
-            
+        
         case let .dataDirectoryMissing(path):
             return "data dir missing: \(path)"
-            
+        
         case let .outdated(brainRoot):
             return "brain schema at \(brainRoot) is behind this binary — "
                 + "run 'llmemory update --home <path>' to migrate it forward "
                 + "(back up first with `sqlite3 data/memory.db \".backup backup.db\"` — "
                 + "WAL-safe, a plain file copy misses un-checkpointed -wal content)."
-            
+        
         case let .superseded(brainRoot):
             return "brain at \(brainRoot) was migrated by a newer llmemory binary — "
                 + "this binary cannot read it safely. Upgrade the binary."
-            
+        
         case let .schemaMismatch(brainRoot, differences):
             let runbook = differences.contains(where: isLegacy)
                 ? "This looks like a legacy v1 brain — run 'tool/migrate-legacy.sh <bundle>' "
@@ -73,10 +73,10 @@ enum BrainStoreError: Error, CustomStringConvertible {
         switch difference {
         case let .tableUnexpected(table):
             return ["ruleset", "rule", "note_meta"].contains(table)
-            
+        
         case let .columnUnexpected(_, column):
             return ["file_mtime", "indexed_at", "source_checked_at"].contains(column)
-            
+        
         default:
             return false
         }

@@ -8,19 +8,19 @@
 import Foundation
 import SQLiteKit
 
-// Everything at or under one address. The prefix itself counts — `a.b` is a
-// note as well as the parent of `a.b.c`, and asking about a branch means asking
-// about all of it.
+/// Everything at or under one address. The prefix itself counts — `a.b` is a
+/// note as well as the parent of `a.b.c`, and asking about a branch means asking
+/// about all of it.
 struct PrefixStatsOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = String
     let prefix: String
-
+    
     // MARK: - Initializer
     init(prefix: String) {
         self.prefix = prefix
     }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws -> PrefixStats {
         let row = try Row.fetchOne(db, sql: """
@@ -36,7 +36,7 @@ struct PrefixStatsOperation: StoreReadOperation {
             """, arguments: [prefix, prefix + ".*"])!
         // Same membership as NoteAddress.id(_:isWithin:) — GLOB is its SQL spelling,
         // and `.*` matches any remaining labels because GLOB's * crosses dots.
-
+        
         return PrefixStats(
             total: row["total"] as Int? ?? 0,
             stale: row["stale_count"] as Int? ?? 0,
@@ -47,6 +47,6 @@ struct PrefixStatsOperation: StoreReadOperation {
             totalHits: row["total_hits"] as Int? ?? 0
         )
     }
-
+    
     // MARK: - Private
 }

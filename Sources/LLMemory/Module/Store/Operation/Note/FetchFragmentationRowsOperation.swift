@@ -11,10 +11,10 @@ import SQLiteKit
 struct FetchFragmentationRowsOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = Never
-
+    
     // MARK: - Initializer
     init() { }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws -> [FragmentationRow] {
         try Row.fetchAll(db, sql: """
@@ -31,6 +31,6 @@ struct FetchFragmentationRowsOperation: StoreReadOperation {
             )
         }
     }
-
+    
     // MARK: - Private
 }

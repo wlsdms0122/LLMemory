@@ -9,7 +9,7 @@ import Foundation
 
 enum FileLockError: Error, CustomStringConvertible {
     case failed(errno: Int32)
-
+    
     var description: String {
         switch self {
         case let .failed(errorNumber):

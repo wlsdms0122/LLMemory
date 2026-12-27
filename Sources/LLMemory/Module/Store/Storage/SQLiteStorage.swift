@@ -120,10 +120,10 @@ public final class SQLiteStorage: DBDriver, DBStorable, @unchecked Sendable {
         switch try Migrator.store.status(db) {
         case .current:
             break
-            
+        
         case .pending:
             throw DBError.migrationPending
-            
+        
         case .superseded:
             throw DBError.migrationSuperseded
         }

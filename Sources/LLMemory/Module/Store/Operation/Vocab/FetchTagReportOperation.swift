@@ -13,13 +13,13 @@ struct FetchTagReportOperation: StoreReadOperation {
     typealias Parameter = (Int, Int)
     let lowFreq: Int
     let limit: Int
-
+    
     // MARK: - Initializer
     init(lowFreq: Int = 1, limit: Int = 40) {
         self.lowFreq = lowFreq
         self.limit = limit
     }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws -> ConsolidateTagReport {
         let rows = try Row.fetchAll(
@@ -31,8 +31,9 @@ struct FetchTagReportOperation: StoreReadOperation {
             .filter { entry in entry.1 <= lowFreq }
             .prefix(limit)
             .map { entry in TagCount(tag: entry.0, count: entry.1) }
+        
         return ConsolidateTagReport(rare: Array(rare))
     }
-
+    
     // MARK: - Private
 }

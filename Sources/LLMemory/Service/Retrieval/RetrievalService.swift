@@ -7,10 +7,10 @@
 
 import Foundation
 
-// Retrieval-domain service — the associative surfaces (search, related,
-// neighbors, entity) and the side-effect record they derive. Reads run in a
-// read scope; the record is applied afterwards in its own write scope, so
-// retrieval must not fail because its trace could not be written.
+/// Retrieval-domain service — the associative surfaces (search, related,
+/// neighbors, entity) and the side-effect record they derive. Reads run in a
+/// read scope; the record is applied afterwards in its own write scope, so
+/// retrieval must not fail because its trace could not be written.
 public struct RetrievalService: RetrievalServiceable {
     // MARK: - Property
     let storage: any StoreAccessible
@@ -18,11 +18,11 @@ public struct RetrievalService: RetrievalServiceable {
     let keywords: any KeywordExtracting
     let entities: any EntityHinting
     let recordsUse: Bool
-
+    
     // How far this brain's genes say retrieval reaches. Named in one place;
     // the operations take the numbers.
     var tuning: RetrievalTuning { RetrievalTuning(brain.genes) }
-
+    
     // MARK: - Initializer
     init(
         storage: any StoreAccessible,
@@ -37,7 +37,7 @@ public struct RetrievalService: RetrievalServiceable {
         self.entities = entities
         self.recordsUse = recordsUse
     }
-
+    
     // MARK: - Public
     public func search(
         query: String,
@@ -62,12 +62,12 @@ public struct RetrievalService: RetrievalServiceable {
                 raw: raw
             )
         }
-
+        
         try await applyRecord(outcome.record)
-
+        
         return (outcome.rows, outcome.extra)
     }
-
+    
     public func related(
         text: String,
         kind: LinkKind?,
@@ -84,17 +84,17 @@ public struct RetrievalService: RetrievalServiceable {
             )
         }
         let outcome = includeBodies ? try await storage.readNotes(read) : try await storage.read(read)
-
+        
         let degraded = try await applyRecord(outcome.record)
-
+        
         guard !degraded.isEmpty else { return outcome.result }
-
+        
         var snapshot = outcome.result.snapshot
         snapshot.degraded.append(contentsOf: degraded)
-
+        
         return RelatedResult(snapshot: snapshot, bodies: outcome.result.bodies)
     }
-
+    
     public func neighbors(
         id: String,
         k: Int,
@@ -103,12 +103,12 @@ public struct RetrievalService: RetrievalServiceable {
         let outcome = try await storage.read { db in
             try neighbors(db, id: id, k: k, sessionId: sessionId)
         }
-
+        
         try await applyRecord(outcome.record)
-
+        
         return outcome.scores
     }
-
+    
     public func entity(
         name: String?,
         limit: Int
@@ -117,7 +117,7 @@ public struct RetrievalService: RetrievalServiceable {
             try LookupEntitiesOperation(name: name, limit: limit).execute(db)
         }
     }
-
+    
     /// What was retrieved at `time` or later. Asking for it leaves nothing in the record.
     public func retrievals(from time: Date) async throws -> [Retrieval] {
         let time = Int(time.timeIntervalSince1970.rounded(.down))
@@ -125,7 +125,7 @@ public struct RetrievalService: RetrievalServiceable {
         
         return try await storage.read { db in try RetrievalLog(brain).retrievals(db, from: time, at: now) }
     }
-
+    
     // MARK: - Internal
     func search(
         _ db: StoreTransaction,
@@ -154,7 +154,7 @@ public struct RetrievalService: RetrievalServiceable {
             ? (try? LinkExpander(plasticity: tuning.plasticity, siblingDiscount: tuning.siblingDiscount)
                 .expand(db, from: rows.map(\.id), limit: expand, at: now)) ?? []
             : []
-
+        
         let notes = rows.map { row in RetrievedNote(row.id, .matched) } + extra.map { note in RetrievedNote(note.id, .linked) }
         let conditions = RetrievalConditions(
             limit: limit,
@@ -169,10 +169,10 @@ public struct RetrievalService: RetrievalServiceable {
             request: .search(query, isExpression: raw, conditions),
             notes: notes
         )
-
+        
         return (rows, extra, record)
     }
-
+    
     func related(
         _ db: StoreTransaction,
         text: String,
@@ -183,29 +183,29 @@ public struct RetrievalService: RetrievalServiceable {
     ) throws -> (result: RelatedResult, record: RetrievalRecord) {
         let snapshot = try FramingBuilder(keywords: keywords, entities: entities, tuning: tuning)
             .snapshot(db, text: text, kind: kind, at: now)
-
+        
         var bodies: [String: String] = [:]
-
+        
         if includeBodies {
             for note in snapshot.similar {
                 let path = brain.layout.file(forId: note.id)
-
+                
                 if let body = try? String(contentsOf: path, encoding: .utf8) {
                     bodies[note.id] = body
                 }
             }
         }
-
+        
         let record = RetrievalRecord(
             sessionId: sessionId,
             request: .related(text, kind: kind),
             notes: snapshot.similar.map { note in RetrievedNote(note.id, .matched) }
                 + snapshot.linked.map { note in RetrievedNote(note.id, .linked) }
         )
-
+        
         return (RelatedResult(snapshot: snapshot, bodies: bodies), record)
     }
-
+    
     func neighbors(
         _ db: StoreTransaction,
         id: String,
@@ -220,23 +220,23 @@ public struct RetrievalService: RetrievalServiceable {
             request: .neighbors(limit: k),
             notes: [RetrievedNote(id, .anchor)] + scores.map { score in RetrievedNote(score.id, .neighbor) }
         )
-
+        
         return (scores, record)
     }
-
-    // The one place read-derived side effects get applied — surfaces never
-    // juggle the record by hand. Throws when the mandatory state transition
-    // (activation) fails; advisory failures come back as degraded notes.
+    
+    /// The one place read-derived side effects get applied — surfaces never
+    /// juggle the record by hand. Throws when the mandatory state transition
+    /// (activation) fails; advisory failures come back as degraded notes.
     @discardableResult
     func applyRecord(
         _ record: RetrievalRecord?
     ) async throws -> [String] {
         guard recordsUse, let record else { return [] }
-
+        
         return try await storage.write { db in
             try RetrievalRecorder(brain).record(db, record)
         }
     }
-
+    
     // MARK: - Private
 }

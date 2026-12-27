@@ -13,8 +13,8 @@ struct DismissalPolicy: Sendable {
     
     // MARK: - Initializer
     // MARK: - Public
-    // Habituation grows the bar a re-opened finding has to clear, and by how
-    // much is configuration — so it arrives with the question.
+    /// Habituation grows the bar a re-opened finding has to clear, and by how
+    /// much is configuration — so it arrives with the question.
     func gate(
         _ dismissal: Dismissal?,
         config: Config,

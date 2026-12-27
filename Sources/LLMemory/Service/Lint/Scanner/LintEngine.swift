@@ -7,9 +7,9 @@
 
 import Foundation
 
-// Runs document rules over one parsed note and stamps each finding with the
-// rule that produced it. It knows nothing about which rules exist — the
-// catalog is handed in, so a caller can drive one rule in isolation.
+/// Runs document rules over one parsed note and stamps each finding with the
+/// rule that produced it. It knows nothing about which rules exist — the
+/// catalog is handed in, so a caller can drive one rule in isolation.
 struct LintEngine {
     // MARK: - Property
     // MARK: - Initializer
@@ -27,6 +27,6 @@ struct LintEngine {
             }
         }
     }
-
+    
     // MARK: - Private
 }

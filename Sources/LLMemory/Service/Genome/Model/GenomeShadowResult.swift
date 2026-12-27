@@ -15,12 +15,12 @@ public struct GenomeShadowResult: Encodable, Sendable {
         public let candidate: [String]
         public let entered: [String]
         public let dropped: [String]
-
+        
         // MARK: - Initializer
         // MARK: - Public
         // MARK: - Private
     }
-
+    
     enum CodingKeys: String, CodingKey {
         case gene
         case baselineValue = "baseline_value"
@@ -29,7 +29,7 @@ public struct GenomeShadowResult: Encodable, Sendable {
         case queriesChanged = "queries_changed"
         case diffs
     }
-
+    
     // MARK: - Property
     public let gene: String
     public let baselineValue: Double
@@ -37,7 +37,7 @@ public struct GenomeShadowResult: Encodable, Sendable {
     public let queriesReplayed: Int
     public let queriesChanged: Int
     public let diffs: [QueryDiff]
-
+    
     // MARK: - Initializer
     // MARK: - Public
     // MARK: - Private

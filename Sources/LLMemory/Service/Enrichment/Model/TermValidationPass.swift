@@ -13,7 +13,7 @@ public struct TermValidationPass: Sendable {
     public var rejected: Int = 0
     public var stillPending: Int = 0
     public var rejectBreakdown: [String: Int] = [:]
-
+    
     // MARK: - Initializer
     // MARK: - Public
     // MARK: - Private

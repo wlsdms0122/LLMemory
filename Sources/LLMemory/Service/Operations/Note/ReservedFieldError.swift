@@ -7,8 +7,8 @@
 
 import Foundation
 
-// A field that exists but is not this op's to set. Each has an op of its own,
-// and the message says which — the whole point of refusing rather than merging.
+/// A field that exists but is not this op's to set. Each has an op of its own,
+/// and the message says which — the whole point of refusing rather than merging.
 struct ReservedFieldError: Error, CustomStringConvertible {
     // MARK: - Property
     let field: String

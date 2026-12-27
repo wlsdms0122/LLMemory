@@ -7,9 +7,9 @@
 
 import Foundation
 
-// The operations result vocabulary — flat top-level models with a domain
-// prefix (owner call). OperationOutcome is one op's verdict inside an
-// OperationsResult batch — the names differ by role, not by one letter.
+/// The operations result vocabulary — flat top-level models with a domain
+/// prefix (owner call). OperationOutcome is one op's verdict inside an
+/// OperationsResult batch — the names differ by role, not by one letter.
 public struct OperationOutcome: Encodable, Sendable {
     // MARK: - Property
     public let op: String

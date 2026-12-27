@@ -7,8 +7,8 @@
 
 import Foundation
 
-// The lint domain as a caller with no scope of its own sees it: ask what may
-// be reported, and ask what is being reported.
+/// The lint domain as a caller with no scope of its own sees it: ask what may
+/// be reported, and ask what is being reported.
 protocol LintServiceable: Sendable {
     func lint(
         id: String?,

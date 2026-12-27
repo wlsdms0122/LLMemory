@@ -18,7 +18,7 @@ public struct FramingSnapshot: Sendable {
     public var entityHints: [String]
     public var entityHits: [EntityHit]
     public var degraded: [String] = []
-
+    
     // MARK: - Initializer
     // MARK: - Public
     // MARK: - Private

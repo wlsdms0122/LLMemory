@@ -13,13 +13,13 @@ struct AddTagAliasOperation: StoreOperation {
     typealias Parameter = (String, String)
     let alias: String
     let canonical: String
-
+    
     // MARK: - Initializer
     init(alias: String, canonical: String) {
         self.alias = alias
         self.canonical = canonical
     }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws {
         try db.execute(
@@ -27,6 +27,6 @@ struct AddTagAliasOperation: StoreOperation {
             arguments: [alias, canonical]
         )
     }
-
+    
     // MARK: - Private
 }

@@ -7,8 +7,8 @@
 
 import Foundation
 
-// The lint domain's async door — opens a read scope and asks the scanner.
-// Everything it knows about what a defect is, it knows by asking.
+/// The lint domain's async door — opens a read scope and asks the scanner.
+/// Everything it knows about what a defect is, it knows by asking.
 public struct LintService: LintServiceable {
     // MARK: - Property
     let storage: any StoreAccessible

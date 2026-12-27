@@ -7,10 +7,10 @@
 
 import Foundation
 
-// The rule catalog — every rule this build knows, grouped by what it needs to
-// see: a parsed document, a note, a note plus the DB, or the corpus plus the
-// DB. Nothing here is a type member, so a caller holding the registry holds
-// the whole vocabulary and cannot reach a rule the registry did not hand out.
+/// The rule catalog — every rule this build knows, grouped by what it needs to
+/// see: a parsed document, a note, a note plus the DB, or the corpus plus the
+/// DB. Nothing here is a type member, so a caller holding the registry holds
+/// the whole vocabulary and cannot reach a rule the registry did not hand out.
 struct LintRuleRegistry: Sendable {
     // MARK: - Property
     let documentRules: [any LintDocumentRule]
@@ -39,11 +39,11 @@ struct LintRuleRegistry: Sendable {
     private let sectionEdit = SectionEdit()
     
     // MARK: - Initializer
-    // Every catalog defaults to what this build ships. They are parameters so a
-    // caller can hand the scanner a different catalog — the alternative was a
-    // side door on `lintAll`, which let a rule the registry never handed out
-    // produce findings whose codes the registry does not know, and therefore
-    // findings nobody can answer.
+    /// Every catalog defaults to what this build ships. They are parameters so a
+    /// caller can hand the scanner a different catalog — the alternative was a
+    /// side door on `lintAll`, which let a rule the registry never handed out
+    /// produce findings whose codes the registry does not know, and therefore
+    /// findings nobody can answer.
     init(
         documentRules: [any LintDocumentRule] = [
             FenceUnclosedRule(),

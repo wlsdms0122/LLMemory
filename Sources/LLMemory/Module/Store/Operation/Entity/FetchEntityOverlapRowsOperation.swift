@@ -17,21 +17,21 @@ struct FetchEntityOverlapRowsOperation: StoreReadOperation {
         let summary: String?
         let intersection: Int
         let size: Int
-
+        
         // MARK: - Initializer
         // MARK: - Public
         // MARK: - Private
     }
-
+    
     // MARK: - Property
     typealias Parameter = String
     let nid: String
-
+    
     // MARK: - Initializer
     init(nid: String) {
         self.nid = nid
     }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws -> [EntityOverlap] {
         try Row.fetchAll(db, sql: """
@@ -52,6 +52,6 @@ struct FetchEntityOverlapRowsOperation: StoreReadOperation {
             )
         }
     }
-
+    
     // MARK: - Private
 }

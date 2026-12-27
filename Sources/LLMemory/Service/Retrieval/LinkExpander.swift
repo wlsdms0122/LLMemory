@@ -10,7 +10,6 @@ import Foundation
 /// Walks the link graph outward from a list of notes. Nearer notes come first, and among equals the one that more of
 /// the notes before it lead to.
 struct LinkExpander: Sendable {
-    // MARK: - Property
     private struct Arrival {
         // MARK: - Property
         let place: Int
@@ -21,6 +20,7 @@ struct LinkExpander: Sendable {
         // MARK: - Private
     }
     
+    // MARK: - Property
     let plasticity: LinkPlasticity
     let siblingDiscount: Double
     

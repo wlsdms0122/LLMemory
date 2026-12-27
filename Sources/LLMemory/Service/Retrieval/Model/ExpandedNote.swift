@@ -13,7 +13,7 @@ public struct ExpandedNote: Sendable {
     public let title: String
     public let summary: String?
     public let activation: Double
-
+    
     // MARK: - Initializer
     // MARK: - Public
     // MARK: - Private

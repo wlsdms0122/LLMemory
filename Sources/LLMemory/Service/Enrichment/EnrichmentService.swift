@@ -7,19 +7,19 @@
 
 import Foundation
 
-// Enrichment-domain service — observation of the semantic layer (terms,
-// assoc edges and who proposed them).
+/// Enrichment-domain service — observation of the semantic layer (terms,
+/// assoc edges and who proposed them).
 public struct EnrichmentService: EnrichmentServiceable {
     // MARK: - Property
     let storage: any StoreAccessible
     let brain: BrainContext
-
+    
     // MARK: - Initializer
     init(storage: any StoreAccessible, brain: BrainContext) {
         self.storage = storage
         self.brain = brain
     }
-
+    
     // MARK: - Public
     public func status() async throws -> EnrichmentStatus {
         try await storage.read { db in try status(db) }
@@ -49,6 +49,6 @@ public struct EnrichmentService: EnrichmentServiceable {
                 }
         )
     }
-
+    
     // MARK: - Private
 }

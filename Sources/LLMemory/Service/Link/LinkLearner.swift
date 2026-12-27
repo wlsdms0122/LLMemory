@@ -10,7 +10,6 @@ import Foundation
 /// Links the notes read together in each activity window that has closed. What is learned is the same however often this
 /// runs, as long as it runs before anything about the notes changes.
 struct LinkLearner: Sendable {
-    // MARK: - Property
     private struct Pair: Hashable {
         // MARK: - Property
         let src: String
@@ -21,6 +20,7 @@ struct LinkLearner: Sendable {
         // MARK: - Private
     }
     
+    // MARK: - Property
     /// Windows that ended before this time have given their evidence.
     private static let watermarkKey = "links.learned_until"
     

@@ -79,7 +79,7 @@ struct GenomeWriter: Sendable {
         return gene
     }
     
-    // The row rather than the cache: the caller may have written the gene earlier in this same transaction.
+    /// The row rather than the cache: the caller may have written the gene earlier in this same transaction.
     private func committed(_ db: StoreTransaction, gene: Genes.Gene) throws -> Double {
         try FetchGeneValueOperation(geneId: gene.id).execute(db)
             ?? config.double(gene.id)

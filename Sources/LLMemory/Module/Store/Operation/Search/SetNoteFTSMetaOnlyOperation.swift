@@ -14,19 +14,19 @@ struct SetNoteFTSMetaOnlyOperation: StoreOperation {
     let nid: String
     let title: String
     let summary: String?
-
+    
     // MARK: - Initializer
     init(nid: String, title: String, summary: String?) {
         self.nid = nid
         self.title = title
         self.summary = summary
     }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws {
         try IndexNoteFTSOperation(noteId: nid, title: title, summary: summary ?? "", body: "", sections: [])
             .execute(db)
     }
-
+    
     // MARK: - Private
 }

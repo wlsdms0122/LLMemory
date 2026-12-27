@@ -7,9 +7,9 @@
 
 import Foundation
 
-// Builds what a new or edited note is made of: the body a create_note lands
-// (scaffolded from its template frame when it declares one), and the custom
-// frontmatter fields an op carries that the note, not the op, is meant to keep.
+/// Builds what a new or edited note is made of: the body a create_note lands
+/// (scaffolded from its template frame when it declares one), and the custom
+/// frontmatter fields an op carries that the note, not the op, is meant to keep.
 struct NoteComposer {
     // MARK: - Property
     private let frontmatter = Frontmatter()
@@ -138,7 +138,8 @@ struct NoteComposer {
                 guard OperationVocabulary.extraKeyRegex.firstMatch(
                     in: key,
                     range: NSRange(location: 0, length: (key as NSString).length)
-                ) != nil else {
+                ) != nil
+                else {
                     throw FieldTypeError(
                         field: key,
                         expected: "a frontmatter key (letters a-z in either case, digits and _, no digit first)",

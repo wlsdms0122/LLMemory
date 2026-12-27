@@ -7,12 +7,12 @@
 
 import Foundation
 
-// Read-surface DTOs and the catalog/list/entity/history operations.
-// Models are flat top-level types; a domain prefix disambiguates where the
-// bare name could mean something else in this module (NoteListRow vs the
-// genome rows, NoteView vs the NoteRecord table row). A name that
-// stands alone (TocEntry, BudgetCut) stays bare — same convention as the
-// service results.
+/// Read-surface DTOs and the catalog/list/entity/history operations.
+/// Models are flat top-level types; a domain prefix disambiguates where the
+/// bare name could mean something else in this module (NoteListRow vs the
+/// genome rows, NoteView vs the NoteRecord table row). A name that
+/// stands alone (TocEntry, BudgetCut) stays bare — same convention as the
+/// service results.
 struct CatalogNote: Sendable {
     // MARK: - Property
     let id: String
@@ -22,7 +22,7 @@ struct CatalogNote: Sendable {
     let hitCount: Int
     let createdAt: Int
     let editedAt: Int
-
+    
     // MARK: - Initializer
     // MARK: - Public
     // MARK: - Private

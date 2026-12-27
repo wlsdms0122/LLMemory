@@ -282,7 +282,8 @@ struct SplitNoteHandler: OperationHandling {
                     kind: nil,
                     neighbor: nil,
                     term: term
-                )] else {
+                )]
+                else {
                     continue
                 }
                 

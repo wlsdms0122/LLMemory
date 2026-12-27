@@ -24,7 +24,7 @@ public struct EntityHit: Sendable {
     public let hitCount: Int
     public let title: String?
     public let summary: String?
-
+    
     // MARK: - Initializer
     // MARK: - Public
     // MARK: - Private

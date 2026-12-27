@@ -7,31 +7,31 @@
 
 import Foundation
 
-// Index-domain service — the async surfaces the tiers above reach for, over
-// the scopes the store opens. What a correct projection of the corpus looks
-// like is Indexer's judgement, so these bodies orchestrate it directly: a type
-// per body would be a name spelled once, at one call site, forwarding to a
-// method that already exists.
+/// Index-domain service — the async surfaces the tiers above reach for, over
+/// the scopes the store opens. What a correct projection of the corpus looks
+/// like is Indexer's judgement, so these bodies orchestrate it directly: a type
+/// per body would be a name spelled once, at one call site, forwarding to a
+/// method that already exists.
 public struct IndexService: IndexServiceable {
     // MARK: - Property
     let storage: any StoreAccessible
     let brain: BrainContext
     let keywords: any KeywordExtracting
-
+    
     private let indexer = Indexer()
     private let verifier = IndexVerifier()
-
-    // The enrichment keys and defaults have one owner; this resolves them
-    // from this brain each time they are needed.
+    
+    /// The enrichment keys and defaults have one owner; this resolves them
+    /// from this brain each time they are needed.
     private var enrichment: EnrichmentTuning { EnrichmentTuning(brain.config) }
-
+    
     // MARK: - Initializer
     init(storage: any StoreAccessible, brain: BrainContext, keywords: any KeywordExtracting) {
         self.storage = storage
         self.brain = brain
         self.keywords = keywords
     }
-
+    
     // MARK: - Public
     public func build(
         rebuild: Bool
@@ -50,7 +50,7 @@ public struct IndexService: IndexServiceable {
             )
         }
     }
-
+    
     public func reindex(
         filePaths: [String]
     ) async throws -> [Indexer.ReindexOutcome] {
@@ -58,17 +58,17 @@ public struct IndexService: IndexServiceable {
             try indexer.reindexFiles(db, brain, filePaths: filePaths)
         }
     }
-
+    
     public func check(
         level: IntegrityLevel
     ) async throws -> (ok: Bool, msgs: [String]) {
         try await storage.readNotes { db in try verifier.verify(db, brain, level: level) }
     }
-
+    
     public func verifySources() async throws -> SourceVerifyResult {
         try await storage.write { db in try SourceVerifier().verifyAll(db, brain) }
     }
-
+    
     public func validateTerms(
         rejectStale: Bool
     ) async throws -> ValidateTermsResult {
@@ -86,6 +86,6 @@ public struct IndexService: IndexServiceable {
             )
         }
     }
-
+    
     // MARK: - Private
 }

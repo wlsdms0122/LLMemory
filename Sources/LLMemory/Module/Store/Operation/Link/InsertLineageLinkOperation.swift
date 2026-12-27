@@ -15,7 +15,7 @@ struct InsertLineageLinkOperation: StoreOperation {
     let dst: String
     let kind: LinkKind
     let now: Int
-
+    
     // MARK: - Initializer
     init(src: String, dst: String, kind: LinkKind, now: Int) {
         self.src = src
@@ -23,17 +23,17 @@ struct InsertLineageLinkOperation: StoreOperation {
         self.kind = kind
         self.now = now
     }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws {
         guard let (source, destination) = kind.endpoints(src: src, dst: dst) else { return }
-
+        
         try db.execute(sql: """
             INSERT OR IGNORE INTO note_links
               (src, dst, kind, created_at)
             VALUES (?, ?, ?, ?)
             """, arguments: [source, destination, kind.rawValue, now])
     }
-
+    
     // MARK: - Private
 }

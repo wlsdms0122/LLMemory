@@ -13,18 +13,18 @@ public struct ActivationStats: Encodable, Sendable {
         // MARK: - Property
         public let prefix: String
         public let surfaced: Int
-
+        
         // MARK: - Initializer
         // MARK: - Public
         // MARK: - Private
     }
-
+    
     // MARK: - Property
     public let windows: Int
     public let labeledWindows: Int
     public let surfaced: Int
     public let byPrefix: [PrefixRow]
-
+    
     // MARK: - Initializer
     // MARK: - Public
     // MARK: - Private

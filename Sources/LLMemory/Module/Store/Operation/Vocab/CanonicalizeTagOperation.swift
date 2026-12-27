@@ -12,12 +12,12 @@ struct CanonicalizeTagOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = String
     let tag: String
-
+    
     // MARK: - Initializer
     init(tag: String) {
         self.tag = tag
     }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws -> String {
         let canonical = try String.fetchOne(
@@ -25,9 +25,9 @@ struct CanonicalizeTagOperation: StoreReadOperation {
             sql: "SELECT canonical FROM tag_aliases WHERE alias = ?",
             arguments: [tag]
         )
-
+        
         return canonical ?? tag
     }
-
+    
     // MARK: - Private
 }

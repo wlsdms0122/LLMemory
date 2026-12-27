@@ -7,12 +7,12 @@
 
 import Foundation
 
-// Reads fragment families out of the corpus. Family membership is decided by
-// the connected components of the `sibling` edges first — those are a fact the
-// tool planted — and only notes in no component at all fall back to the naming
-// convention, which is our habit rather than evidence. The order matters: it
-// stops members of one family that share a longer prefix from being
-// reinterpreted as a phantom sub-family.
+/// Reads fragment families out of the corpus. Family membership is decided by
+/// the connected components of the `sibling` edges first — those are a fact the
+/// tool planted — and only notes in no component at all fall back to the naming
+/// convention, which is our habit rather than evidence. The order matters: it
+/// stops members of one family that share a longer prefix from being
+/// reinterpreted as a phantom sub-family.
 struct NoteFamilyIndex {
     // MARK: - Property
     // MARK: - Initializer

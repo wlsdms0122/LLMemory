@@ -7,9 +7,9 @@
 
 import Foundation
 
-// Tags are the only classification a note has, so one tag means one way in.
-// A note that is otherwise connected but carries a single label is reachable
-// from one context only — that is under-classification, not minimalism.
+/// Tags are the only classification a note has, so one tag means one way in.
+/// A note that is otherwise connected but carries a single label is reachable
+/// from one context only — that is under-classification, not minimalism.
 struct SingleTagRule: CorpusDBLintRule {
     // MARK: - Property
     let code = "tag-underclassified"

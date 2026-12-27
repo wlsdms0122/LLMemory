@@ -11,10 +11,10 @@ import SQLiteKit
 struct FetchSurfaceMetaRowsOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = Never
-
+    
     // MARK: - Initializer
     init() { }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws -> [MetaRow] {
         try Row.fetchAll(
@@ -28,6 +28,6 @@ struct FetchSurfaceMetaRowsOperation: StoreReadOperation {
             )
         }
     }
-
+    
     // MARK: - Private
 }

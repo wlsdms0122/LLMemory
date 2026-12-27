@@ -52,8 +52,7 @@ struct RestoreHandler: OperationHandling {
         let noteId = op["id"] as! String
         let now = context.now
         
-        guard let found = try TrashedNoteLookup(layout: context.brain.layout).findTrashedFile(noteId)
-        else {
+        guard let found = try TrashedNoteLookup(layout: context.brain.layout).findTrashedFile(noteId) else {
             throw OperationError.notInTrash(noteId)
         }
         

@@ -16,7 +16,7 @@ struct InsertPendingTermIfAbsentOperation: StoreOperation {
     let term: String
     let provenance: String?
     let now: Int
-
+    
     // MARK: - Initializer
     init(noteId: String, kind: String, term: String, provenance: String?, now: Int) {
         self.noteId = noteId
@@ -25,7 +25,7 @@ struct InsertPendingTermIfAbsentOperation: StoreOperation {
         self.provenance = provenance
         self.now = now
     }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws {
         try db.execute(sql: """
@@ -34,6 +34,6 @@ struct InsertPendingTermIfAbsentOperation: StoreOperation {
             VALUES (?, ?, ?, 'pending', ?, ?)
             """, arguments: [noteId, kind, term, provenance, now])
     }
-
+    
     // MARK: - Private
 }

@@ -16,7 +16,7 @@ public struct PatternEntityHinter: EntityHinting {
     
     // MARK: - Initializer
     public init() { }
-
+    
     // MARK: - Public
     public func hints(in text: String) -> [String] {
         guard !text.isEmpty else { return [] }

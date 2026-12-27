@@ -7,7 +7,7 @@
 
 import Foundation
 
-// Observation operations — per-note, per-prefix, and corpus-wide stats.
+/// Observation operations — per-note, per-prefix, and corpus-wide stats.
 public struct NoteStats: Sendable {
     // MARK: - Property
     public let id: String
@@ -25,7 +25,7 @@ public struct NoteStats: Sendable {
     public let stale: Bool
     public let tagCount: Int
     public let linkCount: Int
-
+    
     // MARK: - Initializer
     // MARK: - Public
     // MARK: - Private

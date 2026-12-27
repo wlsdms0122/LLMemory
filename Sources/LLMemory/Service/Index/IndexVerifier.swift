@@ -65,28 +65,28 @@ struct IndexVerifier: Sendable {
         switch difference {
         case let .definitionMismatch(table):
             return "L0\tddl-mismatch\t\(table)\t(CHECK/FK/FTS/type definition differs from code schema)"
-            
+        
         case let .tableMissing(table):
             return "L0\ttable-missing\t\(table)"
-            
+        
         case let .tableUnexpected(table):
             return "L0\ttable-unexpected\t\(table)"
-            
+        
         case let .columnMissing(table, column):
             return "L0\tcolumn-missing\t\(table).\(column)"
-            
+        
         case let .columnUnexpected(table, column):
             return "L0\tcolumn-unexpected\t\(table).\(column)"
-            
+        
         case let .indexMissing(table, index):
             return "L0\tindex-missing\t\(table).\(index)"
-            
+        
         case let .indexUnexpected(table, index):
             return "L0\tindex-unexpected\t\(table).\(index)"
-            
+        
         case let .triggerMissing(table, trigger):
             return "L0\ttrigger-missing\t\(table).\(trigger)"
-            
+        
         case let .triggerUnexpected(table, trigger):
             return "L0\ttrigger-unexpected\t\(table).\(trigger)"
         }
@@ -166,8 +166,8 @@ struct IndexVerifier: Sendable {
         return ["L2\ttag-mismatch\t\(note.id)\tonly_in_file=\(onlyFile) only_in_db=\(onlyDB)"]
     }
     
-    // The content hash only proves the file has not moved since indexing, not that the projection wrote what the
-    // file says.
+    /// The content hash only proves the file has not moved since indexing, not that the projection wrote what the
+    /// file says.
     private func verifyExtra(
         _ fields: FrontmatterDocument,
         note: IndexedNote,

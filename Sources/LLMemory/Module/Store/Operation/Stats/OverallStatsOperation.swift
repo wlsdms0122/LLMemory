@@ -14,12 +14,12 @@ struct OverallStatsOperation: StoreReadOperation {
     
     /// The activity windows that ended before it are not counted.
     let endedFrom: Int
-
+    
     // MARK: - Initializer
     init(endedFrom: Int) {
         self.endedFrom = endedFrom
     }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws -> OverallStats {
         let total = try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM notes") ?? 0
@@ -41,7 +41,7 @@ struct OverallStatsOperation: StoreReadOperation {
                    COALESCE(AVG(section_count), 0) AS as_
             FROM notes
             """)!
-
+        
         return OverallStats(
             total: total,
             stale: stale,
@@ -56,6 +56,6 @@ struct OverallStatsOperation: StoreReadOperation {
             activation: try FetchActivationStatsOperation(endedFrom: endedFrom).execute(db)
         )
     }
-
+    
     // MARK: - Private
 }

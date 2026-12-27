@@ -7,16 +7,16 @@
 
 import Foundation
 
-// The inspector core — runs the rule catalog over a scope, suppresses the
-// findings a person has reviewed and kept, and sorts what is left so the same
-// corpus always reports in the same order.
+/// The inspector core — runs the rule catalog over a scope, suppresses the
+/// findings a person has reviewed and kept, and sorts what is left so the same
+/// corpus always reports in the same order.
 struct LintScanner: LintScanning {
     // MARK: - Property
     let rules: LintRuleRegistry
-
-    // The brain being inspected — its config sets the thresholds the rules
-    // judge by, and its layout says where a note id lives. Taken here rather
-    // than off the handle it is given: a database answers neither.
+    
+    /// The brain being inspected — its config sets the thresholds the rules
+    /// judge by, and its layout says where a note id lives. Taken here rather
+    /// than off the handle it is given: a database answers neither.
     let brain: BrainContext
     
     private let engine = LintEngine()
@@ -28,12 +28,12 @@ struct LintScanner: LintScanning {
     private let noteFile = NoteFile()
     
     private let dismissalPolicy = DismissalPolicy()
-
-    // The thresholds this brain judges by. Read from the cache each time
-    // rather than held: a scanner outlives the scope it was built in, and a
-    // held value would score a later pass against a bar the brain has left.
+    
+    /// The thresholds this brain judges by. Read from the cache each time
+    /// rather than held: a scanner outlives the scope it was built in, and a
+    /// held value would score a later pass against a bar the brain has left.
     private var tuning: LintTuning { LintTuning(brain) }
-
+    
     // MARK: - Initializer
     init(rules: LintRuleRegistry, brain: BrainContext) {
         self.rules = rules
@@ -60,8 +60,8 @@ struct LintScanner: LintScanning {
         return catalog.sorted { lhs, rhs in (lhs.severity, lhs.code) < (rhs.severity, rhs.code) }
     }
     
-    // The inspector core — runs the rule catalog, suppresses habituated
-    // findings, and sorts for stable output.
+    /// The inspector core — runs the rule catalog, suppresses habituated
+    /// findings, and sorts for stable output.
     func scan(
         _ db: StoreTransaction,
         id: String?,
@@ -168,7 +168,7 @@ struct LintScanner: LintScanning {
             case .corpus:
                 return dismissalPolicy.corpusGate(dismissal, globalGeneration: generation).surface
             
-            case .note(let nid):
+            case let .note(nid):
                 if shapes[nid] == nil {
                     shapes[nid] = try FetchNoteShapeOperation(nid: nid).execute(db)
                 }

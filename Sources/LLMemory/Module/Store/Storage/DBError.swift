@@ -21,16 +21,16 @@ enum DBError: Error, CustomStringConvertible {
         switch self {
         case let .databaseMissing(path):
             return "no database at \(path)"
-            
+        
         case let .directoryMissing(path):
             return "no directory at \(path)"
-            
+        
         case .migrationPending:
             return "the database has pending migrations"
-            
+        
         case .migrationSuperseded:
             return "the database was migrated past the last known migration"
-            
+        
         case let .schemaMismatch(differences):
             return "the database schema differs from the migrated one:\n"
                 + differences.map(\.description).joined(separator: "\n")

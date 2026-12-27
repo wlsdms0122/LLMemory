@@ -14,13 +14,13 @@ struct SetMetaValueOperation: StoreOperation {
     typealias Parameter = (String, String)
     let key: String
     let value: String
-
+    
     // MARK: - Initializer
     init(key: String, value: String) {
         self.key = key
         self.value = value
     }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws {
         try db.execute(sql: """
@@ -28,6 +28,6 @@ struct SetMetaValueOperation: StoreOperation {
             ON CONFLICT(key) DO UPDATE SET value = excluded.value
             """, arguments: [key, value])
     }
-
+    
     // MARK: - Private
 }

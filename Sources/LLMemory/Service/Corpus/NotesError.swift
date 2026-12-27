@@ -15,7 +15,7 @@ enum NotesError: Error, CustomStringConvertible {
         switch self {
         case let .unknownIds(ids):
             return "unknown id: \(ids.joined(separator: ", "))"
-            
+        
         case let .invalidAction(action):
             return "invalid action name: '\(action)' (a letter a-z, then letters, digits and _)"
         }
