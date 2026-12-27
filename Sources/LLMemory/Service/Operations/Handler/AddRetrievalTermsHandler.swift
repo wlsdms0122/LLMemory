@@ -10,14 +10,14 @@ import Foundation
 struct AddRetrievalTermsHandler: OperationHandling {
     // MARK: - Property
     let schema = OperationSchema(
-        summary: "attach LLM-emitted retrieval terms (alias/cue) to a note — inserted as status=pending, then promoted to active/rejected by llmemory's own round-trip + IDF validation pass (LLM never decides). 'alias' = synonym/abbreviation/the word in another language covering BM25 synonymy blind spots; 'cue' = a question this note would answer (write-time HyDE). Active terms are indexed into notes_fts.enrich and become searchable with no read-time cost.",
+        summary: "attach LLM-emitted retrieval terms (alias/cue) to a note — inserted as status=pending, then promoted to active/rejected by llmemory's own round-trip + IDF validation pass (LLM never decides). 'alias' = synonym/abbreviation/the word in another language covering BM25 synonymy blind spots. A name is what people forget first, so give the everyday words somebody would say without it: what the thing is, what one does with it, what went wrong or was decided. Leave out words the title and summary have, and words that fit many other notes; 'cue' = a question this note would answer (write-time HyDE). Active terms are indexed into notes_fts.enrich and become searchable with no read-time cost.",
         fields: [
             .required("id", role: .noteId, "target note id"),
             .required("kind", role: .text, "'alias' | 'cue'"),
             .required("terms", "non-empty string list of alias phrases or cue questions (capped by config enrich.max_terms_per_op, default 12)"),
-            .optional("provenance", role: .text, "producer id, e.g. 'forge:capture:claude-sonnet-4-6'; used for batch audit + purge_enrichment recall")
+            .optional("provenance", role: .text, "producer id, e.g. 'session:claude-sonnet-5-6'; used for batch audit + purge_enrichment recall")
         ],
-        example: ##"{"op":"add_retrieval_terms","id":"my-note","kind":"alias","terms":["find notes","retrieval synonym"],"provenance":"forge:capture:claude-sonnet-4-6"}"##
+        example: ##"{"op":"add_retrieval_terms","id":"my-note","kind":"alias","terms":["find notes","retrieval synonym"],"provenance":"session:claude-sonnet-5-6"}"##
     )
     
     private let noteExistence = NoteExistence()
