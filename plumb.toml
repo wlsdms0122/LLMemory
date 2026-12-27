@@ -3,3 +3,18 @@ source_roots = ["Sources/*", "Tests/*"]
 
 [rules.tier-direction]
 tier_folders = ["Core", "Module", "Service", "Feature"]
+
+[[exceptions]]
+rule = "force-unwrap"
+path = "Sources/LLMemory/Core/Text/NSRegularExpression+Fixed.swift"
+reason = "A pattern written in the source is right or wrong before the program runs, and every one is made here."
+
+[[exceptions]]
+rule = "trap"
+path = "Sources/SQLiteKit/Database/Row.swift"
+reason = "A column is read by the name the query beside it gives, so one that is not there is a mistake in the source."
+
+[[exceptions]]
+rule = "trap"
+path = "Sources/SQLiteKit/Database/Model/ValueConvertible.swift"
+reason = "A NULL where the query promises a value is a mistake in the source."
