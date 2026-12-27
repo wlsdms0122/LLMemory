@@ -140,13 +140,10 @@ public struct RetrievalService: RetrievalServiceable {
         raw: Bool = false,
         at now: Int = Int(Date().timeIntervalSince1970)
     ) throws -> (rows: [SearchRow], extra: [ExpandedNote], record: RetrievalRecord) {
-        let searcher = NoteSearcher(keywords: keywords, tuning: tuning)
-        let stems = raw ? [] : searcher.stems(in: query)
-        let rows = try searcher.search(
+        let rows = try NoteSearcher(keywords: keywords).search(
             db,
             query: query,
             raw: raw,
-            stemsBefore: raw ? [] : try stemsAskedBefore(db, stems: stems, sessionId: sessionId, at: now),
             tags: tags,
             excludeTags: excludeTags ?? [],
             sinceTs: sinceTs,
@@ -184,15 +181,8 @@ public struct RetrievalService: RetrievalServiceable {
         includeBodies: Bool,
         at now: Int = Int(Date().timeIntervalSince1970)
     ) throws -> (result: RelatedResult, record: RetrievalRecord) {
-        let stems = NoteSearcher(keywords: keywords, tuning: tuning).stems(in: text)
         let snapshot = try FramingBuilder(keywords: keywords, entities: entities, tuning: tuning)
-            .snapshot(
-                db,
-                text: text,
-                kind: kind,
-                stemsBefore: stemsAskedBefore(db, stems: stems, sessionId: sessionId, at: now),
-                at: now
-            )
+            .snapshot(db, text: text, kind: kind, at: now)
 
         var bodies: [String: String] = [:]
 
@@ -249,18 +239,4 @@ public struct RetrievalService: RetrievalServiceable {
     }
 
     // MARK: - Private
-    private func stemsAskedBefore(
-        _ db: StoreTransaction,
-        stems: [String],
-        sessionId: SessionId?,
-        at now: Int
-    ) throws -> [String] {
-        try RetrievalLog(brain).stemsAskedBefore(
-            db,
-            stems: stems,
-            sessionId: sessionId,
-            searcher: NoteSearcher(keywords: keywords, tuning: tuning),
-            at: now
-        )
-    }
 }

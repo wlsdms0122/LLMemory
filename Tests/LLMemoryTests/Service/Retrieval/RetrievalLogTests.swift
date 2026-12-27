@@ -102,7 +102,6 @@ struct RetrievalLogTests {
         
         // Then
         #expect(queries.map(\.text) == ["fish", "rose"])
-        #expect(queries.map(\.sessionId) == [SessionId("s"), nil])
         #expect(queries.map(\.request.conditions) == [
             .init(kind: "sibling"),
             .init(limit: 3, expand: 0, tags: ["plant"], excludeTags: [], includeStale: false)

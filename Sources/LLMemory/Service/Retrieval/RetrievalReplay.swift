@@ -86,26 +86,15 @@ struct RetrievalReplay {
         tuning: RetrievalTuning,
         at now: Int
     ) throws -> [String] {
-        let searcher = NoteSearcher(keywords: keywords, tuning: tuning)
-        let isRaw = query.request.isExpression == true
         let conditions = query.request.conditions
-        let stemsBefore = isRaw ? [] : try log.stemsAskedBefore(
-            db,
-            stems: searcher.stems(in: query.text),
-            sessionId: query.sessionId,
-            searcher: searcher,
-            at: query.at,
-            retrievalId: query.id
-        )
 
         switch query.request.kind {
         case .search:
-            return try searcher
+            return try NoteSearcher(keywords: keywords)
                 .search(
                     db,
                     query: query.text,
-                    raw: isRaw,
-                    stemsBefore: stemsBefore,
+                    raw: query.request.isExpression == true,
                     tags: conditions?.tags ?? [],
                     excludeTags: conditions?.excludeTags ?? [],
                     includeStale: conditions?.includeStale ?? false,
@@ -119,7 +108,6 @@ struct RetrievalReplay {
                     db,
                     text: query.text,
                     kind: conditions?.kind.flatMap(LinkKind.init),
-                    stemsBefore: stemsBefore,
                     at: now
                 )
 

@@ -76,7 +76,7 @@ struct SearchTests {
         keywords: any KeywordExtracting = FrequencyKeywordExtractor()
     ) throws -> [String] {
         try home.readScope { db in
-            try NoteSearcher(keywords: keywords, tuning: home.retrievalTuning)
+            try NoteSearcher(keywords: keywords)
                 .search(db, query: query, raw: raw)
                 .map(\.id)
         }

@@ -57,31 +57,5 @@ struct RetrievalLog: Sendable {
             .compactMap(LoggedQuery.init)
     }
     
-    /// The stems of the query a session asked last before one that looks for `stems` (LLMEMORY-7). One that looked for
-    /// nothing, or for the same, is passed over. `retrievalId` is that of the query itself when it is in the record.
-    func stemsAskedBefore(
-        _ db: StoreTransaction,
-        stems: [String],
-        sessionId: SessionId?,
-        searcher: NoteSearcher,
-        at now: Int,
-        retrievalId: Int? = nil
-    ) throws -> [String] {
-        guard let sessionId else { return [] }
-        
-        // By their bytes, since strings compare equal across normalization forms and the index does not.
-        let own = Set(stems.map { stem in Array(stem.utf8) })
-        
-        return try FetchAskedTextsOperation(
-            label: sessionId.rawValue,
-            since: now - searcher.tuning.primingWindowSec,
-            beforeId: retrievalId
-        )
-            .execute(db)
-            .lazy
-            .map(searcher.stems)
-            .first { asked in !asked.isEmpty && Set(asked.map { stem in Array(stem.utf8) }) != own } ?? []
-    }
-    
     // MARK: - Private
 }

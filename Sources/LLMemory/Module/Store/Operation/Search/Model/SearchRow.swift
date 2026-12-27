@@ -16,14 +16,12 @@ import SQLiteKit
 // apart the reader kept carrying a field the projection had stopped selecting.
 public struct SearchRow: Sendable {
     // MARK: - Property
-    static func projectionSQL(rank: String = "rank") -> String {
-        """
+    static let projectionSQL = """
         SELECT n.id, n.title, n.summary,
                (SELECT group_concat(tag, ',') FROM tags WHERE note_id = n.id) AS tags,
                (COALESCE(n.stale, 0) OR COALESCE((SELECT source_stale FROM note_source WHERE note_id = n.id), 0)) AS is_stale,
-               e.section AS section, MIN(\(rank)) AS best_rank
+               e.section AS section, MIN(rank) AS best_rank
         """
-    }
 
     // One row per note, best-ranked first, with the id breaking ties so the
     // cut does not fall where SQLite happened to reach first. Equal scores

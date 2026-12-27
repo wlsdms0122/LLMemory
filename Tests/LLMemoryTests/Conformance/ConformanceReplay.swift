@@ -75,7 +75,7 @@ struct ConformanceReplay {
     }
     
     func search(_ db: StoreTransaction, _ text: String, limit: Int) throws -> [SearchRow] {
-        try NoteSearcher(keywords: FrequencyKeywordExtractor(), tuning: home.retrievalTuning)
+        try NoteSearcher(keywords: FrequencyKeywordExtractor())
             .search(db, query: text, limit: limit)
     }
     
