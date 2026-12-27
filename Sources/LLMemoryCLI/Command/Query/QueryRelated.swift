@@ -134,9 +134,6 @@ struct QueryRelated: AsyncParsableCommand {
                 linked         notes their links lead to: nearer first, then by
                                `activation`, the sum of the links that lead there
             
-            What the same session asked just before helps order `similar`, as in
-            `query search`.
-            
             EXAMPLES
                 echo '{"text":"the build fails after an update"}' \\
                     | llmemory query related --home brain.llmemory

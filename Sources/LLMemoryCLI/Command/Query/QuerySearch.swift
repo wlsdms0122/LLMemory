@@ -62,11 +62,6 @@ struct QuerySearch: AsyncParsableCommand {
             is first cut by up to two syllables, two characters being kept, so a
             particle on either side does not hide a word.
             
-            What the same session asked within the last 15 minutes
-            (`activation.window_gap_sec`) helps order the answer, at a quarter of
-            the weight (`priming.weight`). It brings in no note the query does not
-            match. Name the session with --session-id or MEMORY_SESSION_ID.
-            
             Pass --raw to send the string verbatim as an FTS5 expression
             (AND/OR/NOT/"phrase"/prefix*). Note `-` is the NOT operator, so quote
             hyphenated terms (e.g. '"foo-bar"').
