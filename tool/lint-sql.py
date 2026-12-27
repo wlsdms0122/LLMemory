@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """SQL lint over the package sources.
 
-Three checks that read SQL, not code shape — which is why they are a lint and
+Three checks that read SQL, not code shape, which is why they are a lint and
 not a unit test. Both look at the string that reaches SQLite:
 
   cut       a LIMIT with no total order returns an arbitrary member of a tie,
@@ -177,7 +177,7 @@ def predicate_findings(root):
             for offset, line in enumerate(handle):
                 code = line.split("//")[0]
 
-                # An UPDATE assigns these columns rather than gating on them —
+                # An UPDATE assigns these columns rather than gating on them:
                 # that is a write, not a gate.
                 if " SET " in code:
                     continue
@@ -189,7 +189,7 @@ def predicate_findings(root):
 
 
 def fts_findings(root):
-    """Only the INSERT — deletes belong to whoever owns the row being removed."""
+    """Only the INSERT: deletes belong to whoever owns the row being removed."""
     findings = []
 
     for path in swift_files(root):
@@ -219,19 +219,19 @@ def main():
     fts = fts_findings(root)
 
     if cut:
-        print("LIMIT cut with no total order — the row that survives the cut is")
+        print("LIMIT cut with no total order: the row that survives the cut is")
         print("whichever one SQLite happened to reach first:\n")
         print("\n".join(f"  {finding}" for finding in cut))
         print()
 
     if predicate:
-        print("Raw gate predicate outside Policy — compose Policy atoms instead")
+        print("Raw gate predicate outside Policy: compose Policy atoms instead")
         print("(Policy.surface / decayCandidate / live / fresh / forgetExempt / …):\n")
         print("\n".join(f"  {finding}" for finding in predicate))
         print()
 
     if fts:
-        print("INSERT INTO notes_fts outside IndexNoteFTSOperation — a second")
+        print("INSERT INTO notes_fts outside IndexNoteFTSOperation: a second")
         print("insert is a second definition of what an index row is:\n")
         print("\n".join(f"  {finding}" for finding in fts))
         print()

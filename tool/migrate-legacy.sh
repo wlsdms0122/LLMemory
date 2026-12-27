@@ -6,8 +6,8 @@
 # write-only meta stamps. `llmemory update` refuses a diverged legacy DB
 # (schema-shape gate), so the move is done here:
 # a fresh canonical DB is created by `llmemory init` (markdown reprojection),
-# then every non-projection table — the semantic layer and history that exist
-# only in the DB — is carried over from the old file.
+# then every non-projection table (the semantic layer and history that exist
+# only in the DB) is carried over from the old file.
 #
 #   tool/migrate-legacy.sh <bundle> [path-to-llmemory]
 #
@@ -57,13 +57,13 @@ command -v sqlite3 >/dev/null || { echo "sqlite3 required" >&2; exit 1; }
 # 0. Precheck, on the live DB, before anything is moved or created. Step 4 runs
 #    `sqlite3 -bail` inside one transaction: a table or column this script reads
 #    but the legacy DB lacks aborts it *late*, mid-carry-over, with the DB already
-#    set aside. Names are cheap to compare up front — so compare them all and
+#    set aside. Names are cheap to compare up front, so compare them all and
 #    report every miss at once, rather than discovering them one abort at a time.
 python3 - "$DB" "$ROOT" <<'PY'
 import os, re, sqlite3, sys
 
 REQUIRED = {
-    # notes.axis/path are the legacy shape itself — listing them here is what
+    # notes.axis/path are the legacy shape itself: listing them here is what
     # makes a second run refuse instead of setting the DB aside and then failing
     # halfway through re-addressing a corpus that is already addressed.
     "notes": "id axis path title summary priority",
@@ -85,7 +85,7 @@ REQUIRED = {
 }
 
 # Read-only: the write lock is taken in step 1, and the promise printed below is
-# "nothing was touched" — opening read-write could checkpoint a leftover WAL into
+# "nothing was touched". Opening read-write could checkpoint a leftover WAL into
 # the file before the backup exists.
 db = sqlite3.connect(f"file:{sys.argv[1]}?mode=ro", uri=True)
 root = sys.argv[2]
@@ -95,14 +95,14 @@ missing = []
 
 for table, columns in REQUIRED.items():
     if table not in present:
-        missing.append(f"  table {table} — missing entirely")
+        missing.append(f"  table {table}: missing entirely")
         continue
 
     have = {row[1] for row in db.execute(f"PRAGMA table_info({table})")}
     absent = [column for column in columns.split() if column not in have]
 
     if absent:
-        missing.append(f"  table {table} — missing column(s): {', '.join(absent)}")
+        missing.append(f"  table {table}: missing column(s): {', '.join(absent)}")
 
 if missing:
     print("this DB cannot be carried over as-is:", file=sys.stderr)
@@ -113,7 +113,7 @@ if missing:
           file=sys.stderr)
     sys.exit(1)
 
-# note_meta retired with no successor table — its rows would vanish silently.
+# note_meta retired with no successor table, so its rows would vanish silently.
 # The values belong in frontmatter now, and step 3 reprojects frontmatter into
 # note_extra, so the move has to happen in the *files* before this runs. It cannot
 # be done with `set_frontmatter`: the old binary refuses custom keys, and the new
@@ -147,7 +147,7 @@ if "note_meta" in present:
             elif "\n" in value or not value.strip():
                 reason = "value is empty or spans lines"
             elif note_id not in paths:
-                reason = "no note row — the file it belonged to is gone"
+                reason = "no note row: the file it belonged to is gone"
 
             (blocked if reason else writable).append(
                 (note_id, namespace, key, value, reason))
@@ -167,7 +167,7 @@ if "note_meta" in present:
                   " decide each by hand:", file=sys.stderr)
 
             for note_id, namespace, key, value, reason in blocked:
-                print(f"  {note_id} {namespace}/{key} = {value!r} — {reason}", file=sys.stderr)
+                print(f"  {note_id} {namespace}/{key} = {value!r}: {reason}", file=sys.stderr)
 
         print("\nnothing was touched. Rerun once note_meta is empty, or set\n"
               "ALLOW_NOTE_META_LOSS=1 to discard these values on purpose.", file=sys.stderr)
@@ -217,10 +217,10 @@ if undecided:
     sys.exit(1)
 PY
 
-# 1+2. Under llmemory's own write lock (data/.write.lock, flock — taken via
+# 1+2. Under llmemory's own write lock (data/.write.lock, flock, taken via
 #    python/fcntl since macOS ships no flock(1)): checkpoint the WAL into the
 #    main file, copy everything the run changes, and set the old file aside. Moving the
-#    DB under a live writer would orphan its WAL — the lock refuses that race.
+#    DB under a live writer would orphan its WAL, and the lock refuses that race.
 #    The lock is released before init below, which takes it itself; after the
 #    mv a concurrent llmemory fails loudly on the missing DB instead of
 #    corrupting anything.
@@ -231,7 +231,7 @@ lock = open(lock_path, "w")
 try:
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
 except OSError:
-    sys.exit(f"another llmemory process holds {lock_path} — stop it first")
+    sys.exit(f"another llmemory process holds {lock_path}, so stop it first")
 source = sqlite3.connect(db_path)
 source.execute("PRAGMA wal_checkpoint(TRUNCATE)")
 os.makedirs(copy_path)
@@ -253,8 +253,8 @@ PY
 trap 'exit 129' HUP; trap 'exit 130' INT; trap 'exit 143' TERM
 trap 'status=$?; if [ $status -ne 0 ]; then rm -f "$LEGACY" "$LEGACY"-wal "$LEGACY"-shm; restore "$COPY"; fi' EXIT
 
-# 2.5. Re-address the corpus. The id is the address now — `a.b.c` is the file
-#    a/b/c.md — so every note's id absorbs the axis it used to sit in, and the
+# 2.5. Re-address the corpus. The id is the address now: `a.b.c` is the file
+#    a/b/c.md, so every note's id absorbs the axis it used to sit in, and the
 #    date tail that used to *derive* a YYYY/MM path becomes part of the address
 #    instead. The files are the truth, so this rewrites them (and every citation
 #    of an old id) before init reprojects; the mapping is left in the legacy DB
@@ -276,9 +276,8 @@ LABEL = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 proposed = {}
 
 for note_id, axis, path in rows:
-    # `.innate` was a system path; `innate` is an ordinary branch. The dot goes
-    # and nothing else about it is special — it becomes the first label the same
-    # way every other axis does.
+    # `.innate` was a system path; `innate` is an ordinary branch. The dot goes,
+    # and it becomes the first label the same way every other axis does.
     branch = "innate" if axis in ("innate", ".innate") else axis
     prefix = [branch]
     tail = DATE_TAIL.match(note_id)
@@ -305,7 +304,7 @@ for note_id, (short, full) in proposed.items():
     bad = [label for label in labels if not LABEL.match(label)]
 
     if bad:
-        invalid.append(f"  {note_id} — label(s) {', '.join(bad)} are not [a-z0-9][a-z0-9-]*")
+        invalid.append(f"  {note_id}: label(s) {', '.join(bad)} are not [a-z0-9][a-z0-9-]*")
 
     mapping[note_id] = ".".join(labels)
 
@@ -355,7 +354,7 @@ def readdress(text, note_id):
 
 # Move, and stop writing the address down. Where the file sits is the id now, so
 # the frontmatter `id:` and `axis:` lines are both removed rather than rewritten
-# — a note that also spelled its own id would be carrying a second copy of a fact
+# since a note that also spelled its own id would be carrying a second copy of a fact
 # the filesystem already holds.
 moved = rewritten = 0
 
@@ -376,7 +375,7 @@ for note_id, axis, path in rows:
     out = []
     # Only between the opening --- and its close. A body line that begins with
     # "id:" (a YAML example, a spec snippet) is prose, and the original is
-    # deleted right after this write — there is no second chance to notice.
+    # deleted right after this write, so there is no second chance to notice.
     in_frontmatter = False
     seen_frontmatter = False
 
@@ -428,7 +427,7 @@ PY
 "$LLMEMORY" init --no-seed --home "$ROOT"
 
 # 4. Carry the non-projection state over. Ordering respects FKs
-#    (notes exist before every note_id FK). Projection tables are NOT copied — the
+#    (notes exist before every note_id FK). Projection tables are NOT copied: the
 #    reprojection in step 3 is their truth. -bail: one failed statement
 #    must roll the whole transaction back, never half-commit.
 sqlite3 -bail "$DB" <<SQL
@@ -549,7 +548,7 @@ SQL
 # 4.5. The record of retrievals, under the new ids. The links are learned from it again in step 7.
 python3 "$(dirname "$0")/carry-record.py" "$LEGACY" "$DB"
 
-# 4.6. Prove the carry-over — old/new row counts side by side. A shortfall is
+# 4.6. Prove the carry-over: old/new row counts side by side. A shortfall is
 #    legitimate only for note_id-guarded tables whose notes no longer project.
 echo "carried rows (old -> new):"
 for t in note_usage note_source note_events note_retrieval_terms \
