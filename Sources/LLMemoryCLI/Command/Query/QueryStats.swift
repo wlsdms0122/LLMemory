@@ -43,17 +43,17 @@ struct QueryStats: AsyncParsableCommand {
     struct PrefixOutput: Encodable {
         enum CodingKeys: String, CodingKey {
             case total, stale, eager
-            case avgWords = "avg_words"
+            case averageWords = "avg_words"
             case maxWords = "max_words"
-            case avgSections = "avg_sections"
+            case averageSections = "avg_sections"
             case totalHits = "total_hits"
         }
         
         // MARK: - Property
         let total, stale, eager: Int
-        let avgWords: Double
+        let averageWords: Double
         let maxWords: Int
-        let avgSections: Double
+        let averageSections: Double
         let totalHits: Int
         
         // MARK: - Initializer
@@ -66,11 +66,11 @@ struct QueryStats: AsyncParsableCommand {
             case total, stale, tree
             case hitNonZero = "hit_non_zero"
             case hitZero = "hit_zero"
-            case hitAvg = "hit_avg"
+            case averageHits = "hit_avg"
             case hitMax = "hit_max"
-            case avgWords = "avg_words"
+            case averageWords = "avg_words"
             case maxWords = "max_words"
-            case avgSections = "avg_sections"
+            case averageSections = "avg_sections"
             case activation
         }
         
@@ -78,11 +78,11 @@ struct QueryStats: AsyncParsableCommand {
         let total, stale: Int
         let tree: [TreeRow]
         let hitNonZero, hitZero: Int
-        let hitAvg: Double
+        let averageHits: Double
         let hitMax: Int
-        let avgWords: Double
+        let averageWords: Double
         let maxWords: Int
-        let avgSections: Double
+        let averageSections: Double
         let activation: ActivationStats
         
         // MARK: - Initializer
@@ -125,7 +125,7 @@ struct QueryStats: AsyncParsableCommand {
         
         if let id {
             guard let stats = try await brain.query.noteStats(id: id) else {
-                FileHandle.standardError.write("unknown id: \(id)\n".data(using: .utf8)!)
+                FileHandle.standardError.write(Data("unknown id: \(id)\n".utf8))
                 
                 throw ExitCode(1)
             }
@@ -172,9 +172,9 @@ struct QueryStats: AsyncParsableCommand {
                 total: stats.total,
                 stale: stats.stale,
                 eager: stats.eager,
-                avgWords: stats.avgWords,
+                averageWords: stats.averageWords,
                 maxWords: stats.maxWords,
-                avgSections: stats.avgSections,
+                averageSections: stats.averageSections,
                 totalHits: stats.totalHits
             )
             
@@ -183,9 +183,9 @@ struct QueryStats: AsyncParsableCommand {
                     ("total", String(output.total)),
                     ("stale", String(output.stale)),
                     ("eager", String(output.eager)),
-                    ("avg_words", String(format: "%.0f", output.avgWords)),
+                    ("avg_words", String(format: "%.0f", output.averageWords)),
                     ("max_words", String(output.maxWords)),
-                    ("avg_sections", String(format: "%.1f", output.avgSections)),
+                    ("avg_sections", String(format: "%.1f", output.averageSections)),
                     ("total_hits", String(output.totalHits))
                 ]
                 
@@ -199,11 +199,11 @@ struct QueryStats: AsyncParsableCommand {
                 tree: stats.tree,
                 hitNonZero: stats.hitNonZero,
                 hitZero: stats.hitZero,
-                hitAvg: stats.hitAvg,
+                averageHits: stats.averageHits,
                 hitMax: stats.hitMax,
-                avgWords: stats.avgWords,
+                averageWords: stats.averageWords,
                 maxWords: stats.maxWords,
-                avgSections: stats.avgSections,
+                averageSections: stats.averageSections,
                 activation: stats.activation
             )
             
@@ -213,11 +213,11 @@ struct QueryStats: AsyncParsableCommand {
                     ("stale", String(output.stale)),
                     ("hit_non_zero", String(output.hitNonZero)),
                     ("hit_zero", String(output.hitZero)),
-                    ("hit_avg", String(format: "%.2f", output.hitAvg)),
+                    ("hit_avg", String(format: "%.2f", output.averageHits)),
                     ("hit_max", String(output.hitMax)),
-                    ("avg_words", String(format: "%.0f", output.avgWords)),
+                    ("avg_words", String(format: "%.0f", output.averageWords)),
                     ("max_words", String(output.maxWords)),
-                    ("avg_sections", String(format: "%.1f", output.avgSections))
+                    ("avg_sections", String(format: "%.1f", output.averageSections))
                 ]
                 let activation = output.activation
                 let activationPairs: [(String, String)] = [

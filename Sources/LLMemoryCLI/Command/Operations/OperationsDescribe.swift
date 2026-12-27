@@ -56,26 +56,26 @@ struct OperationsDescribe: AsyncParsableCommand {
     @OptionGroup var global: GlobalHomeOptions
     @OptionGroup var format: OutputFormat
     
-    @Argument(help: "Op name (must appear in `operations vocab`).")
-    var op: String
+    @Argument(help: ArgumentHelp("Op name (must appear in `operations vocab`).", valueName: "op"))
+    var operation: String
     
     // MARK: - Initializer
     // MARK: - Public
     func run() async throws {
         let brain = try await Brain.open(home: global.home)
         
-        guard let schema = brain.operations.operationSchema(op) else {
+        guard let schema = brain.operations.operationSchema(operation) else {
             FileHandle.standardError.write(
-                "unknown op: \(op) (there are: \(brain.operations.operationNames().joined(separator: ", ")))\n"
+                "unknown op: \(operation) (there are: \(brain.operations.operationNames().joined(separator: ", ")))\n"
                     .data(using: .utf8) ?? Data()
             )
             
             throw ExitCode(1)
         }
         
-        let governedBy = try await brain.operations.remind(of: op, sessionId: global.session)
+        let governedBy = try await brain.operations.remind(of: operation, sessionId: global.session)
         let output = Output(
-            name: op,
+            name: operation,
             summary: schema.summary,
             fields: schema.fields,
             example: schema.example,

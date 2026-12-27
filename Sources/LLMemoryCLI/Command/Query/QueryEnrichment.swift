@@ -23,12 +23,12 @@ struct QueryEnrichment: AsyncParsableCommand {
     struct ProvenanceRow: Encodable {
         enum CodingKeys: String, CodingKey {
             case provenance
-            case assocEdges = "assoc_edges"
+            case associationEdges = "assoc_edges"
         }
         
         // MARK: - Property
         let provenance: String
-        let assocEdges: Int
+        let associationEdges: Int
         
         // MARK: - Initializer
         // MARK: - Public
@@ -39,16 +39,16 @@ struct QueryEnrichment: AsyncParsableCommand {
         enum CodingKeys: String, CodingKey {
             case provenance
             case retrievalTerms = "retrieval_terms"
-            case assocTotal = "assoc_total"
-            case assocActive = "assoc_active"
-            case assocDormant = "assoc_dormant"
+            case associationTotal = "assoc_total"
+            case associationActive = "assoc_active"
+            case associationDormant = "assoc_dormant"
         }
         
         // MARK: - Property
         let retrievalTerms: [TermCount]
-        let assocTotal: Int
-        let assocActive: Int
-        let assocDormant: Int
+        let associationTotal: Int
+        let associationActive: Int
+        let associationDormant: Int
         let provenance: [ProvenanceRow]
         
         // MARK: - Initializer
@@ -96,11 +96,11 @@ struct QueryEnrichment: AsyncParsableCommand {
             retrievalTerms: status.termCounts.map { term in
                 TermCount(kind: term.kind, status: term.status, count: term.count)
             },
-            assocTotal: status.assocTotal,
-            assocActive: status.assocActive,
-            assocDormant: status.assocDormant,
+            associationTotal: status.associationTotal,
+            associationActive: status.associationActive,
+            associationDormant: status.associationDormant,
             provenance: status.provenanceStats.map { stat in
-                ProvenanceRow(provenance: stat.provenance, assocEdges: stat.assocEdges)
+                ProvenanceRow(provenance: stat.provenance, associationEdges: stat.associationEdges)
             }
         )
         
@@ -118,15 +118,15 @@ struct QueryEnrichment: AsyncParsableCommand {
             blocks.append(.section("assoc edges"))
             blocks.append(
                 .keyValue([
-                    ("total", String(output.assocTotal)),
-                    ("active (>= floor)", String(output.assocActive)),
-                    ("dormant (< floor)", String(output.assocDormant))
+                    ("total", String(output.associationTotal)),
+                    ("active (>= floor)", String(output.associationActive)),
+                    ("dormant (< floor)", String(output.associationDormant))
                 ])
             )
             blocks.append(.section("provenance"))
             blocks.append(
                 .table(
-                    output.provenance.map { row in [row.provenance, String(row.assocEdges)] },
+                    output.provenance.map { row in [row.provenance, String(row.associationEdges)] },
                     headers: ["provenance", "edges"]
                 )
             )

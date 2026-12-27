@@ -215,7 +215,7 @@ struct QueryGet: AsyncParsableCommand {
         }
         
         for id in missing {
-            FileHandle.standardError.write("unknown id: \(id)\n".data(using: .utf8)!)
+            FileHandle.standardError.write(Data("unknown id: \(id)\n".utf8))
         }
         
         CommandOutput().render(outputs, json: format.json) { outputs in

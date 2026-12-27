@@ -564,8 +564,8 @@ struct ConsolidateCandidates: AsyncParsableCommand {
                         edges: full
                             ? cluster.edges.map { edge in
                                 ClusterItem.Edge(
-                                    a: edge.a,
-                                    b: edge.b,
+                                    a: edge.first,
+                                    b: edge.second,
                                     fts: edge.fts,
                                     entity: edge.entity,
                                     link: edge.link
@@ -581,14 +581,14 @@ struct ConsolidateCandidates: AsyncParsableCommand {
                 items.map { edge in
                     MissingEdgeItem(
                         a: .init(
-                            id: edge.a.id,
-                            title: edge.a.title,
-                            summary: edge.a.summary
+                            id: edge.first.id,
+                            title: edge.first.title,
+                            summary: edge.first.summary
                         ),
                         b: .init(
-                            id: edge.b.id,
-                            title: edge.b.title,
-                            summary: edge.b.summary
+                            id: edge.second.id,
+                            title: edge.second.title,
+                            summary: edge.second.summary
                         ),
                         score: edge.score
                     )
@@ -600,14 +600,14 @@ struct ConsolidateCandidates: AsyncParsableCommand {
                 items.map { duplicate in
                     NearDuplicateItem(
                         a: .init(
-                            id: duplicate.a.id,
-                            title: duplicate.a.title,
-                            summary: duplicate.a.summary
+                            id: duplicate.first.id,
+                            title: duplicate.first.title,
+                            summary: duplicate.first.summary
                         ),
                         b: .init(
-                            id: duplicate.b.id,
-                            title: duplicate.b.title,
-                            summary: duplicate.b.summary
+                            id: duplicate.second.id,
+                            title: duplicate.second.title,
+                            summary: duplicate.second.summary
                         ),
                         jaccard: duplicate.jaccard,
                         containment: duplicate.containment,

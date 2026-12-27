@@ -32,6 +32,7 @@ struct CommandOutput {
         render(value, json: json) { value in [.keyValue(reflectedPairs(value))] }
     }
     
+    // MARK: - Private
     private func reflectedPairs<T: Encodable>(_ value: T) -> [(String, String)] {
         guard let data = try? JSONEncoder.plain.encode(value),
             let dictionary = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
@@ -41,6 +42,4 @@ struct CommandOutput {
         
         return dictionary.keys.sorted().map { key in (key, DisplayString().displayString(dictionary[key] as Any)) }
     }
-    
-    // MARK: - Private
 }

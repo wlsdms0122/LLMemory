@@ -1,5 +1,5 @@
 //
-//  OperationsVocab.swift
+//  OperationsVocabulary.swift
 //  LLMemoryCLI
 //
 //  Created by JSilver on 8/15/26.
@@ -9,17 +9,21 @@ import ArgumentParser
 import Foundation
 import LLMemory
 
-struct OperationsVocab: AsyncParsableCommand {
+struct OperationsVocabulary: AsyncParsableCommand {
     struct Output: Encodable {
+        enum CodingKeys: String, CodingKey {
+            case operations = "ops"
+        }
+        
         // MARK: - Property
-        let ops: [String]
+        let operations: [String]
         
         // MARK: - Initializer
         // MARK: - Public
         // MARK: - Private
     }
     
-    struct VerboseOp: Encodable {
+    struct VerboseOperation: Encodable {
         // MARK: - Property
         let name: String
         let summary: String
@@ -31,8 +35,12 @@ struct OperationsVocab: AsyncParsableCommand {
     }
     
     struct VerboseOutput: Encodable {
+        enum CodingKeys: String, CodingKey {
+            case operations = "ops"
+        }
+        
         // MARK: - Property
-        let ops: [VerboseOp]
+        let operations: [VerboseOperation]
         
         // MARK: - Initializer
         // MARK: - Public
@@ -68,29 +76,29 @@ struct OperationsVocab: AsyncParsableCommand {
         let brain = try await Brain.open(home: global.home)
         
         if verbose {
-            let rows = brain.operations.operationNames().compactMap { name -> VerboseOp? in
+            let rows = brain.operations.operationNames().compactMap { name -> VerboseOperation? in
                 guard let schema = brain.operations.operationSchema(name) else { return nil }
                 
-                return VerboseOp(
+                return VerboseOperation(
                     name: name,
                     summary: schema.summary,
                     required: schema.requiredNames
                 )
             }
             
-            CommandOutput().render(VerboseOutput(ops: rows), json: format.json) { output in
+            CommandOutput().render(VerboseOutput(operations: rows), json: format.json) { output in
                 [
                     .table(
-                        output.ops.map { op in
-                            [op.name, op.required.joined(separator: ","), op.summary]
+                        output.operations.map { operation in
+                            [operation.name, operation.required.joined(separator: ","), operation.summary]
                         },
                         headers: ["op", "required", "summary"]
                     )
                 ]
             }
         } else {
-            CommandOutput().render(Output(ops: brain.operations.operationNames()), json: format.json) { output in
-                [.text(output.ops.joined(separator: "\n"))]
+            CommandOutput().render(Output(operations: brain.operations.operationNames()), json: format.json) { output in
+                [.text(output.operations.joined(separator: "\n"))]
             }
         }
     }

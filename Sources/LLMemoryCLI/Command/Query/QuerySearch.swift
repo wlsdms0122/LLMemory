@@ -132,9 +132,7 @@ struct QuerySearch: AsyncParsableCommand {
                     section: row.section,
                     path: verbose ? NoteAddress.relativeFile(forId: row.id) : nil,
                     tags: verbose
-                        ? ((row.tagsCSV ?? "").isEmpty
-                            ? []
-                            : row.tagsCSV!.split(separator: ",").map(String.init))
+                        ? (row.tagsCSV ?? "").split(separator: ",").map(String.init)
                         : nil,
                     stale: verbose ? row.isStale : nil
                 )

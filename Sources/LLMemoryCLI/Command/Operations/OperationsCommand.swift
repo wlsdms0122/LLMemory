@@ -25,8 +25,8 @@ struct OperationsCommand: ParsableCommand {
             SEE ALSO
                 operations apply, operations vocab, operations describe
             """,
-        subcommands: [OperationsApply.self, OperationsDryRun.self, OperationsVocab.self, OperationsDescribe.self],
-        // `ops` is a short alias for `operations`. Both reach the same command.
+        subcommands: [OperationsApply.self, OperationsDryRun.self, OperationsVocabulary.self, OperationsDescribe.self],
+        // `operations` is a short alias for `operations`. Both reach the same command.
         aliases: ["ops"]
     )
     

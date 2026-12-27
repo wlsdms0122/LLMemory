@@ -152,7 +152,7 @@ struct IndexBuild: AsyncParsableCommand {
             
             for failure in output.failures {
                 FileHandle.standardError.write(
-                    "ERROR \(failure.path): \(failure.error ?? "")\n".data(using: .utf8)!
+                    Data("ERROR \(failure.path): \(failure.error ?? "")\n".utf8)
                 )
             }
             
@@ -177,7 +177,7 @@ struct IndexBuild: AsyncParsableCommand {
         let result = try await brain.index.build(rebuild: rebuild)
         
         for error in result.errors {
-            FileHandle.standardError.write("ERROR \(error)\n".data(using: .utf8)!)
+            FileHandle.standardError.write(Data("ERROR \(error)\n".utf8))
         }
         
         let output = BuildOutput(

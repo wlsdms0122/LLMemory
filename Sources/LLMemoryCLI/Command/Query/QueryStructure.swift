@@ -105,9 +105,9 @@ struct QueryStructure: AsyncParsableCommand {
                 total: stats.total,
                 stale: stats.stale,
                 eager: stats.eager,
-                avgWords: stats.avgWords,
+                averageWords: stats.averageWords,
                 maxWords: stats.maxWords,
-                avgSections: stats.avgSections,
+                averageSections: stats.averageSections,
                 totalHits: stats.totalHits
             )
         }
@@ -176,9 +176,9 @@ struct QueryStructure: AsyncParsableCommand {
                         ("total", String(stats.total)),
                         ("stale", String(stats.stale)),
                         ("eager", String(stats.eager)),
-                        ("avg_words", String(format: "%.0f", stats.avgWords)),
+                        ("avg_words", String(format: "%.0f", stats.averageWords)),
                         ("max_words", String(stats.maxWords)),
-                        ("avg_sections", String(format: "%.1f", stats.avgSections)),
+                        ("avg_sections", String(format: "%.1f", stats.averageSections)),
                         ("total_hits", String(stats.totalHits))
                     ])
                 )

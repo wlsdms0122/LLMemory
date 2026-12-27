@@ -109,7 +109,7 @@ struct InitCommand: AsyncParsableCommand {
         }
         
         for error in result.errors {
-            FileHandle.standardError.write("  ERROR \(error)\n".data(using: .utf8)!)
+            FileHandle.standardError.write(Data("  ERROR \(error)\n".utf8))
         }
         
         if !result.errors.isEmpty || !(result.seeding?.conflicts.isEmpty ?? true) { throw ExitCode(1) }

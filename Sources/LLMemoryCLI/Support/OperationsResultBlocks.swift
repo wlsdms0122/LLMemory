@@ -17,7 +17,7 @@ struct OperationsResultBlocks {
     func blocks(of result: OperationsResult) -> [PlainBlock] {
         var blocks: [PlainBlock] = [
             .text(result.status == "ok"
-                ? "ok  (\(result.opResults.count) ops)"
+                ? "ok  (\(result.operationResults.count) ops)"
                 : "\(result.status)\(result.error.isEmpty ? "" : ": \(result.error)")")
         ]
         
@@ -35,7 +35,7 @@ struct OperationsResultBlocks {
     }
     
     func blocks(of result: OperationsDryRunResult) -> [PlainBlock] {
-        let suffix = result.opCount.map { count in "  (\(count) ops)" } ?? ""
+        let suffix = result.operationCount.map { count in "  (\(count) ops)" } ?? ""
         var blocks: [PlainBlock] = []
         
         if let error = result.error, !error.isEmpty {
