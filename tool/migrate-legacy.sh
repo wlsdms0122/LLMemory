@@ -163,8 +163,8 @@ if "note_meta" in present:
                   file=sys.stderr)
 
         if blocked:
-            print("\nThese cannot become one frontmatter line as they stand —"
-                  " decide each by hand:", file=sys.stderr)
+            print("\nThese cannot become one frontmatter line as they stand."
+                  " Decide each by hand:", file=sys.stderr)
 
             for note_id, namespace, key, value, reason in blocked:
                 print(f"  {note_id} {namespace}/{key} = {value!r}: {reason}", file=sys.stderr)
