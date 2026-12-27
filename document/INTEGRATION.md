@@ -31,7 +31,7 @@ A brain works when it is the only memory the agent has. Four things have to hold
 3. **Finding before work.** The agent asks the brain before it starts a task, with `query related`, `query get` and `query neighbors`, and not only when it is stuck.
 4. **Everything worth keeping goes to the brain.** It is written with `operations apply`, and the harness's own memory is pointed away, so that knowledge does not live in two places.
 
-Give each conversation its own name, with `--session-id` or `MEMORY_SESSION_ID`. The order of an answer takes in what the same session asked just before, and the notes it reads together become linked.
+Give each conversation its own name, with `--session-id` or `MEMORY_SESSION_ID`. The notes it reads together become linked.
 
 Write these where the harness reads its instructions at the start of every session: `CLAUDE.md`, `AGENTS.md`, a system prompt or a skill.
 
