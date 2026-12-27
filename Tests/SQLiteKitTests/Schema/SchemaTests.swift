@@ -28,6 +28,8 @@ struct SchemaTests {
             CREATE VIRTUAL TABLE item_fts USING fts5(name);
             """)
         
+        // When
+        
         // Then
         #expect(sut == respelled)
         #expect(sut.tables.keys.sorted() == ["item", "item_fts"])

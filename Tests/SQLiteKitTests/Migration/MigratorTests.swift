@@ -61,6 +61,8 @@ struct MigratorTests {
         
         let sut = Migrator([first])
         
+        // When
+        
         // Then
         #expect(try connection.read(sut.status) == .superseded)
     }
@@ -71,6 +73,8 @@ struct MigratorTests {
         try Migrator([first, Step(version: 2, sql: "INSERT INTO item (id) VALUES (1)")]).migrate(connection)
         
         let sut = Migrator([first])
+        
+        // When
         
         // Then
         #expect(throws: MigrationError.superseded(version: 2, latest: 1)) { try sut.migrate(connection) }
