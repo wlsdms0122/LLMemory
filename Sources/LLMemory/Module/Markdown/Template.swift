@@ -138,7 +138,7 @@ public struct Template: Sendable {
         var seenNorm = Set<String>()
         
         for node in frame where !seenNorm.insert(node.norm).inserted {
-            return "the template's frame has '\(pathPrefix)\(headingLabel(node))' twice at one level — give them different titles"
+            return "the template's frame has '\(pathPrefix)\(headingLabel(node))' twice at one level: give them different titles"
         }
         
         var matched: [Int] = []
@@ -149,7 +149,7 @@ public struct Template: Sendable {
             })
             else {
                 if let near = frame.first(where: { node in node.norm == documentNode.norm }) {
-                    return "section not in the frame: '\(pathPrefix)\(headingLabel(documentNode))' — the frame has '\(pathPrefix)\(headingLabel(near))', and level and title must be the same"
+                    return "section not in the frame: '\(pathPrefix)\(headingLabel(documentNode))'. The frame has '\(pathPrefix)\(headingLabel(near))', and level and title must be the same"
                 }
                 
                 return "section not in the frame: '\(pathPrefix)\(headingLabel(documentNode))'"

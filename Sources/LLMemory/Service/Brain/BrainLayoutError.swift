@@ -16,7 +16,7 @@ enum BrainLayoutError: Error, CustomStringConvertible {
             return "file not under BRAIN_ROOT: \(path)"
         
         case let .notALiveNote(path, reason):
-            return "not a live note: \(path) — \(reason)"
+            return "not a live note: \(path) (\(reason))"
         
         case let .unreadableFolder(path, reason):
             return "cannot look into \(path), so nothing was done: \(reason)"

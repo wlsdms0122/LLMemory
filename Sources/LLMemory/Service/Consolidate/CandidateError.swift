@@ -14,7 +14,7 @@ public enum CandidateError: Error, CustomStringConvertible {
     public var description: String {
         switch self {
         case let .unknownKind(kind):
-            return "unknown candidate kind: '\(kind)' — see candidateValidKinds"
+            return "unknown candidate kind: '\(kind)' (see candidateValidKinds)"
         }
     }
 }

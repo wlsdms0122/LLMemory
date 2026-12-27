@@ -22,7 +22,7 @@ struct BareHashLineRule: LintDocumentRule {
             severity: severity,
             pattern: #"^#{1,6}[^#\s]"#
         ) { lineNumber, line in
-            "no space after leading # (line \(lineNumber)): \(line.prefix(40)) — heading typo or unescaped channel name"
+            "no space after leading # (line \(lineNumber)): \(line.prefix(40)) (heading typo or unescaped channel name)"
         }
     }
     

@@ -56,7 +56,7 @@ struct DanglingNoteRefRule: NoteLintRule {
                     
                     findings.append(
                         .init(
-                            "body reference `\(token)` is not a note id (body line \(lineIndex + 1)) — nearest id: \(nearest)",
+                            "body reference `\(token)` is not a note id (body line \(lineIndex + 1)). Nearest id: \(nearest)",
                             key: "tok:\(token)"
                         )
                     )

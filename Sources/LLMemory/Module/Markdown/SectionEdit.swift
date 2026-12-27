@@ -103,7 +103,7 @@ struct SectionEdit: Sendable {
         options: [.dotMatchesLineSeparators]
     )
     
-    private static let parsePathHint = ###"(hint: section path must start with a markdown heading marker (#..######), e.g. "## Title" or "## A > ### B" — see `operations describe patch_section`)"###
+    private static let parsePathHint = ###"(hint: section path must start with a markdown heading marker (#..######), e.g. "## Title" or "## A > ### B"; see `operations describe patch_section`)"###
     
     // MARK: - Initializer
     // MARK: - Public
@@ -498,7 +498,7 @@ struct SectionEdit: Sendable {
             if current.lineStart < previous.lineEnd {
                 throw SectionError.guarded(
                     "overlapping/duplicate sections requested: '\(headingLabel(previous))' and "
-                    + "'\(headingLabel(current))' — a section can't be carved out alongside its parent "
+                    + "'\(headingLabel(current))': a section can't be carved out alongside its parent "
                     + "or a duplicate of itself (each line belongs to exactly one piece)."
                 )
             }

@@ -36,7 +36,7 @@ struct GrowthUnboundedRule: NoteLintRule {
         
         return [
             .init(
-                "\(dated.count) dated sections (\(sectionEdit.wordCount(note.body)) words) — "
+                "\(dated.count) dated sections (\(sectionEdit.wordCount(note.body)) words): "
                     + "append-only buffer, so size tracks time not subject; roll to a new period note "
                     + "and keep an index of periods"
             )

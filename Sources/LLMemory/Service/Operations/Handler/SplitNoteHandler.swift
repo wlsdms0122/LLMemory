@@ -14,8 +14,8 @@ struct SplitNoteHandler: OperationHandling {
         fields: [
             .required("from_id", role: .noteId, "source note id"),
             .required("into", role: .childSpecs, "list (≥2) of child specs: each requires {id, title, tags, summary (\(SummaryLongRule.limit) characters or fewer), sections}; optional {priority (eager has cap), source, content_prefix}"),
-            .optional("remainder", ##"{"keep": bool} — if true and remainder is non-empty, keep src note with leftover sections; default false (delete src)"##),
-            .optional("routing", ##"list resolving a split conflict — each {type:"link"|"term", <identity>, to:[child ids]}. identity: link→{kind,neighbor}, term→{term}. to=["a"] assign, ["a","b"] copy, []=drop; omitted artifacts drop. cooccur/reference are auto-handled. A source-deleting split with unrouted assoc/lineage links or active aliases returns a `conflict` listing them."##)
+            .optional("remainder", ##"{"keep": bool}: if true and remainder is non-empty, keep src note with leftover sections; default false (delete src)"##),
+            .optional("routing", ##"list resolving a split conflict: each {type:"link"|"term", <identity>, to:[child ids]}. identity: link→{kind,neighbor}, term→{term}. to=["a"] assign, ["a","b"] copy, []=drop; omitted artifacts drop. cooccur/reference are auto-handled. A source-deleting split with unrouted assoc/lineage links or active aliases returns a `conflict` listing them."##)
         ],
         example: ###"{"op":"split_note","from_id":"persona.big-note","into":[{"id":"persona.big-note.a","title":"A","tags":["persona"],"summary":"...","sections":["## A"]},{"id":"persona.big-note.b","title":"B","tags":["persona"],"summary":"...","sections":["## B"]}]}"###
     )

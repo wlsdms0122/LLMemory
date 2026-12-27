@@ -52,7 +52,7 @@ struct WikilinkStyleRule: LintDocumentRule {
             let lines = occurrences.map(\.line)
             
             return .init(
-                "wikilink `[[\(id)]]` (line \(lines[0])) — use a backtick reference `\(id)` instead"
+                "wikilink `[[\(id)]]` (line \(lines[0])): use a backtick reference `\(id)` instead"
                     + repeated.repeatSuffix(lines),
                 key: "wikilink:\(id)"
             )

@@ -19,7 +19,7 @@ struct TagAliasViolationRule: NoteLintRule {
             guard let canonical = index.tagAliases[tag] else { return nil }
             
             return .init(
-                "frontmatter tag '\(tag)' is an old form canonicalized to '\(canonical)' — drift from an edit outside ops",
+                "frontmatter tag '\(tag)' is an old form canonicalized to '\(canonical)': drift from an edit outside ops",
                 key: "tag:\(tag)"
             )
         }

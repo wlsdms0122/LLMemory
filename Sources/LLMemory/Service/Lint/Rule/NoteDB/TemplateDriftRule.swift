@@ -22,7 +22,7 @@ struct TemplateDriftRule: NoteDBLintRule {
         guard let templateId = note.doc.template, !templateId.isEmpty else { return [] }
         
         guard let frame = try frames.frame(db, brain, templateId: templateId) else {
-            return [.init("template note '\(templateId)' not found — cannot validate frame")]
+            return [.init("template note '\(templateId)' not found, so the frame cannot be validated")]
         }
         
         if let violation = template.validate(documentBody: note.body, frame: frame) {

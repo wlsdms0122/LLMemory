@@ -18,7 +18,7 @@ struct FenceUnclosedRule: LintDocumentRule {
         guard let openLine = doc.unclosedFence else { return [] }
         
         return [
-            .init("unclosed code fence (opened at line \(openLine + 1)) — the rest of the body is treated as fenced")
+            .init("unclosed code fence (opened at line \(openLine + 1)), so the rest of the body is treated as fenced")
         ]
     }
     

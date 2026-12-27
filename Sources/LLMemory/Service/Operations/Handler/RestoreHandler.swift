@@ -32,7 +32,7 @@ struct RestoreHandler: OperationHandling {
     ) throws -> String? {
         let noteId = op["id"] as? String ?? ""
         if try noteExistence.isTaken(noteId, context: context, db: db) {
-            return "id collision: '\(noteId)' is already a live note — restoring would overwrite it"
+            return "id collision: '\(noteId)' is already a live note, and restoring would overwrite it"
         }
         
         do {

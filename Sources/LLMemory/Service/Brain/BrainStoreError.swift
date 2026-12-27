@@ -37,31 +37,31 @@ enum BrainStoreError: Error, CustomStringConvertible {
     var description: String {
         switch self {
         case let .notInitialized(brainRoot):
-            return "brain not initialized at \(brainRoot) — run 'llmemory init --home <path>' first"
+            return "brain not initialized at \(brainRoot): run 'llmemory init --home <path>' first"
         
         case let .dataDirectoryMissing(path):
             return "data dir missing: \(path)"
         
         case let .outdated(brainRoot):
-            return "brain schema at \(brainRoot) is behind this binary — "
+            return "brain schema at \(brainRoot) is behind this binary: "
                 + "run 'llmemory update --home <path>' to migrate it forward "
-                + "(back up first with `sqlite3 data/memory.db \".backup backup.db\"` — "
+                + "(back up first with `sqlite3 data/memory.db \".backup backup.db\"`, which is "
                 + "WAL-safe, a plain file copy misses un-checkpointed -wal content)."
         
         case let .superseded(brainRoot):
-            return "brain at \(brainRoot) was migrated by a newer llmemory binary — "
+            return "brain at \(brainRoot) was migrated by a newer llmemory binary, so "
                 + "this binary cannot read it safely. Upgrade the binary."
         
         case let .schemaMismatch(brainRoot, differences):
             let runbook = differences.contains(where: isLegacy)
-                ? "This looks like a legacy v1 brain — run 'tool/migrate-legacy.sh <bundle>' "
+                ? "This looks like a legacy v1 brain: run 'tool/migrate-legacy.sh <bundle>' "
                     + "(see document/MIGRATION.md); it backs up, rebuilds the canonical DB and "
                     + "carries the semantic layer over."
                 : "Follow the schema-mismatch runbook: back up with `sqlite3 data/memory.db "
                     + "\".backup backup.db\"`, delete it, re-run 'init' + 'index build', then copy "
                     + "non-projection state back from the backup."
             
-            return "brain schema shape mismatch at \(brainRoot) — migrations cannot reconcile it "
+            return "brain schema shape mismatch at \(brainRoot): migrations cannot reconcile it "
                 + "(IF NOT EXISTS DDL never alters existing tables):\n"
                 + differences.map(\.description).joined(separator: "\n") + "\n"
                 + runbook

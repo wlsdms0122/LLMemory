@@ -12,9 +12,9 @@ struct LinkLineageHandler: OperationHandling {
     let schema = OperationSchema(
         summary: "record a lineage fact between two notes (promoted_to / supersedes / merge_ancestor) "
         + "at full weight, decay-exempt. Use when a note was extracted from, replaces, or "
-        + "descends from another — not for semantic association (that is propose_link).",
+        + "descends from another, not for semantic association (that is propose_link).",
         fields: [
-            .required("src", role: .noteId, "subject of the relation — read the edge as the sentence "
+            .required("src", role: .noteId, "subject of the relation: read the edge as the sentence "
                 + "`src <kind> dst`, so which note goes here depends on the kind (see below)"),
             .required("dst", role: .noteId, "object of the relation"),
             .required("kind", role: .text, "'promoted_to' (src=origin journal, dst=the note extracted from it) "

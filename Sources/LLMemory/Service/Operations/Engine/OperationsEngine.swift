@@ -217,7 +217,7 @@ public struct OperationsEngine: Sendable {
             return OperationsResult(
                 status: "conflict",
                 opResults: [],
-                error: "split_note '\(conflict.fromId)' has \(conflict.unresolved.count) artifact(s) whose ownership across the new notes is a semantic call — re-issue with `routing` assigning each to children (to:[\"id\"]), copying (to:[\"a\",\"b\"]), or dropping (to:[]). Omitted artifacts are dropped; cooccur/reference are auto-handled.",
+                error: "split_note '\(conflict.fromId)' has \(conflict.unresolved.count) artifact(s) whose ownership across the new notes is a semantic call. Re-issue with `routing` assigning each to children (to:[\"id\"]), copying (to:[\"a\",\"b\"]), or dropping (to:[]). Omitted artifacts are dropped; cooccur/reference are auto-handled.",
                 rejectedIndex: index,
                 rationale: rationale,
                 recoveryFailed: recovery,
@@ -381,7 +381,7 @@ public struct OperationsEngine: Sendable {
             }
             
             if reading?.document.locked == true, let noteId = brain.layout.id(ofFile: url) {
-                return "note is locked (human-only) — edit the file directly, not via ops: \(noteId)"
+                return "note is locked (human-only). Edit the file directly, not via ops: \(noteId)"
             }
             
             if let noteId = brain.layout.id(ofFile: url) {
@@ -484,7 +484,7 @@ public struct OperationsEngine: Sendable {
         }
         
         if !violations.isEmpty {
-            return "section invariant violated — " + violations.joined(separator: " | ")
+            return "section invariant violated: " + violations.joined(separator: " | ")
         }
         
         return nil
@@ -576,7 +576,7 @@ public struct OperationsEngine: Sendable {
         }
         
         if !violations.isEmpty {
-            return "template frame violated — " + violations.joined(separator: " | ")
+            return "template frame violated: " + violations.joined(separator: " | ")
         }
         
         return nil
@@ -587,7 +587,7 @@ public struct OperationsEngine: Sendable {
         let after = (try? CountEagerNotesOperation().execute(db)) ?? 0
         
         if after > cap && after > before {
-            return "eager cap exceeded (\(after)/\(cap)) — use priority=lazy (eager is the per-session BOOT working set)"
+            return "eager cap exceeded (\(after)/\(cap)): use priority=lazy (eager is the per-session BOOT working set)"
         }
         
         return nil

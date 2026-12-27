@@ -132,7 +132,7 @@ public struct Seeding: Sendable {
                 try db.removeNote(
                     id: id,
                     file: file,
-                    flagReason: "retired \(id) — no longer shipped",
+                    flagReason: "retired \(id): no longer shipped",
                     trashReason: "no longer shipped by this release",
                     now: now
                 )

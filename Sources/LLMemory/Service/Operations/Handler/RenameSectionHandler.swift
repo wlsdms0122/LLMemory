@@ -14,7 +14,7 @@ struct RenameSectionHandler: OperationHandling {
         fields: [
             .required("id", role: .noteId, "target note id"),
             .required("section", ###"section path with heading marker, e.g. "## Old title""###),
-            .required("new_title", role: .text, "new heading text (no marker — level is preserved)")
+            .required("new_title", role: .text, "new heading text (no marker, level is preserved)")
         ],
         example: ###"{"op":"rename_section","id":"my-note","section":"## Old title","new_title":"New title"}"###
     )

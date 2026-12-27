@@ -24,7 +24,7 @@ struct IsolatedNoteRule: CorpusDBLintRule {
         return try FetchFragmentationRowsOperation().execute(db)
             .filter { row in !linked.contains(row.nid) && row.entN == 0 && row.tagN <= 1 }
             .map { row in
-                .init("no links, no entities, ≤1 tag — orphan", target: .note(row.nid))
+                .init("no links, no entities, ≤1 tag (orphan)", target: .note(row.nid))
             }
     }
     

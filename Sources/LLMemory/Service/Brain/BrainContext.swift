@@ -51,7 +51,7 @@ public struct BrainContext: Sendable {
             return
         } catch {
             FileHandle.standardError.write(
-                Data("llmemory: parameter cache is stale — reload failed: \(error)\n".utf8)
+                Data("llmemory: parameter cache is stale, reload failed: \(error)\n".utf8)
             )
         }
     }

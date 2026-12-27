@@ -75,7 +75,7 @@ struct BrainLayout: Sendable {
         // No file name under `cortex/` is reserved, and a name that cannot be an id is not refused here. It is left for
         // the id check to report, because a note file skipped silently is knowledge the brain does not have.
         if components.count > 1, components[1] == ".trash" {
-            return "under cortex/.trash — a trashed note comes back through the restore op, not by reindexing in place"
+            return "under cortex/.trash: a trashed note comes back through the restore op, not by reindexing in place"
         }
         
         if components.count > 1, components[1] == ".archive" {

@@ -216,7 +216,7 @@ struct IndexVerifier: Sendable {
         guard noteFile.contentHash(contents) != note.contentHash else { return [] }
         
         return [
-            "L2\tstale-content\t\(note.id)\t(file text differs from indexed projection — reindex needed)"
+            "L2\tstale-content\t\(note.id)\t(file text differs from indexed projection, reindex needed)"
         ]
     }
     
@@ -225,7 +225,7 @@ struct IndexVerifier: Sendable {
         let headless = projection.ftsIds.subtracting(projection.ftsHeadIds).sorted()
         
         return missing.map { id in "L2\tfts-missing\t\(id)" }
-            + headless.map { id in "L2\tfts-headless\t\(id)\t(no head row — run index build --rebuild)" }
+            + headless.map { id in "L2\tfts-headless\t\(id)\t(no head row: run index build --rebuild)" }
     }
     
     private func verifyLinks(_ projection: IndexProjection) -> [String] {

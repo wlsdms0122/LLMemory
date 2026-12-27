@@ -14,7 +14,7 @@ struct ProposeLinkHandler: OperationHandling {
         fields: [
             .required("src", role: .noteId, "source note id"),
             .required("dst", role: .noteId, "destination note id (must differ from src)"),
-            .optional("kind", role: .text, "link kind — only 'assoc' is accepted; default 'assoc'"),
+            .optional("kind", role: .text, "link kind: only 'assoc' is accepted; default 'assoc'"),
             .optional("provenance", role: .text, "producer id; used for batch audit + purge_enrichment recall"),
             .optional("confidence", "(0,1] how sure you are that work on the one needs the other. By default a link proposed with less than about 0.23 is not followed until the two are read together. Default 1.0.")
         ],

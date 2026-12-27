@@ -28,7 +28,7 @@ struct SingleTagRule: CorpusDBLintRule {
                 !(!linked.contains(row.nid) && row.entN == 0 && row.tagN <= 1) && row.tagN <= 1
             }
             .map { row in
-                .init("a single tag — one label is one way in", target: .note(row.nid))
+                .init("a single tag: one label is one way in", target: .note(row.nid))
             }
     }
     

@@ -10,10 +10,10 @@ import Foundation
 struct MigrateNoteHandler: OperationHandling {
     // MARK: - Property
     let schema = OperationSchema(
-        summary: "re-address a note — the file relocates to match the new id and every citation of the old id is rewritten",
+        summary: "re-address a note: the file relocates to match the new id and every citation of the old id is rewritten",
         fields: [
             .required("id", role: .noteId, "current note id"),
-            .required("new_id", role: .noteId, "new id — dot-joined labels; the file moves to match")
+            .required("new_id", role: .noteId, "new id: dot-joined labels; the file moves to match")
         ],
         example: ##"{"op":"migrate_note","id":"flow.my-note","new_id":"flow.review.my-note"}"##
     )

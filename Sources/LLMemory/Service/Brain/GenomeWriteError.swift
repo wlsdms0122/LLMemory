@@ -17,13 +17,13 @@ public enum GenomeWriteError: Error, CustomStringConvertible {
     public var description: String {
         switch self {
         case let .unknownGene(id):
-            return "unknown gene: '\(id)' — see `genome list` for the catalog"
+            return "unknown gene: '\(id)' (see `genome list` for the catalog)"
         
         case let .outOfBounds(id, value, gene):
             return "gene '\(id)' value \(value) is outside bounds [\(gene.min), \(gene.max)]"
         
         case let .notInteger(id, value):
-            return "gene '\(id)' takes whole numbers — got \(value)"
+            return "gene '\(id)' takes whole numbers, got \(value)"
         }
     }
 }

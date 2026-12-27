@@ -33,7 +33,7 @@ public struct Query {
         self.consolidate = consolidate
     }
     
-    // MARK: - Public (domain surface — delegates to the injected services)
+    // MARK: - Public (domain surface, delegates to the injected services)
     public func search(
         query: String,
         tags: [String],

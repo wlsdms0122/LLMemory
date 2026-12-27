@@ -130,7 +130,7 @@ struct LintScanner: LintScanning {
             return LintIssue(
                 "error",
                 "lint-rule-untargeted",
-                "corpus rule '\(code)' emitted a finding with no target — a dismissal "
+                "corpus rule '\(code)' emitted a finding with no target: a dismissal "
                 + "identity cannot be formed, so the finding is unanswerable; the rule "
                 + "must declare `.corpus(<stable key>)`. finding: \(finding.message)",
                 .corpus("rule:\(code)"),
@@ -210,7 +210,7 @@ struct LintScanner: LintScanning {
             }
             
             let keyDescription = issue.key.map { key in "key '\(key)'" }
-                ?? "no key — a rule with several findings per target must declare one"
+                ?? "no key: a rule with several findings per target must declare one"
             
             checkedIssues.append(
                 LintIssue(

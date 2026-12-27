@@ -30,7 +30,7 @@ struct ReservedFieldError: Error, CustomStringConvertible {
             owner = "it is edited in the file only"
         }
         
-        return "reserved field '\(field)' — \(owner)"
+        return "reserved field '\(field)': \(owner)"
     }
     
     // MARK: - Initializer

@@ -13,9 +13,9 @@ struct PatchSectionHandler: OperationHandling {
         summary: "section-level surgical edit (replace/append/prepend/remove)",
         fields: [
             .required("id", role: .noteId, "target note id"),
-            .required("section", ###"section path with heading marker, e.g. "## Title" or "## A > ### B" (level must strictly increase across ' > '). Use "(preamble)" to target the body before the first heading (the whole body when heading-free — e.g. an index/pointer note)."###),
+            .required("section", ###"section path with heading marker, e.g. "## Title" or "## A > ### B" (level must strictly increase across ' > '). Use "(preamble)" to target the body before the first heading (the whole body when heading-free, e.g. an index/pointer note)."###),
             .required("action", role: .text, "one of: replace | append | prepend | remove"),
-            .optional("content", role: .text, "body text; required for all actions except 'remove'. For 'replace': body only — must NOT start with a heading at level ≤ leaf"),
+            .optional("content", role: .text, "body text; required for all actions except 'remove'. For 'replace': body only, must NOT start with a heading at level ≤ leaf"),
             .optional("subtree", ###"bool, default false. 'replace': false replaces the section's own text and keeps the sections below it, true replaces all of it. 'append': false adds at the end of its own text, before the first section below it, true adds after the last one. 'remove': false refuses a section that has others below it, true deletes them with it."###)
         ],
         example: ###"{"op":"patch_section","id":"my-note","section":"## Related","action":"append","content":"- a new item"}"###

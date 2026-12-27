@@ -10,18 +10,18 @@ import Foundation
 struct DismissCandidateHandler: OperationHandling {
     // MARK: - Property
     let schema = OperationSchema(
-        summary: "record a *keep* decision for a consolidation candidate — \"reviewed, leave this note as-is\". "
+        summary: "record a *keep* decision for a consolidation candidate: \"reviewed, leave this note as-is\". "
         + "Habituation: the candidate stops re-surfacing until the note's shape diverges past an accumulating "
         + "threshold (each dismissal deepens it) or a corpus-wide reorg reopens it. No file edit; affects only "
         + "the candidate channel, never retrieval.",
         fields: [
             .required("id", unless: "target", role: .noteId, "target note id (note-db findings)"),
             .optional("target", role: .text, "for a corpus-db lint warn (`query lint` printed db=corpus): the "
-                + "`subject` it reported, e.g. `tag-pair:rate|finance`. Mutually exclusive with `id` — "
+                + "`subject` it reported, e.g. `tag-pair:rate|finance`. Mutually exclusive with `id`, because "
                 + "a corpus fact belongs to no note, so it is not addressable by one."),
             .required("kind", role: .text, "`split`, `costly`, or `lint:<code>` for a lint warn you reviewed and are keeping "
                 + "(e.g. lint:dangling-note-ref). Errors are not dismissible."),
-            .optional("finding", role: .text, "for a lint kind: the finding you reviewed — the message, or any "
+            .optional("finding", role: .text, "for a lint kind: the finding you reviewed (the message, or any "
                 + "substring that picks it out. Required when the target carries more than one "
                 + "finding of that code, so a keep-decision answers one judgment instead of "
                 + "silencing the whole code on that target."),
@@ -46,7 +46,7 @@ struct DismissCandidateHandler: OperationHandling {
         let hasTarget = !((op["target"] as? String) ?? "").isEmpty
         
         if hasId && hasTarget {
-            return "pass `id` (note-db) or `target` (corpus-db), not both — a finding has one target"
+            return "pass `id` (note-db) or `target` (corpus-db), not both: a finding has one target"
         }
         
         if let code = LintDismissalKind(rawValue: kind)?.code {
@@ -54,7 +54,7 @@ struct DismissCandidateHandler: OperationHandling {
                 let known = lint.dismissibleCodes.sorted().joined(separator: ", ")
                 
                 return lint.errorCodes.contains(code)
-                    ? "lint code '\(code)' is an error, not a warn — invariant violations are not dismissible; fix it"
+                    ? "lint code '\(code)' is an error, not a warn. Invariant violations are not dismissible; fix it"
                     : "unknown dismissible lint code: \(code) (warns: \(known))"
             }
             
@@ -71,7 +71,7 @@ struct DismissCandidateHandler: OperationHandling {
                 let shown = subjects.prefix(5).joined(separator: ", ")
                 let more = subjects.count > 5 ? " +\(subjects.count - 5) more" : ""
                 
-                return "no live '\(code)' finding on \(target.db) '\(target.subject)' — nothing to dismiss"
+                return "no live '\(code)' finding on \(target.db) '\(target.subject)', so there is nothing to dismiss"
                     + (shown.isEmpty ? "" : " (live subjects: \(shown)\(more))")
             }
             
@@ -87,11 +87,11 @@ struct DismissCandidateHandler: OperationHandling {
                 }
                 
                 if hits.count > 1 {
-                    return "that `finding` selector is ambiguous — \(hits.count) '\(code)' findings on "
+                    return "that `finding` selector is ambiguous: \(hits.count) '\(code)' findings on "
                         + "\(target.subject) match; give a longer substring"
                 }
             } else if liveFindings.count > 1 {
-                return "\(target.subject) has \(liveFindings.count) '\(code)' findings — pass `finding` to say which "
+                return "\(target.subject) has \(liveFindings.count) '\(code)' findings, so pass `finding` to say which "
                     + "one you reviewed; dismissing the code outright would bury the others "
                     + "(and any added later)"
             }
@@ -101,7 +101,7 @@ struct DismissCandidateHandler: OperationHandling {
             return "invalid candidate kind: \(kind) (dismissible: "
                 + "\(DismissalPolicy.dismissibleKinds.sorted().joined(separator: " | ")) | lint:<warn-code>)"
         } else if hasTarget {
-            return "`target` is for corpus-db lint warns only — '\(kind)' is a note candidate, use `id`"
+            return "`target` is for corpus-db lint warns only. '\(kind)' is a note candidate, use `id`"
         }
         
         return try noteExistence.rejectionForUnknown(op["id"] as? String ?? "", db: db)

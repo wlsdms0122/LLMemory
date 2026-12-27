@@ -10,7 +10,7 @@ import Foundation
 struct AddRetrievalTermsHandler: OperationHandling {
     // MARK: - Property
     let schema = OperationSchema(
-        summary: "attach LLM-emitted retrieval terms (alias/cue) to a note — inserted as status=pending, then promoted to active/rejected by llmemory's own round-trip + IDF validation pass (LLM never decides). 'alias' = synonym/abbreviation/the word in another language covering BM25 synonymy blind spots. A name is what people forget first, so give the everyday words somebody would say without it: what the thing is, what one does with it, what went wrong or was decided. Leave out words the title and summary have, and words that fit many other notes; 'cue' = a question this note would answer (write-time HyDE). Active terms are indexed into notes_fts.enrich and become searchable with no read-time cost.",
+        summary: "attach LLM-emitted retrieval terms (alias/cue) to a note. They are inserted as status=pending, then promoted to active/rejected by llmemory's own round-trip + IDF validation pass (LLM never decides). 'alias' = synonym/abbreviation/the word in another language covering BM25 synonymy blind spots. A name is what people forget first, so give the everyday words somebody would say without it: what the thing is, what one does with it, what went wrong or was decided. Leave out words the title and summary have, and words that fit many other notes; 'cue' = a question this note would answer (write-time HyDE). Active terms are indexed into notes_fts.enrich and become searchable with no read-time cost.",
         fields: [
             .required("id", role: .noteId, "target note id"),
             .required("kind", role: .text, "'alias' | 'cue'"),
@@ -54,7 +54,7 @@ struct AddRetrievalTermsHandler: OperationHandling {
         let capacity = context.brain.config.getInt("enrich.max_terms_per_op", default: 12)
         
         if phrases.count > capacity {
-            return "too many terms: \(phrases.count) (cap \(capacity) — see config enrich.max_terms_per_op)"
+            return "too many terms: \(phrases.count) (cap \(capacity), see config enrich.max_terms_per_op)"
         }
         
         return nil

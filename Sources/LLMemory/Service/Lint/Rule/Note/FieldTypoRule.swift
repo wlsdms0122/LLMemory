@@ -28,7 +28,7 @@ struct FieldTypoRule: NoteLintRule {
             }
             
             return .init(
-                "custom field '\(field)' is one edit from '\(known)' — typo, or meant as its own field?",
+                "custom field '\(field)' is one edit from '\(known)'. Is it a typo, or meant as its own field?",
                 key: "field:\(field)"
             )
         }

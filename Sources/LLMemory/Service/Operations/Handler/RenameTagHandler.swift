@@ -49,7 +49,7 @@ struct RenameTagHandler: OperationHandling {
         let canonical = try CanonicalizeTagOperation(tag: toTag).execute(db)
         
         if canonical != toTag && canonical != fromTag {
-            return "to_tag '\(toTag)' is an alias of '\(canonical)' — rename to '\(canonical)' or drop the alias first"
+            return "to_tag '\(toTag)' is an alias of '\(canonical)'. Rename to '\(canonical)' or drop the alias first"
         }
         
         return nil
