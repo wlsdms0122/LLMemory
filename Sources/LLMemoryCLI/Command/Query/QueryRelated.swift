@@ -118,7 +118,7 @@ struct QueryRelated: AsyncParsableCommand {
     // MARK: - Property
     static let configuration = CommandConfiguration(
         commandName: "related",
-        abstract: "What a free-form text brings to mind — similar notes, linked ones, entity hits.",
+        abstract: "What a free-form text brings to mind: similar notes, linked ones, entity hits.",
         discussion: """
             The place to start from when what is at hand is a text and not a word to
             look up. Reads JSON from --input or stdin.
@@ -147,7 +147,7 @@ struct QueryRelated: AsyncParsableCommand {
     @Option(name: .long, help: "Input JSON. Reads stdin if omitted.")
     var input: String?
     
-    @Flag(name: .long, help: "Raise the data level: adds tags/path/last_seen, the cooccur/vocab/entity_hints sections, and lifts row caps — same fields in plain and --json.")
+    @Flag(name: .long, help: "Raise the data level: adds tags/path/last_seen, the cooccur/vocab/entity_hints sections, and lifts row caps (same fields in plain and --json).")
     var verbose: Bool = false
     
     // MARK: - Initializer
@@ -245,7 +245,7 @@ struct QueryRelated: AsyncParsableCommand {
             var blocks: [PlainBlock] = []
             
             if let degraded = output.degraded, !degraded.isEmpty {
-                blocks.append(.section("DEGRADED — these parts failed, they are not empty"))
+                blocks.append(.section("DEGRADED: these parts failed, they are not empty"))
                 
                 for reason in degraded { blocks.append(.text("  " + reason)) }
             }

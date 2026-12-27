@@ -13,7 +13,7 @@ struct IndexCommand: ParsableCommand {
     // MARK: - Property
     static let configuration = CommandConfiguration(
         commandName: "index",
-        abstract: "Maintain the derived index — build + verify.",
+        abstract: "Maintain the derived index: build + verify.",
         discussion: """
             memory.db is a derived projection of the cortex/ markdown (SSoT).
             This group builds that projection and verifies it stays faithful.

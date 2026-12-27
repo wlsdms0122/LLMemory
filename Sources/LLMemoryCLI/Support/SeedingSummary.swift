@@ -28,7 +28,7 @@ struct SeedingSummary: Sendable {
             return [
                 .text(
                     "CONFLICT: these addresses hold notes that do not carry `seed: true`, so "
-                        + "nothing was planted — move them aside, or rerun with --force to send "
+                        + "nothing was planted. Move them aside, or rerun with --force to send "
                         + "them to .trash/ and take the address:\n  "
                         + conflicts.joined(separator: "\n  ")
                 )

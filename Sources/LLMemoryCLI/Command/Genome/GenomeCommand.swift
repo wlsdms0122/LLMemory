@@ -13,10 +13,10 @@ struct GenomeCommand: ParsableCommand {
     // MARK: - Property
     static let configuration = CommandConfiguration(
         commandName: "genome",
-        abstract: "Plasticity-parameter catalog — per-brain values, history, shadow introspection.",
+        abstract: "Plasticity-parameter catalog: per-brain values, history, shadow introspection.",
         discussion: """
             The genome is the substrate's parameter layer made data. The
-            *declaration* (which genes exist, bounds, wild-type) is code —
+            *declaration* (which genes exist, bounds, wild-type) is code,
             species-level and versioned with the binary. The *per-brain
             current value* (epigenome) lives in the genome table; a gene without
             a row runs at wild-type.

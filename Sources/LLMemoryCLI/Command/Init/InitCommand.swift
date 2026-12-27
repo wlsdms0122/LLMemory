@@ -42,7 +42,7 @@ struct InitCommand: AsyncParsableCommand {
         commandName: "init",
         abstract: "Make a brain: a bundle with cortex/ and data/memory.db.",
         discussion: """
-            Idempotent — existing state is preserved and only missing pieces are
+            Idempotent: existing state is preserved and only missing pieces are
             created. A fresh brain starts with no notes, and everything grows
             through ops.
             
@@ -93,7 +93,7 @@ struct InitCommand: AsyncParsableCommand {
         CommandOutput().render(output, json: format.json) { output in
             [
                 .text(output.alreadyInitialized
-                    ? "already initialized at \(output.homePath) — preserved existing files "
+                    ? "already initialized at \(output.homePath): preserved existing files "
                         + "(data=\(output.dataExisted), cortex=\(output.cortexExisted), db=\(output.dbExisted))"
                     : "initialized at \(output.homePath)"),
                 .text("indexed \(output.indexed) notes (changed=\(output.changed), errors=\(output.errors.count))")

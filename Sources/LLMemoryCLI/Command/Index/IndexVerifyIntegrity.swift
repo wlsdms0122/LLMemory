@@ -33,7 +33,7 @@ struct IndexVerifyIntegrity: AsyncParsableCommand {
                 1   row presence (frontmatter ↔ DB row parity)
                 2   fields, citations and FTS5 in sync with the files
                 3   semantic checks (link kinds, eager count)
-                4   (no L4 checks — derived caches removed)
+                4   (no L4 checks: derived caches removed)
             
             EXIT STATUS
                 0   OK

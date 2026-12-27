@@ -35,7 +35,7 @@ struct QueryList: AsyncParsableCommand {
         commandName: "list",
         abstract: "Enumerate notes matching composable filters.",
         discussion: """
-            Pure enumeration — no ranking. Each flag is one AND-composed
+            Pure enumeration, no ranking. Each flag is one AND-composed
             predicate; absent flags don't constrain. For ranked retrieval
             use `search` or `related`.
             
@@ -56,7 +56,7 @@ struct QueryList: AsyncParsableCommand {
     @Option(name: .long, help: "Match a priority (e.g. eager).")
     var priority: String?
     
-    @Option(name: .long, help: "Match a tag. Repeatable — all must be present.")
+    @Option(name: .long, help: "Match a tag. Repeatable: all must be present.")
     var tag: [String] = []
     
     @Option(name: .long, help: "Match a custom frontmatter field: 'key' (present) or 'key=value'. Repeatable.")
@@ -74,7 +74,7 @@ struct QueryList: AsyncParsableCommand {
     @Option(name: .long, help: "Cap rows returned (default: no cap).")
     var limit: Int?
     
-    @Flag(name: .long, help: "Raise the data level: adds priority, lifecycle flags, and created/edited timestamps — same fields in plain and --json.")
+    @Flag(name: .long, help: "Raise the data level: adds priority, lifecycle flags, and created/edited timestamps (same fields in plain and --json).")
     var verbose: Bool = false
     
     // MARK: - Initializer

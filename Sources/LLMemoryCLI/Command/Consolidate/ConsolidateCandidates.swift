@@ -292,7 +292,7 @@ struct ConsolidateCandidates: AsyncParsableCommand {
     @Option(name: .long, help: "Max rows per kind (default 20).")
     var limit: Int = 20
     
-    @Flag(name: .long, help: "Raise the data level: adds per-item diagnostics (word/section counts, sketches, timestamps, cluster edges, score components) — same fields in plain and --json.")
+    @Flag(name: .long, help: "Raise the data level: adds per-item diagnostics (word/section counts, sketches, timestamps, cluster edges, score components), with the same fields in plain and --json.")
     var verbose: Bool = false
     
     // MARK: - Initializer

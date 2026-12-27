@@ -40,7 +40,7 @@ struct IndexVerifySources: AsyncParsableCommand {
             current contents, and compares with the stored baseline. Notes
             whose sources changed get source_stale=1.
             
-            Drift signals review — it does not auto-invalidate content. Run
+            Drift signals review. It does not auto-invalidate content. Run
             periodically or before consolidate.
             
             EXIT STATUS

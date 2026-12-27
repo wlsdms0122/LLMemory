@@ -15,7 +15,7 @@ struct QueryTree: AsyncParsableCommand {
         commandName: "tree",
         abstract: "One level of the id hierarchy with note counts.",
         discussion: """
-            An id is an address — `a.b.c` is the note at cortex/a/b/c.md — so the
+            An id is an address (`a.b.c` is the note at cortex/a/b/c.md), so the
             hierarchy is read off the ids themselves, not stored anywhere. This
             shows one level at a time: what branches exist and how much lives
             under each. Descend by passing the branch back as --prefix.

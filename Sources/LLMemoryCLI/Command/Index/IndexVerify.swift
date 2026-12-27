@@ -13,9 +13,9 @@ struct IndexVerify: ParsableCommand {
     // MARK: - Property
     static let configuration = CommandConfiguration(
         commandName: "verify",
-        abstract: "Verify the derived index — integrity, source drift, enrichment terms.",
+        abstract: "Verify the derived index: integrity, source drift, enrichment terms.",
         discussion: """
-            Three facets of one question — is the index still valid?
+            Three facets of one question: is the index still valid?
                 
                 integrity   schema/row/FTS/semantic invariants (read-only)
                 sources     source-file drift → source_stale (a write)

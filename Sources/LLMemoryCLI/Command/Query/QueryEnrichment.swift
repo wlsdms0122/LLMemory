@@ -61,7 +61,7 @@ struct QueryEnrichment: AsyncParsableCommand {
         commandName: "enrichment",
         abstract: "Observe the semantic-enrichment layer's runtime state.",
         discussion: """
-            Makes the enrichment design observable, not just declared — so a
+            Makes the enrichment design observable, not just declared, so a
             port to another system can verify it is alive at a glance.
             
             REPORTS

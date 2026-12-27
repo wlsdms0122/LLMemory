@@ -95,7 +95,7 @@ struct QueryGet: AsyncParsableCommand {
     // MARK: - Property
     static let configuration = CommandConfiguration(
         commandName: "get",
-        abstract: "Fetch one or more notes by id — frontmatter, body, stats. Section-granular via --section/--toc.",
+        abstract: "Fetch one or more notes by id: frontmatter, body, stats. Section-granular via --section/--toc.",
         discussion: """
             The way to read a note body, rather than reading cortex/ files
             directly: opening a note is what links and reading costs are learned
@@ -113,11 +113,11 @@ struct QueryGet: AsyncParsableCommand {
                                --section (and ops like patch_section) accept.
                 --section P    print only that section's subtree (heading
                                included). Repeatable. Path syntax is the ops
-                               one — "## A > ### B"; unknown or ambiguous
+                               one: "## A > ### B"; unknown or ambiguous
                                paths fail loud.
                 --budget W     word budget: print the preamble + whole top-level
                                sections until W words, then STOP at a section
-                               boundary. The cut is never silent — a trailing
+                               boundary. The cut is never silent: a trailing
                                marker names every omitted section (with word
                                counts) and the exact command to read it. Never
                                cuts mid-section; a heading-free body ships whole.
@@ -136,7 +136,7 @@ struct QueryGet: AsyncParsableCommand {
     @OptionGroup var format: OutputFormat
     
     @Argument(
-        help: "Note ids — an id is its address, so `a.b.c` is cortex/a/b/c.md.",
+        help: "Note ids: an id is its address, so `a.b.c` is cortex/a/b/c.md.",
         transform: { argument in argument.split(whereSeparator: \.isWhitespace).map(String.init) }
     )
     private var idLists: [[String]]
@@ -147,10 +147,10 @@ struct QueryGet: AsyncParsableCommand {
     @Flag(name: .long, help: "List section paths + word counts instead of the body (single id only).")
     var toc: Bool = false
     
-    @Option(name: .long, help: "Word budget — print whole top-level sections up to this many words, then stop with an explicit omitted-sections marker (single id only).")
+    @Option(name: .long, help: "Word budget: print whole top-level sections up to this many words, then stop with an explicit omitted-sections marker (single id only).")
     var budget: Int? = nil
     
-    @Flag(name: .long, help: "Raise the data level: adds created/edited timestamps — same fields in plain and --json.")
+    @Flag(name: .long, help: "Raise the data level: adds created/edited timestamps (same fields in plain and --json).")
     var verbose: Bool = false
     
     /// No id holds a space, and a shell that does not split a variable gives all of them as one argument.
@@ -162,7 +162,7 @@ struct QueryGet: AsyncParsableCommand {
         if ids.isEmpty { throw ValidationError("at least one note id required") }
         
         if (toc || !section.isEmpty || budget != nil) && ids.count != 1 {
-            throw ValidationError("--section/--toc/--budget address one note — pass a single id")
+            throw ValidationError("--section/--toc/--budget address one note: pass a single id")
         }
         
         if [toc, !section.isEmpty, budget != nil].filter({ flag in flag }).count > 1 {
@@ -318,11 +318,11 @@ struct QueryGet: AsyncParsableCommand {
                 
                 if let region = output.truncatedWithin {
                     blocks.append(
-                        .text("——— cut inside `\(region)`, at a line · \(output.shownWords)/\(output.totalWords) words shown ———")
+                        .text("[cut inside `\(region)`, at a line · \(output.shownWords)/\(output.totalWords) words shown]")
                     )
                 } else {
                     blocks.append(
-                        .text("——— cut: \(output.shownSections.count)/\(output.shownSections.count + output.omittedSections.count) sections · \(output.shownWords)/\(output.totalWords) words shown ———")
+                        .text("[cut: \(output.shownSections.count)/\(output.shownSections.count + output.omittedSections.count) sections · \(output.shownWords)/\(output.totalWords) words shown]")
                     )
                 }
                 

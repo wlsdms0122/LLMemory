@@ -13,7 +13,7 @@ struct ConsolidateCommand: ParsableCommand {
     // MARK: - Property
     static let configuration = CommandConfiguration(
         commandName: "consolidate",
-        abstract: "Consolidation domain — mutating upkeep + read-only planning (LLM-free).",
+        abstract: "Consolidation domain: mutating upkeep + read-only planning (LLM-free).",
         discussion: """
             The consolidation domain has two halves. The MUTATING one is
             integrate, non-destructive upkeep: learning, retention, source
@@ -27,10 +27,10 @@ struct ConsolidateCommand: ParsableCommand {
             SEMANTIC ENRICHMENT LIFECYCLE (integrate)
                 An agent proposes terms and links, and integrate works out
                 which of them hold:
-                  · retrieval terms — round-trip + IDF validation pass
+                  · retrieval terms: round-trip + IDF validation pass
                     (terms_activated / terms_rejected); terms stuck pending past
                     the age cutoff are finalized as rejected.
-                  · assoc links — a proposal fades unless the two notes are read
+                  · assoc links: a proposal fades unless the two notes are read
                     together, so use IS its validator.
                 Observe runtime state with `query enrichment`.
             

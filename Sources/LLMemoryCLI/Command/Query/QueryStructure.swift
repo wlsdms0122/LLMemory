@@ -76,7 +76,7 @@ struct QueryStructure: AsyncParsableCommand {
     // MARK: - Property
     static let configuration = CommandConfiguration(
         commandName: "structure",
-        abstract: "Memory topology — id hierarchy, link distribution, top-degree notes.",
+        abstract: "Memory topology: id hierarchy, link distribution, top-degree notes.",
         discussion: """
             Useful before running consolidation. Pass --prefix for the stats of
             one branch of the address space.

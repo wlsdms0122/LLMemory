@@ -39,7 +39,7 @@ struct ConsolidateReport: AsyncParsableCommand {
         abstract: "Tag health report (plain text).",
         discussion: """
             Surfaces rare tags (<=1 use). What the id
-            hierarchy looks like is `query tree`'s question, not this one — a
+            hierarchy looks like is `query tree`'s question, not this one: a
             branch holding one note is normal now, not a finding.
             
             EXAMPLES

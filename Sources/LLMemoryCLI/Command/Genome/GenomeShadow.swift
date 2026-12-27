@@ -13,12 +13,12 @@ struct GenomeShadow: AsyncParsableCommand {
     // MARK: - Property
     static let configuration = CommandConfiguration(
         commandName: "shadow",
-        abstract: "Replay logged queries under a candidate gene value — offline reranking, not a counterfactual.",
+        abstract: "Replay logged queries under a candidate gene value (offline reranking, not a counterfactual).",
         discussion: """
             Honest db, by design:
-              · what is kept only — replays the search/related questions the
+              · what is kept only: replays the search/related questions the
                 record of retrievals still holds.
-              · both runs use the CURRENT corpus — the diff isolates the gene
+              · both runs use the CURRENT corpus: the diff isolates the gene
                 change; it does not claim what a past session would have been
                 (the agent's next query would have differed).
               · nothing is recorded, so introspection is no part of the

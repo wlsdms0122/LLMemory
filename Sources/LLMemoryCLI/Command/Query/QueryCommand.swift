@@ -13,10 +13,10 @@ struct QueryCommand: ParsableCommand {
     // MARK: - Property
     static let configuration = CommandConfiguration(
         commandName: "query",
-        abstract: "Read-only queries — search, fetch, structure, stats.",
+        abstract: "Read-only queries: search, fetch, structure, stats.",
         discussion: """
             All queries are LLM-free (algorithmic). For free-form text input,
-            prefer `related` — it returns the notes a text brings to mind.
+            prefer `related`, which returns the notes a text brings to mind.
             
             SEE ALSO
                 query related, query search, query get

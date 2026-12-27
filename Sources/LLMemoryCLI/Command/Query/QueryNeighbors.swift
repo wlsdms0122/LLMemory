@@ -50,7 +50,7 @@ struct QueryNeighbors: AsyncParsableCommand {
     @Option(name: .long, help: "Top-K neighbors (default 10).")
     var k: Int = 10
     
-    @Flag(name: .long, help: "Raise the data level: adds fts/entity/link score components — same fields in plain and --json.")
+    @Flag(name: .long, help: "Raise the data level: adds fts/entity/link score components (same fields in plain and --json).")
     var verbose: Bool = false
     
     // MARK: - Initializer

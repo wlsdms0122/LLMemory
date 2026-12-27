@@ -13,7 +13,7 @@ struct OperationsCommand: ParsableCommand {
     // MARK: - Property
     static let configuration = CommandConfiguration(
         commandName: "operations",
-        abstract: "Atomic write transactions — all mutations go through here.",
+        abstract: "Atomic write transactions: all mutations go through here.",
         discussion: """
             All file and DB writes go through `apply`. Each transaction validates
             every op, snapshots affected files, applies inside a single SAVEPOINT,

@@ -83,7 +83,7 @@ struct OperationsDescribe: AsyncParsableCommand {
         )
         
         CommandOutput().render(output, json: format.json) { output in
-            var lines: [String] = ["\(output.name) — \(output.summary)", ""]
+            var lines: [String] = ["\(output.name): \(output.summary)", ""]
             let required = output.fields.filter(\.required)
             let optional = output.fields.filter { field in !field.required }
             let nameWidth = max(

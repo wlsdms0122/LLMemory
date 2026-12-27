@@ -115,7 +115,7 @@ struct IndexBuild: AsyncParsableCommand {
             --rebuild recomputes every note row from scratch (markdown is the
             SSoT). DB-only state stays as it does without --rebuild.
             Use it after bulk hand-edits or schema-level resyncs.
-            --path syncs only the given file(s) — single-note sync, for when a
+            --path syncs only the given file(s): single-note sync, for when a
             note was hand-edited. --path and --rebuild are mutually exclusive.
             Paths are relative to the working directory or absolute.
             
