@@ -17,9 +17,7 @@ extension RetrievalTuning {
             similarLimit: genes.int("related.similar_limit"),
             expandHops: genes.int("related.expand_hops"),
             plasticity: LinkPlasticity(genes),
-            siblingDiscount: genes.double("links.sibling_rank_weight"),
-            primingWindowSec: genes.int("activation.window_gap_sec"),
-            primingWeight: genes.double("priming.weight")
+            siblingDiscount: genes.double("links.sibling_rank_weight")
         )
     }
 }

@@ -43,24 +43,24 @@ struct GenomeTests {
         #expect(home.genes.source("links.sibling_rank_weight") == "wild_type")
         
         // When
-        try await Config.set(home.session, "priming.weight", value: 0.8)
+        try await Config.set(home.session, "links.neighbor_floor", value: 0.8)
         
         // Then
-        #expect(home.genes.double("priming.weight") == 0.8)
-        #expect(home.genes.source("priming.weight") == "config")
+        #expect(home.genes.double("links.neighbor_floor") == 0.8)
+        #expect(home.genes.source("links.neighbor_floor") == "config")
         
         // When
         _ = try home.write { database in
             try GenomeWriter(config: home.config).set(
                 StoreTransaction(database),
-                geneId: "priming.weight", value: 0.9, cause: "set_gene",
+                geneId: "links.neighbor_floor", value: 0.9, cause: "set_gene",
                 at: 1
             )
         }
         
         // Then
-        #expect(home.genes.double("priming.weight") == 0.9)
-        #expect(home.genes.source("priming.weight") == "genome")
+        #expect(home.genes.double("links.neighbor_floor") == 0.9)
+        #expect(home.genes.source("links.neighbor_floor") == "genome")
     }
     
     @Test("what a shorter gap closes is learned from before the next operation of the request")
@@ -137,7 +137,7 @@ struct GenomeTests {
     func writeDoorGuards() {
         // When
         let fraction = home.apply(["op": "set_gene", "gene": "related.expand_hops", "value": 1.5])
-        let boolean = home.apply(["op": "set_gene", "gene": "priming.weight", "value": true])
+        let boolean = home.apply(["op": "set_gene", "gene": "links.neighbor_floor", "value": true])
         
         // Then
         #expect(fraction.status != "ok")
@@ -164,7 +164,7 @@ struct GenomeTests {
         
         // When
         let unchanged = try await home.genomeService.shadow(
-            gene: "priming.weight", value: home.genes.double("priming.weight"), limit: 10, sampleDiffs: 5
+            gene: "links.neighbor_floor", value: home.genes.double("links.neighbor_floor"), limit: 10, sampleDiffs: 5
         )
         
         // Then
@@ -172,10 +172,30 @@ struct GenomeTests {
         #expect(unchanged.queriesChanged == 0)
         await #expect(throws: GenomeWriteError.self) {
             _ = try await home.genomeService.shadow(
-                gene: "priming.weight", value: 99, limit: 10, sampleDiffs: 5
+                gene: "links.neighbor_floor", value: 99, limit: 10, sampleDiffs: 5
             )
         }
-        #expect(home.genes.source("priming.weight") == "wild_type", "a shadow run must not write the gene")
+        #expect(home.genes.source("links.neighbor_floor") == "wild_type", "a shadow run must not write the gene")
+    }
+    
+    @Test("a shadow replay tells the answers that another value would have changed, and how")
+    func shadowReplayOfAnotherValue() async throws {
+        // Given
+        home.createNote(id: "pier", content: "## A\nropes\n")
+        home.createNote(id: "harbor", content: "## A\nboats, see [[pier]]\n")
+        
+        _ = try await home.retrievalService.related(text: "boats", kind: nil, sessionId: nil, includeBodies: false)
+        
+        try home.recordSearch("boats", of: ["harbor"], at: home.now)
+        
+        // When
+        let result = try await home.genomeService.shadow(gene: "related.expand_hops", value: 0, limit: 10, sampleDiffs: 5)
+        
+        // Then
+        #expect(result.queriesReplayed == 2)
+        #expect(result.diffs.map(\.query) == ["related: boats"])
+        #expect(result.diffs.first?.baseline == ["harbor", "pier"])
+        #expect(result.diffs.first?.candidate == ["harbor"])
     }
     
     // MARK: - Private

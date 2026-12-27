@@ -15,8 +15,7 @@ struct RecordingOptions: ParsableArguments {
             "Leave no trace of this query.",
             discussion: """
                 The answer is the same. Nothing is written: no event, no hit \
-                count, no priming for later searches, and nothing for links to \
-                learn from. For looking around without being part of the use.
+                count, and nothing for links to learn from. For looking around without being part of the use.
                 """
         )
     )

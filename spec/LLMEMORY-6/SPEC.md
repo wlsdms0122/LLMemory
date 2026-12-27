@@ -28,7 +28,7 @@ For a note n other than a:
 | E(n), by entities | how many entities both notes name, over how many either names, and 0 when neither names one |
 | L(n), by links | what the pair of a and n [counts for](../LLMEMORY-2/SPEC.md#what-a-pair-counts-for) when it is [followed](../LLMEMORY-1/SPEC.md#the-weight-of-a-pair), in either direction, and otherwise 0 |
 
-The order is that of the notes which a's title, a line feed and a's text, taken as one text, [match](../LLMEMORY-3/SPEC.md#the-order-of-the-match), with a left out. The first is at place 0. What a session asked before does not change it.
+The order is that of the notes which a's title, a line feed and a's text, taken as one text, [match](../LLMEMORY-3/SPEC.md#the-order-of-the-match), with a left out. The first is at place 0.
 
 The entities of a note are the different texts its front matter [lists under `entities`](../LLMEMORY-5/SPEC.md#what-a-file-holds). Two are the same when they are the same code points.
 

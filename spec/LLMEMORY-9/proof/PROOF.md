@@ -6,13 +6,12 @@ G is the gap of an activity window, at most 7,200 seconds, and K is at least 30 
 
 Let a retrieval r be past at a time T. When it became so, at a time P not after T, more than K had gone by since the last event of its window, which was at e, by what K was then. As K is greater than G whatever the two are set to, the window had closed.
 
-Three rules look at the record besides the one that gives it back.
+Two rules look at the record besides the one that gives it back.
 
 - *Learning links* takes each closed window once. An answer or a change at T counts the evidence of every window closed by then, so it takes r's window up first if nothing has. From then on what the window gave is in the strengths and their times, which are enough for every later one ([LLMEMORY-1](../../LLMEMORY-1/proof/PROOF.md#7-when-windows-are-taken-up-does-not-matter)). r is removed only after that.
-- *The question before* one that is asked at T was asked at T - G or later. r was made at e or before, and e is less than P - K, which is less than T - G. So r is not the question before.
-- *Holding a note back* looks at openings at T - G or later, and r is none by the same count.
+- *Holding a note back* looks at openings at T - G or later. r was made at e or before, and e is less than P - K, which is less than T - G. So r is none of them.
 
-So none of the three needs r at T or later, and their answers are the same whether r is stored or not. The record itself does not hold r at T or later, stored or not, since what is past stays past. So whether r has been removed changes no answer at all, that of the record among them. ∎
+So neither needs r at T or later, and their answers are the same whether r is stored or not. The record itself does not hold r at T or later, stored or not, since what is past stays past. So whether r has been removed changes no answer at all, that of the record among them. ∎
 
 ## 2. What is learned does not hold the record
 

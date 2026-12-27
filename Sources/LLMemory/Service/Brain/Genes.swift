@@ -51,8 +51,6 @@ public struct Genes: Sendable {
     public static let catalog: [Gene] = [
         Gene(id: "links.sibling_rank_weight", wildType: 0.3, min: 0.0, max: 1.0,
              summary: "what a sibling link counts for in ranking (as a fact it stays 1)"),
-        Gene(id: "priming.weight", wildType: 0.25, min: 0.0, max: 1.0,
-             summary: "weight of the words the same session asked for just before (this query's are 1)"),
         Gene(id: "related.similar_limit", wildType: 5, min: 2, max: 12, integer: true,
              summary: "how many rows `similar` of related has"),
         Gene(id: "related.expand_hops", wildType: 1, min: 0, max: 2, integer: true,

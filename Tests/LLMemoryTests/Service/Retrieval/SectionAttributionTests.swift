@@ -86,7 +86,7 @@ struct SectionAttributionTests {
     }
     
     private func search(_ query: String) throws -> [SearchRow] {
-        try home.read { database in try NoteSearcher(keywords: FrequencyKeywordExtractor(), tuning: home.retrievalTuning)
+        try home.read { database in try NoteSearcher(keywords: FrequencyKeywordExtractor())
                 .search(StoreTransaction(database), query: query) }
     }
     

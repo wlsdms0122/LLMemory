@@ -101,7 +101,7 @@ struct DismissalPolicyTests {
         #expect(dismiss("big-5").status == "ok")
         
         // Then
-        let hits = try home.read { database in try NoteSearcher(keywords: FrequencyKeywordExtractor(), tuning: home.retrievalTuning)
+        let hits = try home.read { database in try NoteSearcher(keywords: FrequencyKeywordExtractor())
                 .search(StoreTransaction(database), query: "zephyrquark") }
         
         #expect(!(try splitCandidateIds().contains("big-5")))

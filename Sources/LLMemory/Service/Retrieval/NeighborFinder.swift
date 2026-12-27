@@ -63,7 +63,7 @@ struct NeighborFinder: Sendable {
     /// From 1 for the note that matches the text best, less by the same step at each place after it.
     private func matches(_ db: StoreTransaction, of noteId: String, text: String) throws -> [String: Double] {
         // The note matches its own text, so one more is asked for.
-        let others = try NoteSearcher(keywords: keywords, tuning: tuning)
+        let others = try NoteSearcher(keywords: keywords)
             .search(db, query: text, limit: Self.matchLimit + 1)
             .filter { row in row.id != noteId }
             .prefix(Self.matchLimit)

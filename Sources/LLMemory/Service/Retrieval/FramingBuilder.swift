@@ -15,7 +15,7 @@ struct FramingBuilder: Sendable {
     
     // MARK: - Initializer
     init(keywords: any KeywordExtracting, entities: any EntityHinting, tuning: RetrievalTuning) {
-        searcher = NoteSearcher(keywords: keywords, tuning: tuning)
+        searcher = NoteSearcher(keywords: keywords)
         self.entities = entities
         self.tuning = tuning
     }
@@ -25,11 +25,10 @@ struct FramingBuilder: Sendable {
         _ db: StoreTransaction,
         text: String,
         kind: LinkKind? = nil,
-        stemsBefore: [String] = [],
         at now: Int
     ) throws -> FramingSnapshot {
         let hints = entities.hints(in: text)
-        let similar = try searcher.search(db, query: text, stemsBefore: stemsBefore, limit: tuning.similarLimit)
+        let similar = try searcher.search(db, query: text, limit: tuning.similarLimit)
             .map(SimilarNote.init)
         let similarIds = similar.map(\.id)
         var degraded: [String] = []

@@ -27,27 +27,17 @@ struct RetrievalTuning: Sendable {
     // How much a sibling link is discounted against a deliberate one.
     let siblingDiscount: Double
 
-    // How long a query stays the one before the next.
-    let primingWindowSec: Int
-
-    // What a stem of the query before counts for against one of this.
-    let primingWeight: Double
-
     // MARK: - Initializer
     init(
         similarLimit: Int,
         expandHops: Int,
         plasticity: LinkPlasticity,
-        siblingDiscount: Double,
-        primingWindowSec: Int,
-        primingWeight: Double
+        siblingDiscount: Double
     ) {
         self.similarLimit = similarLimit
         self.expandHops = expandHops
         self.plasticity = plasticity
         self.siblingDiscount = siblingDiscount
-        self.primingWindowSec = primingWindowSec
-        self.primingWeight = primingWeight
     }
 
     // MARK: - Public

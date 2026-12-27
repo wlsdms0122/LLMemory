@@ -26,7 +26,7 @@ struct GenomeShadow: AsyncParsableCommand {
             
             EXAMPLES
                 llmemory genome shadow --gene links.sibling_rank_weight --value 0.15 --home brain.llmemory
-                llmemory genome shadow --gene priming.weight --value 0.5 --limit 100 --json --home brain.llmemory
+                llmemory genome shadow --gene related.expand_hops --value 2 --limit 100 --json --home brain.llmemory
             """
     )
     

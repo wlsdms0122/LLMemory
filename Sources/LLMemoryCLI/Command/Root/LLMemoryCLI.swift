@@ -71,8 +71,7 @@ struct LLMemoryCLI: AsyncParsableCommand {
                 --home <bundle>    Required, such as
                                    `llmemory query get tone --home brain.llmemory`
                 --session-id <id>  Which calls belong together, or MEMORY_SESSION_ID.
-                                   What a session asked just before helps order its next
-                                   answer, and notes it reads together become linked.
+                                   Notes a session reads together become linked.
             
             IN MOST, as each --help lists
                 --json             One line of JSON for a program. Without it, text to read,
