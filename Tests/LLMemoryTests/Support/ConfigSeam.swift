@@ -9,10 +9,8 @@ import Foundation
 @testable import LLMemory
 import SQLiteKit
 
-// Test-only config writer — production mutates config through an operation
-// inside a scope. A fixture commits the row and then re-reads the caches the
-// way a write scope does, so what the test set up and what the process holds
-// come from the same place.
+// Test-only config writer. Production changes config through an operation inside a scope. This commits the row and then
+// rewarms the session, so the caches the process holds match what the test set up.
 extension Config {
     static func set(_ session: Session, _ key: String, value: Any) async throws {
         // Rendered before the write: the row carries text, and the closure that

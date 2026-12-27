@@ -9,8 +9,8 @@ import Foundation
 @testable import LLMemory
 import SQLiteKit
 
-/// A state root built the way a user builds one — `llmemory init` plus `operations apply`, through the real
-/// binary. Every CLI test gets its own, so no test can depend on what an earlier one left behind.
+/// A state root built through the CLI, as a user builds one: `init`, then `operations apply` for the fixtures when
+/// `seeded` is true. Each instance has its own temporary directory, so no test can depend on what another left behind.
 final class CLIBrain {
     // MARK: - Property
     private let runner = CLIRunner()

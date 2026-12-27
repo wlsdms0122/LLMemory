@@ -9,8 +9,8 @@ import Foundation
 
 struct CLIRunner {
     // MARK: - Property
-    /// SwiftPM names the built artifact after the executable product, so this literal is the one place
-    /// the harness can drift out of sync with Package.swift — CLIBinaryWiringTests pins it.
+    /// SwiftPM names the built binary after the executable product, so this literal must match Package.swift.
+    /// `CLIBinaryWiringTests` pins it.
     static let product = "llmemory"
     
     let candidates: [URL]

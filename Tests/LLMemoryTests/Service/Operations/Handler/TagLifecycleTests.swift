@@ -66,7 +66,7 @@ struct TagLifecycleTests {
             "the a→b alias must follow b→c")
         #expect(try lifecycle.canonical(ofAlias: "tag-b") == "tag-c")
         
-        // When — renamed back to the original spelling.
+        // When: `tag-a` is still an alias here, so renaming back to it could leave it aliased to itself.
         #expect(home.apply([
             "op": "rename_tag", "from_tag": "tag-c", "to_tag": "tag-a", "add_alias": true
         ]).status == "ok")
@@ -127,7 +127,7 @@ struct TagLifecycleTests {
             "op": "rename_tag", "from_tag": "oldspell", "to_tag": "newspell", "add_alias": true
         ]).status == "ok")
         
-        // When — a new note is written with the retired spelling.
+        // When
         lifecycle.create("tdb-nt2", tags: ["oldspell"])
         
         // Then

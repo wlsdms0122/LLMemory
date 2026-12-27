@@ -27,18 +27,18 @@ struct DismissalPolicyTests {
     // MARK: - Test
     @Test("a dismissed note resurfaces once it grows past the habituation threshold")
     func growthPastThresholdResurfaces() throws {
-        // Given — 400 words dismissed, so the threshold is 1.5x of that.
+        // Given: The note is dismissed at about 400 words, so it has to reach 1.5x that size to resurface.
         #expect(createSplitCandidate("big-2", sections: 4, wordsPerSection: 100).status == "ok")
         #expect(dismiss("big-2").status == "ok")
         #expect(!(try splitCandidateIds().contains("big-2")))
         
-        // When — 480 words: grown, but not enough.
+        // When: 480 words, grown but not enough.
         #expect(append(to: "big-2", section: "## Section 1", words: 80).status == "ok")
         
         // Then
         #expect(!(try splitCandidateIds().contains("big-2")), "1.2x growth is under the 1.5x threshold")
         
-        // When — 680 words.
+        // When: 680 words.
         #expect(append(to: "big-2", section: "## Section 2", words: 200).status == "ok")
         
         // Then
@@ -59,7 +59,7 @@ struct DismissalPolicyTests {
         // Then
         #expect(try dismissCount(noteId: "big-3", kind: "split") == 2)
         
-        // When — grown 1.5x again, which no longer clears the accumulated bar.
+        // When: The second dismissal was at about 800 words. Reaching about 1200 is 1.5x again.
         #expect(append(to: "big-3", section: "## Section 2", words: 400).status == "ok")
         
         // Then
@@ -127,7 +127,7 @@ struct DismissalPolicyTests {
         
         #expect(try lintIssues(code: "tag-near-duplicate").count == 1)
         
-        // When — addressed as a note, which it is not.
+        // When: `id` addresses a note, and this finding belongs to the corpus.
         let wrong = home.apply([
             "op": "dismiss_candidate", "id": "tag-a", "kind": "lint:tag-near-duplicate"
         ])
@@ -137,7 +137,7 @@ struct DismissalPolicyTests {
         #expect(wrong.error.contains("corpus:tag-pair:orchard|orcherd"),
             "the refusal must hand over the next hop: \(wrong.error)")
         
-        // When — addressed as the corpus fact it is.
+        // When: addressed as a fact of the whole corpus.
         let accepted = home.apply([
             "op": "dismiss_candidate", "target": "tag-pair:orchard|orcherd",
             "kind": "lint:tag-near-duplicate", "reason": "both are real terms"
@@ -161,7 +161,7 @@ struct DismissalPolicyTests {
         ]).status == "ok")
         #expect(try lintIssues(code: "tag-near-duplicate").isEmpty)
         
-        // When — the tag that was as common as the other becomes the more common one.
+        // When: `orcherd` goes from one note, level with `orchard`, to three.
         createTagged("tag-c", tags: ["orcherd"])
         createTagged("tag-d", tags: ["orcherd"])
         

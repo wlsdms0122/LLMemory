@@ -92,7 +92,7 @@ struct LinksTests {
     
     @Test("the links among some notes are those of the kind with both ends there, however many the notes")
     func linksAmongNotesHaveBothEndsThere() throws {
-        // Given — more notes than one IN (...) takes, so a link may join two chunks.
+        // Given more notes than one `IN (...)` takes, so that a link's two ends can fall in different chunks.
         let noteIds = (0 ..< 1_100).map { index in "among-\(String(index + 1_000))" }
         
         try home.seedBareNotes(ids: noteIds + ["outside"])
@@ -128,7 +128,8 @@ struct LinksTests {
     
     @Test("asking for present notes only is never what a query searches by")
     func presenceIsNotSearchedBy() throws {
-        // Given — enough notes, in order, for the planner to weigh a walk of the primary key.
+        // Given several notes and an `ORDER BY` on the primary key, so the planner has reason to weigh walking that key
+        // instead of searching by `src` and `dst`.
         let noteIds = (0 ..< 5).map { index in "'plan-\(index)'" }.joined(separator: ",")
         
         // When

@@ -27,7 +27,7 @@ struct CLIResult {
     
     func jsonObject() -> [String: Any]? { json() as? [String: Any] }
     
-    /// Compact rows — the counting surfaces encode each row as [label, count].
+    /// For the compact rows of counting output, where each row is encoded as `[label, count]`.
     func jsonArrayOfArrays() -> [[Any]]? { json() as? [[Any]] }
     
     func rows() -> [[String: Any]] {

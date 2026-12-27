@@ -10,9 +10,8 @@ import Foundation
 import SQLiteKit
 import Testing
 
-// A note may carry frontmatter fields llmemory has no opinion about. The file owns them;
-// note_extra is the queryable mirror, so it has to be a pure function of the file — it
-// follows an edit, and a rebuild that has only the markdown reproduces it exactly.
+// `note_extra` is the queryable mirror of the frontmatter fields llmemory does not interpret. The file owns them, so
+// the table must follow each edit and be fully reproducible from the markdown.
 @Suite("NoteExtraProjection Tests", .serialized)
 struct NoteExtraProjectionTests {
     // MARK: - Property
@@ -38,7 +37,7 @@ struct NoteExtraProjectionTests {
         // Then
         #expect(try extras(of: "nx-a") == ["affect": "high", "wave": "3"])
         
-        // When — the value changes, and one field is removed outright
+        // When: `NSNull` removes the field.
         #expect(home.apply([
             "op": "set_frontmatter", "id": "nx-a", "fields": ["affect": "low", "wave": NSNull()]
         ]).status == "ok")
@@ -65,7 +64,7 @@ struct NoteExtraProjectionTests {
             "op": "set_frontmatter", "id": "nx-b", "fields": ["affect": "normal"]
         ]).status == "ok")
         
-        // When — wipe the projection and rebuild from the files
+        // When
         try home.write { database in try database.execute(sql: "DELETE FROM note_extra") }
         
         #expect(try extras(of: "nx-b").isEmpty)

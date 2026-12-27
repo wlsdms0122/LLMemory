@@ -17,7 +17,7 @@ struct PolicyTests {
     // MARK: - Test
     @Test("surface and notSurface partition the corpus — every note is on exactly one side")
     func surfaceAndNotSurfacePartitionAllNotes() throws {
-        // Given — an in-memory table is enough: the subject is the SQL the atoms emit, not the brain.
+        // Given: an in-memory table is enough because the subject is the SQL that `Policy` emits.
         let queue = try Connection()
         
         try queue.write { database in

@@ -9,8 +9,8 @@
 @testable import LLMemoryCLI
 import Testing
 
-/// The failure → return-code mapping is what "reindex reports failure" means
-/// to the user — pin it on the pure partition, independent of any home.
+/// Checks how reindex outcomes map to the return code and failure list. Any failure or file fault makes the return code
+/// nonzero. `ReindexOutput` is built directly from outcomes, so no home is needed.
 @Suite("ReindexOutput Tests")
 struct ReindexOutputTests {
     // MARK: - Property
