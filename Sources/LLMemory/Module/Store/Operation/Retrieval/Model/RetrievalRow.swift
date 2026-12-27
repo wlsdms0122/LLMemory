@@ -8,7 +8,6 @@
 /// A retrieval as it is stored, with the label of its window. `conditions` and `parts` are JSON.
 struct RetrievalRow: Sendable {
     // MARK: - Property
-    let id: Int
     let at: Int
     let label: String?
     let kind: String

@@ -65,7 +65,6 @@ struct FetchRetrievalsOperation: StoreReadOperation {
             """, arguments: Arguments(arguments))
             .map { row in
                 RetrievalRow(
-                    id: row["id"],
                     at: row["at"],
                     label: row["label"],
                     kind: row["kind"],
