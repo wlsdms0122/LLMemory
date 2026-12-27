@@ -178,5 +178,25 @@ struct GenomeTests {
         #expect(home.genes.source("links.neighbor_floor") == "wild_type", "a shadow run must not write the gene")
     }
     
+    @Test("a shadow replay tells the answers that another value would have changed, and how")
+    func shadowReplayOfAnotherValue() async throws {
+        // Given
+        home.createNote(id: "pier", content: "## A\nropes\n")
+        home.createNote(id: "harbor", content: "## A\nboats, see [[pier]]\n")
+        
+        _ = try await home.retrievalService.related(text: "boats", kind: nil, sessionId: nil, includeBodies: false)
+        
+        try home.recordSearch("boats", of: ["harbor"], at: home.now)
+        
+        // When
+        let result = try await home.genomeService.shadow(gene: "related.expand_hops", value: 0, limit: 10, sampleDiffs: 5)
+        
+        // Then
+        #expect(result.queriesReplayed == 2)
+        #expect(result.diffs.map(\.query) == ["related: boats"])
+        #expect(result.diffs.first?.baseline == ["harbor", "pier"])
+        #expect(result.diffs.first?.candidate == ["harbor"])
+    }
+    
     // MARK: - Private
 }
