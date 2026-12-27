@@ -98,7 +98,7 @@ struct QueryEnrichment: AsyncParsableCommand {
                                   (share whose two notes are far apart in vector
                                   space). A rate above enrich.model_alarm_rate
                                   flags a possibly-noisy model — catches
-                                  regressions when the capture model changes.
+                                  regressions when that model changes.
             
             EXAMPLES
                 llmemory query enrichment --home brain.llmemory

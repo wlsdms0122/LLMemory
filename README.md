@@ -51,7 +51,6 @@ Sources/LLMemoryCLI/   the command line
 Tests/                 unit tests, the specification's cases, and tests that run the binary
 spec/                  the specification, LLMEMORY-N
 document/cortex/       the notes a brain starts with, laid out as in cortex/
-document/forge/        upkeep that needs judgment, as forge workflows
 document/*.md          giving an agent a brain, and moving one made before 0.1.0
 tool/                  set-up, checks, deployment, migration
 ```

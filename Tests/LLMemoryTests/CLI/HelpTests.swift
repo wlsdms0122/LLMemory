@@ -87,4 +87,42 @@ struct HelpTests {
         #expect(named.count >= 8)
         #expect(Set(named).subtracting(known).isEmpty)
     }
+    
+    @Test("the help of candidates says how to judge each kind there is")
+    func candidatesHelpCoversEveryKind() throws {
+        // Given
+        let brain = try CLIBrain(prefix: "llmemory-cli-guide", seeded: false, seed: false)
+        let help = runner.run(["consolidate", "candidates", "--help"]).standardOutput
+        let start = try #require(help.range(of: "RETRIEVAL"))
+        let end = try #require(help.range(of: "aggregates:"))
+        
+        // When
+        let result = brain.run(["consolidate", "candidates", "--kind", "all", "--json"])
+        let kinds = try #require(try JSONSerialization.jsonObject(with: Data(result.standardOutput.utf8)) as? [String: Any]).keys
+        let explained = help[start.upperBound..<end.lowerBound].matches(of: /\n    ([a-z_]+)\n {8}/).map { match in String(match.output.1) }
+        
+        // Then
+        #expect(Set(explained) == Set(kinds))
+        #expect(explained.count == kinds.count)
+    }
+    
+    @Test("every operation and command the help of candidates names is one there is")
+    func candidatesHelpNamesWhatExists() throws {
+        // Given
+        let brain = try CLIBrain(prefix: "llmemory-cli-guide", seeded: false, seed: false)
+        let help = runner.run(["consolidate", "candidates", "--help"]).standardOutput
+        let known = brain.run(["operations", "vocab"]).standardOutput.split(separator: "\n").map(String.init)
+        
+        // When
+        let operations = help.matches(of: /`([a-z]+(?:_[a-z]+)*)`/).map { match in String(match.output.1) }
+        let commands = help.matches(of: /`(query [a-z -]+)`/).map { match in match.output.1.split(separator: " ").map(String.init) }
+        
+        // Then
+        #expect(Set(operations).subtracting(known) == ["stale_ref"])
+        #expect(commands.count == 4)
+        
+        for command in commands {
+            #expect(brain.run(command).succeeded, "\(command)")
+        }
+    }
 }

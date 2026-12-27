@@ -16,8 +16,7 @@ struct QueryCommand: ParsableCommand {
         abstract: "Read-only queries — search, fetch, structure, stats.",
         discussion: """
             All queries are LLM-free (algorithmic). For free-form text input,
-            prefer `related` — it returns a rich snapshot suitable for capture
-            and retrieval agents.
+            prefer `related` — it returns the notes a text brings to mind.
             
             SEE ALSO
                 query related, query search, query get

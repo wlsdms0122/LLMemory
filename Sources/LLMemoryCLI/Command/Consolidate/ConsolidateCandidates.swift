@@ -222,31 +222,77 @@ struct ConsolidateCandidates: AsyncParsableCommand {
     // MARK: - Property
     static let configuration = CommandConfiguration(
         commandName: "candidates",
-        abstract: "Surface restructure/cleanup candidates by kind.",
+        abstract: "What may be worth merging, splitting, linking or shortening, and how to judge it.",
         discussion: """
-            Feeds the upkeep flows: maintain reads `missing_edge` to enrich
-            (assoc/terms), the consolidator reads the rest to plan structural
-            mutations (merge/split/archive). LLM-free — the agent decides.
+            What may be worth restructuring, worked out from the notes and their use.
+            A row is a question: open the notes before you answer it. No language
+            model takes part, so the judgment is yours.
             
-            KINDS
-                retrieval     clusters, missing_edge, near_duplicate
-                structural    split, costly, reconsolidate, ripple, enrich_review
-                aggregates    all, retrieval, structural
+            RETRIEVAL
+                near_duplicate
+                    Two notes of mostly the same words. If they state the same fact,
+                    `merge_notes`. A form that several notes follow is no duplicate.
+                clusters
+                    A few notes joined by links or entities, and joined to no others.
+                    Merge the ones that state one fact. Being related is no reason.
+                missing_edge
+                    Two notes alike in meaning, or in words, with no link between them.
+                    If work on the one needs the other, `propose_link`. If a search in
+                    other words would miss one, `add_retrieval_terms`. Being alike is
+                    reason for neither.
             
-            `costly` lists the notes that gave back the most words when they were
-            opened, by what they give back a day. Shortening or dividing one saves
-            what its openings no longer give.
+            STRUCTURAL
+                split
+                    A long note of many sections and tags. If different questions lead
+                    to different sections, `split_note`, and let the parts name each
+                    other. A note that is read as a whole stays whole.
+                costly
+                    The notes that gave back the most words when they were opened, by
+                    what they give back a day. Shorten what no longer matters with
+                    `patch_section`, or divide it.
+                reconsolidate
+                    A note that was flagged for another look. The reason says why.
+                ripple
+                    A note that points to one that was changed, moved or taken away.
+                    Mend what it says of that note.
+                enrich_review
+                    A note with a proposed link to one far from it in meaning. If the
+                    link is right, resolve the flag on both notes. If it is wrong,
+                    leave it: it fades unless the two are read together.
+            
+                aggregates: all, retrieval, structural
+            
+            CLOSE what you looked at and keep, or it is asked again
+                split, costly      `dismiss_candidate`, with the reason
+                reconsolidate      `resolve_flag`, and also after mending the note
+                enrich_review      `resolve_flag`
+                ripple             `resolve_flag`, where its kind is `stale_ref`
+                The others cannot be closed. They go when the notes change.
+            
+            ONE ROUND of looking after a brain, what misleads most first
+                1. `query lint --severity error`. Mend every one.
+                2. `query list --stale` and `query list --source-stale`: notes that
+                   were doubted, or whose source changed. Look at what the note speaks
+                   of, mend the note, and then `revalidate` or `rebase_source`.
+                3. The candidates here.
+                4. `query lint` for the warnings.
+            
+                Change what a note says only after seeing that it is so. When you cannot
+                tell, leave the note as it is, or `invalidate` it with your doubt.
+                A merge, a split and a deletion take something away, so do no more than
+                five in a round, and see that what still holds is kept in a note.
+                Style alone is no reason to edit.
             
             EXAMPLES
                 llmemory consolidate candidates --kind split --home brain.llmemory
-                llmemory consolidate candidates --kind all --limit 30 --home brain.llmemory
+                llmemory consolidate candidates --kind all --limit 5 --home brain.llmemory
             """
     )
     
     @OptionGroup var global: GlobalHomeOptions
     @OptionGroup var format: OutputFormat
     
-    @Option(name: .long, help: "Candidate kind (see KINDS).")
+    @Option(name: .long, help: "Candidate kind, one of those above.")
     var kind: String
     
     @Option(name: .long, help: "Max rows per kind (default 20).")

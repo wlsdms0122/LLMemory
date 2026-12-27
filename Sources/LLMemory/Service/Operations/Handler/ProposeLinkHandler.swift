@@ -18,7 +18,7 @@ struct ProposeLinkHandler: OperationHandling {
             .optional("provenance", role: .text, "producer id; used for batch audit + purge_enrichment recall"),
             .optional("confidence", "(0,1] how sure you are that work on the one needs the other. By default a link proposed with less than about 0.23 is not followed until the two are read together. Default 1.0.")
         ],
-        example: ##"{"op":"propose_link","src":"note-a","dst":"note-b","kind":"assoc","confidence":0.8,"provenance":"forge:capture:claude-sonnet-4-6"}"##
+        example: ##"{"op":"propose_link","src":"note-a","dst":"note-b","kind":"assoc","confidence":0.8,"provenance":"session:claude-sonnet-5-6"}"##
     )
     
     private let noteExistence = NoteExistence()

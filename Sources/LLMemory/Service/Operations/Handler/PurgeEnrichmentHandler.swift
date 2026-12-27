@@ -14,7 +14,7 @@ struct PurgeEnrichmentHandler: OperationHandling {
         fields: [
             .required("provenance", role: .text, "producer id to purge (matches note_retrieval_terms.provenance and note_links.provenance exactly)")
         ],
-        example: ##"{"op":"purge_enrichment","provenance":"forge:capture:claude-sonnet-4-6"}"##
+        example: ##"{"op":"purge_enrichment","provenance":"session:claude-sonnet-5-6"}"##
     )
     
     // MARK: - Initializer
