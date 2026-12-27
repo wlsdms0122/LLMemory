@@ -10,18 +10,6 @@ import Foundation
 import LLMemory
 
 struct QueryRelated: AsyncParsableCommand {
-    struct VectorLinkedRow: Encodable {
-        // MARK: - Property
-        let id, title: String
-        let summary: String?
-        let cosine: Double
-        let path: String?
-        
-        // MARK: - Initializer
-        // MARK: - Public
-        // MARK: - Private
-    }
-    
     struct TagCount: Encodable {
         // MARK: - Property
         let tag: String
@@ -106,7 +94,6 @@ struct QueryRelated: AsyncParsableCommand {
     struct Output: Encodable {
         enum CodingKeys: String, CodingKey {
             case keywords, similar, linked, cooccur, vocab, degraded
-            case vectorLinked = "vector_linked"
             case topTags = "top_tags"
             case entityHints = "entity_hints"
             case entityHits = "entity_hits"
@@ -116,7 +103,6 @@ struct QueryRelated: AsyncParsableCommand {
         let keywords: [String]
         let similar: [SimilarRow]
         let linked: [LinkedRow]
-        let vectorLinked: [VectorLinkedRow]
         let topTags: [TagCount]
         let entityHits: [EntityHit]
         let degraded: [String]?
@@ -147,8 +133,6 @@ struct QueryRelated: AsyncParsableCommand {
                 similar        notes that match the text, best first
                 linked         notes their links lead to: nearer first, then by
                                `activation`, the sum of the links that lead there
-                vector_linked  notes near them by links and shared tags, whatever
-                               words they use
             
             What the same session asked just before helps order `similar`, as in
             `query search`.
@@ -236,15 +220,6 @@ struct QueryRelated: AsyncParsableCommand {
                     title: note.title,
                     summary: note.summary,
                     activation: note.activation,
-                    path: full ? NoteAddress.relativeFile(forId: note.id) : nil
-                )
-            },
-            vectorLinked: snapshot.vectorLinked.map { note in
-                VectorLinkedRow(
-                    id: note.id,
-                    title: note.title,
-                    summary: note.summary,
-                    cosine: note.score,
                     path: full ? NoteAddress.relativeFile(forId: note.id) : nil
                 )
             },
@@ -344,36 +319,6 @@ struct QueryRelated: AsyncParsableCommand {
                                 ]
                             },
                             headers: ["id", "activation", "title", "summary"]
-                        )
-                )
-            }
-            
-            if !output.vectorLinked.isEmpty {
-                blocks.append(.section("vector linked (\(output.vectorLinked.count))"))
-                blocks.append(
-                    full
-                        ? .table(
-                            output.vectorLinked.map { row in
-                                [
-                                    row.id,
-                                    String(format: "%.2f", row.cosine),
-                                    row.title,
-                                    row.path ?? "",
-                                    row.summary ?? ""
-                                ]
-                            },
-                            headers: ["id", "cosine", "title", "path", "summary"]
-                        )
-                        : .table(
-                            output.vectorLinked.map { row in
-                                [
-                                    row.id,
-                                    String(format: "%.2f", row.cosine),
-                                    row.title,
-                                    row.summary ?? ""
-                                ]
-                            },
-                            headers: ["id", "cosine", "title", "summary"]
                         )
                 )
             }

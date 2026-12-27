@@ -65,10 +65,6 @@ public struct IndexService: IndexServiceable {
         try await storage.readNotes { db in try verifier.verify(db, brain, level: level) }
     }
 
-    public func buildVectors() async throws -> VectorBuildResult {
-        try await storage.write { db in try VectorIndexer(dimension: enrichment.vectorDimension, plasticity: LinkPlasticity(brain.genes)).build(db) }
-    }
-
     public func verifySources() async throws -> SourceVerifyResult {
         try await storage.write { db in try SourceVerifier().verifyAll(db, brain) }
     }

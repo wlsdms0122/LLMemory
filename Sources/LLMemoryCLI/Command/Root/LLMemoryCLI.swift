@@ -65,7 +65,7 @@ struct LLMemoryCLI: AsyncParsableCommand {
                 query retrievals --since <seconds since 1970>
                     What was asked of the brain and read of it, in order.
                 consolidate integrate
-                    Upkeep that changes no answer. Run it on a schedule.
+                    Upkeep that changes no note. Run it on a schedule.
             
             IN EVERY CALL
                 --home <bundle>    Required, such as
@@ -78,7 +78,7 @@ struct LLMemoryCLI: AsyncParsableCommand {
                 --json             One line of JSON for a program. Without it, text to read,
                                    a note to a line. `list`, `neighbors` and `get` give an
                                    array of notes, `search` one in `rows`, and `related`
-                                   one each in `similar`, `linked` and `vector_linked`.
+                                   one each in `similar` and `linked`.
                 --verbose          More fields, in either form.
                 --no-record        Search or read without it counting as use.
             

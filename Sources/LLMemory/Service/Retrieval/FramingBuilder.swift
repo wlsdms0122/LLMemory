@@ -5,8 +5,8 @@
 //  Created by JSilver on 12/23/26.
 //
 
-/// Assembles what a piece of text brings to mind: the notes that match it, what those lead to through links and
-/// vectors, and the tags and entities around them. An expansion that fails costs its own hits and is reported.
+/// Assembles what a piece of text brings to mind: the notes that match it, what those lead to through links, and
+/// the tags and entities around them. An expansion that fails costs its own hits and is reported.
 struct FramingBuilder: Sendable {
     // MARK: - Property
     private let searcher: NoteSearcher
@@ -47,16 +47,11 @@ struct FramingBuilder: Sendable {
             try LinkExpander(plasticity: tuning.plasticity, siblingDiscount: tuning.siblingDiscount)
                 .expand(db, from: similarIds, hops: tuning.expandHops, kind: kind, at: now)
         }
-        let vectorLinked = attempt("vector_linked") {
-            try VectorExpander()
-                .expand(db, from: similarIds, limit: tuning.similarLimit, excluding: Set(linked.map(\.id)))
-        }
         
         return FramingSnapshot(
             keywords: searcher.cues(in: text),
             similar: similar,
             linked: linked,
-            vectorLinked: vectorLinked,
             topTags: try FetchTopTagsOperation().execute(db),
             cooccur: try FetchTagCooccurrenceOperation(tags: Set(similar.flatMap(\.tags)).sorted()).execute(db),
             vocab: try FetchTagVocabOperation().execute(db),

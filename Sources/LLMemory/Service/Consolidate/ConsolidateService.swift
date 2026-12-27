@@ -79,9 +79,6 @@ public struct ConsolidateService: ConsolidateServiceable {
             case .ripple:
                 batches[kind.rawValue] = .flagged(try detector.rippleCandidates(db, limit: limit))
 
-            case .enrichReview:
-                batches[kind.rawValue] = .flagged(try detector.enrichReviewCandidates(db, limit: limit))
-
             case .clusters:
                 batches[kind.rawValue] = .clusters(try detector.clusters(db, limit: limit))
 
@@ -117,7 +114,7 @@ public struct ConsolidateService: ConsolidateServiceable {
     // MARK: - Internal
 
     // A: non-destructive integration — succession, retention compaction,
-    // hygiene prunes, term validation, disagreement review, vector rebuild.
+    // hygiene prunes, term validation.
     func integrate(_ db: StoreTransaction) throws -> IntegrateResult {
         let now = Int(Date().timeIntervalSince1970)
         let learner = LinkLearner(brain)
@@ -150,7 +147,6 @@ public struct ConsolidateService: ConsolidateServiceable {
 
         var validationPass = TermValidationPass()
         var staleRejected = 0
-        var reviewPass = EnrichmentReviewPass()
 
         let termValidator = TermValidator(keywords: keywords, tuning: enrichment)
 
@@ -164,23 +160,9 @@ public struct ConsolidateService: ConsolidateServiceable {
         case .failure(let error): degrade("stale_rejection", error)
         }
 
-        let assocLinks = try LinkReader(plasticity: plasticity).links(db, kind: .assoc, at: now).map(\.link)
-        let reviewer = DisagreementReviewer(floor: enrichment.disagreeFloor)
-
-        switch try db.savepoint({ try reviewer.review(assocLinks, db, now: now) }) {
-        case .success(let pass): reviewPass = pass
-        case .failure(let error): degrade("enrich_review", error)
-        }
-
         let termsActivated = validationPass.activated
         let termsRejected = validationPass.rejected + staleRejected
 
-        var vectorBuild: VectorBuildResult?
-
-        switch try db.savepoint({ try VectorIndexer(dimension: enrichment.vectorDimension, plasticity: plasticity).build(db) }) {
-        case .success(let build): vectorBuild = build
-        case .failure(let error): degrade("vector_build", error)
-        }
         let summary = IntegrateResult.Summary(
             remindersPruned: remindersPruned,
             rareTags: tagSummary.rare.count,
@@ -196,9 +178,6 @@ public struct ConsolidateService: ConsolidateServiceable {
             sourcesUnreadable: sourceVerify.unreadable.count,
             termsActivated: termsActivated,
             termsRejected: termsRejected,
-            enrichReviewFlagged: reviewPass.flagged,
-            enrichReviewResolved: reviewPass.resolved,
-            vectorsBuilt: (vectorBuild?.skipped == false) ? (vectorBuild?.noteCount ?? 0) : 0,
             degradedPasses: degradedPasses
         )
 

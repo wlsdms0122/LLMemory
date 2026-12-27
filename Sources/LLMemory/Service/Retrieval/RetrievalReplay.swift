@@ -123,7 +123,7 @@ struct RetrievalReplay {
                     at: now
                 )
 
-            return snapshot.similar.map(\.id) + snapshot.linked.map(\.id) + snapshot.vectorLinked.map(\.id)
+            return snapshot.similar.map(\.id) + snapshot.linked.map(\.id)
 
         case .neighbors, .read:
             return []

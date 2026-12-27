@@ -67,10 +67,6 @@ public struct Index {
         try await service.check(level: level)
     }
 
-    public func buildVectors() async throws -> VectorBuildResult {
-        try await service.buildVectors()
-    }
-
     public func verifySources() async throws -> SourceVerifyResult {
         try await service.verifySources()
     }

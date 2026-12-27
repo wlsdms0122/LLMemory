@@ -19,7 +19,7 @@ struct QueryRetrievals: AsyncParsableCommand {
             they were made. Reading them is not recorded.
             
             A question has its whole text, its conditions and the notes shown, in
-            order, each `matched`, `linked` or `vector`. A read has its form (whole,
+            order, each `matched` or `linked`. A read has its form (whole,
             parts, budget, contents or frame) and the notes opened, with the words
             given.
             

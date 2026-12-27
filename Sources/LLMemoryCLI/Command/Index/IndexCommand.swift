@@ -13,13 +13,12 @@ struct IndexCommand: ParsableCommand {
     // MARK: - Property
     static let configuration = CommandConfiguration(
         commandName: "index",
-        abstract: "Maintain the derived index — derive (build/vector) + verify.",
+        abstract: "Maintain the derived index — build + verify.",
         discussion: """
             memory.db is a derived projection of the cortex/ markdown (SSoT).
             This group builds that projection and verifies it stays faithful.
               
               DERIVE   build   full/incremental cortex→DB sync (--path for one note)
-                       vector  rebuild the algorithmic note-vector layer
               VERIFY   verify  integrity / sources / terms (see `index verify`)
             
             EXAMPLES
@@ -29,7 +28,7 @@ struct IndexCommand: ParsableCommand {
             SEE ALSO
                 index build, index verify
             """,
-        subcommands: [IndexBuild.self, IndexVectors.self, IndexVerify.self]
+        subcommands: [IndexBuild.self, IndexVerify.self]
     )
     
     // MARK: - Initializer

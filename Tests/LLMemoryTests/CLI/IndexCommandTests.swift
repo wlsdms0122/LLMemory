@@ -38,15 +38,6 @@ struct IndexCommandTests {
         #expect(brain.run(["query", "search", "ladder", "--json"]).ids() == ["orchard.apple"])
     }
     
-    @Test("--rebuild makes the vectors again too")
-    func rebuildMakesTheVectors() {
-        // When
-        let result = brain.run(["index", "build", "--rebuild", "--json"])
-        
-        // Then
-        #expect(result.jsonObject()?["vectors"] as? Int == 3, "\(result.standardOutput)")
-    }
-    
     @Test("--path tells the files that were read from those that were not, and fails for these")
     func readsTheFilesThatAreThere() {
         // Given
@@ -102,15 +93,5 @@ struct IndexCommandTests {
         // Then
         #expect(result.succeeded, "\(result.standardError)")
         #expect(result.jsonObject()?["still_pending"] as? Int == 1, "\(result.standardOutput)")
-    }
-    
-    @Test("vector gives every note a vector")
-    func vectorGivesEveryNoteOne() {
-        // When
-        let result = brain.run(["index", "vector", "--json"])
-        
-        // Then
-        #expect(result.jsonObject()?["skipped"] as? Bool == false, "\(result.standardError)")
-        #expect(result.jsonObject()?["note_count"] as? Int == 3)
     }
 }

@@ -27,7 +27,7 @@ struct CandidatesCommandTests {
         // Then
         #expect(result.succeeded, "\(result.standardError)")
         #expect(Set(result.jsonObject()?.keys.map { key in key } ?? []) == [
-            "split", "costly", "ripple", "reconsolidate", "enrich_review", "clusters", "missing_edge", "near_duplicate"
+            "split", "costly", "ripple", "reconsolidate", "clusters", "missing_edge", "near_duplicate"
         ])
     }
     

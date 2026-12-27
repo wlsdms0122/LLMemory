@@ -16,7 +16,6 @@ struct IndexBuild: AsyncParsableCommand {
         let changed: Int
         let away: Int
         let errors: [String]
-        let vectors: Int?
         
         // MARK: - Initializer
         // MARK: - Public
@@ -114,8 +113,7 @@ struct IndexBuild: AsyncParsableCommand {
             until the file is back. delete_note is what ends it.
             
             --rebuild recomputes every note row from scratch (markdown is the
-            SSoT), then re-derives note_vectors (the graph-derived layer) so the
-            DB is left complete. DB-only state stays as it does without --rebuild.
+            SSoT). DB-only state stays as it does without --rebuild.
             Use it after bulk hand-edits or schema-level resyncs.
             --path syncs only the given file(s) — single-note sync, for when a
             note was hand-edited. --path and --rebuild are mutually exclusive.
@@ -131,7 +129,7 @@ struct IndexBuild: AsyncParsableCommand {
     @OptionGroup var global: GlobalHomeOptions
     @OptionGroup var format: OutputFormat
     
-    @Flag(name: .long, help: "Drop and recompute every note row, then re-derive vectors.")
+    @Flag(name: .long, help: "Drop and recompute every note row.")
     var rebuild: Bool = false
     
     @Option(
@@ -183,32 +181,15 @@ struct IndexBuild: AsyncParsableCommand {
             FileHandle.standardError.write("ERROR \(error)\n".data(using: .utf8)!)
         }
         
-        var vectors: Int? = nil
-        
-        if rebuild {
-            do {
-                vectors = try await brain.index.buildVectors().noteCount
-            } catch {
-                FileHandle.standardError.write(
-                    "WARN vectors rebuild failed: \(error)\n".data(using: .utf8)!
-                )
-            }
-        }
-        
         let output = BuildOutput(
             count: result.count,
             changed: result.changed,
             away: result.away,
-            errors: result.errors,
-            vectors: vectors
+            errors: result.errors
         )
         
         CommandOutput().render(output, json: format.json) { output in
-            let vectorNote = output.vectors.map { count in ", vectors=\(count)" } ?? ""
-            
-            return [
-                .text("built: \(output.count) notes (changed=\(output.changed), away=\(output.away))\(vectorNote)")
-            ]
+            [.text("built: \(output.count) notes (changed=\(output.changed), away=\(output.away))")]
         }
         
         if !result.errors.isEmpty { throw ExitCode(1) }

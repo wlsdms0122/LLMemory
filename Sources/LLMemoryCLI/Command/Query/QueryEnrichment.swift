@@ -22,18 +22,13 @@ struct QueryEnrichment: AsyncParsableCommand {
     
     struct ProvenanceRow: Encodable {
         enum CodingKeys: String, CodingKey {
-            case provenance, alarm
+            case provenance
             case assocEdges = "assoc_edges"
-            case disagreeEdges = "disagree_edges"
-            case disagreeRate = "disagree_rate"
         }
         
         // MARK: - Property
         let provenance: String
         let assocEdges: Int
-        let disagreeEdges: Int
-        let disagreeRate: Double
-        let alarm: Bool
         
         // MARK: - Initializer
         // MARK: - Public
@@ -47,12 +42,6 @@ struct QueryEnrichment: AsyncParsableCommand {
             case assocTotal = "assoc_total"
             case assocActive = "assoc_active"
             case assocDormant = "assoc_dormant"
-            case vectorsBuiltAt = "vectors_built_at"
-            case vectorsDim = "vectors_dim"
-            case noteCount = "note_count"
-            case vectorCount = "vector_count"
-            case vectorCoverage = "vector_coverage"
-            case reviewFlagged = "review_flagged"
         }
         
         // MARK: - Property
@@ -60,13 +49,7 @@ struct QueryEnrichment: AsyncParsableCommand {
         let assocTotal: Int
         let assocActive: Int
         let assocDormant: Int
-        let vectorsBuiltAt: Int?
-        let vectorsDim: Int?
-        let noteCount: Int
-        let vectorCount: Int
-        let vectorCoverage: Double
         let provenance: [ProvenanceRow]
-        let reviewFlagged: Int
         
         // MARK: - Initializer
         // MARK: - Public
@@ -92,13 +75,7 @@ struct QueryEnrichment: AsyncParsableCommand {
                                   followed: faded, or proposed with little
                                   confidence, and the two not read
                                   together since).
-                vectors           build time, dim, and coverage (notes with a
-                                  note_vectors row ÷ total notes).
-                provenance        per-producer assoc-edge disagreement rate
-                                  (share whose two notes are far apart in vector
-                                  space). A rate above enrich.model_alarm_rate
-                                  flags a possibly-noisy model — catches
-                                  regressions when that model changes.
+                provenance        how many assoc edges each producer proposed.
             
             EXAMPLES
                 llmemory query enrichment --home brain.llmemory
@@ -122,21 +99,9 @@ struct QueryEnrichment: AsyncParsableCommand {
             assocTotal: status.assocTotal,
             assocActive: status.assocActive,
             assocDormant: status.assocDormant,
-            vectorsBuiltAt: status.vectorsBuiltAt,
-            vectorsDim: status.vectorsDim,
-            noteCount: status.noteCount,
-            vectorCount: status.vectorCount,
-            vectorCoverage: (status.vectorCoverage * 1000).rounded() / 1000,
             provenance: status.provenanceStats.map { stat in
-                ProvenanceRow(
-                    provenance: stat.provenance,
-                    assocEdges: stat.assocEdges,
-                    disagreeEdges: stat.disagreeEdges,
-                    disagreeRate: (stat.disagreeRate * 1000).rounded() / 1000,
-                    alarm: stat.alarm(over: status.modelAlarmRate)
-                )
-            },
-            reviewFlagged: status.reviewFlagged
+                ProvenanceRow(provenance: stat.provenance, assocEdges: stat.assocEdges)
+            }
         )
         
         CommandOutput().render(output, json: format.json) { output in
@@ -158,35 +123,12 @@ struct QueryEnrichment: AsyncParsableCommand {
                     ("dormant (< floor)", String(output.assocDormant))
                 ])
             )
-            blocks.append(.section("vectors"))
-            blocks.append(
-                .keyValue([
-                    ("built_at", output.vectorsBuiltAt.map(String.init) ?? "(never)"),
-                    ("dim", output.vectorsDim.map(String.init) ?? "-"),
-                    (
-                        "coverage",
-                        "\(output.vectorCount)/\(output.noteCount) (\(String(format: "%.0f%%", output.vectorCoverage * 100)))"
-                    )
-                ])
-            )
-            blocks.append(.section("provenance disagreement"))
+            blocks.append(.section("provenance"))
             blocks.append(
                 .table(
-                    output.provenance.map { row in
-                        [
-                            row.provenance,
-                            String(row.assocEdges),
-                            String(row.disagreeEdges),
-                            String(format: "%.2f", row.disagreeRate),
-                            row.alarm ? "ALARM" : ""
-                        ]
-                    },
-                    headers: ["provenance", "edges", "disagree", "rate", "flag"]
+                    output.provenance.map { row in [row.provenance, String(row.assocEdges)] },
+                    headers: ["provenance", "edges"]
                 )
-            )
-            blocks.append(.section("review queue"))
-            blocks.append(
-                .text("  enrich_review flagged (unresolved): \(output.reviewFlagged)")
             )
             
             return blocks

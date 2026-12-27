@@ -25,10 +25,6 @@ let package = Package(
                 "SQLiteKit",
                 .product(name: "Yams", package: "Yams"),
                 .product(name: "Storage", package: "Storage")
-            ],
-            linkerSettings: [
-                // PPMI + truncated SVD (note_vectors) - LAPACK dgesvd via Accelerate.
-                .linkedFramework("Accelerate")
             ]
         ),
         .executableTarget(

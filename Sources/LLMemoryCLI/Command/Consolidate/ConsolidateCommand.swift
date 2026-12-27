@@ -17,8 +17,8 @@ struct ConsolidateCommand: ParsableCommand {
         discussion: """
             The consolidation domain has two halves. The MUTATING one is
             integrate, non-destructive upkeep: learning, retention, source
-            verify, hygiene, integrity L1, term validation, enrich review,
-            vector rebuild. Idempotent, safe to run often.
+            verify, hygiene, integrity L1, term validation. Idempotent, safe to
+            run often.
             
             The READ-ONLY surfaces plan and inspect that upkeep (no writes):
             candidates (what may be worth restructuring, and the guide to one
@@ -32,16 +32,12 @@ struct ConsolidateCommand: ParsableCommand {
                     the age cutoff are finalized as rejected.
                   · assoc links — a proposal fades unless the two notes are read
                     together, so use IS its validator.
-                  · ensemble disagreement — assoc edges far apart in note_vectors
-                    are quarantined with an enrich_review ripple flag; a pass also
-                    resolves flags whose disagreement cleared (cosine recovered
-                    or link forgotten), so the gauge tracks the live set.
                 Observe runtime state with `query enrichment`.
             
             SEE ALSO
                 consolidate integrate, consolidate candidates
                 consolidate report
-                query enrichment, index vector, index verify terms
+                query enrichment, index verify terms
             """,
         subcommands: [
             ConsolidateIntegrate.self,

@@ -20,8 +20,7 @@ public enum OperationVocabulary {
     )
     
     public static let validPriority: Set<String> = ["eager", "lazy"]
-    public static let creatableFlagKinds: Set<String> = ["reconsolidate", "stale_ref"]
-    public static let resolvableFlagKinds: Set<String> = creatableFlagKinds.union(["enrich_review"])
+    public static let flagKinds: Set<String> = ["reconsolidate", "stale_ref"]
     public static let validPatchActions: Set<String> = ["replace", "append", "prepend", "remove"]
     // Frontmatter is the SSoT of a note's knowledge, so set_frontmatter is open by
     // default: any key it does not recognise lands in `extra` and is projected to

@@ -1,6 +1,6 @@
 //
 //  SplitMix64.swift
-//  LLMemory
+//  LLMemoryTests
 //
 //  Created by JSilver on 12/25/26.
 //
@@ -24,11 +24,6 @@ struct SplitMix64: RandomNumberGenerator {
         mixed = (mixed ^ (mixed >> 27)) &* 0x94D0_49BB_1331_11EB
         
         return mixed ^ (mixed >> 31)
-    }
-    
-    /// A number from -1 to 1.
-    mutating func nextUnit() -> Double {
-        Double.random(in: -1...1, using: &self)
     }
     
     // MARK: - Private

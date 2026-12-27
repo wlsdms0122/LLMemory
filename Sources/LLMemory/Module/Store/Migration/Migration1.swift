@@ -113,13 +113,6 @@ CREATE TRIGGER IF NOT EXISTS note_entries_deleted AFTER DELETE ON note_entries B
   DELETE FROM notes_fts WHERE rowid = old.id;
 END;
 
--- note_vectors: worked out from the links and the tags. When, and how long each is, is in meta.
-CREATE TABLE IF NOT EXISTS note_vectors (
-  note_id TEXT PRIMARY KEY REFERENCES notes(id) ON DELETE CASCADE ON UPDATE CASCADE,
-  -- Float32, little-endian.
-  vec BLOB NOT NULL
-);
-
 -- ── What no file gives back ─────────────────────────────
 
 -- note_usage: how often a search gave the note, and when it last did.

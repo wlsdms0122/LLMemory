@@ -51,7 +51,7 @@ All memory of this project is in `brain.llmemory`, reached with `llmemory`. Writ
 
 ## 4. Look after it
 
-`llmemory consolidate integrate --home brain.llmemory` changes no answer and can run on a schedule by itself.
+`llmemory consolidate integrate --home brain.llmemory` changes no note and can run on a schedule by itself.
 
 What needs judgment, such as merging notes or mending one that no longer holds, is an agent's work, and `llmemory consolidate candidates --help` is its guide. Ask for a round now and then, in a conversation or from whatever runs your agents on a schedule. An agent that can run `llmemory` needs no more than this:
 
