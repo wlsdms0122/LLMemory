@@ -5,10 +5,10 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 import Foundation
-import SQLiteKit
 @testable import LLMemory
+import SQLiteKit
+import Testing
 
 @Suite("Ripple Tests", .serialized)
 struct RippleTests {
@@ -58,6 +58,7 @@ struct RippleTests {
         #expect(candidates == ["lamp"])
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func flagReferrers(of noteId: String) throws -> Int {
         try home.write { database in

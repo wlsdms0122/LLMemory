@@ -5,8 +5,8 @@
 //  Created by JSilver on 8/15/26.
 //
 
-import Testing
 @testable import LLMemory
+import Testing
 
 @Suite("SessionId Tests")
 struct SessionIdTests {
@@ -18,12 +18,13 @@ struct SessionIdTests {
         #expect(SessionId("") == nil)
         #expect(SessionId(nil) == nil)
     }
-
+    
     @Test("anything else is carried through unchanged")
     func nonEmptyIsCarried() {
         #expect(SessionId("task-a")?.rawValue == "task-a")
         #expect(SessionId(" ")?.rawValue == " ", "only emptiness is absence — whitespace is a caller's choice")
     }
-
+    
+    // MARK: - Public
     // MARK: - Private
 }

@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import Testing
-import SQLiteKit
 @testable import LLMemory
+import SQLiteKit
+import Testing
 
 @Suite("SectionAttribution Tests", .serialized)
 struct SectionAttributionTests {
@@ -79,6 +79,7 @@ struct SectionAttributionTests {
         #expect(hit?.section == "## Beta")
     }
     
+    // MARK: - Public
     // MARK: - Private
     @discardableResult
     private func create(_ id: String, title: String, body: String) -> OperationsResult {

@@ -6,9 +6,9 @@
 //
 
 import Foundation
+@testable import LLMemory
 import SQLiteKit
 import Testing
-@testable import LLMemory
 
 @Suite("SplitRouting Tests", .serialized)
 struct SplitRoutingTests {
@@ -82,6 +82,7 @@ struct SplitRoutingTests {
         #expect(try assocEdges(touching: "src") == 1, "a conflict must roll back, leaving the source's edge intact")
     }
     
+    // MARK: - Public
     // MARK: - Private
     private var children: [[String: Any]] {
         [

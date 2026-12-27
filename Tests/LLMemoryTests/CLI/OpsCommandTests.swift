@@ -5,8 +5,8 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 import Foundation
+import Testing
 
 @Suite("OperationsCommand Tests", .serialized)
 struct OpsCommandTests {
@@ -88,4 +88,7 @@ struct OpsCommandTests {
         // Then
         #expect(described.standardOutput.contains(refusal), "\(described.standardOutput)")
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

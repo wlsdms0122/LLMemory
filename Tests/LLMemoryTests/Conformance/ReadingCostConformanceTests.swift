@@ -6,8 +6,8 @@
 //
 
 import Foundation
-import Testing
 @testable import LLMemory
+import Testing
 
 @Suite("LLMEMORY-8 Conformance Tests")
 struct ReadingCostConformanceTests {
@@ -51,5 +51,6 @@ struct ReadingCostConformanceTests {
         }
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

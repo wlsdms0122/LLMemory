@@ -6,8 +6,8 @@
 //
 
 import Foundation
-import Testing
 @testable import LLMemory
+import Testing
 
 @Suite("Atomic File Writer Tests")
 final class AtomicFileWriterTests {

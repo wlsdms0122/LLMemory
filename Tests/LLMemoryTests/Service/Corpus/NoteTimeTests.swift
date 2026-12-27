@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import Testing
-import SQLiteKit
 @testable import LLMemory
+import SQLiteKit
+import Testing
 
 @Suite("Note Time Tests", .serialized)
 struct NoteTimeTests {
@@ -149,6 +149,7 @@ struct NoteTimeTests {
         #expect(try times(of: "garden.rose") == [100, 200])
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func times(of id: String) throws -> [Int] {
         try home.read { database in

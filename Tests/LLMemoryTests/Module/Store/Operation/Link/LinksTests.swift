@@ -5,19 +5,19 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 import Foundation
-import SQLiteKit
 @testable import LLMemory
+import SQLiteKit
+import Testing
 
-// Edges come in two families. A learned edge is a statistic that strengthens and decays; a fact edge
-// states something the corpus asserts. They are stored the same way and must not be treated the same.
+/// Edges come in two families. A learned edge is a statistic that strengthens and decays; a fact edge
+/// states something the corpus asserts. They are stored the same way and must not be treated the same.
 @Suite("Links Tests", .serialized)
 struct LinksTests {
     // MARK: - Property
     private let home: MemoryHome
     
-
+    
     // MARK: - Initializer
     init() async throws {
         home = try await MemoryHome()
@@ -145,6 +145,7 @@ struct LinksTests {
         #expect(plan.contains { step in step.contains("idx_note_links_dst (dst=?)") }, "\(plan)")
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func seedPair() throws {
         try home.seedBareNotes(ids: ["temp-a", "temp-b"])

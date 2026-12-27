@@ -5,9 +5,9 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 import Foundation
 @testable import LLMemory
+import Testing
 
 @Suite("Lint Tests", .serialized)
 struct LintTests {
@@ -318,6 +318,7 @@ struct LintTests {
         #expect(!(try scan(code: "isolated").map(\.target.subject).contains("harbor")))
     }
     
+    // MARK: - Public
     // MARK: - Private
     @discardableResult
     private func create(_ id: String, content: String, tag: String = "tech") -> OperationsResult {

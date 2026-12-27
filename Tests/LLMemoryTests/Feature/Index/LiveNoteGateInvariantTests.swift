@@ -5,10 +5,10 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 import Foundation
-import SQLiteKit
 @testable import LLMemory
+import SQLiteKit
+import Testing
 
 @Suite("LiveNoteGateInvariant Tests", .serialized)
 struct LiveNoteGateInvariantTests {
@@ -76,6 +76,7 @@ struct LiveNoteGateInvariantTests {
         #expect(Set(scanned) == Set(read))
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func noteIds() throws -> [String] {
         try home.read { database in try FetchNoteIdsOperation().execute(database) }

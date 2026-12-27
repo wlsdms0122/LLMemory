@@ -6,8 +6,8 @@
 //
 
 import Foundation
-import Testing
 @testable import LLMemory
+import Testing
 
 @Suite("SectionGet Tests", .serialized)
 struct SectionGetTests {
@@ -67,4 +67,7 @@ struct SectionGetTests {
         #expect(entries[0].words == 5)
         #expect(entries[1].words == 3)
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

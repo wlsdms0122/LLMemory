@@ -5,10 +5,10 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 import Foundation
-import SQLiteKit
 @testable import LLMemory
+import SQLiteKit
+import Testing
 
 @Suite("DismissalPolicy Tests", .serialized)
 struct DismissalPolicyTests {
@@ -16,9 +16,9 @@ struct DismissalPolicyTests {
     private let home: MemoryHome
     
     private let indexer = Indexer()
-
+    
     private var detector: CandidateDetector { home.candidateDetector }
-
+    
     // MARK: - Initializer
     init() async throws {
         home = try await MemoryHome()
@@ -225,6 +225,7 @@ struct DismissalPolicyTests {
         #expect(targeted.target == .corpus("k"))
     }
     
+    // MARK: - Public
     // MARK: - Private
     private static func largeBody(sections: Int, wordsPerSection: Int) -> String {
         (1 ... sections).map { index in

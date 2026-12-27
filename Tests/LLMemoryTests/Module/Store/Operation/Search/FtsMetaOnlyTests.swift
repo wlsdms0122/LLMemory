@@ -6,12 +6,12 @@
 //
 
 import Foundation
-import Testing
-import SQLiteKit
 @testable import LLMemory
+import SQLiteKit
+import Testing
 
-// A meta-only projection keeps a note findable by title and summary while taking its body out of the
-// index. Both halves matter: one head row must remain, and the body must stop matching.
+/// A meta-only projection keeps a note findable by title and summary while taking its body out of the
+/// index. Both halves matter: one head row must remain, and the body must stop matching.
 @Suite("FtsMetaOnly Tests", .serialized)
 struct FtsMetaOnlyTests {
     // MARK: - Property
@@ -73,6 +73,7 @@ struct FtsMetaOnlyTests {
         #expect(try matches("zephyrsummary") > 0, "the summary must stay findable")
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func projectMetaOnly(id: String, title: String = "title", summary: String = "summary") throws {
         try home.database().write { database in

@@ -5,8 +5,8 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 import Foundation
+import Testing
 
 @Suite("ConsolidateCommand Tests", .serialized)
 struct ConsolidateCommandTests {
@@ -51,4 +51,7 @@ struct ConsolidateCommandTests {
         #expect(result.standardOutput.range(of: #"(?m)\s0$"#, options: .regularExpression) != nil, "\(result.standardOutput)")
         #expect(result.standardOutput.range(of: "true|false", options: [.regularExpression, .caseInsensitive]) == nil)
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

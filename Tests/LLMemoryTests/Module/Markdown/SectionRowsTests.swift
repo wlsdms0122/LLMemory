@@ -6,14 +6,14 @@
 //
 
 import Foundation
-import Testing
 @testable import LLMemory
+import Testing
 
 @Suite("SectionRows Tests")
 struct SectionRowsTests {
     // MARK: - Property
     private let sectionEdit = SectionEdit()
-
+    
     // MARK: - Initializer
     // MARK: - Test
     @Test("lines that end with a carriage return and a line feed are parted the same way")
@@ -90,4 +90,7 @@ struct SectionRowsTests {
         #expect(rows.map { row in row.path } == ["## A", "## B"])
         #expect(rows[0].text.contains("## not-a-heading"))
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

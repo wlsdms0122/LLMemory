@@ -5,14 +5,14 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 @testable import LLMemory
+import Testing
 
 @Suite("SectionInvariant Tests")
 struct SectionInvariantTests {
     // MARK: - Property
     private let sectionEdit = SectionEdit()
-
+    
     // MARK: - Initializer
     // MARK: - Test
     @Test("two siblings under one parent share a path, so they collide")
@@ -72,4 +72,7 @@ struct SectionInvariantTests {
         // Then
         #expect(error?.description.contains("test-note") == true)
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

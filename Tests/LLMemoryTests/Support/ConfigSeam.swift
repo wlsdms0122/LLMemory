@@ -6,8 +6,8 @@
 //
 
 import Foundation
-import SQLiteKit
 @testable import LLMemory
+import SQLiteKit
 
 // Test-only config writer — production mutates config through an operation
 // inside a scope. A fixture commits the row and then re-reads the caches the
@@ -18,11 +18,11 @@ extension Config {
         // Rendered before the write: the row carries text, and the closure that
         // stores it crosses a concurrency boundary that `Any` cannot.
         let text = "\(value)"
-
+        
         try await session.store.driver.connect().write { db in
             try SetMetaValueOperation(key: ConfigKey.prefix + key, value: text).execute(db)
         }
-
+        
         await session.rewarm()
     }
 }

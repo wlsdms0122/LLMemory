@@ -6,8 +6,8 @@
 //
 
 import Foundation
-import Testing
 @testable import LLMemory
+import Testing
 
 @Suite("Note File Operation Tests", .serialized)
 struct NoteFileOperationTests {
@@ -437,6 +437,7 @@ struct NoteFileOperationTests {
         #expect(try NoteFile().requireNote(at: file).body == "\u{FEFF}words\n")
     }
     
+    // MARK: - Public
     // MARK: - Private
     @discardableResult
     private func write(_ text: String, at path: String) throws -> URL {

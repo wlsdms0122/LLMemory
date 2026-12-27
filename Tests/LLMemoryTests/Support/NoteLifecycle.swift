@@ -6,8 +6,8 @@
 //
 
 import Foundation
-import SQLiteKit
 @testable import LLMemory
+import SQLiteKit
 
 /// Makes notes with tags, and reads what is kept of the tags.
 struct NoteLifecycle {
@@ -15,7 +15,7 @@ struct NoteLifecycle {
     private let home: MemoryHome
     
     private let frontmatter = Frontmatter()
-
+    
     // MARK: - Initializer
     init(_ home: MemoryHome) {
         self.home = home

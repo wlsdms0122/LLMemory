@@ -5,9 +5,9 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 import Foundation
 @testable import LLMemory
+import Testing
 
 @Suite("PathNormalizationInvariant Tests", .serialized)
 struct PathNormalizationInvariantTests {
@@ -43,5 +43,6 @@ struct PathNormalizationInvariantTests {
         }
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

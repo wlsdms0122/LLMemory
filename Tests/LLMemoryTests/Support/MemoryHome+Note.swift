@@ -6,8 +6,8 @@
 //
 
 import Foundation
-import SQLiteKit
 @testable import LLMemory
+import SQLiteKit
 
 extension MemoryHome {
     // MARK: - Public

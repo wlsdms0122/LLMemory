@@ -5,10 +5,10 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 import Foundation
-import SQLiteKit
 @testable import LLMemory
+import SQLiteKit
+import Testing
 
 @Suite("CandidateDetector Tests", .serialized)
 struct CandidatesTests {
@@ -16,7 +16,7 @@ struct CandidatesTests {
     private let home: MemoryHome
     
     private var detector: CandidateDetector { home.candidateDetector }
-
+    
     // MARK: - Initializer
     init() async throws {
         home = try await MemoryHome()
@@ -151,6 +151,7 @@ struct CandidatesTests {
         #expect(clusters.map { cluster in cluster.members.map(\.id) } == [["boat", "lamp", "orchard"]])
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func create(id: String, tag: String = "flow", title: String = "title", content: String) throws {
         let result = home.createNote(id: id, title: title, tags: [tag], content: content)

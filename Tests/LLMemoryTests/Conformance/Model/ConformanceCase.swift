@@ -6,8 +6,8 @@
 //
 
 import Foundation
-import Testing
 @testable import LLMemory
+import Testing
 
 /// A case of a spec, as its file writes it. Times are seconds from the start of the case.
 struct ConformanceCase: Decodable, Sendable, CustomTestStringConvertible {

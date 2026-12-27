@@ -6,8 +6,8 @@
 //
 
 import Foundation
-import Testing
 @testable import LLMemory
+import Testing
 
 @Suite("LLMEMORY-2 Conformance Tests")
 struct LinkWalkConformanceTests {
@@ -52,6 +52,7 @@ struct LinkWalkConformanceTests {
         }
     }
     
+    // MARK: - Public
     // MARK: - Private
     /// Asks the question a user asks, which finds its own starting notes and distance.
     private func checkQuery(

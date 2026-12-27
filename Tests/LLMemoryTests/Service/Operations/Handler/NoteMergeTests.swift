@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import Testing
-import SQLiteKit
 @testable import LLMemory
+import SQLiteKit
+import Testing
 
 @Suite("Note Merge Tests", .serialized)
 struct NoteMergeTests {
@@ -168,6 +168,7 @@ struct NoteMergeTests {
         #expect(links == ["harbor into"])
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func merge() -> OperationsResult {
         home.apply([

@@ -5,10 +5,10 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 import Foundation
-import SQLiteKit
 @testable import LLMemory
+import SQLiteKit
+import Testing
 
 @Suite("Activation Tests", .serialized)
 struct ActivationTests {
@@ -77,5 +77,6 @@ struct ActivationTests {
         #expect(activation.surfaced == 2)
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

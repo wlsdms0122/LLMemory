@@ -5,9 +5,9 @@
 //  Created by JSilver on 12/25/26.
 //
 
-import Testing
 import Foundation
 @testable import LLMemory
+import Testing
 
 @Suite("SetOverlapIndex Tests")
 struct SetOverlapIndexTests {
@@ -50,5 +50,6 @@ struct SetOverlapIndexTests {
         #expect(sut.overlap(1, 2) == 0)
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

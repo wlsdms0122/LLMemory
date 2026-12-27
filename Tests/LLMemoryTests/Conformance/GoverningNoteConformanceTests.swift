@@ -6,8 +6,8 @@
 //
 
 import Foundation
-import Testing
 @testable import LLMemory
+import Testing
 
 @Suite("LLMEMORY-4 Conformance Tests")
 struct GoverningNoteConformanceTests {
@@ -49,6 +49,7 @@ struct GoverningNoteConformanceTests {
         }
     }
     
+    // MARK: - Public
     // MARK: - Private
     /// What the other specs decide, asked where naming or giving might have moved it.
     private func checkLeftAlone(

@@ -83,4 +83,7 @@ struct BundleTests {
         #expect(result.exitCode == 1)
         #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path).isEmpty)
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

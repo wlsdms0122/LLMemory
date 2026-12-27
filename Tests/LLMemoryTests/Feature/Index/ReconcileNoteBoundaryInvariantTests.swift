@@ -5,10 +5,10 @@
 //  Created by JSilver on 8/18/26.
 //
 
-import Testing
 import Foundation
-import SQLiteKit
 @testable import LLMemory
+import SQLiteKit
+import Testing
 
 @Suite("ReconcileNoteBoundaryInvariant Tests", .serialized)
 struct ReconcileNoteBoundaryInvariantTests {
@@ -49,5 +49,6 @@ struct ReconcileNoteBoundaryInvariantTests {
         #expect(ids.isEmpty, "part of a failed reading was kept: \(ids)")
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

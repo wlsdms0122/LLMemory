@@ -5,10 +5,10 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 import Foundation
-import SQLiteKit
 @testable import LLMemory
+import SQLiteKit
+import Testing
 
 @Suite("ReferenceMarker Tests", .serialized)
 struct ReferenceMarkerTests {
@@ -52,6 +52,7 @@ struct ReferenceMarkerTests {
             "the edge must materialize once the target exists")
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func referencesFrom(_ body: String, targets: [String]) throws -> Set<String> {
         for target in targets {

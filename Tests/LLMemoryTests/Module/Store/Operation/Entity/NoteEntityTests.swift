@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import Testing
-import SQLiteKit
 @testable import LLMemory
+import SQLiteKit
+import Testing
 
 @Suite("Note Entity Tests", .serialized)
 struct NoteEntityTests {
@@ -62,5 +62,6 @@ struct NoteEntityTests {
         }
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

@@ -5,9 +5,9 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 import Foundation
 @testable import LLMemory
+import Testing
 
 @Suite("FragmentationLint Tests", .serialized)
 struct FragmentationLintTests {
@@ -214,6 +214,7 @@ struct FragmentationLintTests {
         #expect(try subjects(of: "gist-missing").isEmpty)
     }
     
+    // MARK: - Public
     // MARK: - Private
     private static func datedSections(count: Int) -> String {
         (1 ... count)

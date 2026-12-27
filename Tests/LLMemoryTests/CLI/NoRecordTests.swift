@@ -6,8 +6,8 @@
 //
 
 import Foundation
-import Testing
 @testable import LLMemory
+import Testing
 
 @Suite("NoRecord Tests", .serialized)
 struct NoRecordTests {
@@ -56,6 +56,7 @@ struct NoRecordTests {
         #expect(try trace() != before, "the same query leaves a trace when it is recorded")
     }
     
+    // MARK: - Public
     // MARK: - Private
     /// Every row a query can write.
     private func trace() throws -> [String] {

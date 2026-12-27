@@ -5,8 +5,8 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 @testable import LLMemory
+import Testing
 
 @Suite("SectionEdit Tests")
 struct SectionEditTests {
@@ -14,7 +14,7 @@ struct SectionEditTests {
     private let nested = "## A\nintro of A\n\n### B\nbody B\n\n### C\nbody C\n"
     
     private let sectionEdit = SectionEdit()
-
+    
     // MARK: - Initializer
     // MARK: - Test
     @Test("addressing a colliding path throws rather than picking one of them")
@@ -323,6 +323,7 @@ struct SectionEditTests {
         #expect(scan.unclosedOpen == nil)
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func path(_ text: String) throws -> SectionEdit.SectionPath {
         try sectionEdit.parsePath(text)

@@ -6,8 +6,8 @@
 //
 
 import Foundation
-import Testing
 @testable import LLMemory
+import Testing
 
 @Suite("OperationSchema Tests", .serialized)
 struct OperationSchemaTests {
@@ -49,6 +49,7 @@ struct OperationSchemaTests {
         #expect(undeclared.isEmpty, "\(undeclared.sorted())")
     }
     
+    // MARK: - Public
     // MARK: - Private
     private static func isNamedLikeAnId(_ name: String) -> Bool {
         ["id", "ids", "src", "dst", "into"].contains(name) || name.hasSuffix("_id") || name.hasSuffix("_ids")

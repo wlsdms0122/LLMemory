@@ -6,18 +6,18 @@
 //
 
 import Foundation
+@testable import LLMemory
 import SQLiteKit
 import Testing
-@testable import LLMemory
 
-// Rows go in from the last id to the first, so an answer in the order of insertion is seen as wrong.
+/// Rows go in from the last id to the first, so an answer in the order of insertion is seen as wrong.
 @Suite("CutTotalOrderInvariant Tests", .serialized)
 struct CutTotalOrderInvariantTests {
     // MARK: - Property
     private let home: MemoryHome
     
     private var detector: CandidateDetector { home.candidateDetector }
-
+    
     // MARK: - Initializer
     init() async throws {
         home = try await MemoryHome()
@@ -130,6 +130,7 @@ struct CutTotalOrderInvariantTests {
         #expect(clusters.first?.members.map(\.id) == ["cl-a", "cl-b", "cl-c"])
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func seedTags(ids: [String], tags: (Int) -> [String]) throws {
         try home.write { database in

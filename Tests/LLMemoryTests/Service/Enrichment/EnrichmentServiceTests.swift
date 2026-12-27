@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import Testing
-import SQLiteKit
 @testable import LLMemory
+import SQLiteKit
+import Testing
 
 @Suite("EnrichmentService Tests", .serialized)
 struct EnrichmentServiceTests {
@@ -70,6 +70,7 @@ struct EnrichmentServiceTests {
         #expect(result.status == "rejected")
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func propose(
         _ source: String,

@@ -6,9 +6,9 @@
 //
 
 import Foundation
+@testable import LLMemory
 import SQLiteKit
 import Testing
-@testable import LLMemory
 
 @Suite("Reference Integrity Tests", .serialized)
 struct ReferenceIntegrityTests {
@@ -64,5 +64,6 @@ struct ReferenceIntegrityTests {
         #expect(messages.isEmpty, "\(messages)")
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

@@ -6,8 +6,8 @@
 //
 
 import Foundation
-import Testing
 @testable import LLMemory
+import Testing
 
 /// What LLMEMORY-4 asks of an implementation that its cases have no form for.
 @Suite("Action Reminder Tests", .serialized)
@@ -183,5 +183,6 @@ struct ActionReminderTests {
         #expect(try home.verify(level: .l2).ok)
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

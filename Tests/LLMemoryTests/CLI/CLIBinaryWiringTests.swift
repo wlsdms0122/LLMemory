@@ -5,8 +5,8 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 import Foundation
+import Testing
 
 @Suite("CLIBinaryWiring Tests")
 struct CLIBinaryWiringTests {
@@ -49,4 +49,7 @@ struct CLIBinaryWiringTests {
             \(runner.candidates.map(\.path).joined(separator: "\n"))
             """)
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

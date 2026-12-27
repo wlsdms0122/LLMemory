@@ -5,8 +5,8 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 @testable import LLMemory
+import Testing
 
 @Suite("LintFindingIdentityInvariant Tests", .serialized)
 struct LintFindingIdentityInvariantTests {
@@ -111,8 +111,9 @@ struct LintFindingIdentityInvariantTests {
         #expect(home.lintScanner.checked([noteIssue, corpusIssue]).count == 2)
     }
     
+    // MARK: - Public
     // MARK: - Private
-    // Each construct is there twice, so that its findings could collide.
+    /// Each construct is there twice, so that its findings could collide.
     private static let repeatingBody = """
     # Harbor
     #boats come in

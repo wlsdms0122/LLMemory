@@ -5,9 +5,9 @@
 //  Created by JSilver on 12/25/26.
 //
 
+@testable import LLMemory
 import SQLiteKit
 import Testing
-@testable import LLMemory
 
 @Suite("Note Entry Tests")
 struct NoteEntryTests {
@@ -75,5 +75,6 @@ struct NoteEntryTests {
         #expect(stale == 0)
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

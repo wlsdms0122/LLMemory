@@ -6,8 +6,8 @@
 //
 
 import Foundation
-import Testing
 @testable import LLMemory
+import Testing
 
 @Suite("Frontmatter Tests")
 struct FrontmatterTests {
@@ -118,5 +118,6 @@ struct FrontmatterTests {
         #expect(try !sut.dump(document).contains("source:"))
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

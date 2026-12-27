@@ -6,9 +6,9 @@
 //
 
 import Foundation
+@testable import LLMemory
 import SQLiteKit
 import Testing
-@testable import LLMemory
 
 @Suite("UnreadableNoteGateInvariant Tests", .serialized)
 struct UnreadableNoteGateInvariantTests {
@@ -16,11 +16,11 @@ struct UnreadableNoteGateInvariantTests {
     private let home: MemoryHome
     
     private var trashLookup: TrashedNoteLookup { TrashedNoteLookup(layout: home.layout) }
-
+    
     private let noteFile = NoteFile()
-
+    
     private var detector: CandidateDetector { home.candidateDetector }
-
+    
     // MARK: - Initializer
     init() async throws {
         home = try await MemoryHome()
@@ -106,7 +106,7 @@ struct UnreadableNoteGateInvariantTests {
         // When
         let output = try home.write { database -> (refilled: Int, unreadable: [String]) in
             try database.execute(sql: "DELETE FROM note_entries WHERE note_id IN ('fts-ok','fts-bad')")
-
+            
             return try CorpusReconciler().reconcileSearchIndex(StoreTransaction(database), home.brain)
         }
         
@@ -253,6 +253,7 @@ struct UnreadableNoteGateInvariantTests {
         #expect(result.error.contains("older version"), "unexpected: \(result.error)")
     }
     
+    // MARK: - Public
     // MARK: - Private
     @discardableResult
     private func corrupt(id: String) throws -> URL {

@@ -6,8 +6,8 @@
 //
 
 import Foundation
-import Testing
 @testable import LLMemory
+import Testing
 
 @Suite("LLMEMORY-10 Conformance Tests")
 struct NoteTimeConformanceTests {
@@ -38,5 +38,6 @@ struct NoteTimeConformanceTests {
         }
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

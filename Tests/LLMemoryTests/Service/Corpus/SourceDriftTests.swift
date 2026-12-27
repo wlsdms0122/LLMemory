@@ -5,10 +5,10 @@
 //  Created by JSilver on 12/24/26.
 //
 
-import Testing
 import Foundation
-import SQLiteKit
 @testable import LLMemory
+import SQLiteKit
+import Testing
 
 @Suite("Source Drift Tests", .serialized)
 struct SourceDriftTests {
@@ -338,6 +338,7 @@ struct SourceDriftTests {
         #expect(try declared(by: "harbor") == ["/folder/a.txt"])
     }
     
+    // MARK: - Public
     // MARK: - Private
     @discardableResult
     private func writeSource(_ text: String, at name: String = "source.txt") throws -> URL {

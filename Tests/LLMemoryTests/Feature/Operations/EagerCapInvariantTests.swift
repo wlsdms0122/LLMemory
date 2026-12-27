@@ -6,8 +6,8 @@
 //
 
 import Foundation
-import Testing
 @testable import LLMemory
+import Testing
 
 @Suite("EagerCapInvariant Tests", .serialized)
 struct EagerCapInvariantTests {
@@ -63,6 +63,7 @@ struct EagerCapInvariantTests {
         #expect(demoted.status == "ok", "\(demoted.error)")
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func notes(_ count: Int, priority: String) -> [[String: Any]] {
         (0 ..< count).map { index in

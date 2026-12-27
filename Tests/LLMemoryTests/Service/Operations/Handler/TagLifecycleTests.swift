@@ -5,13 +5,13 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 import Foundation
-import SQLiteKit
 @testable import LLMemory
+import SQLiteKit
+import Testing
 
-// A tag is in each note's rows and in its frontmatter. Renaming one has to reach both, and the alias trail has to stay
-// usable afterwards.
+/// A tag is in each note's rows and in its frontmatter. Renaming one has to reach both, and the alias trail has to stay
+/// usable afterwards.
 @Suite("TagLifecycle Tests", .serialized)
 struct TagLifecycleTests {
     // MARK: - Property
@@ -139,4 +139,7 @@ struct TagLifecycleTests {
         #expect(rowTags.contains("newspell"))
         #expect(!rowTags.contains("oldspell"), "the rows and the file must agree")
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

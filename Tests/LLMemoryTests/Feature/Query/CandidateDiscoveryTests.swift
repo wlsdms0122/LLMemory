@@ -5,9 +5,9 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 import Foundation
 @testable import LLMemory
+import Testing
 
 @Suite("CandidateDiscovery Tests", .serialized)
 struct CandidateDiscoveryTests {
@@ -68,6 +68,7 @@ struct CandidateDiscoveryTests {
         #expect(try !missingEdgeHoldsTheSeededPair(), "an already-linked pair is no longer missing an edge")
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func seedEntityGroup(count: Int) {
         for index in 1 ... count {

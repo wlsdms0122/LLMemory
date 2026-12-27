@@ -5,8 +5,8 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 import Foundation
+import Testing
 
 @Suite("IndexCommand Tests", .serialized)
 struct IndexCommandTests {
@@ -94,4 +94,7 @@ struct IndexCommandTests {
         #expect(result.succeeded, "\(result.standardError)")
         #expect(result.jsonObject()?["still_pending"] as? Int == 1, "\(result.standardOutput)")
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

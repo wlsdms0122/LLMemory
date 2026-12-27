@@ -6,8 +6,8 @@
 //
 
 import Foundation
-import Testing
 @testable import LLMemory
+import Testing
 
 @Suite("Learned Store Tests")
 struct LearnedStoreTests {
@@ -83,5 +83,6 @@ struct LearnedStoreTests {
         #expect(answers == [["other"], []])
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

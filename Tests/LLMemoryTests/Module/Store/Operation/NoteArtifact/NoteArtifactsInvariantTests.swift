@@ -5,10 +5,10 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 import Foundation
-import SQLiteKit
 @testable import LLMemory
+import SQLiteKit
+import Testing
 
 @Suite("NoteArtifactsInvariant Tests", .serialized)
 struct NoteArtifactsInvariantTests {
@@ -16,7 +16,7 @@ struct NoteArtifactsInvariantTests {
     private let home: MemoryHome
     
     private let indexer = Indexer()
-
+    
     // MARK: - Initializer
     init() async throws {
         home = try await MemoryHome()
@@ -146,4 +146,7 @@ struct NoteArtifactsInvariantTests {
             #expect(after[table]! == before[table]!, "the rebuild lost '\(table)': \(before[table]!) → \(after[table]!)")
         }
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

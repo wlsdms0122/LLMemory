@@ -6,8 +6,8 @@
 //
 
 import Foundation
-import Testing
 @testable import LLMemory
+import Testing
 
 @Suite("RippleOpFlagging Tests", .serialized)
 struct RippleOpFlaggingTests {
@@ -47,5 +47,6 @@ struct RippleOpFlaggingTests {
         #expect(try links.unresolvedStaleReferenceFlags(on: "map") == 1)
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

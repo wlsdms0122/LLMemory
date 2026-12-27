@@ -6,9 +6,9 @@
 //
 
 import Foundation
+@testable import LLMemory
 import SQLiteKit
 import Testing
-@testable import LLMemory
 
 /// What a note's own row holds of its front matter, by the keys a file writes.
 struct FetchKnownFieldsOperation: StoreReadOperation {

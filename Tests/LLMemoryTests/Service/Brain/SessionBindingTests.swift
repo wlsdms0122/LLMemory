@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import Testing
-import SQLiteKit
 @testable import LLMemory
+import SQLiteKit
+import Testing
 
 @Suite("SessionBinding Tests", .serialized)
 struct SessionBindingTests {
@@ -35,5 +35,6 @@ struct SessionBindingTests {
         #expect(second.config.getString("probe", default: "none") == "none")
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

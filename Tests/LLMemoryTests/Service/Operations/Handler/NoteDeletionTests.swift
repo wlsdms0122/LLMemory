@@ -5,13 +5,13 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 import Foundation
-import SQLiteKit
 @testable import LLMemory
+import SQLiteKit
+import Testing
 
-// Deleting a note is guarded by what still points at it. A citation someone wrote is a reason to stop
-// and ask; an edge the system learned by itself is not.
+/// Deleting a note is guarded by what still points at it. A citation someone wrote is a reason to stop
+/// and ask; an edge the system learned by itself is not.
 @Suite("NoteDeletion Tests", .serialized)
 struct NoteDeletionTests {
     // MARK: - Property
@@ -81,4 +81,7 @@ struct NoteDeletionTests {
             #expect(result.status != "ok", "sibling \(noteId) was deleted without force")
         }
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

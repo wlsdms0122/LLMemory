@@ -5,8 +5,8 @@
 //  Created by JSilver on 12/25/26.
 //
 
-import Testing
 @testable import LLMemory
+import Testing
 
 @Suite("NoteNameIndex Tests")
 struct NoteNameIndexTests {
@@ -44,5 +44,6 @@ struct NoteNameIndexTests {
         #expect(Set(sut.lastLabels.ids(endingWith: "-lamp")) == ["harbor.old-lamp", "river.old-lamp"])
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

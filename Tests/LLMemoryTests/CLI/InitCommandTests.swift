@@ -5,8 +5,8 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 import Foundation
+import Testing
 
 @Suite("InitCommand Tests", .serialized)
 struct InitCommandTests {
@@ -58,4 +58,7 @@ struct InitCommandTests {
         #expect(result.succeeded, "\(result.standardError)")
         #expect(try String(contentsOf: other, encoding: .utf8) == "mine")
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

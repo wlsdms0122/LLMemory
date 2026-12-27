@@ -6,9 +6,9 @@
 //
 
 import Foundation
+@testable import LLMemory
 import SQLiteKit
 import Testing
-@testable import LLMemory
 
 /// What LLMEMORY-9 says that a case has no form for.
 @Suite("RetrievalLog Tests")
@@ -171,5 +171,6 @@ struct RetrievalLogTests {
         #expect(kept.first?.shown?.first?.ended == true)
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

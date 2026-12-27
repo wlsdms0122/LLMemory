@@ -6,8 +6,8 @@
 //
 
 import Foundation
-import Testing
 @testable import LLMemory
+import Testing
 
 @Suite("Transaction Tests", .serialized)
 struct TransactionTests {
@@ -87,12 +87,12 @@ struct TransactionTests {
         
         // When
         let result = try await home.dryRun([
-                [
-                    "op": "flag", "id": "tx-dbo-1", "kind": "reconsolidate",
-                    "reason": "probe"
-                ],
-                patchOp(id: "tx-dbo-1", section: "## NOPE")
-            ])
+            [
+                "op": "flag", "id": "tx-dbo-1", "kind": "reconsolidate",
+                "reason": "probe"
+            ],
+            patchOp(id: "tx-dbo-1", section: "## NOPE")
+        ])
         
         // Then
         #expect(result.status == "rejected")
@@ -106,9 +106,9 @@ struct TransactionTests {
         
         // When
         let result = try await home.dryRun([
-                patchOp(id: "tx-chn-1", section: "## A", content: "- fine"),
-                patchOp(id: "tx-chn-1", section: "## NOPE")
-            ])
+            patchOp(id: "tx-chn-1", section: "## A", content: "- fine"),
+            patchOp(id: "tx-chn-1", section: "## NOPE")
+        ])
         
         // Then
         #expect(result.status == "rejected")
@@ -225,6 +225,7 @@ struct TransactionTests {
         #expect(try home.bodyText(of: "harbor").contains("appended"))
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func noteFile(_ id: String) -> URL {
         home.layout.notes.appendingPathComponent("\(id).md")

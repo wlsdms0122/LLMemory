@@ -6,8 +6,8 @@
 //
 
 import Foundation
-import Testing
 @testable import LLMemory
+import Testing
 
 @Suite("Governing Note Command Tests", .serialized)
 struct GoverningNoteCommandTests {
@@ -69,5 +69,6 @@ struct GoverningNoteCommandTests {
         #expect(!brain.run(["query", "list", "--governs", "create-note"]).succeeded)
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

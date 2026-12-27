@@ -6,11 +6,11 @@
 //
 
 import Foundation
-import SQLiteKit
 @testable import LLMemory
+import SQLiteKit
 
-// A state root built the way a user builds one — `llmemory init` plus `operations apply`, through the real
-// binary. Every CLI test gets its own, so no test can depend on what an earlier one left behind.
+/// A state root built the way a user builds one — `llmemory init` plus `operations apply`, through the real
+/// binary. Every CLI test gets its own, so no test can depend on what an earlier one left behind.
 final class CLIBrain {
     // MARK: - Property
     private let runner = CLIRunner()
@@ -18,24 +18,24 @@ final class CLIBrain {
     let url: URL
     
     var path: String { url.path }
-
+    
     var layout: BrainLayout { BrainLayout(home: url.path) }
     
     // MARK: - Initializer
     init(prefix: String = "llmemory-cli-test", seeded: Bool = true, seed: Bool = true) throws {
         url = FileManager.default.temporaryDirectory
             .appendingPathComponent("\(prefix)-\(UUID().uuidString)")
-
+        
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
-
+        
         let initialized = runner.run(seed
             ? ["init", "--home", url.path]
             : ["init", "--no-seed", "--home", url.path])
-
+        
         guard initialized.succeeded else {
             throw TestFailure("init failed (\(initialized.exitCode)): \(initialized.standardError)")
         }
-
+        
         if seeded { try applyFixtures() }
     }
     
@@ -58,13 +58,13 @@ final class CLIBrain {
         url.appendingPathComponent(relativePath)
     }
     
-    // Some of what the commands record is shown by none of them.
+    /// Some of what the commands record is shown by none of them.
     func rows(_ sql: String) throws -> [String] {
         try Connection(path: file("data/memory.db").path).read { database in
             try String.fetchAll(database, sql: sql)
         }
     }
-
+    
     func noteURL(id: String) -> URL {
         file(layout.relativeFile(forId: id))
     }

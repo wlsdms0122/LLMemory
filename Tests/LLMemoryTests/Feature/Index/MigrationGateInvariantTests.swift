@@ -5,10 +5,10 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 import Foundation
-import SQLiteKit
 @testable import LLMemory
+import SQLiteKit
+import Testing
 
 @Suite("MigrationGateInvariant Tests", .serialized)
 struct MigrationGateInvariantTests {
@@ -97,6 +97,7 @@ struct MigrationGateInvariantTests {
         #expect(!FileManager.default.fileExists(atPath: file.path))
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func setVersion(_ version: Int) throws {
         try home.write { database in try database.execute(sql: "PRAGMA user_version = \(version)") }

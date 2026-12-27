@@ -5,8 +5,8 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 import Foundation
+import Testing
 
 @Suite("CandidatesCommand Tests", .serialized)
 struct CandidatesCommandTests {
@@ -79,4 +79,7 @@ struct CandidatesCommandTests {
         // Then
         #expect(result.exitCode != 0)
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

@@ -120,5 +120,6 @@ struct CommandArgumentsTests {
         #expect(result.succeeded, "\(result.standardError)")
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

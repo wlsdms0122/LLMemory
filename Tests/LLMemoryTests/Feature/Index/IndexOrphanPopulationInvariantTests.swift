@@ -5,10 +5,10 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 import Foundation
-import SQLiteKit
 @testable import LLMemory
+import SQLiteKit
+import Testing
 
 @Suite("IndexOrphanPopulationInvariant Tests", .serialized)
 struct IndexOrphanPopulationInvariantTests {
@@ -129,6 +129,7 @@ struct IndexOrphanPopulationInvariantTests {
         #expect(result.away == 0)
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func ids() throws -> [String] {
         try home.read { database in try String.fetchAll(database, sql: "SELECT id FROM notes ORDER BY id") }

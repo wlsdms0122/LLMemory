@@ -6,8 +6,8 @@
 //
 
 import Foundation
-import Testing
 @testable import LLMemory
+import Testing
 
 @Suite("BudgetGet Tests", .serialized)
 struct BudgetGetTests {
@@ -153,6 +153,7 @@ struct BudgetGetTests {
         #expect(cut.shown == "three words here")
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func open(_ content: String, budget: Int) throws -> (note: NoteView, cut: BudgetCut) {
         #expect(home.createNote(id: "harbor", content: content).status == "ok")

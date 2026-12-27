@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import Testing
-import SQLiteKit
 @testable import LLMemory
+import SQLiteKit
+import Testing
 
 @Suite("Note History Tests", .serialized)
 struct NoteHistoryTests {
@@ -102,6 +102,7 @@ struct NoteHistoryTests {
         #expect(try kinds() == ["flagged"])
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func history(limit: Int = 50) throws -> [NoteHistoryEvent] {
         try home.read { database in try FetchNoteHistoryOperation(noteId: "harbor", limit: limit).execute(database) }

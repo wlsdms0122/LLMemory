@@ -5,10 +5,10 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 import Foundation
-import SQLiteKit
 @testable import LLMemory
+import SQLiteKit
+import Testing
 
 @Suite("Policy Tests")
 struct PolicyTests {
@@ -83,4 +83,7 @@ struct PolicyTests {
         
         #expect(candidates == ["orchard"], "\(candidates)")
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

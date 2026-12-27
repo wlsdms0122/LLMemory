@@ -6,8 +6,8 @@
 //
 
 import Foundation
-import Testing
 @testable import LLMemory
+import Testing
 
 @Suite("Propose Link Tests", .serialized)
 struct ProposeLinkTests {
@@ -37,6 +37,7 @@ struct ProposeLinkTests {
         #expect(try home.linkWeight("harbor", "orchard", kind: .assoc) != nil)
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func propose(confidence: Any) -> OperationsResult {
         home.apply(["op": "propose_link", "src": "harbor", "dst": "orchard", "confidence": confidence])

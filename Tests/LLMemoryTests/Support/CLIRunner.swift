@@ -9,8 +9,8 @@ import Foundation
 
 struct CLIRunner {
     // MARK: - Property
-    // SwiftPM names the built artifact after the executable product, so this literal is the one place
-    // the harness can drift out of sync with Package.swift — CLIBinaryWiringTests pins it.
+    /// SwiftPM names the built artifact after the executable product, so this literal is the one place
+    /// the harness can drift out of sync with Package.swift — CLIBinaryWiringTests pins it.
     static let product = "llmemory"
     
     let candidates: [URL]
@@ -87,7 +87,7 @@ struct CLIRunner {
     }
     
     // MARK: - Private
-    // The shell that runs the tests may itself be in a session.
+    /// The shell that runs the tests may itself be in a session.
     private func isolatedEnvironment() -> [String: String] {
         var environment = ProcessInfo.processInfo.environment
         environment.removeValue(forKey: "MEMORY_SESSION_ID")

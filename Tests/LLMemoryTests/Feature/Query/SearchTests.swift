@@ -5,8 +5,8 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 @testable import LLMemory
+import Testing
 
 @Suite("Search Tests", .serialized)
 struct SearchTests {
@@ -69,6 +69,7 @@ struct SearchTests {
         #expect(try search("harbor", keywords: FixedKeywords()) == ["quokka-note"])
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func search(
         _ query: String,

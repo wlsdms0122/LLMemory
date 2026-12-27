@@ -5,8 +5,8 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 import Foundation
+import Testing
 
 @Suite("QueryCommand Tests", .serialized)
 struct QueryCommandTests {
@@ -322,6 +322,7 @@ struct QueryCommandTests {
         #expect(row["assoc_edges"] as? Int == 1)
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func set(_ field: String, to value: String, of id: String) {
         let result = brain.applyOps(

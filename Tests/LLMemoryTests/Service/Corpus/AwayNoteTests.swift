@@ -6,9 +6,9 @@
 //
 
 import Foundation
+@testable import LLMemory
 import SQLiteKit
 import Testing
-@testable import LLMemory
 
 /// What LLMEMORY-1 says of a note whose file is away and no case can hold.
 @Suite("Away Note Tests")
@@ -186,6 +186,7 @@ struct AwayNoteTests {
         #expect(messages.isEmpty, "\(messages)")
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func takeAway(_ id: String) throws {
         try FileManager.default.removeItem(at: home.layout.file(forId: id))

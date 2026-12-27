@@ -6,9 +6,9 @@
 //
 
 import Foundation
+@testable import LLMemory
 import SQLiteKit
 import Testing
-@testable import LLMemory
 
 /// Does to a brain what a case says was done, and stops at each time the case expects something.
 struct ConformanceReplay {

@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import Testing
-import SQLiteKit
 @testable import LLMemory
+import SQLiteKit
+import Testing
 
 @Suite("Note Rename Tests", .serialized)
 struct NoteRenameTests {
@@ -46,6 +46,7 @@ struct NoteRenameTests {
         #expect(left.values.allSatisfy { rows in rows.isEmpty }, "\(left)")
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func kept(of noteId: String) throws -> [String: [String]] {
         try home.read { database in

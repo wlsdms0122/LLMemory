@@ -5,8 +5,8 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 @testable import LLMemory
+import Testing
 
 @Suite("Template Tests")
 struct TemplateTests {
@@ -83,5 +83,6 @@ struct TemplateTests {
         ])
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

@@ -6,11 +6,11 @@
 //
 
 import Foundation
-import SQLiteKit
 @testable import LLMemory
+import SQLiteKit
 
-// Reads the tables that record how notes point at each other — derived edges, the markers they come
-// from, and the flags raised when the two stop agreeing.
+/// Reads the tables that record how notes point at each other — derived edges, the markers they come
+/// from, and the flags raised when the two stop agreeing.
 struct LinkGraph {
     // MARK: - Property
     private let home: MemoryHome

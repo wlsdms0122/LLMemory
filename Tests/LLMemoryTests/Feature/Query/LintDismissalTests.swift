@@ -5,8 +5,8 @@
 //  Created by JSilver on 12/24/26.
 //
 
-import Testing
 @testable import LLMemory
+import Testing
 
 @Suite("LintDismissal Tests", .serialized)
 struct LintDismissalTests {
@@ -128,6 +128,7 @@ struct LintDismissalTests {
         #expect(result.error.contains("is an error"), "\(result.error)")
     }
     
+    // MARK: - Public
     // MARK: - Private
     private static func words(_ count: Int) -> String {
         Array(repeating: "word", count: count).joined(separator: " ")
