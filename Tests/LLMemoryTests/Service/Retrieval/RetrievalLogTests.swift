@@ -72,29 +72,6 @@ struct RetrievalLogTests {
         #expect(kept.map(\.conditions) == [.init(kind: "assoc"), .init(), .init(limit: 4)])
     }
     
-    @Test("a note that is there by the vectors alone is kept as that")
-    func keepsVectorNotes() async throws {
-        // Given
-        home.createNote(id: "garden.moss", content: "green\n")
-        try home.write { database in
-            try ReplaceNoteVectorsOperation(
-                vectors: ["garden.rose": [1, 0], "garden.moss": [1, 0]],
-                dimension: 2,
-                builtAt: home.now
-            )
-                .execute(database)
-        }
-        
-        // When
-        let answer = try await home.retrievalService.related(text: "rose", kind: nil, sessionId: nil, includeBodies: false).snapshot
-        let kept = try #require(try await home.retrievalService.retrievals(from: .distantPast).last)
-        
-        // Then
-        #expect(answer.vectorLinked.map(\.id) == ["garden.moss"])
-        #expect(kept.shown?.map(\.note) == ["garden.rose", "garden.pond", "garden.moss"])
-        #expect(kept.shown?.map(\.by) == ["matched", "linked", "vector"])
-    }
-    
     @Test("what became past under a value set for a moment within a request is past")
     func staysPastWithinOneRequest() throws {
         // Given

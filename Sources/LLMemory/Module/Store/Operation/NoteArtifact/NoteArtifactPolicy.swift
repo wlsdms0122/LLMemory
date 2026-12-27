@@ -27,7 +27,6 @@ public struct NoteArtifactPolicy: Sendable {
         "note_usage": .preserved,
         "note_source": .preserved,
         "note_reading_costs": .preserved,
-        "note_vectors": .acceptedLoss,
         "candidate_dismissals": .preserved
     ]
     

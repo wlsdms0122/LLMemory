@@ -8,15 +8,11 @@
 import Foundation
 
 // Enrichment-domain service — observation of the semantic layer (terms,
-// assoc edges, vectors, provenance noise).
+// assoc edges and who proposed them).
 public struct EnrichmentService: EnrichmentServiceable {
     // MARK: - Property
     let storage: any StoreAccessible
     let brain: BrainContext
-
-    // The enrichment keys and defaults have one owner; this resolves them
-    // from this brain each time they are needed.
-    private var enrichment: EnrichmentTuning { EnrichmentTuning(brain.config) }
 
     // MARK: - Initializer
     init(storage: any StoreAccessible, brain: BrainContext) {
@@ -30,7 +26,6 @@ public struct EnrichmentService: EnrichmentServiceable {
     }
     
     func status(_ db: StoreTransaction) throws -> EnrichmentStatus {
-        let tuning = enrichment
         let plasticity = LinkPlasticity(brain.genes)
         let links = LinkReader(plasticity: plasticity)
         let now = Int(Date().timeIntervalSince1970)
@@ -41,20 +36,17 @@ public struct EnrichmentService: EnrichmentServiceable {
                 followed[pair.first, default: []].insert(pair.second)
             }
         let active = assocLinks.count { link in followed[link.src]?.contains(link.dst) ?? false }
-        let vectors = try FetchVectorTableInfoOperation().execute(db)
         
         return EnrichmentStatus(
             termCounts: try CountRetrievalTermsOperation().execute(db),
             assocTotal: assocLinks.count,
             assocActive: active,
             assocDormant: assocLinks.count - active,
-            vectorsBuiltAt: vectors.builtAt,
-            vectorsDim: vectors.dimension,
-            noteCount: try CountNotesOperation(stale: false).execute(db),
-            vectorCount: vectors.count,
-            provenanceStats: try DisagreementReviewer(floor: tuning.disagreeFloor).provenanceStats(assocLinks, db),
-            reviewFlagged: try FetchFlaggedNoteIdsOperation(flag: DisagreementReviewer.flagKind).execute(db).count,
-            modelAlarmRate: tuning.modelAlarmRate
+            provenanceStats: Dictionary(grouping: assocLinks) { link in link.provenance ?? "(none)" }
+                .sorted { lhs, rhs in lhs.key < rhs.key }
+                .map { provenance, links in
+                    EnrichmentStatus.ProvenanceStat(provenance: provenance, assocEdges: links.count)
+                }
         )
     }
 

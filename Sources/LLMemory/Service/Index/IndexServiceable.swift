@@ -16,8 +16,6 @@ protocol IndexServiceable: Sendable {
 
     func check(level: IntegrityLevel) async throws -> (ok: Bool, msgs: [String])
 
-    func buildVectors() async throws -> VectorBuildResult
-
     func verifySources() async throws -> SourceVerifyResult
 
     func validateTerms(rejectStale: Bool) async throws -> ValidateTermsResult

@@ -12,7 +12,6 @@ public struct FramingSnapshot: Sendable {
     public var keywords: [String]
     public var similar: [SimilarNote]
     public var linked: [ExpandedNote]
-    public var vectorLinked: [VectorHit]
     public var topTags: [(String, Int)]
     public var cooccur: [(String, String, Int)]
     public var vocab: [String]

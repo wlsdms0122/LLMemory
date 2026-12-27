@@ -13,7 +13,7 @@ struct ResolveFlagHandler: OperationHandling {
         summary: "mark a ripple_flag as resolved (sets resolved_at). idempotent — already-resolved flags are no-op.",
         fields: [
             .required("id", role: .noteId, "target note id"),
-            .required("kind", role: .text, "flag kind to resolve (reconsolidate / stale_ref / enrich_review)"),
+            .required("kind", role: .text, "flag kind to resolve (reconsolidate / stale_ref)"),
             .optional("reason", role: .text, "what changed to resolve it (recorded in note_events)")
         ],
         example: ##"{"op":"resolve_flag","id":"my-note","kind":"reconsolidate","reason":"merged with sibling"}"##
@@ -30,7 +30,7 @@ struct ResolveFlagHandler: OperationHandling {
     ) throws -> String? {
         let kind = op["kind"] as? String ?? ""
         
-        if !OperationVocabulary.resolvableFlagKinds.contains(kind) { return "invalid flag kind: \(kind)" }
+        if !OperationVocabulary.flagKinds.contains(kind) { return "invalid flag kind: \(kind)" }
         
         return try noteExistence.rejectionForUnknown(op["id"] as? String ?? "", db: db)
     }

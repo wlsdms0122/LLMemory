@@ -46,7 +46,7 @@ struct AwayNoteTests {
                 "term counts": try !CountRetrievalTermsOperation().execute(db).isEmpty,
                 "entities": try !LookupEntitiesOperation(name: nil, limit: 10).execute(db).isEmpty,
                 "entity": try EntityExistsOperation(entity: "Lantern").execute(db),
-                "flags": try !FetchFlaggedNoteIdsOperation(flag: "reconsolidate").execute(db).isEmpty
+                "flags": try !FetchFlaggedRowsOperation(flag: "reconsolidate", limit: 10).execute(db).isEmpty
             ]
         }
         

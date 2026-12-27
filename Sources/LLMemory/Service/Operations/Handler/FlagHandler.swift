@@ -30,7 +30,7 @@ struct FlagHandler: OperationHandling {
     ) throws -> String? {
         let kind = op["kind"] as? String ?? ""
         
-        if !OperationVocabulary.creatableFlagKinds.contains(kind) { return "invalid flag kind: \(kind)" }
+        if !OperationVocabulary.flagKinds.contains(kind) { return "invalid flag kind: \(kind)" }
         
         return try noteExistence.rejectionForUnknown(op["id"] as? String ?? "", db: db)
     }

@@ -518,7 +518,7 @@ INSERT OR REPLACE INTO ripple_flags
   (note_id, flag, reason, created_at, last_flagged_at, flag_count, resolved_at)
   SELECT m.new_id, r.flag, r.reason, r.created_at, r.last_flagged_at, r.flag_count, r.resolved_at
   FROM old.ripple_flags r JOIN old.id_map m ON m.old_id = r.note_id
-  WHERE m.new_id IN (SELECT id FROM notes);
+  WHERE m.new_id IN (SELECT id FROM notes) AND r.flag <> 'enrich_review';
 INSERT OR REPLACE INTO candidate_dismissals
   (note_id, kind, dismiss_count, word_count, section_count, generation, reason, last_dismissed_at)
   SELECT m.new_id, d.kind, d.dismiss_count, d.word_count, d.section_count, d.generation, d.reason, d.last_dismissed_at
@@ -540,7 +540,7 @@ INSERT OR REPLACE INTO meta (key, value)
   SELECT key, value FROM old.meta
   WHERE key NOT IN ('note_count', 'last_build_at',
                     'last_consolidation_at', 'last_consolidation_note_count',
-                    'vectors.model');
+                    'vectors.model', 'vectors.dim', 'vectors.built_at');
 
 COMMIT;
 DETACH DATABASE old;
@@ -578,7 +578,7 @@ rm -f "$ROOT/README.md"
 #    moment that fact is still available.
 "$LLMEMORY" update --force --home "$ROOT"
 
-# 7. Learn the links from the carried-over record and build the vectors on them.
+# 7. Learn the links from the carried-over record.
 "$LLMEMORY" consolidate integrate --home "$ROOT"
 
 echo "links (asserted ones carried or reprojected, learned ones earned from the record):"

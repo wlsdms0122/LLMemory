@@ -55,4 +55,4 @@ document/*.md          giving an agent a brain, and moving one made before 0.1.0
 tool/                  set-up, checks, deployment, migration
 ```
 
-Dependencies: swift-argument-parser, Yams, Storage, and Accelerate for the vectors.
+Dependencies: swift-argument-parser, Yams and Storage.

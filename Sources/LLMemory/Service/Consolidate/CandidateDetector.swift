@@ -39,10 +39,9 @@ public struct CandidateDetector: Sendable {
         case costly
         case reconsolidate
         case ripple
-        case enrichReview = "enrich_review"
 
         public static let retrieval: [Kind] = [.clusters, .missingEdge, .nearDuplicate]
-        public static let structural: [Kind] = [.split, .costly, .reconsolidate, .ripple, .enrichReview]
+        public static let structural: [Kind] = [.split, .costly, .reconsolidate, .ripple]
     }
 
     // MARK: - Property
@@ -171,13 +170,6 @@ public struct CandidateDetector: Sendable {
         try flagged(db, flag: "stale_ref", limit: limit)
     }
     
-    func enrichReviewCandidates(
-        _ db: StoreTransaction,
-        limit: Int = 20
-    ) throws -> [FlaggedCandidate] {
-        try flagged(db, flag: DisagreementReviewer.flagKind, limit: limit)
-    }
-    
     func clusters(
         _ db: StoreTransaction,
         minSize: Int = 2,
@@ -254,21 +246,17 @@ public struct CandidateDetector: Sendable {
         _ db: StoreTransaction,
         limit: Int = 20,
         perNote: Int = 3,
-        vecCos: Double? = nil,
         ftsBm25: Double? = nil
     ) throws -> [MissingEdge] {
-        let cosineThreshold = vecCos ?? brain.genes.double("candidates.missing_edge.vec_cos")
         let bm25Threshold = ftsBm25 ?? brain.genes.double("candidates.missing_edge.fts_bm25")
         var linked = Set<String>()
-        var degree: [String: Int] = [:]
         
         let fresh = Set(try FetchNoteIdsOperation(stale: false).execute(db))
         
         for weighed in try links.links(db, at: Int(Date().timeIntervalSince1970))
         where fresh.contains(weighed.link.src) && fresh.contains(weighed.link.dst) {
-            linked.insert(pairKey(weighed.link.src, weighed.link.dst))
-            degree[weighed.link.src, default: 0] += 1
-            degree[weighed.link.dst, default: 0] += 1
+            linked.insert(weighed.link.src)
+            linked.insert(weighed.link.dst)
         }
         
         var meta: [String: CandidateMember] = [:]
@@ -281,49 +269,20 @@ public struct CandidateDetector: Sendable {
             )
         }
         
-        var best: [String: (source: String, score: Double, a: String, b: String)] = [:]
+        var best: [String: (score: Double, a: String, b: String)] = [:]
         
-        func offer(_ left: String, _ right: String, source: String, score: Double) {
+        func offer(_ left: String, _ right: String, score: Double) {
             guard meta[left] != nil, meta[right] != nil, left != right else { return }
             
             let (a, b) = left < right ? (left, right) : (right, left)
             let key = pairKey(a, b)
             
-            if linked.contains(key) { return }
+            if let current = best[key], current.score <= score { return }
             
-            if let current = best[key] {
-                let currentIsVector = current.source == "vector"
-                let newIsVector = source == "vector"
-                
-                if !newIsVector && currentIsVector { return }
-                
-                if newIsVector == currentIsVector {
-                    let better = newIsVector ? score > current.score : score < current.score
-                    
-                    if !better { return }
-                }
-            }
-            
-            best[key] = (source, score, a, b)
+            best[key] = (score, a, b)
         }
         
-        // The first component is what every note has in common.
-        let connected = try FetchNoteVectorsOperation().execute(db)
-            .filter { id, vector in vector.count > 1 && (degree[id] ?? 0) >= 1 && meta[id] != nil }
-            .map { id, vector in (id: id, vector: Array(vector.dropFirst())) }
-        let nearest = NearestVectorFinder(connected.map(\.vector)).nearest(perNote, threshold: cosineThreshold)
-        
-        for (anchor, hits) in zip(connected, nearest) {
-            let scored = hits
-                .map { hit in (id: connected[hit.place].id, cosine: hit.cosine) }
-                .sorted { lhs, rhs in lhs.cosine != rhs.cosine ? lhs.cosine > rhs.cosine : lhs.id < rhs.id }
-            
-            for (other, cosine) in scored.prefix(perNote) {
-                offer(anchor.id, other, source: "vector", score: round(cosine * 1000) / 1000)
-            }
-        }
-        
-        for anchor in meta.keys where (degree[anchor] ?? 0) == 0 {
+        for anchor in meta.keys where !linked.contains(anchor) {
             let hits: [(String, Double)]
             do {
                 hits = try bm25Neighbors(
@@ -337,19 +296,12 @@ public struct CandidateDetector: Sendable {
             }
             
             for (other, score) in hits {
-                offer(anchor, other, source: "fts", score: round(score * 1000) / 1000)
+                offer(anchor, other, score: round(score * 1000) / 1000)
             }
         }
         
         let sorted = best.values.sorted { lhs, rhs in
-            let leftIsVector = lhs.source == "vector"
-            let rightIsVector = rhs.source == "vector"
-            
-            if leftIsVector != rightIsVector { return leftIsVector }
-            
-            if lhs.score != rhs.score {
-                return leftIsVector ? lhs.score > rhs.score : lhs.score < rhs.score
-            }
+            if lhs.score != rhs.score { return lhs.score < rhs.score }
             
             if lhs.a != rhs.a { return lhs.a < rhs.a }
             
@@ -360,7 +312,6 @@ public struct CandidateDetector: Sendable {
             MissingEdge(
                 a: meta[entry.a]!,
                 b: meta[entry.b]!,
-                source: entry.source,
                 score: entry.score
             )
         }

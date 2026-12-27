@@ -211,7 +211,6 @@ public struct RetrievalService: RetrievalServiceable {
             request: .related(text, kind: kind),
             notes: snapshot.similar.map { note in RetrievedNote(note.id, .matched) }
                 + snapshot.linked.map { note in RetrievedNote(note.id, .linked) }
-                + snapshot.vectorLinked.map { note in RetrievedNote(note.id, .vector) }
         )
 
         return (RelatedResult(snapshot: snapshot, bodies: bodies), record)

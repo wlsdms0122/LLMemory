@@ -11,7 +11,6 @@ public struct MissingEdge: Sendable {
     // MARK: - Property
     public let a: CandidateMember
     public let b: CandidateMember
-    public let source: String
     public let score: Double
     
     // MARK: - Initializer

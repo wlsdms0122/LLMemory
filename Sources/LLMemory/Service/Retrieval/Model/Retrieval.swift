@@ -14,7 +14,7 @@ public struct Retrieval: Encodable, Sendable {
     public struct Note: Encodable, Sendable {
         // MARK: - Property
         public let note: String
-        /// `matched`, `linked` or `vector`, of a note that was shown for a text.
+        /// `matched` or `linked`, of a note that was shown for a text.
         public let by: String?
         public let words: Int?
         /// The id it has now, or the last it had, when that is another.
@@ -27,7 +27,7 @@ public struct Retrieval: Encodable, Sendable {
             let latestId = row.noteId ?? row.lastId ?? row.recordedId
             
             note = row.recordedId
-            by = [RetrievalNoteRole.matched, .linked, .vector].contains { role in role.rawValue == row.role } ? row.role : nil
+            by = [RetrievalNoteRole.matched, .linked].contains { role in role.rawValue == row.role } ? row.role : nil
             words = row.words
             now = latestId == row.recordedId ? nil : latestId
             ended = row.noteId == nil ? true : nil

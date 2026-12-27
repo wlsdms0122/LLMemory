@@ -11,8 +11,6 @@ enum RetrievalNoteRole: String, Sendable {
     case anchor
     case matched
     case linked
-    /// Neither matched nor reached by a link, and near by the vectors.
-    case vector
     case neighbor
     case opened
 }

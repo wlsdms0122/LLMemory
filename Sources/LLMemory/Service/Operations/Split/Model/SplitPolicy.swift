@@ -24,7 +24,6 @@ enum SplitPolicy: Sendable {
         "note_entities": .rebuild,
         "note_entries": .rebuild,
         "note_source": .rebuild,
-        "note_vectors": .rebuild,
         "note_retrieval_terms": .routeRevalidate,
         "ripple_flags": .drop,
         "note_usage": .drop,
