@@ -8,7 +8,7 @@
 import Foundation
 import LLMemory
 
-// An epoch second as the day a human reads.
+/// An epoch second as the day a human reads.
 struct DayStamp {
     // MARK: - Property
     // MARK: - Initializer

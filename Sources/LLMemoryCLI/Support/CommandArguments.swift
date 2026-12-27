@@ -44,7 +44,8 @@ struct CommandArguments {
         for word in command {
             guard let next = named.configuration.subcommands.first(where: { command in
                 command.configuration.commandName == word || command.configuration.aliases.contains(word)
-            }) else {
+            })
+            else {
                 break
             }
             

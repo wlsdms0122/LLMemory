@@ -60,8 +60,8 @@ struct IndexBuild: AsyncParsableCommand {
         }
         
         // MARK: - Initializer
-        // The single partition — stderr, both render formats, and the exit
-        // code all derive from this one mapping.
+        /// The single partition — stderr, both render formats, and the exit
+        /// code all derive from this one mapping.
         init(outcomes: [Indexer.ReindexOutcome]) {
             let files = outcomes.map { outcome -> File in
                 switch outcome.result {
@@ -74,7 +74,7 @@ struct IndexBuild: AsyncParsableCommand {
                         faults: faults.map(\.description)
                     )
                 
-                case .failure(let message):
+                case let .failure(message):
                     return File(
                         path: outcome.filePath,
                         relativePath: nil,

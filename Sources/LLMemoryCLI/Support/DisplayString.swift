@@ -7,9 +7,9 @@
 
 import Foundation
 
-// A loosely-typed value as a table cell. The JSON world hands back `Any`, and
-// a table has to print something for every one of them — including the
-// distinction between a bool and the number it is bridged as.
+/// A loosely-typed value as a table cell. The JSON world hands back `Any`, and
+/// a table has to print something for every one of them — including the
+/// distinction between a bool and the number it is bridged as.
 struct DisplayString {
     // MARK: - Property
     // MARK: - Initializer

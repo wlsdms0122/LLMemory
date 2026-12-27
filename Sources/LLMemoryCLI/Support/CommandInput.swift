@@ -8,15 +8,15 @@
 import Foundation
 import LLMemory
 
-// Where a command's payload comes from — the argument if it was given, stdin
-// otherwise, refusing an interactive terminal because a prompt that silently
-// waits for a human is worse than an error.
+/// Where a command's payload comes from — the argument if it was given, stdin
+/// otherwise, refusing an interactive terminal because a prompt that silently
+/// waits for a human is worse than an error.
 struct CommandInput {
     // MARK: - Property
     // MARK: - Initializer
     // MARK: - Public
-    // The one input-acquisition gate — raw argument first, stdin otherwise, with
-    // the tty/empty refusals. Both JSON readers build on it.
+    /// The one input-acquisition gate — raw argument first, stdin otherwise, with
+    /// the tty/empty refusals. Both JSON readers build on it.
     func readInputText(_ raw: String?) -> String? {
         let text: String
         
@@ -54,7 +54,7 @@ struct CommandInput {
         return parseJSONObject(trimmed)
     }
     
-    // Shape validation only — acquisition stays in readInputText.
+    /// Shape validation only — acquisition stays in readInputText.
     private func parseJSONObject(_ trimmed: String) -> [String: Any]? {
         guard let data = trimmed.data(using: .utf8) else {
             FileHandle.standardError.write("invalid encoding\n".data(using: .utf8)!)
@@ -83,9 +83,9 @@ struct CommandInput {
         return dictionary
     }
     
-    // Same gate as readJSON, but hands back the raw text — the ops payload crosses
-    // the transaction boundary as a JSON string, so the CLI validates shape here
-    // (exit 2 contract) and passes the original bytes through untouched.
+    /// Same gate as readJSON, but hands back the raw text — the ops payload crosses
+    /// the transaction boundary as a JSON string, so the CLI validates shape here
+    /// (exit 2 contract) and passes the original bytes through untouched.
     func readJSONText(_ raw: String?) throws -> String? {
         guard let trimmed = readInputText(raw) else { return nil }
         

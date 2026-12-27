@@ -8,7 +8,7 @@
 import Foundation
 import LLMemory
 
-// The JSON half of every command's output — one line, slashes unescaped.
+/// The JSON half of every command's output — one line, slashes unescaped.
 struct JSONOutput {
     // MARK: - Property
     // MARK: - Initializer
