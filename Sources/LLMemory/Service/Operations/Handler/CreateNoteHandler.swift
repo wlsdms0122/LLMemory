@@ -121,7 +121,7 @@ struct CreateNoteHandler: OperationHandling {
         doc.tags = try composer.canonicalTags(db, doc.tags)
         
         try composer.mergeFields(&doc, noteFields(of: op))
-        try (frontmatter.dump(doc) + body).write(to: path, atomically: true, encoding: .utf8)
+        try context.brain.layout.writer.write(frontmatter.dump(doc) + body, to: path)
         
         // A note that is made is another than the one that is away under its id.
         try DeleteNoteIdentityOperation(nid: noteId).execute(db)

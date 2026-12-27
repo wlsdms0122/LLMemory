@@ -74,7 +74,7 @@ struct RenameSectionHandler: OperationHandling {
         let newTitle = op["new_title"] as! String
         let newBody = try sectionEdit.rename(body, path: sectionPath, newTitle: newTitle)
         
-        try (frontmatter.dump(doc) + newBody).write(to: path, atomically: true, encoding: .utf8)
+        try context.brain.layout.writer.write(frontmatter.dump(doc) + newBody, to: path)
         
         let now = context.now
         

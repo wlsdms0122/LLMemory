@@ -426,7 +426,7 @@ public struct OperationsEngine: Sendable {
     private func unrestored(_ snapshots: [FileSnapshot]) -> [String] {
         snapshots.reversed().compactMap { snapshot in
             do {
-                try snapshot.restore()
+                try snapshot.restore(with: brain.layout.writer)
                 
                 return nil
             } catch {

@@ -89,11 +89,7 @@ struct RenameTagHandler: OperationHandling {
             
             doc.tags = newTags
             
-            try (frontmatter.dump(doc) + body).write(
-                to: path,
-                atomically: true,
-                encoding: .utf8
-            )
+            try context.brain.layout.writer.write(frontmatter.dump(doc) + body, to: path)
         }
         
         try DropTagAliasClaimOperation(alias: toTag).execute(db)

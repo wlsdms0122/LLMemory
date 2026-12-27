@@ -20,8 +20,17 @@ struct BrainLayout: Sendable {
     var dataDirectory: URL { brainRoot.appendingPathComponent("data") }
     var db: URL { dataDirectory.appendingPathComponent("memory.db") }
 
+    /// For the files of the notes. Whoever writes holds the write lock.
+    var writer: AtomicFileWriter {
+        AtomicFileWriter(temporaryFile: dataDirectory.appendingPathComponent("note.tmp"))
+    }
+
     var journal: RequestJournal {
-        RequestJournal(file: dataDirectory.appendingPathComponent("request.journal"), root: brainRoot)
+        RequestJournal(
+            file: dataDirectory.appendingPathComponent("request.journal"),
+            root: brainRoot,
+            writer: writer
+        )
     }
 
     var cortexRoot: URL { brainRoot.appendingPathComponent("cortex") }

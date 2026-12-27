@@ -69,7 +69,7 @@ public struct Trash: Sendable {
             at: trashPath.deletingLastPathComponent(),
             withIntermediateDirectories: true
         )
-        try (frontmatter.dump(doc) + body).write(to: trashPath, atomically: true, encoding: .utf8)
+        try layout.writer.write(frontmatter.dump(doc) + body, to: trashPath)
         try FileManager.default.removeItem(at: source)
 
         return trashPath

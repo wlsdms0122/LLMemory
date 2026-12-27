@@ -15,13 +15,11 @@ struct BrainCopy {
     // MARK: - Initializer
     /// It has to be made while nothing writes to the brain.
     init(of layout: BrainLayout) throws {
-        // On the brain's own volume, where a copy shares what it does not change.
-        home = try FileManager.default.url(
-            for: .itemReplacementDirectory,
-            in: .userDomainMask,
-            appropriateFor: layout.brainRoot,
-            create: true
-        )
+        // `FileManager` does not ask the environment, which may allow no other place than the one it names.
+        let folder = ProcessInfo.processInfo.environment["TMPDIR"].map { path in URL(fileURLWithPath: path) }
+            ?? FileManager.default.temporaryDirectory
+        
+        home = folder.appendingPathComponent("llmemory-\(UUID().uuidString)")
         
         do {
             try fill(from: layout)
@@ -41,6 +39,12 @@ struct BrainCopy {
     private func fill(from layout: BrainLayout) throws {
         let copy = BrainLayout(home: home.path)
         
+        // Others may look into the folder it is made in.
+        try FileManager.default.createDirectory(
+            at: home,
+            withIntermediateDirectories: true,
+            attributes: [.posixPermissions: 0o700]
+        )
         try FileManager.default.createDirectory(at: copy.dataDirectory, withIntermediateDirectories: false)
         // A link copied as a link would lead back to the brain.
         try clone(layout.cortexRoot.resolvingSymlinksInPath(), to: copy.cortexRoot)

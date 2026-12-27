@@ -64,7 +64,7 @@ struct FileSnapshot {
     }
     
     // MARK: - Public
-    func restore() throws {
+    func restore(with writer: AtomicFileWriter) throws {
         // A request keeps what was there before it writes, and may end before it does.
         guard (try? FileSnapshot(of: file))?.content != content else { return }
         
@@ -83,11 +83,7 @@ struct FileSnapshot {
             attributes[.posixPermissions] = permissions
             attributes[.modificationDate] = modifiedAt
             
-            // The write replaces a file in one step, and one removed before it would be lost when the write is refused.
-            // It would follow a link.
-            if (try? fileManager.destinationOfSymbolicLink(atPath: file.path)) != nil { try removeIfPresent() }
-            
-            try contents.write(to: file, options: .atomic)
+            try writer.write(contents, to: file)
             try fileManager.setAttributes(attributes, ofItemAtPath: file.path)
         }
     }

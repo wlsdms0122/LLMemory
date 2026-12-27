@@ -45,7 +45,7 @@ struct CitationRewriter {
 
             guard updated != body else { continue }
 
-            try (frontmatter.dump(document) + updated).write(to: file, atomically: true, encoding: .utf8)
+            try brain.layout.writer.write(frontmatter.dump(document) + updated, to: file)
             try noteIndexer.reindex(db, brain, file: file, change: .renaming, at: now)
             rewritten.append(citer)
         }

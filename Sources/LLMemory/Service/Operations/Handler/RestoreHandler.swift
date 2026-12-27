@@ -74,11 +74,7 @@ struct RestoreHandler: OperationHandling {
             at: destination.deletingLastPathComponent(),
             withIntermediateDirectories: true
         )
-        try (frontmatter.dump(doc) + body).write(
-            to: destination,
-            atomically: true,
-            encoding: .utf8
-        )
+        try context.brain.layout.writer.write(frontmatter.dump(doc) + body, to: destination)
         try FileManager.default.removeItem(at: trashFile)
         try noteIndexer.reindex(db, context.brain, file: destination, change: .operation, at: now)
         try TouchNoteUsageOperation(noteId: noteId, now: now).execute(db)

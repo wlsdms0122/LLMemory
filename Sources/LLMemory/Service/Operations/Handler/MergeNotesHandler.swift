@@ -127,11 +127,7 @@ struct MergeNotesHandler: OperationHandling {
         
         let now = context.now
         
-        try (frontmatter.dump(intoDoc) + body).write(
-            to: intoPath,
-            atomically: true,
-            encoding: .utf8
-        )
+        try context.brain.layout.writer.write(frontmatter.dump(intoDoc) + body, to: intoPath)
         try noteIndexer.reindex(db, context.brain, file: intoPath, change: .operation, at: now)
         
         for fromId in fromIds {

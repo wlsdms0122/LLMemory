@@ -92,7 +92,7 @@ struct SetFrontmatterHandler: OperationHandling {
         
         if fields["tags"] != nil { doc.tags = try composer.canonicalTags(db, doc.tags) }
         
-        try (frontmatter.dump(doc) + body).write(to: path, atomically: true, encoding: .utf8)
+        try context.brain.layout.writer.write(frontmatter.dump(doc) + body, to: path)
         
         let now = context.now
         

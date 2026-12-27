@@ -76,7 +76,7 @@ struct MigrateNoteHandler: OperationHandling {
         // What the note writes of its own id would otherwise cite whatever takes that id later.
         let ownText = noteFile.rewritingCitations(in: body, from: targetId, to: newId)
         
-        try (frontmatter.dump(doc) + ownText).write(to: newPath, atomically: true, encoding: .utf8)
+        try context.brain.layout.writer.write(frontmatter.dump(doc) + ownText, to: newPath)
         
         if newPath != srcPath {
             try FileManager.default.removeItem(at: srcPath)

@@ -131,16 +131,8 @@ struct RelocateSectionHandler: OperationHandling {
             throw OperationError.unreadablePosition(String(describing: position))
         }
         
-        try (frontmatter.dump(srcDoc) + srcRemaining).write(
-            to: srcPath,
-            atomically: true,
-            encoding: .utf8
-        )
-        try (frontmatter.dump(dstDoc) + newDst).write(
-            to: dstPath,
-            atomically: true,
-            encoding: .utf8
-        )
+        try context.brain.layout.writer.write(frontmatter.dump(srcDoc) + srcRemaining, to: srcPath)
+        try context.brain.layout.writer.write(frontmatter.dump(dstDoc) + newDst, to: dstPath)
         
         let now = context.now
         
