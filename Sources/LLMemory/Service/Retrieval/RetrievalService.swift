@@ -7,10 +7,7 @@
 
 import Foundation
 
-/// Retrieval-domain service — the associative surfaces (search, related,
-/// neighbors, entity) and the side-effect record they derive. Reads run in a
-/// read scope; the record is applied afterwards in its own write scope, so
-/// retrieval must not fail because its trace could not be written.
+/// Retrieval surfaces and the usage record they derive. The record is applied after the read, in its own write scope.
 public struct RetrievalService: RetrievalServiceable {
     // MARK: - Property
     let storage: any StoreAccessible
@@ -224,9 +221,8 @@ public struct RetrievalService: RetrievalServiceable {
         return (scores, record)
     }
     
-    /// The one place read-derived side effects get applied — surfaces never
-    /// juggle the record by hand. Throws when the mandatory state transition
-    /// (activation) fails; advisory failures come back as degraded notes.
+    /// Apply read-derived side effects only through here, so that `recordsUse` is honored. Throws when the write or the
+    /// mandatory activation fails. Advisory failures come back as degraded notes.
     @discardableResult
     func applyRecord(
         _ record: RetrievalRecord?

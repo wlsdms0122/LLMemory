@@ -126,8 +126,7 @@ struct MigrateNoteHandler: OperationHandling {
         
         paths.append(context.brain.layout.file(forId: (op["new_id"] as? String) ?? targetId))
         
-        // The notes that cite this id are rewritten by the write, so they
-        // belong in the snapshot — a rollback has to put them back.
+        // The write rewrites the notes that cite this id, so they belong in the snapshot for a rollback to restore.
         for src in try FetchCitingNoteIdsOperation(marker: targetId).execute(db) {
             paths.append(context.brain.layout.file(forId: src))
         }

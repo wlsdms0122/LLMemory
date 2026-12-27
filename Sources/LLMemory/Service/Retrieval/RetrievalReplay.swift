@@ -7,17 +7,9 @@
 
 import Foundation
 
-/// Re-runs the logged retrieval queries under two sets of numbers and reports
-/// where the two rankings part.
-///
-/// It holds the tunings rather than a brain to read them from, because a replay
-/// has to be able to say which numbers it ran with, and one that re-derived
-/// them mid-flight could not. Which brain, and which gene, produced them is the
-/// caller's business.
-///
-/// It takes a transaction rather than opening one: the two passes have to see
-/// the same corpus, and whoever wants a replay already has a reason to be
-/// reading.
+/// Re-runs logged retrieval queries under two tunings and reports where the result ids differ. Only `related` queries
+/// receive the tuning. The tunings are passed in so a replay can say which numbers it ran with, so do not re-derive
+/// them mid-run. `run` takes the caller's transaction so that both passes see the same corpus.
 struct RetrievalReplay {
     // MARK: - Property
     private let log: RetrievalLog

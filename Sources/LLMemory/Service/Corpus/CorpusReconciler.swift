@@ -43,8 +43,8 @@ struct CorpusReconciler {
         return (ids.count, issues)
     }
     
-    /// Notes the search index has no words of are projected again from their files. One whose file cannot be read is
-    /// reported — an empty search result is not the way to learn a note became unreadable.
+    /// Indexes each note that has no search index entry, taking the body from its file. An unreadable file is reported,
+    /// since an empty search result would not reveal it. A missing file is skipped without a report.
     func reconcileSearchIndex(
         _ db: StoreTransaction,
         _ brain: BrainContext

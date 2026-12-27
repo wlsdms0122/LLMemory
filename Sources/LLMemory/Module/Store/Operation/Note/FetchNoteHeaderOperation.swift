@@ -8,8 +8,7 @@
 import Foundation
 import SQLiteKit
 
-/// The catalog row's text fields — what a search projection is built from
-/// alongside the note's body.
+/// Reads the catalog text that, together with the note's body, a search projection is built from.
 struct FetchNoteHeaderOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = String

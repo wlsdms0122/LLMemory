@@ -9,8 +9,7 @@ import Foundation
 
 public struct OperationsEngine: Sendable {
     // MARK: - Property
-    /// Assembled with the engine — handlers needing a collaborator captured
-    /// it at wiring time, so the registry is per-engine, not process-global.
+    /// Each engine builds its own registry, because the lint scanner in it is bound to that engine's `brain`.
     let registry: HandlerRegistry
     
     private let lintRules: LintRuleRegistry
@@ -62,7 +61,6 @@ public struct OperationsEngine: Sendable {
         return payload
     }
     
-    /// Catalog reads — the schema vocabulary the registry carries.
     func operationNames() -> [String] {
         registry.names
     }
@@ -76,8 +74,8 @@ public struct OperationsEngine: Sendable {
         (payload["ops"] as? [[String: Any]] ?? []).compactMap { op in op["op"] as? String }
     }
     
-    /// Runs inside the caller's write scope — OperationsService provides the
-    /// cross-process write lock via `storage.write`.
+    /// Must run inside the caller's write scope. `OperationsService` provides the cross-process write lock through
+    /// `storage.write`.
     public func apply(
         _ db: StoreTransaction,
         _ payload: [String: Any],
@@ -527,10 +525,9 @@ public struct OperationsEngine: Sendable {
         
         var affectedIds: [String] = []
         
-        // The id is the whole address, so the file name alone is only its last
-        // label — reading it that way made every nested template's reverse
-        // lookup miss, and miss silently, because a gate that finds nothing
-        // looks exactly like a gate that found nothing wrong.
+        // An id is a note's whole address and the file name is only its last part, so take the id from
+        // `brain.layout.id(ofFile:)`. With the file name, the lookup of a nested template's dependents would find
+        // nothing, and the frame check would pass without an error.
         for path in affected where path.pathExtension == "md" {
             enqueue(path)
             

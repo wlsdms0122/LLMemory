@@ -8,8 +8,7 @@
 import Foundation
 import SQLiteKit
 
-/// Genome-domain operations — the DB vocabulary for the epigenome
-/// (per-brain gene values) and its provenance ledger.
+/// Reads every row of the `genome` table into a dictionary from `gene_id` to `value`.
 struct FetchGenomeValuesOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = Never

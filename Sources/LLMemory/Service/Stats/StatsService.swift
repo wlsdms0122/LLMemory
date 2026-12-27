@@ -7,8 +7,7 @@
 
 import Foundation
 
-/// Stats-domain service — pure observation of the corpus and its activation
-/// traces.
+/// Read-only statistics over the corpus and its activation traces.
 public struct StatsService: StatsServiceable {
     // MARK: - Property
     let storage: any StoreAccessible

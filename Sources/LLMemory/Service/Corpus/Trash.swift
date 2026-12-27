@@ -7,13 +7,8 @@
 
 import Foundation
 
-/// Removal is a move, never an erase — cortex/.trash/ keeps the file and its body
-/// until a person decides. Nothing here knows why a note is going; the reason is
-/// recorded on the note and the caller supplies it.
-///
-/// It is filesystem and markdown and nothing else, and it belongs to no one
-/// caller: ops trashes notes a person deleted, update trashes notes the release
-/// stopped shipping, and neither is more entitled to the mechanism.
+/// Removing a note moves it to `cortex/.trash/` with its body, so it is not erased. The note records when it was
+/// trashed and the reason the caller supplies.
 public struct Trash: Sendable {
     // MARK: - Property
     private let layout: BrainLayout

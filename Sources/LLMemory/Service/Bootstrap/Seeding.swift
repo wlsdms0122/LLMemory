@@ -7,46 +7,18 @@
 
 import Foundation
 
-/// The knowledge a release ships as seeds. They are planted at the addresses
-/// document/cortex/ gives them — anywhere in the space, in any shape — so there
-/// is no system-managed directory and nothing here knows a privileged branch name.
-///
-/// A seed id carries the shipped copy, and `seed: true` in the frontmatter is how
-/// a note says it holds one. That mark is the whole reason a reserved directory
-/// is not needed: without it, "a file is already here" cannot distinguish the
-/// copy an earlier release planted from a note a person wrote at the same
-/// address, and a release that later adds an id someone is already using would
-/// overwrite their work with a one-line report.
-///
-/// So the two are separated, and only the first is ours to rewrite:
-///
-///   marked   → restate it, silently if identical, named under `refreshed` if not
-///   unmarked → a conflict. Nothing is planted at all until it is resolved, by
-///              moving the note aside or by saying `--force`.
-///
-/// And the mark is what makes this a reconciliation rather than a one-way copy.
-/// Walking only the ids a release ships would never notice the ones it stopped
-/// shipping: a note left claiming to be a release's copy that no release plants,
-/// which nothing updates and nothing can find. Those are retired — moved to
-/// cortex/.trash/, because a release may unown its own copy but is in no position
-/// to destroy what a person kept.
-///
-/// Intent is never read out of the filesystem otherwise — a missing file used to
-/// mean "opted out" and an edited one "leave me alone", and reading both out of
-/// one directory is what made this surface need a --check flag to explain itself.
-/// A brain that does not want the seeds says so per invocation, and a local fork
-/// of a seeded note lives at its own id.
+/// Plants the seed notes a release ships, each at its own id. `seed: true` in the frontmatter marks a seeded copy,
+/// which may be rewritten. An unmarked, differing note at a seed id is a conflict that blocks all writes unless `force`
+/// is set. Marked notes whose id is no longer shipped are moved to cortex/.trash/, not destroyed.
 public struct Seeding: Sendable {
     public struct Result: Sendable {
         // MARK: - Property
         public var planted: [String] = []
         public var refreshed: [String] = []
         public var unchanged: [String] = []
-        // Ids that still claim a seeded copy this release does not ship — moved
-        // to cortex/.trash/.
+        // Ids this release no longer ships, whose marked copy was moved to cortex/.trash/.
         public var retired: [String] = []
-        // Ids whose address was taken from an authored note by `--force`. The
-        // note went to cortex/.trash/ — overruling a person is still undoable.
+        // Ids that `--force` took from an unmarked note. That note is in cortex/.trash/, so it can be restored.
         public var replaced: [String] = []
         // Seed ids whose address is held by a note that does not claim to hold a
         // seeded copy. Non-empty means nothing was written.
@@ -71,15 +43,9 @@ public struct Seeding: Sendable {
     }
     
     // MARK: - Public
-    /// `seeded` is what the brain records as holding a seeded copy — the catalog
-    /// narrows the search, and the file decides, because the row is only as fresh
-    /// as the last index and this ends in a file being moved. A mark planted by
-    /// hand since then is retired one cycle later, when the index has caught up.
-    ///
-    /// Neither argument has a default. Both are the halves of the reconciliation
-    /// that are easy to forget, and forgetting them is silent — the retirement
-    /// simply stops happening, and a zero clock writes a false timestamp onto a
-    /// trashed note.
+    /// `seeded` lists the ids the catalog records as seeded copies. Each file is still checked before it is moved,
+    /// because the catalog is only as fresh as the last index. Do not give `seeded` or `now` a default. An omitted
+    /// `seeded` silently stops retirement, and a zero `now` puts a false timestamp on a trashed note.
     public func plant(force: Bool, seeded: [String], now: Int, db: BootstrapScope) -> Result {
         var result = Result()
         
@@ -113,9 +79,8 @@ public struct Seeding: Sendable {
                 continue
             
             case let .unreadable(reason):
-                // A file that is there but cannot be read is not a file that
-                // differs — sending it down the overwrite path is where whatever
-                // it held would stop existing.
+                // An unreadable file must not be treated as a differing one. Overwriting it would destroy whatever it
+                // holds.
                 result.errors.append("\(seed.id): present but unreadable, left alone (\(reason))")
                 continue
             
@@ -124,13 +89,8 @@ public struct Seeding: Sendable {
             }
             
             do {
-                // `--force` takes an address; it does not destroy what held it.
-                // The note goes to the trash first, so overruling a person is
-                // still something they can undo.
-                //
-                // Moved, not removed: the id keeps resolving, so its citers are
-                // not flagged. A ripple says "what you cite is gone", and here it
-                // is the occupant that changed, not the address.
+                // The unmarked note must reach the trash before the seed is written over its address. It is filed with
+                // `trash` and not removed through `db`: the id still resolves, so notes citing it must not be flagged.
                 if case .foreign = claimant {
                     try trash.file(
                         canonical,
@@ -145,12 +105,8 @@ public struct Seeding: Sendable {
                 )
                 try layout.writer.write(seed.markdown, to: canonical)
                 
-                // Reported separately because overwriting is the one outcome a
-                // human could be surprised by — a run that rewrites an edit says
-                // which id it rewrote.
-                // Classified only once the write landed — every bucket means
-                // "this is what the address holds now", and saying `replaced`
-                // before the shipped copy is there would name an empty address.
+                // Classify only after the write succeeds, because these lists say what the address holds now.
+                // `refreshed` is separate so that a run which overwrites an edited copy names it.
                 if case .absent = claimant {
                     result.planted.append(seed.id)
                 } else if case .foreign = claimant {
@@ -193,7 +149,7 @@ public struct Seeding: Sendable {
     private enum Claimant {
         case absent
         case identical
-        // Marked `seed: true` — a copy of some release's, ours to restate.
+        // Marked `seed: true` but not identical to the shipped copy, so it may be rewritten.
         case ours
         // Someone else's note sitting at an address this release wants.
         case foreign

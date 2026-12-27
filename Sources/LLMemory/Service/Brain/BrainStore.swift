@@ -8,19 +8,10 @@
 import Foundation
 import Storage
 
-/// The store the rest of the package holds: a database, the fence around the
-/// brain it belongs to, and the announcement that committed state moved.
-///
-/// The fence is wider than the database on purpose. A brain is markdown under
-/// `cortex/` and a SQLite catalogue derived from it, and the two have to move
-/// together. A transaction cannot say that, since it knows only rows, so what
-/// can is a lock on a file beside them. SQLite already serializes concurrent
-/// writers to the database itself (WAL, plus a busy timeout); this covers the
-/// work database locking cannot see.
-///
-/// The database knows nothing of the fence and the fence nothing of the
-/// database. Putting them together is this type's whole job, and it is the
-/// reason no caller has to remember to take the second one.
+/// A database, the lock file that fences its brain, and the `didCommit` announcement. A brain is markdown under
+/// `cortex/` and a SQLite catalogue derived from it, and the two must move together. A transaction covers only rows.
+/// SQLite already serializes writers to the database (WAL and a busy timeout), so the lock is for the work database
+/// locking cannot see.
 public final class BrainStore: StoreAccessible {
     // MARK: - Property
     /// Beside the catalogue rather than being it: a lock on the database file
@@ -33,10 +24,8 @@ public final class BrainStore: StoreAccessible {
     private let journal: RequestJournal
     private let brainRoot: String
     
-    /// What the owner of this store does once committed state has changed. The
-    /// store does not know what a brain is — it knows when the answer to "what
-    /// is committed" moved, and says so; whoever caches those answers decides
-    /// what that costs them.
+    /// Called after a body succeeds in `bootstrap` or `exclusive`, while the lock is still held. Whoever caches
+    /// committed state decides here what a possible change costs them.
     private let didCommit: @Sendable (any StoreAccessible) async -> Void
     
     // MARK: - Initializer
@@ -72,14 +61,9 @@ public final class BrainStore: StoreAccessible {
         )
     }
     
-    /// The lifecycle scope: the schema moves forward and the body runs beside
-    /// it, under one fence. It is here rather than behind `run` because
-    /// migrating is not a transaction and must not happen to a caller who only
-    /// meant to read — init and update are the only two that ask.
-    ///
-    /// The body is handed a connection because what it does spans transactions:
-    /// planting notes and building the index each open their own, and they have
-    /// to land on the far side of the migration and the near side of the fence.
+    /// Migrates the schema and runs the body under one lock. This is not part of `run` because migrating is not a
+    /// transaction and must not happen to a caller who only meant to read. The body gets a connection because its work
+    /// spans several transactions, all of which must run after the migration and inside the lock.
     public func bootstrap<T>(_ body: (StoreConnection) throws -> T) async throws -> T {
         do {
             return try await lock.exclusive {

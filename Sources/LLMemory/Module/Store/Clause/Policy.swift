@@ -7,9 +7,8 @@
 
 import Foundation
 
-/// The gate predicates — what makes a note visible, decayable or exempt,
-/// written once as SQL fragments the operations compose. Values, not
-/// behaviour: same input, same string, nothing to hold.
+/// SQL conditions on notes, such as which are visible, open to decay or exempt from forgetting. Operations compose
+/// their queries from these, so each rule is defined in one place.
 enum Policy {
     // MARK: - Property
     // MARK: - Initializer

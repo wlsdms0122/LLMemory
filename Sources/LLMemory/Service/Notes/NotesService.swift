@@ -7,9 +7,7 @@
 
 import Foundation
 
-/// Note-domain service — body reads (whole, sections, budget, toc, frame),
-/// enumeration, history, and structure. Body reads
-/// derive a retrieval record; RetrievalService applies it.
+/// Body reads derive a retrieval record inside the read, and `RetrievalService` applies it after the read returns.
 public struct NotesService: NotesServiceable {
     // MARK: - Property
     let storage: any StoreAccessible
@@ -142,8 +140,8 @@ public struct NotesService: NotesServiceable {
         return try ListNoteRowsOperation(filter).execute(db)
     }
     
-    /// sessionId is required on purpose — a caller that forgets it loses the
-    /// event's session attribution silently, so the omission must not compile.
+    /// `sessionId` has no default on purpose. A caller that forgot it would silently lose the event's session
+    /// attribution.
     func get(
         _ db: StoreTransaction,
         ids: [String],
@@ -306,8 +304,9 @@ public struct NotesService: NotesServiceable {
         )
     }
     
-    /// The word-budget cut — always lands on a section boundary; a truncation
-    /// is stated, never silent.
+    /// Cuts `body` to a word budget at a section boundary. If the text before the first section is over budget, or
+    /// there is no such text and the first section is over, it cuts between lines and names that part in
+    /// `truncatedWithin`. That cut keeps at least one line, even past the budget.
     private func budgetCut(of body: String, budget: Int) -> BudgetCut {
         let lines = body.textLines()
         let all = sectionEdit.splitSections(body)

@@ -104,10 +104,8 @@ public struct Index {
     }
     
     public func update(seed: Bool = true, force: Bool = false) async throws -> UpdateResult {
-        // update is the migration surface: a brain left behind by a binary upgrade
-        // is carried forward by the bootstrap, before anything else touches the
-        // connection — and before the seeds are restated, so a brain whose schema
-        // did not move forward does not get files that did.
+        // `update` is the migration path for a brain left behind by a binary upgrade. Seeds are planted inside the
+        // bootstrap, after the migration. A brain whose schema did not move forward must not get newer seed files.
         var seeding: Seeding.Result?
         let result = try await bootstrapper.bootstrap { db in
             if seed { seeding = try plant(force: force, db: db) }

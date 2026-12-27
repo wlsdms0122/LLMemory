@@ -7,8 +7,8 @@
 
 import Foundation
 
-/// Enrichment-domain service — observation of the semantic layer (terms,
-/// assoc edges and who proposed them).
+/// Reports on the semantic layer: retrieval term counts, assoc edges and the provenance of those edges. An edge counts
+/// as active when its effective pair weight reaches `neighborFloor`, and as dormant otherwise.
 public struct EnrichmentService: EnrichmentServiceable {
     // MARK: - Property
     let storage: any StoreAccessible

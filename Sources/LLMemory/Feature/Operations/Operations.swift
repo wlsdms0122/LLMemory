@@ -42,10 +42,8 @@ public struct Operations {
         try await service.remind(of: [operation], sessionId: sessionId)
     }
     
-    /// Catalog reads are code-owned and connection-free; they live on the facade
-    /// so the CLI has one entry per domain. Constructing Brain for them costs a
-    /// silently-tolerated warm attempt — lightening the constructor rides the
-    /// Path/Config globals debt.
+    /// Catalog reads come from code and need no connection. They are on this facade so that the CLI has one entry per
+    /// domain. Building `Brain` for them still attempts a warm, and a failure there is silently tolerated.
     public func operationNames() -> [String] {
         service.operationNames()
     }

@@ -15,8 +15,8 @@ struct RepeatedFinding {
     // MARK: - Property
     // MARK: - Initializer
     // MARK: - Public
-    /// Groups findings by whatever identifies their subject, preserving first
-    /// appearance — a rule that reports per line still reports once per note.
+    /// Groups items by subject, keeping subjects in order of first appearance. A rule that hits several lines of one
+    /// note can then report it once, since findings sharing one identity cannot be answered separately.
     func groupBySubject<Item, Subject: Hashable>(
         _ items: [Item],
         by subject: (Item) -> Subject

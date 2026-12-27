@@ -7,11 +7,8 @@
 
 import Foundation
 
-/// What the record of retrievals is tuned by, resolved from one brain.
-///
-/// The keys and their defaults live here and nowhere else. The operations
-/// that group events into windows take these as numbers — how long a gap ends
-/// a session is a judgement about attention, not something a row writer knows.
+/// Tuning for the record of retrievals, resolved from one brain. Operations that group events into windows take these
+/// as numbers. How long a gap ends a window is a judgement about attention, which a row writer does not have.
 struct ActivationTuning: Sendable {
     // MARK: - Property
     /// The longest silence a brain can be set to end a window by.

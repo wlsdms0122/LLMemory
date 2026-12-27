@@ -7,12 +7,8 @@
 
 import Foundation
 
-/// Genome-domain service — the observation surfaces: the catalog with this
-/// brain's values, the provenance of every mutation, and offline reranking
-/// under a candidate value.
-///
-/// It does not own the plasticity rules. What a gene admits is the catalog's
-/// (Genes.rejection), and writing a value is GenomeWriter's.
+/// Genome-domain service for the gene catalog, mutation history and offline reranking. Admissible values are decided by
+/// `Genes.rejection` and writes belong to `GenomeWriter`.
 public struct GenomeService: GenomeServiceable {
     // MARK: - Property
     let storage: any StoreAccessible
@@ -34,8 +30,8 @@ public struct GenomeService: GenomeServiceable {
     }
     
     // MARK: - Public
-    /// Maps the catalog against values fetched in this run — no cache mutation on
-    /// the read path (reads read; only gated writers warm).
+    /// Fetches stored values on every call and leaves the brain's cache untouched. Only gated writers warm the cache,
+    /// so the read path must not.
     public func list() async throws -> [GeneListRow] {
         catalogRows(brain.genes, values: try await storage.run(FetchGenomeValuesOperation()))
     }
@@ -57,10 +53,9 @@ public struct GenomeService: GenomeServiceable {
             }
     }
     
-    /// Offline reranking — the replay runs against the current corpus under a
-    /// candidate gene value. The candidate never reaches the brain's cache: it is
-    /// resolved into the numbers the replay takes, so a concurrent reader of this
-    /// brain cannot see it and nothing has to be put back afterwards.
+    /// Replays logged retrievals against the current corpus under a candidate gene value. The candidate must never
+    /// reach the brain's cache. It only feeds the replay's tuning, so concurrent readers of this brain cannot see it
+    /// and nothing needs restoring.
     public func shadow(
         gene: String,
         value: Double,
@@ -107,10 +102,8 @@ public struct GenomeService: GenomeServiceable {
     }
     
     // MARK: - Private
-    /// Catalog mapping over an explicit value snapshot — the list reports
-    /// committed state, so the genome value comes from the read rather than
-    /// from the process cache. Which value wins and what it is called is
-    /// Genes.resolve's answer, not a second copy of it.
+    /// Takes stored values as an argument so the list reports committed state, not the process cache. `Genes.resolve`
+    /// alone decides which value wins and how its source is named.
     private func catalogRows(_ genes: Genes, values: [String: Double]) -> [GeneListRow] {
         Genes.catalog.map { gene in
             let resolved = genes.resolve(gene, stored: values[gene.id])

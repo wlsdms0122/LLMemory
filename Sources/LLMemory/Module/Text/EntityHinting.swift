@@ -7,10 +7,8 @@
 
 import Foundation
 
-/// Which spans of a text name something the corpus might already hold — a
-/// ticket code, a product, a person. They are hints, not decisions: whoever
-/// receives them still has to find the entity. Matching patterns is one way of
-/// producing them, a recognizer trained on the language is another.
+/// Finds the spans of a text that may name something the corpus already holds, such as a ticket code, a product or a
+/// person. The results are hints only, so the receiver still has to find the entity.
 public protocol EntityHinting: Sendable {
     func hints(in text: String) -> [String]
 }

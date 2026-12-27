@@ -7,13 +7,9 @@
 
 import Foundation
 
-/// Periodic tidying: integrate, which is non-destructive, and the candidate
-/// surfaces that report what tidying would find.
-///
-/// The kind vocabularies are instance members rather than type members so a
-/// caller that only holds the contract can still ask what it may ask for —
-/// the surface that validates a `--kind` argument and the surface that
-/// consumes it are then the same surface.
+/// Periodic tidying: a non-destructive `integrate`, plus candidate and report surfaces that show what tidying would
+/// find. The kind lists are instance members so a caller holding only this protocol can read them. That way `--kind` is
+/// validated against the same service that consumes it.
 protocol ConsolidateServiceable: Sendable {
     var candidateRetrievalKinds: [String] { get }
     var candidateStructuralKinds: [String] { get }

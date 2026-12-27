@@ -8,9 +8,8 @@
 import Foundation
 import SQLiteKit
 
-/// What note_source holds for one note: the fingerprint of the files it was
-/// written from, and whether they have drifted since. What the note declares
-/// lives in its frontmatter, not here — this row is only what was observed.
+/// The `note_source` row for one note: what was observed about the files it was written from, including whether they
+/// have drifted. What the note declares is kept in its frontmatter.
 struct SourceTracking: Sendable {
     // MARK: - Property
     let noteId: String

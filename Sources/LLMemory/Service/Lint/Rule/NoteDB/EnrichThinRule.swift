@@ -43,9 +43,8 @@ struct EnrichThinRule: NoteDBLintRule {
     // MARK: - Private
     private static let hangulRegex = try! NSRegularExpression(pattern: #"[가-힣]"#)
     
-    /// Korean text is what the alias/cue vocabulary is thin against — the
-    /// particle-agglutinating half of the corpus is where a lexical index
-    /// misses most, so the rule only speaks where that half is present.
+    /// The rule reports only on text with Hangul. Korean attaches particles to words, so a lexical index misses most
+    /// there and alias/cue vocabulary matters most.
     private func hasHangul(_ text: String) -> Bool {
         let nsText = text as NSString
         

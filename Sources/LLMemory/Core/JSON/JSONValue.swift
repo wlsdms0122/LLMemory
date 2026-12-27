@@ -7,15 +7,8 @@
 
 import Foundation
 
-/// A value JSON can carry, and nothing else. The alternative is `Any`, where
-/// the set of things that can go in is larger than the set that can come out —
-/// and the gap is only discovered at write time, by a serializer that raises
-/// rather than throws.
-///
-/// Integer and number are separate cases on purpose. They are one type in
-/// JSON's grammar but not to a reader that asked for an Int: a value written
-/// as 3 and read back as 3.0 answers nothing at all. Whichever one a value was
-/// written as is the one it has to be read as.
+/// A JSON value limited to the cases below. Decoding a `null` throws. `integer` and `number` are separate cases because
+/// a reader that asks for `integer` gets nil from a `number`.
 enum JSONValue: Codable, Sendable, Hashable {
     // MARK: - Property
     case string(String)
@@ -46,7 +39,6 @@ enum JSONValue: Codable, Sendable, Hashable {
         }
     }
     
-    /// A list of ids or tags — the shape most payload fields already are.
     init(_ values: [String]) {
         self = .array(values.map { value in .string(value) })
     }
@@ -67,8 +59,8 @@ enum JSONValue: Codable, Sendable, Hashable {
         return value
     }
     
-    /// A list of ids or tags read back. A member that is not a string is not
-    /// one of them — the whole field is refused rather than silently thinned.
+    /// Nil unless this is an array of strings only. One non-string member refuses the whole array, so a caller never
+    /// gets a silently shortened list.
     var strings: [String]? {
         guard case let .array(values) = self else { return nil }
         
@@ -95,8 +87,7 @@ enum JSONValue: Codable, Sendable, Hashable {
     // MARK: - Private
 }
 
-/// Thrown only to abandon a map that met the wrong shape — the caller sees a
-/// nil field, which is the same answer as a field that was never written.
+/// Thrown to abandon the map in `strings` at a non-string member. `try?` there turns it into nil.
 private struct JSONValueMismatch: Error {
     // MARK: - Property
     // MARK: - Initializer
@@ -104,9 +95,8 @@ private struct JSONValueMismatch: Error {
     // MARK: - Private
 }
 
-// The literal conformances are what keep a payload readable as a dictionary
-// literal — the alternative is wrapping every constant at every call site,
-// which is noise around the one thing the reader came to see.
+// The literal conformances let a payload be written as a dictionary literal without wrapping each constant. A repeated
+// key keeps its last value.
 extension JSONValue: ExpressibleByStringLiteral {
     init(stringLiteral value: String) {
         self = .string(value)

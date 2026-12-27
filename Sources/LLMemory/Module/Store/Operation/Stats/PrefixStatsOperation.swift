@@ -8,9 +8,8 @@
 import Foundation
 import SQLiteKit
 
-/// Everything at or under one address. The prefix itself counts — `a.b` is a
-/// note as well as the parent of `a.b.c`, and asking about a branch means asking
-/// about all of it.
+/// Stats for the note at `prefix` and every note under it. The prefix itself counts because `a.b` can be a note as well
+/// as the parent of `a.b.c`.
 struct PrefixStatsOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = String
@@ -34,8 +33,8 @@ struct PrefixStatsOperation: StoreReadOperation {
             FROM notes n LEFT JOIN note_usage u ON u.note_id = n.id
             WHERE n.id = ? OR n.id GLOB ?
             """, arguments: [prefix, prefix + ".*"])!
-        // Same membership as NoteAddress.id(_:isWithin:) — GLOB is its SQL spelling,
-        // and `.*` matches any remaining labels because GLOB's * crosses dots.
+        // The `WHERE` clause must keep the same membership as `NoteAddress.id(_:isWithin:)`. `.*` matches all deeper
+        // labels because GLOB's `*` also matches dots.
         
         return PrefixStats(
             total: row["total"] as Int? ?? 0,

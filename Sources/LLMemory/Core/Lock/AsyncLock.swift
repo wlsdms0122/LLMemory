@@ -8,13 +8,9 @@
 import Foundation
 import os
 
-/// A mutex that may be held across an await. The platform locks cannot be:
-/// unlock is thread-affine, and a task that suspends inside the critical
-/// section can resume on another thread. So waiters park as continuations and
-/// the lock itself only ever guards the queue — held for a few instructions,
-/// never across a suspension.
-///
-/// It orders tasks; the guarded body may still block its thread.
+/// A mutex that may be held across an await. A platform lock cannot be, because unlock is thread-affine and a suspended
+/// task can resume on another thread. Waiters park as continuations and are woken in queue order. The inner lock guards
+/// only the state and is never held across a suspension. The guarded body may still block its thread.
 final class AsyncLock: Sendable {
     /// The state lives inside the lock rather than beside it, so there is no
     /// spelling of this type that reads busy or waiters without holding it.
@@ -44,8 +40,8 @@ final class AsyncLock: Sendable {
                 return false
             }
             
-            // Resumed after the lock is dropped — a resume can run the woken
-            // task inline, and that task's first act may be to acquire again.
+            // Resumed after the lock is dropped, because a resume can run the woken task inline and that task may
+            // acquire again at once.
             if acquired {
                 continuation.resume()
             }

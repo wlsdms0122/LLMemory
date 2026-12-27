@@ -8,8 +8,8 @@
 import Foundation
 import SQLiteKit
 
-/// ripple_flags operations — flag propagation to referrers, flag upsert
-/// with lifecycle provenance, and resolution.
+/// Adds a `stale_ref` ripple flag to every other note that has a reference link to `targetId`. Returns the number of
+/// notes flagged.
 struct FlagInboundReferrersOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = (String, String, Int)

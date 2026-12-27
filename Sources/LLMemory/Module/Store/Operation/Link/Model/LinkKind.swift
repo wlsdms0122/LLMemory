@@ -7,15 +7,9 @@
 
 import Foundation
 
-/// What an edge between two notes means. The value crosses into
-/// note_links.kind and comes back out, so writer and reader agree on the
-/// spelling here or not at all.
-///
-/// The classifications below are total switches rather than sets. A set is a
-/// second list of the same vocabulary, and the way it fails is that a new kind
-/// is added and one of the sets is not — which compiles, and shows up as an
-/// edge that quietly declines to block a delete. A switch cannot be added to
-/// halfway.
+/// What an edge between two notes means. The raw value is what `note_links.kind` stores, so writers and readers must
+/// use the same spelling. Keep the classifications below as switches without `default`, so a new kind does not compile
+/// until each one classifies it.
 public enum LinkKind: String, CaseIterable, Sendable {
     // MARK: - Property
     case cooccur
@@ -36,9 +30,8 @@ public enum LinkKind: String, CaseIterable, Sendable {
         }
     }
     
-    /// Whether the system formed this edge by watching rather than being told.
-    /// Learned edges are what decay and pruning own — a fact nobody asserted
-    /// may fade, an asserted one may not.
+    /// Whether the system formed this edge by observation rather than being told. Decay and pruning apply to learned
+    /// edges, because a relation nobody asserted may fade.
     var isLearned: Bool {
         switch self {
         case .cooccur, .assoc: true
@@ -68,9 +61,8 @@ public enum LinkKind: String, CaseIterable, Sendable {
     
     // MARK: - Initializer
     // MARK: - Public
-    /// The stored spellings of the kinds a classification admits — the form an
-    /// `IN (…)` list binds. Derived from the classification rather than listed
-    /// beside it, so the two cannot come to disagree.
+    /// The stored spellings of the matching kinds, for binding to an `IN (…)` list. They are derived from the
+    /// classification so that the list and the classification cannot disagree.
     static func rawValues(where matches: (LinkKind) -> Bool) -> [String] {
         allCases.filter(matches).map { kind in kind.rawValue }
     }

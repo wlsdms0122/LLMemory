@@ -7,13 +7,9 @@
 
 import Foundation
 
-/// Drift checking for the files a note was written from.
-///
-/// It is not an operation, because most of what it does is not one: the
-/// declared paths come out of the note's frontmatter, the fingerprints come
-/// off the source files themselves, and the database only holds the last
-/// answer. An operation that opened those files to finish its work would be
-/// the store deciding where a note lives and what it declares.
+/// Drift checking for the files a note was written from. It works outside the operations because the declared paths
+/// come from the note's frontmatter and the fingerprints from the source files. The database only holds the last
+/// answer, and the store must not decide where a note lives.
 struct SourceVerifier {
     // MARK: - Property
     private let noteFile = NoteFile()
@@ -40,9 +36,9 @@ struct SourceVerifier {
         return reading.document.source
     }
     
-    /// Every tracked note, counted. A note whose file cannot be read is
-    /// reported rather than skipped — the corpus is the authority, so losing
-    /// access to it is the finding.
+    /// Checks every tracked note and updates its stored source state. A note whose declared paths changed is rebased,
+    /// since the stored hash belongs to the old list. An unreadable note keeps its state and is reported, not skipped:
+    /// the corpus is the authority, so losing access is a finding.
     func verifyAll(
         _ db: StoreTransaction,
         _ brain: BrainContext

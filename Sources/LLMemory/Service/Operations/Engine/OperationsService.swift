@@ -7,12 +7,9 @@
 
 import Foundation
 
-/// Ops-domain service — the mutation surface. apply runs the atomic write
-/// transaction; the op catalog is code-owned and needs no connection.
-/// The ops contract is "failure is a status, not an exception": connect/lock
-/// errors are normalized here as "unavailable" — a first-class state distinct
-/// from "failed" (ran and rolled back) and "rejected" (payload refused),
-/// because the database could not be used and nothing of the request was kept.
+/// Failure of a write is returned as a status, not thrown. "unavailable" means the database could not be used and
+/// nothing of the request was kept. It is distinct from "failed" (ran and rolled back) and "rejected" (payload
+/// refused).
 public struct OperationsService: OperationsServiceable {
     // MARK: - Property
     let storage: any StoreAccessible
@@ -31,9 +28,8 @@ public struct OperationsService: OperationsServiceable {
         payloadJSON: String,
         sessionId: SessionId?
     ) async -> OperationsResult {
-        // Shape rejection happens before any lock — a malformed payload must
-        // not open the write scope. The string is decoded again inside the
-        // scope because [String: Any] cannot cross the Sendable wall.
+        // A malformed payload is rejected here so that it never opens the write scope. The string is decoded again
+        // inside the scope because `[String: Any]` is not `Sendable`.
         guard engine.decodePayload(payloadJSON) != nil else {
             return OperationsResult(
                 status: "rejected",
@@ -124,8 +120,7 @@ public struct OperationsService: OperationsServiceable {
         return notes
     }
     
-    /// Code-owned catalog — no connection, no session. Callable directly by any
-    /// surface (the CLI included).
+    /// The catalog is owned by code, so reading it needs no connection or session.
     public func operationNames() -> [String] {
         engine.operationNames()
     }

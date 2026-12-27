@@ -7,17 +7,9 @@
 
 import Foundation
 
-/// One brain's configuration, read out of the warmed parameter cache. A value
-/// rather than a namespace because the answers belong to a brain: two live
-/// brains in one process have two of these, and nothing has to agree about
-/// which is current.
-///
-/// It reads the cache and nothing else. The rows behind the cache are the
-/// store's — a config operation reaches them — and what this type owns is
-/// how a cache holds them: a `[String: String]` cannot say "written, and
-/// deliberately empty", so a sentinel stands in for it. Both the writing of
-/// that sentinel and the reading of it are here, because a representation
-/// known in two places is one that can come to be known differently.
+/// One brain's configuration, read only from its warmed parameter cache. It is a value, so each live brain in a process
+/// has its own. The cache is `[String: String]`, so a sentinel stands for a row with no value. Keep writing and reading
+/// that sentinel in this type so the two cannot drift apart.
 struct Config: Sendable {
     // MARK: - Property
     static let nilSentinel = "\u{0}__NIL__"
@@ -48,8 +40,8 @@ struct Config: Sendable {
         return Double(raw) ?? defaultValue
     }
     
-    /// What the file says, or nothing — for callers that own a fallback the
-    /// config layer has no business knowing, such as a gene's wild type.
+    /// Returns nil when there is no usable number, for callers that own a fallback the config layer should not know,
+    /// such as a gene's wild type.
     func double(_ key: String) -> Double? {
         guard let raw = fetch(key) else { return nil }
         

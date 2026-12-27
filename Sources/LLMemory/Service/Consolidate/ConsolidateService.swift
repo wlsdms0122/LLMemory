@@ -7,10 +7,10 @@
 
 import Foundation
 
-/// Consolidation-domain service — the periodic hygiene passes.
+/// Surfaces consolidation candidates, reports on tags and runs the periodic hygiene passes.
 public struct ConsolidateService: ConsolidateServiceable {
     // MARK: - Property
-    // Candidate-kind catalog — code-owned vocabulary for the surfacing CLI.
+    // `CandidateDetector` owns the candidate kinds. These expose them to the surfacing CLI.
     public let candidateRetrievalKinds = CandidateDetector.retrievalKinds
     public let candidateStructuralKinds = CandidateDetector.structuralKinds
     public var candidateValidKinds: [String] { CandidateDetector.validKinds }
@@ -41,8 +41,7 @@ public struct ConsolidateService: ConsolidateServiceable {
         kinds: [String],
         limit: Int
     ) async throws -> [String: CandidateBatch] {
-        // The string→Kind conversion happens once, at the API boundary — an
-        // unknown kind is a caller bug, not an empty result.
+        // An unknown kind is a caller bug. It throws here so that it cannot pass for an empty result.
         let resolved = try kinds.map { raw in
             guard let kind = CandidateDetector.Kind(rawValue: raw) else {
                 throw CandidateError.unknownKind(raw)
@@ -56,8 +55,8 @@ public struct ConsolidateService: ConsolidateServiceable {
         }
     }
     
-    /// The detector dispatch — one batch per requested kind; the closed enum
-    /// makes the switch exhaustive, so a new kind cannot be forgotten here.
+    /// Returns one batch per requested kind, keyed by its raw value. The switch has no `default`, so a new kind does
+    /// not compile until it is handled here.
     func candidateBatches(
         _ db: StoreTransaction,
         kinds: [CandidateDetector.Kind],
@@ -113,8 +112,8 @@ public struct ConsolidateService: ConsolidateServiceable {
     
     // MARK: - Internal
     
-    // A: non-destructive integration — succession, retention compaction,
-    // hygiene prunes, term validation.
+    // Runs link learning, pruning, source verification, search index reconciliation and term validation. `integrityL1`
+    // comes back empty here. The public `integrate()` fills it in.
     func integrate(_ db: StoreTransaction) throws -> IntegrateResult {
         let now = Int(Date().timeIntervalSince1970)
         let learner = LinkLearner(brain)
@@ -136,9 +135,8 @@ public struct ConsolidateService: ConsolidateServiceable {
         
         let searchIndex = try corpus.reconcileSearchIndex(db, brain)
         
-        // Best-effort passes run as savepointed attempts — a failure rolls
-        // its own statements back and is reported by name instead of being
-        // silently indistinguishable from "nothing to do".
+        // Each term pass is best effort and runs in its own savepoint. A failure rolls back only that pass and is
+        // reported by name in `degradedPasses`, so it cannot pass for having nothing to do.
         var degradedPasses: [String] = []
         
         func degrade(_ name: String, _ error: any Error) {

@@ -7,8 +7,7 @@
 
 import Foundation
 
-/// One note as a candidate-family member — shared by cluster, missing-edge
-/// and near-duplicate findings.
+/// One note as a member of a candidate family. Cluster, missing-edge and near-duplicate findings share this type.
 public struct CandidateMember: Sendable {
     // MARK: - Property
     public let id: String

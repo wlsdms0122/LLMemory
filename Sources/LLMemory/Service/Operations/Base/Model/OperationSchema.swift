@@ -52,9 +52,8 @@ public struct OperationSchema: Sendable, Encodable {
         return nil
     }
     
-    /// Whatever an op carries that this schema does not name. For the ops that
-    /// author a note that is a custom frontmatter field — the caller means it
-    /// for the note, not for the op, and the note is where it belongs.
+    /// The entries of `op` that are not schema fields, `op` or `rationale`. For ops that author a note, these are
+    /// custom frontmatter fields meant for the note.
     public func undeclaredFields(in op: [String: Any]) -> [String: Any] {
         let declared = Set(fields.map(\.name)).union(["op", "rationale"])
         

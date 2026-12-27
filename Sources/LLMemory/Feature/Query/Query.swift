@@ -204,8 +204,7 @@ public struct Query {
         )
     }
     
-    /// The rule vocabulary, beside the findings it explains — `query lint --rules`
-    /// asks what may be reported before anything is reported.
+    /// The rules that lint may report. They can be read without running a lint.
     public func lintRuleCatalog() -> [LintRuleInfo] {
         lint.ruleCatalog()
     }
@@ -221,9 +220,8 @@ public struct Query {
         try await consolidate.candidates(kinds: kinds, limit: limit)
     }
     
-    /// The vocabulary of `candidates(kinds:)`, beside the call it constrains —
-    /// a surface that validates its own argument needs the accepted set from
-    /// the same facade it asks, not from a service type it cannot otherwise see.
+    /// The kind names for `candidates(kinds:)`. They are exposed here so that a caller can validate its argument
+    /// through this facade, without access to the service type.
     public var candidateRetrievalKinds: [String] { consolidate.candidateRetrievalKinds }
     
     public var candidateStructuralKinds: [String] { consolidate.candidateStructuralKinds }

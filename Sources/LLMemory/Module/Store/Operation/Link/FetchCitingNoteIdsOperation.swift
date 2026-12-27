@@ -8,7 +8,7 @@
 import Foundation
 import SQLiteKit
 
-/// Who cites this id — whether or not the citation currently resolves.
+/// Returns the distinct ids of the notes that cite `marker`, sorted, whether or not the citation currently resolves.
 struct FetchCitingNoteIdsOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = String

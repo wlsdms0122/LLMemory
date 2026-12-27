@@ -7,14 +7,9 @@
 
 import Foundation
 
-/// Reading cortex/.trash/. A trashed file keeps the note's address in its name
-/// and gains a counter when the address was already taken, so finding "the
-/// trashed copy of this id" means picking the most recently trashed of
-/// however many share it.
-///
-/// It sits beside Trash for the same reason Trash does: this is filesystem and
-/// markdown and nothing else, and restore is not more entitled to it than
-/// anything else that needs to look.
+/// Reads `cortex/.trash/`. Several trashed files can share one id, and a repeat carries a counter in its name. The most
+/// recently trashed one wins, with the counter breaking ties. It depends only on the filesystem and markdown, so it is
+/// not tied to restore.
 struct TrashedNoteLookup {
     // MARK: - Property
     private let layout: BrainLayout
@@ -37,9 +32,8 @@ struct TrashedNoteLookup {
         return (stem, 0)
     }
     
-    /// The trash mirrors the cortex layout, so a trashed file's id is its path
-    /// under .trash/ read the same way — leaf label alone would only be the last
-    /// label of a dotted address.
+    /// The trash mirrors the cortex layout, so the id comes from the whole path under `.trash/`. The file name alone
+    /// would give only the last label of a dotted id.
     func trashStemId(_ url: URL) -> String {
         guard let relative = layout.relative(of: url) else { return trashName(url).nid }
         

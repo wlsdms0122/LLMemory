@@ -7,9 +7,8 @@
 
 import Foundation
 
-// Which genes the retrieval numbers come from. The bundle itself is the module's
-// — the operations take those numbers — but reading a brain's genome is a
-// service's answer, so the two live apart.
+// The operations take these numbers, so `RetrievalTuning` belongs to the module. Reading a brain's genome is the
+// service's job, so the initializer that takes `Genes` lives here.
 extension RetrievalTuning {
     // MARK: - Initializer
     init(_ genes: Genes) {

@@ -81,8 +81,7 @@ struct NoteComposer {
             return array.compactMap { element in element as? String }
         }
         
-        // A custom field is one frontmatter line, so its value must be a text that
-        // survives the `key: value` round trip — no newlines, no nesting.
+        // A custom field is one `key: value` frontmatter line, so its value is a single text with no nesting.
         func scalar(_ key: String, _ value: Any) throws -> String {
             // A number has several spellings, and which one the field is to hold is for whoever gives it to say.
             guard let text = value as? String else {

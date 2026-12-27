@@ -7,8 +7,7 @@
 
 import Foundation
 
-/// A rule as the catalog surface describes it — what it is called, how loudly
-/// it speaks, and what it needs to see in order to speak at all.
+/// A lint rule's entry in the rule catalog. `db` names what the rule needs to read in order to report anything.
 public struct LintRuleInfo: Encodable {
     // MARK: - Property
     public let code: String

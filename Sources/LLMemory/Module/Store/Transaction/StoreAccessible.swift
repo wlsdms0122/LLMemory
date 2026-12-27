@@ -8,15 +8,9 @@
 import Foundation
 import Storage
 
-/// A brain's store, as the services above it use one.
-///
-/// `run` is one operation in one transaction — the database's own boundary, and
-/// the everyday one. `exclusive` is wider than the database: it fences the whole
-/// brain, which is what work spanning the catalogue and the notes beside it
-/// needs, and what a transaction cannot express.
-///
-/// A write inside `run` takes the wide fence too. Nothing above has to know
-/// that, which is the point of both living behind one contract.
+/// A brain's store, as the services above it use it. `run` is one operation in one database transaction. `exclusive`
+/// fences the whole brain, for work spanning the catalogue and the notes beside it, which a transaction cannot cover. A
+/// write inside `run` takes that fence too.
 public protocol StoreAccessible: Sendable {
     @discardableResult
     func run<T: StoreOperation>(_ operation: T) async throws -> T.Result
@@ -29,13 +23,8 @@ public protocol StoreAccessible: Sendable {
 }
 
 public extension StoreAccessible {
-    /// A unit of work whose body is domain work rather than a query bundle: the
-    /// service orchestrates inside, calling operations on the transaction it was
-    /// handed. Throwing rolls the whole body back.
-    ///
-    /// It is an operation like any other — the closure is the body `execute`
-    /// would have held — so it goes through `run` rather than reaching for a
-    /// transaction itself.
+    /// Runs domain work as one operation, with `body` calling operations on the transaction it is handed. Throwing
+    /// rolls the whole body back. It goes through `run`, so it gets what any other operation gets.
     @discardableResult
     func write<T: Sendable>(_ body: @escaping @Sendable (StoreTransaction) throws -> T) async throws -> T {
         try await run(Perform(body))

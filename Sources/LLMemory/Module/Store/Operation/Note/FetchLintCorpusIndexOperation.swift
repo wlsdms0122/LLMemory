@@ -8,8 +8,8 @@
 import Foundation
 import SQLiteKit
 
-/// Lint-domain operations — row access for the note inspector. What counts
-/// as a defect is LintService's rule catalog; these only fetch.
+/// Fetches the tag aliases and note ids for lint and bundles them with the given thresholds. What counts as a defect is
+/// decided by `LintService`'s rules, so this only gathers data.
 struct FetchLintCorpusIndexOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = (Int, Int, [String: Double])

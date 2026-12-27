@@ -7,15 +7,9 @@
 
 import Foundation
 
-/// The associative read surface — search, related, neighbors, entity.
-///
-/// Features only: every member opens and closes its own unit of work. Work
-/// a collaborator needs *inside* a scope it already holds is not a feature
-/// of this service — it is an operation, and it lives in the DB module
-/// where scopes are spoken (BuildFramingSnapshotOperation).
-///
-/// applyRecord is the exception that proves it: it takes a record, not a
-/// scope, and opens its own write.
+/// The associative read surface. Every member opens and closes its own unit of work, and `applyRecord` opens its own
+/// write. Work a collaborator needs inside a scope it already holds belongs in the DB module as an operation, such as
+/// `BuildFramingSnapshotOperation`.
 protocol RetrievalServiceable: Sendable {
     func search(
         query: String,

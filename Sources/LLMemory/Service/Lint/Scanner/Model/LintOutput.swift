@@ -7,8 +7,7 @@
 
 import Foundation
 
-/// A finding with its rule's identity attached — what the engine returns once
-/// it knows which rule spoke.
+/// A finding with the identity of the rule that produced it attached. The engine returns this.
 struct LintOutput {
     // MARK: - Property
     let severity: LintSeverity

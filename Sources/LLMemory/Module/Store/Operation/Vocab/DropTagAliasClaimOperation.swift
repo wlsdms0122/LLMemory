@@ -8,9 +8,8 @@
 import Foundation
 import SQLiteKit
 
-/// A spelling that becomes a canonical tag cannot stay an alias — reprojection
-/// canonicalises frontmatter tags through tag_aliases, so a stale claim would
-/// silently rewrite the new tag back to its old canonical.
+/// A spelling that becomes a canonical tag cannot stay an alias. Reprojection canonicalises frontmatter tags through
+/// `tag_aliases`, so a stale claim would silently rewrite the new tag back to its old canonical.
 struct DropTagAliasClaimOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = String

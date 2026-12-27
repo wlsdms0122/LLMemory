@@ -8,9 +8,7 @@
 import CryptoKit
 import Foundation
 
-/// Content fingerprints for a note's declared source files — the pure
-/// hashing mechanics behind source-drift detection. DB rows are the source
-/// operations' business.
+/// Hashes a note's declared source files to detect source drift. Keep DB row handling in the source operations.
 public struct SourceFingerprint: Sendable {
     // MARK: - Property
     // MARK: - Initializer

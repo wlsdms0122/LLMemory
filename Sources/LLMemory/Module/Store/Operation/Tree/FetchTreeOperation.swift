@@ -8,10 +8,8 @@
 import Foundation
 import SQLiteKit
 
-/// The hierarchy is not stored — it is read off the ids, one level at a time.
-/// Grouping happens here rather than in SQL because the shape (split on dots,
-/// take the next label) is the id syntax itself, and the id syntax is Swift's
-/// to know; a corpus this size makes the choice free.
+/// The hierarchy is read off the note ids, one level at a time. Grouping is done in Swift, not SQL, because splitting
+/// ids into labels is id syntax, which Swift owns.
 struct FetchTreeOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = String?

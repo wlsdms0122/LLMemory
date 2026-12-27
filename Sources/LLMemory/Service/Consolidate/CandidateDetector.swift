@@ -7,16 +7,9 @@
 
 import Foundation
 
-/// The restructuring detector — what counts as a candidate (split shapes,
-/// stale flags, clusters, missing edges, near-duplicates) is decided here,
-/// and the candidate operations only fetch the rows it judges.
-///
-/// It is not a service. An XxxService instance is an effectful surface over
-/// storage — it owns the async doors and the container wires it. This is
-/// stateless judgement over a scope somebody else opened.
+/// Decides what counts as a restructuring candidate. The candidate operations only fetch the rows it judges. It is not
+/// a service: it holds no state and works inside a transaction that the caller has already opened.
 public struct CandidateDetector: Sendable {
-    // The closed candidate vocabulary — the compiler owns exhaustiveness;
-    // strings exist only at the API boundary.
     public enum Kind: String, CaseIterable, Sendable {
         case clusters
         case missingEdge = "missing_edge"
@@ -31,8 +24,8 @@ public struct CandidateDetector: Sendable {
     }
     
     // MARK: - Property
-    // The brain being judged — its config and genes set the thresholds, and
-    // its layout says where a note id lives. A scope cannot answer either.
+    // The brain being judged. Its config and genes set the thresholds and its layout locates note files. The
+    // transaction cannot supply these.
     let brain: BrainContext
     let keywords: any KeywordExtracting
     

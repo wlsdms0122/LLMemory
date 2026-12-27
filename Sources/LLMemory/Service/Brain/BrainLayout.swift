@@ -7,12 +7,8 @@
 
 import Foundation
 
-/// Where one brain keeps its files — the store's database, the note corpus, the
-/// trash. It is the brain's, not the corpus's: a home is what makes these
-/// locations answerable at all, and every one of them is derived from it.
-///
-/// Which is also what separates it from NoteAddress: the grammar of an id needs
-/// no brain, and the location of the note it names needs nothing else.
+/// Where one brain keeps its files, such as the database, the notes and the trash. Every location is derived from
+/// `brainRoot`.
 struct BrainLayout: Sendable {
     // MARK: - Property
     let brainRoot: URL
@@ -57,8 +53,6 @@ struct BrainLayout: Sendable {
         return String(abs.dropFirst(prefix.count))
     }
     
-    /// The same answer as relative(of:), for callers that cannot carry on
-    /// without one — a file outside this brain is not a file it can name.
     func requireRelative(of file: URL) throws -> String {
         guard let relativePath = relative(of: file) else {
             throw BrainLayoutError.notUnderBrainRoot(file.path)
@@ -78,10 +72,8 @@ struct BrainLayout: Sendable {
         
         guard file.pathExtension == "md" else { return "not a .md note file" }
         
-        // No file name under cortex/ is reserved — everything there is knowledge.
-        // A name that cannot be an id is not skipped either: it is scanned and
-        // then fails the id syntax loudly, because a knowledge file that the walk
-        // silently steps over is a knowledge file the brain does not have.
+        // No file name under `cortex/` is reserved, and a name that cannot be an id is not refused here. It is left for
+        // the id check to report, because a note file skipped silently is knowledge the brain does not have.
         if components.count > 1, components[1] == ".trash" {
             return "under cortex/.trash — a trashed note comes back through the restore op, not by reindexing in place"
         }
@@ -121,10 +113,8 @@ struct BrainLayout: Sendable {
         }
     }
     
-    // The address is the location. `a.b.c` lives at `cortex/a/b/c.md`, and
-    // file(forId:)/id(ofFile:) are inverses — nothing about a note's
-    // whereabouts is stored, so nothing about it can drift out of agreement
-    // with itself.
+    // The id gives the location: `a.b.c` lives at `cortex/a/b/c.md`. `file(forId:)` and `id(ofFile:)` are inverses. The
+    // location is derived and not stored, so it cannot drift from the id.
     func file(forId id: String) -> URL {
         let labels = NoteAddress.labels(of: id)
         
@@ -133,17 +123,13 @@ struct BrainLayout: Sendable {
             .appendingPathComponent("\((labels.last ?? id)).md")
     }
     
-    /// The brain-relative spelling of the same address — what output surfaces
-    /// show and what callers used to read off the removed column. It needs no
-    /// home, so the grammar owns it and this only forwards.
+    /// The note's path relative to the brain home, as shown in output.
     func relativeFile(forId id: String) -> String {
         NoteAddress.relativeFile(forId: id)
     }
     
-    /// Strictly the inverse of file(forId:), verified rather than assumed. A dot
-    /// inside a file name would otherwise make the pair many-to-one — cortex/a/b.c.md
-    /// and cortex/a/b/c.md both spell a.b.c — and with the address as the only id,
-    /// two files sharing one would mean one of them silently overwriting the other.
+    /// The result must map back to the same file through `file(forId:)`. Without that check, `cortex/a/b.c.md` and
+    /// `cortex/a/b/c.md` would both spell `a.b.c`, and one note could silently overwrite the other.
     func id(ofFile file: URL) -> String? {
         guard let relative = relative(of: file) else { return nil }
         

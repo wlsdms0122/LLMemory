@@ -48,8 +48,8 @@ public struct IntegrateResult: Encodable, Sendable {
         public let sourcesUnreadable: Int
         public let termsActivated: Int
         public let termsRejected: Int
-        /// Best-effort passes that failed and rolled back, by name —
-        /// distinguishes "nothing to do" from "pass degraded".
+        /// Names of the best-effort passes that failed and rolled back. It distinguishes a degraded pass from one that
+        /// had nothing to do.
         public let degradedPasses: [String]
         
         // MARK: - Initializer

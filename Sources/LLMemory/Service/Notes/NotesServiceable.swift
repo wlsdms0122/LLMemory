@@ -7,12 +7,7 @@
 
 import Foundation
 
-/// Reading notes — bodies, section slices, budgeted cuts, and the catalog
-/// listings that answer "which notes" without opening any of them.
-///
-/// Every member opens its own scope. The sync cores underneath are not here:
-/// no collaborator composes with them, and a contract that lists them would
-/// be handing out the inside of the implementation to nobody's benefit.
+/// Reading notes: bodies, section slices, budgeted cuts, tables of contents, templates, history and catalog listings.
 protocol NotesServiceable: Sendable {
     func get(
         ids: [String],

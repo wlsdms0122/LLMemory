@@ -7,8 +7,7 @@
 
 import Foundation
 
-/// Pure observation over the catalog — counts and distributions, per note,
-/// per id prefix, and corpus-wide.
+/// Read-only counts and distributions over the catalog.
 protocol StatsServiceable: Sendable {
     func noteStats(id: String) async throws -> NoteStats?
     

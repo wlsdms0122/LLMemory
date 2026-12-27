@@ -7,9 +7,8 @@
 
 import Foundation
 
-/// The `source` field's own grammar. A source is a list of refs, given as one
-/// string or many; the two members here are the same rule read twice — once to
-/// refuse bad input, once to normalise good input.
+/// Checks and normalizes the `source` field. Both methods go through `decodeSource`, so the input that is refused and
+/// the input that is normalized follow the same rule.
 struct NoteSourceInput {
     // MARK: - Property
     private let frontmatter = Frontmatter()

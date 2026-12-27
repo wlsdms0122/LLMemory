@@ -7,9 +7,8 @@
 
 import Foundation
 
-/// The genome surface vocabulary — flat top-level models with a domain
-/// prefix (owner call: a caller must not need the service's name to spell
-/// a return type). Errors are flat too, like CandidateError.
+/// Genome models and errors are top-level types with a domain prefix, so a caller can name them without naming the
+/// service.
 public enum GenomeWriteError: Error, CustomStringConvertible {
     case unknownGene(String)
     case outOfBounds(String, Double, Genes.Gene)

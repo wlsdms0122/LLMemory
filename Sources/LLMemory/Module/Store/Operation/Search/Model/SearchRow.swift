@@ -8,12 +8,7 @@
 import Foundation
 import SQLiteKit
 
-/// One FTS hit — a struct rather than a tuple so surfaces can encode it
-/// without mirroring.
-///
-/// The columns it is selected from live here too. A projection and the reader
-/// that maps back out of it are one decision, and while they were two files
-/// apart the reader kept carrying a field the projection had stopped selecting.
+/// One FTS hit. `init(_:)` reads the columns of `projectionSQL` by name, so change the two together.
 public struct SearchRow: Sendable {
     // MARK: - Property
     static let projectionSQL = """
