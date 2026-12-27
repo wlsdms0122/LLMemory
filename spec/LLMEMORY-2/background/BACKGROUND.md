@@ -10,5 +10,5 @@ What is known of human memory that [the spec](../SPEC.md) is modeled on, and whe
 
 - **Activation is not shared out.** In the same account a concept has a limited capacity, so the more paths lead out of it, the less goes down each. This is the fan effect: the more a person knows of a thing, the slower each fact about it is recognized. Here a starting note gives each of its links as much as if it were the only one. Sharing it out is among the spec's [alternatives](../SPEC.md#alternatives-considered), and lost much of what adding gained.
 - **Distance comes before activation.** There activation alone decides. Here a note farther away never passes a nearer one, since far notes would otherwise win [by their number](../proof/PROOF.md#9-why-distance-comes-first).
-- **Nothing is left active.** A walk leaves no activation for the next one. What one query lends to another is decided in [LLMEMORY-7](../../LLMEMORY-7/SPEC.md).
+- **Nothing is left active.** A walk leaves no activation for the next one.
 - **It decides an order and not a time.** The account was made to explain how long a person takes to recognize a fact. It is used here for which notes come first.

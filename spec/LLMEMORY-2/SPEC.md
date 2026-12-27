@@ -32,7 +32,7 @@ A walk follows links from a list of notes, the starting notes, each named once.
 
 | Query | Starting notes | Distance |
 |---|---|---|
-| what a text is related to | the first M notes the text matches, [in the order of an answer](../LLMEMORY-7/SPEC.md#the-order-of-an-answer) | H |
+| what a text is related to | the first M notes the text matches, [in the order of the match](../LLMEMORY-3/SPEC.md#the-order-of-the-match) | H |
 | a search asked for linked notes beside its matches | the notes the search answers with, in its order | 1 |
 
 What a text is related to is answered with the starting notes and, beside them, the first 10 notes of the walk. A search is asked for a number of its own, which is a whole number not less than 0, and is refused otherwise.
@@ -81,8 +81,7 @@ An answer of at most n notes is the first n in this order. Each is given with it
 ## Interactions
 
 - [LLMEMORY-1](../LLMEMORY-1/SPEC.md) gives the kinds of link, the weight of a pair and the floor at which it is followed. The weight of a pair does not change here: siblings weigh 1, and count for less only in an order.
-- [LLMEMORY-3](../LLMEMORY-3/SPEC.md) gives the notes a text matches, where a walk for a text starts.
-- [LLMEMORY-7](../LLMEMORY-7/SPEC.md) gives the order they are taken in.
+- [LLMEMORY-3](../LLMEMORY-3/SPEC.md) gives the notes a text matches, where a walk for a text starts, and the order they are taken in.
 - [LLMEMORY-6](../LLMEMORY-6/SPEC.md) counts a pair as it is counted here when it answers which notes are near one note.
 
 ## Alternatives considered

@@ -75,8 +75,6 @@ where f is how often p occurs in e, |e| is how many words e has, avg is the mean
 
 A note scores what its best entry scores, rounded to the nearest number of nine decimal places, a half going up. The notes that match are ordered by the greater score, and between equals by the id that comes first by code point. An answer of at most k notes is the first k, where k is a whole number not less than 0. Asking for fewer is refused.
 
-What a session asked just before has a part in the order in which it is answered, and [LLMEMORY-7](../LLMEMORY-7/SPEC.md#the-order-of-an-answer) decides which. Without it that order is this one.
-
 A note that is [away](../LLMEMORY-1/SPEC.md#notes-that-are-away) is no note: it has no entry, so it is counted in nothing here.
 
 **Note.** A stem is met by at least as many entries as the word it was cut from, so its idf is not greater while there are under a million entries ([proof](proof/PROOF.md#4-a-stems-idf-is-not-greater-than-its-cues)). A stem that many words start with says little and is counted for little.
@@ -98,9 +96,8 @@ A note that is [away](../LLMEMORY-1/SPEC.md#notes-that-are-away) is no note: it 
 ## Interactions
 
 - [LLMEMORY-1](../LLMEMORY-1/SPEC.md) decides when a note is away, and keeps its terms until it is back or an operation ends it.
-- [LLMEMORY-2](../LLMEMORY-2/SPEC.md) starts its walk from the notes this spec finds, in the order that LLMEMORY-7 gives them.
+- [LLMEMORY-2](../LLMEMORY-2/SPEC.md) starts its walk from the notes this spec finds, in their order.
 - [LLMEMORY-6](../LLMEMORY-6/SPEC.md) takes a note's own title and text as a text, and the notes it matches as near to it by their words.
-- [LLMEMORY-7](../LLMEMORY-7/SPEC.md) adds what an entry scores for the query before.
 
 ## Alternatives considered
 
@@ -109,6 +106,7 @@ A note that is [away](../LLMEMORY-1/SPEC.md#notes-that-are-away) is no note: it 
 - **Looking for every beginning of a cue at once.** A long word would count once for each of its beginnings, and so for more than a short one.
 - **Scoring the whole note, or adding the scores of its entries.** A note on many things then comes before the note with the one section that answers. Adding found clearly less.
 - **Choosing groups of notes first, then notes inside them.** Groups by axis, by tag and by how notes are linked were tried. None found more, and by axis less. Most of the notes that are linked at all fall into two groups, so there is little to choose between, and all the notes together are few enough that nothing is saved by not looking.
+- **Letting what a session asked just before count for a part of the score.** What came before is the caller's. The caller has all of it and decides how much of it a text says, and LLMemory has only the last text. Measured with the words of the query before at a quarter of the weight, about 1 in 100 more of the notes opened after a query stood among its first five or ten. The notes that three language models needed for 40 pieces of work, told apart from what was merely opened, were not seen to be found any more often.
 
 ## Notes
 

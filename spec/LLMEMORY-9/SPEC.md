@@ -94,7 +94,6 @@ The record is given to whoever asks for it from a time on: the retrievals made a
 - [LLMEMORY-1](../LLMEMORY-1/SPEC.md) says what a retrieval, an event and an activity window are. It learns links from which notes were opened in one window, and from nothing else here.
 - [LLMEMORY-2](../LLMEMORY-2/SPEC.md) and [LLMEMORY-3](../LLMEMORY-3/SPEC.md) say which notes of an answer came by a walk and which matched, and [LLMEMORY-6](../LLMEMORY-6/SPEC.md) what a neighbor is.
 - [LLMEMORY-4](../LLMEMORY-4/SPEC.md) holds a note back by the ids that were opened within G. That a note was given is no retrieval, and is kept as LLMEMORY-4 needs it and not here.
-- [LLMEMORY-7](../LLMEMORY-7/SPEC.md) orders an answer by the question before, which is within G too.
 - [LLMEMORY-8](../LLMEMORY-8/SPEC.md) says how many words an opening gives. It adds them up as they come and does not go back to the record.
 
 ## Alternatives considered
