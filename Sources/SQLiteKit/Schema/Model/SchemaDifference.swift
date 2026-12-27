@@ -17,6 +17,7 @@ public enum SchemaDifference: Equatable, Sendable, CustomStringConvertible {
     case triggerMissing(table: String, trigger: String)
     case triggerUnexpected(table: String, trigger: String)
     
+    // MARK: - Property
     public var description: String {
         switch self {
         case let .definitionMismatch(table):
@@ -47,4 +48,8 @@ public enum SchemaDifference: Equatable, Sendable, CustomStringConvertible {
             return "trigger \(table).\(trigger) is unexpected"
         }
     }
+    
+    // MARK: - Initializer
+    // MARK: - Public
+    // MARK: - Private
 }

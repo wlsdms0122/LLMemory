@@ -103,7 +103,6 @@ public final class Database {
         }
     }
     
-    // MARK: - Private
     func fetch(sql: String, arguments: Arguments, limit: Int? = nil) throws -> [Row] {
         var statement: OpaquePointer?
         
@@ -135,6 +134,7 @@ public final class Database {
         return rows
     }
     
+    // MARK: - Private
     private func step(
         _ statement: OpaquePointer,
         sql: String,
