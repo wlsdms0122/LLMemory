@@ -5,9 +5,10 @@ How to install llmemory and give an agent a brain. This is for the person who se
 ## 1. Install the binary
 
 ```
-tool/set-up.sh
-tool/deploy.sh       a release build, at build/llmemory
+open-package build     a release build, at build/llmemory
 ```
+
+Without [open-package](https://github.com/wlsdms0122/open-package), run `tool/deploy.sh`.
 
 `build/llmemory` is one file and needs nothing beside it. Put it anywhere, on the `PATH` or in the project's own `bin/`. Where it is means nothing to it: every call names the brain with `--home`.
 
