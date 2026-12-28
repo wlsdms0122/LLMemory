@@ -82,19 +82,14 @@ struct NoteMergeTests {
         #expect(row["created_at"] as Int == (winner == "from" ? 200 : 100))
     }
     
-    @Test("of a flag both notes have, the open one stands with its reason, and the counts add up", arguments: ["from", "into"])
-    func openFlagStands(open: String) throws {
+    @Test("a flag both notes have stands with the reason of the one that stays, since the earlier of the two", arguments: ["from", "into"])
+    func sharedFlagStands(earlier: String) throws {
         // Given
         try home.write { database in
             for noteId in ["from", "into"] {
-                let isOpen = noteId == open
-                
                 try database.execute(
-                    sql: """
-                        INSERT INTO ripple_flags (note_id, flag, reason, created_at, last_flagged_at, flag_count, resolved_at)
-                        VALUES (?, 'stale_ref', ?, ?, ?, ?, ?)
-                        """,
-                    arguments: [noteId, noteId, isOpen ? 10 : 20, isOpen ? 100 : 300, isOpen ? 3 : 1, isOpen ? nil : 350]
+                    sql: "INSERT INTO ripple_flags (note_id, flag, reason, created_at) VALUES (?, 'stale_ref', ?, ?)",
+                    arguments: [noteId, noteId, noteId == earlier ? 10 : 20]
                 )
             }
         }
@@ -108,11 +103,8 @@ struct NoteMergeTests {
         })
         
         #expect(result.status == "ok", "\(result.error)")
-        #expect(row["resolved_at"] as Int? == nil)
-        #expect(row["reason"] as String? == open)
-        #expect(row["flag_count"] as Int == 4)
+        #expect(row["reason"] as String? == "into")
         #expect(row["created_at"] as Int == 10)
-        #expect(row["last_flagged_at"] as Int == 300)
     }
     
     @Test("dismissals add up, and the later one says what the note was like", arguments: ["from", "into"])
@@ -125,8 +117,8 @@ struct NoteMergeTests {
                 try database.execute(
                     sql: """
                         INSERT INTO candidate_dismissals
-                          (note_id, kind, dismiss_count, word_count, section_count, generation, reason, last_dismissed_at)
-                        VALUES (?, 'split', ?, ?, ?, ?, ?, ?)
+                          (note_id, kind, finding, dismiss_count, word_count, section_count, generation, reason, last_dismissed_at)
+                        VALUES (?, 'split', '', ?, ?, ?, ?, ?, ?)
                         """,
                     arguments: isLater ? [noteId, 2, 50, 4, 5, noteId, 200] : [noteId, 1, 10, 1, 3, noteId, 100]
                 )

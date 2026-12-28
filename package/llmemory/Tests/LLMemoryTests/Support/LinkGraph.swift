@@ -39,8 +39,7 @@ struct LinkGraph {
     
     func unresolvedStaleReferenceFlags(on noteId: String) throws -> Int {
         try count(sql: """
-            SELECT COUNT(*) FROM ripple_flags
-            WHERE note_id = ? AND flag = 'stale_ref' AND resolved_at IS NULL
+            SELECT COUNT(*) FROM ripple_flags WHERE note_id = ? AND flag = 'stale_ref'
             """, arguments: [noteId])
     }
     

@@ -36,8 +36,8 @@ struct GenomeTests {
             "the lending brain's genome must be untouched")
     }
     
-    @Test("a gene with no row reads as wild-type, config beats wild-type, and a genome row beats both")
-    func valueResolution() async throws {
+    @Test("a gene with no row reads as wild-type, and a genome row beats it")
+    func valueResolution() throws {
         // Given
         
         // When
@@ -47,15 +47,8 @@ struct GenomeTests {
         #expect(home.genes.source("links.sibling_rank_weight") == "wild_type")
         
         // When
-        try await Config.set(home.session, "links.neighbor_floor", value: 0.8)
-        
-        // Then
-        #expect(home.genes.double("links.neighbor_floor") == 0.8)
-        #expect(home.genes.source("links.neighbor_floor") == "config")
-        
-        // When
         _ = try home.write { database in
-            try GenomeWriter(config: home.config).set(
+            try GenomeWriter().set(
                 StoreTransaction(database),
                 geneId: "links.neighbor_floor", value: 0.9, cause: "set_gene",
                 at: 1
@@ -137,6 +130,28 @@ struct GenomeTests {
         // Then
         #expect(reset.status == "ok")
         #expect(home.genes.double("links.sibling_rank_weight") == 0.3)
+    }
+    
+    @Test("what upkeep judges by is a gene too")
+    func upkeepFollowsItsGene() throws {
+        // Given
+        home.createNote(
+            id: "harbor", tags: ["a", "b", "c"],
+            content: (1 ... 5).map { index in "## S\(index)\n" + String(repeating: "boat ", count: 30) }.joined(separator: "\n")
+        )
+        
+        let offered = {
+            try home.readScope { db in try home.candidateDetector.splitCandidates(db).map(\.id) }
+        }
+        
+        #expect(try offered().isEmpty)
+        
+        // When
+        let result = home.apply(["op": "set_gene", "gene": "split.min_words", "value": 100])
+        
+        // Then
+        #expect(result.status == "ok", "\(result.error)")
+        #expect(try offered() == ["harbor"])
     }
     
     @Test("integer genes reject a fraction, and a boolean is not a number")

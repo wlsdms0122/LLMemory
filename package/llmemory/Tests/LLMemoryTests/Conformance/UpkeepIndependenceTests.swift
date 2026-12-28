@@ -146,7 +146,7 @@ struct UpkeepIndependenceTests {
         var links: [String] = []
         
         // Shorter than a brain may be told to keep them, so that a record of a few days has some removed.
-        try await Config.set(home.session, "record.retention_days", value: 1)
+        try await Genes.set(home.session, "record.retention_days", value: 1)
         
         try ConformanceReplay(home: home).run(sut) { _, db, now in
             links = try LinkReader(plasticity: home.plasticity).links(db, at: now)

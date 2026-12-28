@@ -18,7 +18,7 @@ struct EagerCapInvariantTests {
     // MARK: - Initializer
     init() async throws {
         home = try await MemoryHome()
-        cap = home.config.getInt("eager.max_count", default: 20)
+        cap = home.genes.int("eager.max_count")
     }
     
     // MARK: - Test

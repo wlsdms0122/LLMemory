@@ -67,9 +67,9 @@ struct CutTotalOrderInvariantTests {
         try home.write { database in
             for noteId in ids.sorted(by: >) {
                 try database.execute(sql: """
-                    INSERT INTO ripple_flags (note_id, flag, reason, created_at, last_flagged_at)
-                    VALUES (?, 'reconsolidate', 'r', ?, ?)
-                    """, arguments: [noteId, home.now, home.now])
+                    INSERT INTO ripple_flags (note_id, flag, reason, created_at)
+                    VALUES (?, 'reconsolidate', 'r', ?)
+                    """, arguments: [noteId, home.now])
             }
         }
         

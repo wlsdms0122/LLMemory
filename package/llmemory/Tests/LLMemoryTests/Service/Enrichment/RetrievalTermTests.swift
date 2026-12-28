@@ -177,7 +177,7 @@ struct RetrievalTermTests {
                 sql: "UPDATE note_retrieval_terms SET created_at = ? WHERE term = 'xqzplmwvb'",
                 arguments: [home.now - 2 * 86_400]
             )
-            try TermValidator(keywords: FrequencyKeywordExtractor(), tuning: EnrichmentTuning(home.config))
+            try TermValidator(keywords: FrequencyKeywordExtractor(), tuning: EnrichmentTuning(home.genes))
                 .rejectStale(StoreTransaction(database))
         }
         
