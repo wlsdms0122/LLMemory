@@ -7,8 +7,7 @@
 
 import SQLiteKit
 
-/// The baseline schema. The DDL keeps IF NOT EXISTS so a database that already has the tables but no record of the
-/// migration only gains the record.
+/// The baseline schema.
 public struct Migration1: Migration {
     // MARK: - Property
     public let version = 1
@@ -20,7 +19,7 @@ public struct Migration1: Migration {
 -- code, which no table lists. Every time is in whole seconds since 1970.
 
 -- note_identities: every id that something is kept under. A note whose file is away has one and no row in notes.
-CREATE TABLE IF NOT EXISTS note_identities (
+CREATE TABLE note_identities (
   id TEXT PRIMARY KEY,
   created_at INTEGER NOT NULL,
   -- When what the note says last changed (LLMEMORY-10). The time of its file is another, since a file can be written
@@ -33,7 +32,7 @@ CREATE TABLE IF NOT EXISTS note_identities (
 -- ── What the files say ──────────────────────────────────
 
 -- notes: a note's front matter and the shape of its text. The id is its place, `a.b.c` for `cortex/a/b/c.md`.
-CREATE TABLE IF NOT EXISTS notes (
+CREATE TABLE notes (
   id TEXT PRIMARY KEY REFERENCES note_identities(id) ON DELETE CASCADE ON UPDATE CASCADE,
   title TEXT NOT NULL,
   summary TEXT,
@@ -51,19 +50,19 @@ CREATE TABLE IF NOT EXISTS notes (
   -- Whether the note is the copy a release planted.
   seed INTEGER NOT NULL DEFAULT 0 CHECK (seed IN (0,1))
 );
-CREATE INDEX IF NOT EXISTS idx_notes_priority ON notes(priority);
-CREATE INDEX IF NOT EXISTS idx_notes_template ON notes(template);
+CREATE INDEX idx_notes_priority ON notes(priority);
+CREATE INDEX idx_notes_template ON notes(template);
 
 -- tags: the tags of a note as its file spells them, an earlier name among them.
-CREATE TABLE IF NOT EXISTS tags (
+CREATE TABLE tags (
   note_id TEXT NOT NULL REFERENCES notes(id) ON DELETE CASCADE ON UPDATE CASCADE,
   tag TEXT NOT NULL,
   PRIMARY KEY (note_id, tag)
 );
-CREATE INDEX IF NOT EXISTS idx_tags_tag ON tags(tag);
+CREATE INDEX idx_tags_tag ON tags(tag);
 
 -- note_extra: the fields of the front matter that LLMemory gives no meaning to.
-CREATE TABLE IF NOT EXISTS note_extra (
+CREATE TABLE note_extra (
   note_id TEXT NOT NULL REFERENCES notes(id) ON DELETE CASCADE ON UPDATE CASCADE,
   key TEXT NOT NULL,
   value TEXT NOT NULL,
@@ -71,52 +70,52 @@ CREATE TABLE IF NOT EXISTS note_extra (
 );
 
 -- note_actions: the actions a note governs (LLMEMORY-4). An action is not a note, so it is no link.
-CREATE TABLE IF NOT EXISTS note_actions (
+CREATE TABLE note_actions (
   note_id TEXT NOT NULL REFERENCES notes(id) ON DELETE CASCADE ON UPDATE CASCADE,
   action TEXT NOT NULL,
   PRIMARY KEY (note_id, action)
 );
-CREATE INDEX IF NOT EXISTS idx_note_actions_action ON note_actions(action);
+CREATE INDEX idx_note_actions_action ON note_actions(action);
 
 -- note_entities: the entities a note names. How often a search gave the note is in note_usage.
-CREATE TABLE IF NOT EXISTS note_entities (
+CREATE TABLE note_entities (
   note_id TEXT NOT NULL REFERENCES notes(id) ON DELETE CASCADE ON UPDATE CASCADE,
   entity TEXT NOT NULL,
   PRIMARY KEY (note_id, entity)
 );
-CREATE INDEX IF NOT EXISTS idx_note_entities_entity ON note_entities(entity);
+CREATE INDEX idx_note_entities_entity ON note_entities(entity);
 
 -- note_ref_markers: what the text of a note cites, whether or not a note has that id. The `reference` links are those
 -- of them that name a note there is.
-CREATE TABLE IF NOT EXISTS note_ref_markers (
+CREATE TABLE note_ref_markers (
   src TEXT NOT NULL REFERENCES notes(id) ON DELETE CASCADE ON UPDATE CASCADE,
   marker TEXT NOT NULL,
   PRIMARY KEY (src, marker)
 );
-CREATE INDEX IF NOT EXISTS idx_note_ref_markers_marker ON note_ref_markers(marker);
+CREATE INDEX idx_note_ref_markers_marker ON note_ref_markers(marker);
 
 -- note_entries: what a note is searched as. One entry, whose section is '', holds the title, the summary, the whole
 -- text and the terms that were accepted for the note, and each heading has one with the text up to the next heading.
-CREATE TABLE IF NOT EXISTS note_entries (
+CREATE TABLE note_entries (
   id INTEGER PRIMARY KEY,
   note_id TEXT NOT NULL REFERENCES notes(id) ON DELETE CASCADE ON UPDATE CASCADE,
   section TEXT NOT NULL
 );
-CREATE INDEX IF NOT EXISTS idx_note_entries_note ON note_entries(note_id);
+CREATE INDEX idx_note_entries_note ON note_entries(note_id);
 
 -- notes_fts: the words of an entry, under its id. They go when it goes, since an id may be given again.
-CREATE VIRTUAL TABLE IF NOT EXISTS notes_fts USING fts5(
+CREATE VIRTUAL TABLE notes_fts USING fts5(
   title, summary, body, enrich,
   tokenize = 'unicode61 remove_diacritics 2'
 );
-CREATE TRIGGER IF NOT EXISTS note_entries_deleted AFTER DELETE ON note_entries BEGIN
+CREATE TRIGGER note_entries_deleted AFTER DELETE ON note_entries BEGIN
   DELETE FROM notes_fts WHERE rowid = old.id;
 END;
 
 -- ── What no file gives back ─────────────────────────────
 
 -- note_usage: how often a search gave the note, and when it last did.
-CREATE TABLE IF NOT EXISTS note_usage (
+CREATE TABLE note_usage (
   note_id TEXT PRIMARY KEY REFERENCES note_identities(id) ON DELETE CASCADE ON UPDATE CASCADE,
   hit_count INTEGER NOT NULL DEFAULT 0,
   last_retrieved_at INTEGER NOT NULL DEFAULT 0
@@ -124,7 +123,7 @@ CREATE TABLE IF NOT EXISTS note_usage (
 
 -- note_reading_costs: the words that opening a note gave and the openings, both as they were at set_at. They fade from
 -- then on (LLMEMORY-8).
-CREATE TABLE IF NOT EXISTS note_reading_costs (
+CREATE TABLE note_reading_costs (
   note_id  TEXT PRIMARY KEY REFERENCES note_identities(id) ON DELETE CASCADE ON UPDATE CASCADE,
   words    REAL NOT NULL,
   openings REAL NOT NULL,
@@ -133,18 +132,18 @@ CREATE TABLE IF NOT EXISTS note_reading_costs (
 
 -- note_source: what the files a note names as its source were when it named them. decl_hash is of the names and
 -- source_hash of the contents, which tells a note that names others now from one whose sources changed.
-CREATE TABLE IF NOT EXISTS note_source (
+CREATE TABLE note_source (
   note_id TEXT PRIMARY KEY REFERENCES note_identities(id) ON DELETE CASCADE ON UPDATE CASCADE,
   source_hash TEXT,
   source_stale INTEGER NOT NULL DEFAULT 0 CHECK (source_stale IN (0,1)),
   decl_hash TEXT
 );
-CREATE INDEX IF NOT EXISTS idx_note_source_stale ON note_source(source_stale);
+CREATE INDEX idx_note_source_stale ON note_source(source_stale);
 
 -- note_links: LinkKind names the kinds. A link without a direction has the lesser id as its src. A learned one has the
 -- strength it was last given and when, and its weight is worked out when it is asked for (LLMEMORY-1). An asserted one
 -- has neither. provenance is whoever proposed it, by which a batch can be taken back.
-CREATE TABLE IF NOT EXISTS note_links (
+CREATE TABLE note_links (
   src TEXT NOT NULL REFERENCES note_identities(id) ON DELETE CASCADE ON UPDATE CASCADE,
   dst TEXT NOT NULL REFERENCES note_identities(id) ON DELETE CASCADE ON UPDATE CASCADE,
   kind TEXT NOT NULL,
@@ -156,12 +155,12 @@ CREATE TABLE IF NOT EXISTS note_links (
   CHECK (src != dst),
   CHECK ((strength IS NULL) = (strengthened_at IS NULL))
 );
-CREATE INDEX IF NOT EXISTS idx_note_links_dst ON note_links(dst);
+CREATE INDEX idx_note_links_dst ON note_links(dst);
 
 -- note_retrieval_terms: what a note is to be found by beside its own words: an `alias`, another name for what it is
 -- about, or a `cue`, a question it answers. Only an active one is searched. A rejected one stays, and proposing it
 -- again makes it pending with the provenance and the time of the new proposal.
-CREATE TABLE IF NOT EXISTS note_retrieval_terms (
+CREATE TABLE note_retrieval_terms (
   note_id TEXT NOT NULL REFERENCES note_identities(id) ON DELETE CASCADE ON UPDATE CASCADE,
   kind TEXT NOT NULL,
   term TEXT NOT NULL,
@@ -172,35 +171,35 @@ CREATE TABLE IF NOT EXISTS note_retrieval_terms (
   validated_at INTEGER,
   PRIMARY KEY (note_id, kind, term)
 );
-CREATE INDEX IF NOT EXISTS idx_nrt_pending ON note_retrieval_terms(created_at) WHERE status = 'pending';
-CREATE INDEX IF NOT EXISTS idx_nrt_provenance ON note_retrieval_terms(provenance);
+CREATE INDEX idx_nrt_pending ON note_retrieval_terms(created_at) WHERE status = 'pending';
+CREATE INDEX idx_nrt_provenance ON note_retrieval_terms(provenance);
 
 -- note_events: what happened to a note, in order.
-CREATE TABLE IF NOT EXISTS note_events (
+CREATE TABLE note_events (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   note_id TEXT NOT NULL REFERENCES note_identities(id) ON DELETE CASCADE ON UPDATE CASCADE,
   kind TEXT NOT NULL,
   reason TEXT,
   at INTEGER NOT NULL
 );
-CREATE INDEX IF NOT EXISTS idx_note_events_note ON note_events(note_id, at DESC);
+CREATE INDEX idx_note_events_note ON note_events(note_id, at DESC);
 
 -- ripple_flags: notes to look at again, why, and since when. A flag goes when it is resolved, and note_events tells of
 -- both.
-CREATE TABLE IF NOT EXISTS ripple_flags (
+CREATE TABLE ripple_flags (
   note_id TEXT NOT NULL REFERENCES note_identities(id) ON DELETE CASCADE ON UPDATE CASCADE,
   flag TEXT NOT NULL,
   reason TEXT,
   created_at INTEGER NOT NULL,
   PRIMARY KEY (note_id, flag)
 );
-CREATE INDEX IF NOT EXISTS idx_ripple_flags_flag ON ripple_flags(flag);
+CREATE INDEX idx_ripple_flags_flag ON ripple_flags(flag);
 
 -- candidate_dismissals: findings about a note that were judged fine as they are. finding tells which one it was where a
 -- note may have several of the kind, and is empty where it has one. word_count and section_count are the
 -- note's then, and one that has grown enough since is offered again. generation is the candidate_generation of meta
 -- then.
-CREATE TABLE IF NOT EXISTS candidate_dismissals (
+CREATE TABLE candidate_dismissals (
   note_id TEXT NOT NULL REFERENCES note_identities(id) ON DELETE CASCADE ON UPDATE CASCADE,
   kind TEXT NOT NULL,
   finding TEXT NOT NULL,
@@ -215,7 +214,7 @@ CREATE TABLE IF NOT EXISTS candidate_dismissals (
 
 -- corpus_dismissals: the same of a finding that is about no one note, such as two tags spelled alike. target_key names
 -- it.
-CREATE TABLE IF NOT EXISTS corpus_dismissals (
+CREATE TABLE corpus_dismissals (
   target_key TEXT NOT NULL,
   kind TEXT NOT NULL,
   finding TEXT NOT NULL,
@@ -230,17 +229,17 @@ CREATE TABLE IF NOT EXISTS corpus_dismissals (
 
 -- The record of retrievals (LLMEMORY-9) is activity_windows, retrievals and retrieval_notes. A window goes with
 -- everything in it.
-CREATE TABLE IF NOT EXISTS activity_windows (
+CREATE TABLE activity_windows (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   -- The session label its retrievals carried. NULL is for those that carried none.
   label TEXT,
   -- When its last retrieval was made.
   ended_at INTEGER NOT NULL
 );
-CREATE INDEX IF NOT EXISTS idx_activity_windows_label ON activity_windows(label, ended_at);
-CREATE INDEX IF NOT EXISTS idx_activity_windows_ended ON activity_windows(ended_at);
+CREATE INDEX idx_activity_windows_label ON activity_windows(label, ended_at);
+CREATE INDEX idx_activity_windows_ended ON activity_windows(ended_at);
 
-CREATE TABLE IF NOT EXISTS retrievals (
+CREATE TABLE retrievals (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   window_id INTEGER NOT NULL REFERENCES activity_windows(id) ON DELETE CASCADE,
   at INTEGER NOT NULL,
@@ -253,11 +252,11 @@ CREATE TABLE IF NOT EXISTS retrievals (
   form TEXT,
   parts TEXT
 );
-CREATE INDEX IF NOT EXISTS idx_retrievals_window ON retrievals(window_id);
-CREATE INDEX IF NOT EXISTS idx_retrievals_at ON retrievals(at);
+CREATE INDEX idx_retrievals_window ON retrievals(window_id);
+CREATE INDEX idx_retrievals_at ON retrievals(at);
 
 -- retrieval_notes: the notes of a retrieval, in the order of their ids here.
-CREATE TABLE IF NOT EXISTS retrieval_notes (
+CREATE TABLE retrieval_notes (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   retrieval_id INTEGER NOT NULL REFERENCES retrievals(id) ON DELETE CASCADE,
   role TEXT NOT NULL,
@@ -269,12 +268,12 @@ CREATE TABLE IF NOT EXISTS retrieval_notes (
   -- How many words the opening gave.
   words INTEGER
 );
-CREATE INDEX IF NOT EXISTS idx_retrieval_notes_retrieval ON retrieval_notes(retrieval_id);
-CREATE INDEX IF NOT EXISTS idx_retrieval_notes_note ON retrieval_notes(note_id);
+CREATE INDEX idx_retrieval_notes_retrieval ON retrieval_notes(retrieval_id);
+CREATE INDEX idx_retrieval_notes_note ON retrieval_notes(note_id);
 
 -- reminders: when a session was last given a note that governs what it did (LLMEMORY-4). The note is held back under
 -- the id it had then, so it is told by that alone.
-CREATE TABLE IF NOT EXISTS reminders (
+CREATE TABLE reminders (
   label TEXT NOT NULL,
   recorded_id TEXT NOT NULL,
   at INTEGER NOT NULL,
@@ -284,20 +283,20 @@ CREATE TABLE IF NOT EXISTS reminders (
 -- ── The brain itself ────────────────────────────────────
 
 -- tag_aliases: the tag that an earlier name stands for.
-CREATE TABLE IF NOT EXISTS tag_aliases (
+CREATE TABLE tag_aliases (
   alias TEXT PRIMARY KEY,
   canonical TEXT NOT NULL
 );
-CREATE INDEX IF NOT EXISTS idx_tag_aliases_canonical ON tag_aliases(canonical);
+CREATE INDEX idx_tag_aliases_canonical ON tag_aliases(canonical);
 
 -- genome: the parameters this brain has its own values for. Genes declares them, and one with no row here has its
 -- default.
 -- genome_events: every change of one, and why.
-CREATE TABLE IF NOT EXISTS genome (
+CREATE TABLE genome (
   gene_id TEXT PRIMARY KEY,
   value REAL NOT NULL
 );
-CREATE TABLE IF NOT EXISTS genome_events (
+CREATE TABLE genome_events (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   gene_id TEXT NOT NULL,
   old_value REAL,
@@ -306,10 +305,10 @@ CREATE TABLE IF NOT EXISTS genome_events (
   detail TEXT,
   at INTEGER NOT NULL
 );
-CREATE INDEX IF NOT EXISTS idx_genome_events_gene ON genome_events(gene_id, at);
+CREATE INDEX idx_genome_events_gene ON genome_events(gene_id, at);
 
 -- meta: what there is one of.
-CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);
+CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT);
 """#
     
     // MARK: - Initializer

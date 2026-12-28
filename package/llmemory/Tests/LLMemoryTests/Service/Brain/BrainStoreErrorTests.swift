@@ -18,8 +18,6 @@ struct BrainStoreErrorTests {
         (DBError.databaseMissing(path: "/brain/data/memory.db"), "llmemory init"),
         (DBError.migrationPending, "llmemory update"),
         (DBError.migrationSuperseded, "Upgrade the binary"),
-        (DBError.schemaMismatch([.tableUnexpected("note_meta")]), "tool/migrate-legacy.sh"),
-        (DBError.schemaMismatch([.columnUnexpected(table: "notes", column: "indexed_at")]), "tool/migrate-legacy.sh"),
         (DBError.schemaMismatch([.columnMissing(table: "notes", column: "title")]), "schema-mismatch runbook")
     ])
     func descriptionNamesTheRemedy(error: DBError, remedy: String) {

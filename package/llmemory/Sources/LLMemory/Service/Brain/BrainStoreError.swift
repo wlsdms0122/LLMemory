@@ -35,18 +35,11 @@ enum BrainStoreError: Error, CustomStringConvertible {
                 + "this binary cannot read it safely. Upgrade the binary."
         
         case let .schemaMismatch(brainRoot, differences):
-            let runbook = differences.contains(where: isLegacy)
-                ? "This looks like a legacy v1 brain: run 'tool/migrate-legacy.sh <bundle>' "
-                    + "(see document/MIGRATION.md); it backs up, rebuilds the canonical DB and "
-                    + "carries the semantic layer over."
-                : "Follow the schema-mismatch runbook: back up with `sqlite3 data/memory.db "
-                    + "\".backup backup.db\"`, delete it, re-run 'init' + 'index build', then copy "
-                    + "non-projection state back from the backup."
-            
-            return "brain schema shape mismatch at \(brainRoot): migrations cannot reconcile it "
-                + "(IF NOT EXISTS DDL never alters existing tables):\n"
+            return "brain schema shape mismatch at \(brainRoot): migrations cannot reconcile it:\n"
                 + differences.map(\.description).joined(separator: "\n") + "\n"
-                + runbook
+                + "Follow the schema-mismatch runbook: back up with `sqlite3 data/memory.db "
+                + "\".backup backup.db\"`, delete it, re-run 'init' + 'index build', then copy "
+                + "non-projection state back from the backup."
         }
     }
     
@@ -72,17 +65,4 @@ enum BrainStoreError: Error, CustomStringConvertible {
     
     // MARK: - Public
     // MARK: - Private
-    /// Whether the difference is a table or a column that only a legacy v1 brain still has.
-    private func isLegacy(_ difference: SchemaDifference) -> Bool {
-        switch difference {
-        case let .tableUnexpected(table):
-            return ["ruleset", "rule", "note_meta"].contains(table)
-        
-        case let .columnUnexpected(_, column):
-            return ["file_mtime", "indexed_at", "source_checked_at"].contains(column)
-        
-        default:
-            return false
-        }
-    }
 }
