@@ -25,8 +25,7 @@ struct GenomeList: AsyncParsableCommand {
         abstract: "The gene catalog with effective values and their provenance.",
         discussion: """
             `source` says where each effective value comes from: genome (a
-            per-brain row), config (legacy config.* meta override), or
-            wild_type.
+            per-brain row) or wild_type.
             
             EXAMPLES
                 llmemory genome list --home brain.llmemory
