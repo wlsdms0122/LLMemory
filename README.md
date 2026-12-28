@@ -26,20 +26,18 @@ $ llmemory query get env.build-lock --home brain.llmemory
 
 ## Build
 
-Run once after cloning, and again after editing `document/cortex/`:
+The repository is an [open-package](https://github.com/wlsdms0122/open-package): `manifest.toml` names what it can run, and `open-package` with no command lists it.
 
 ```
-tool/set-up.sh
+open-package build     a release build, at build/llmemory
+open-package test
+open-package lint      what the SQL has to keep to, and the style of the files this branch changes
+open-package set-up    after cloning, and after editing document/cortex/
 ```
 
-It writes the notes under `document/cortex/`, which every new brain starts with, into `Sources/LLMemory/Resource/`. The package does not compile without them.
+`set-up` writes the notes under `document/cortex/`, which every new brain starts with, into `Sources/LLMemory/Resource/`. The package does not compile without them. `build` and `test` do it first, so it is run by itself only before `swift` or Xcode is used directly.
 
-```
-swift build
-swift test
-tool/lint-sql.py     what the SQL has to keep to
-tool/deploy.sh       a release build, at build/llmemory
-```
+`lint` needs [plumb](https://github.com/wlsdms0122/plumb), its `plumb-diff` and the style it is linted by, `plumb-jsilver`, on `PATH`.
 
 The binary is one file and needs nothing beside it.
 
