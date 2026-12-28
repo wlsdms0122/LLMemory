@@ -19,6 +19,7 @@
 | `notes.file_mtime`, `notes.indexed_at` | 컬럼 삭제 | 쓰기만 있고 읽기 없음: 증분/verify 판정은 `content_hash` 가 한다 |
 | `note_source.source_checked_at` | 컬럼 삭제 | 소비자 없는 관측 타임스탬프 |
 | meta 키 `note_count`, `last_build_at`, `last_consolidation_at`, `last_consolidation_note_count`, `vectors.model` | 행 삭제 | write-only 스탬프: 아무도 읽지 않는다 |
+| meta 키 `config.*` | 행 삭제 (파라미터로 통합) | 손 SQL 로만 넣을 수 있던 설정이다. 이제 전부 `genome list` 에 보이고 `set_gene` 으로 바꾼다. 넣어 둔 값이 있으면 스크립트가 끝에 찍는다 |
 
 CLI 표면에서는 `ruleset` 그룹, `operations apply/dry-run` 의 `--ruleset`, env `LLMEMORY_RULESET(_LOCKED)`, `query meta`, op `set_note_meta`/`delete_note_meta`, op `set_axis_description`, `create_note` 의 `axis_description`, split routing 의 `type:"meta"` 가 함께 사라졌다.
 
@@ -49,6 +50,46 @@ CLI 표면에서는 `ruleset` 그룹, `operations apply/dry-run` 의 `--ruleset`
 3. **이름만으로 정해지지 않는 인용**: `` `tone` `` 은 노트를 가리킬 수도, 속성 이름일 수도 있다. 하이픈 없는 id 와 `AMBIGUOUS` 에 적은 id 가 백틱 안에 선 자리를 `CITATIONS=<file>` 에 한 줄씩 적고 멈춘다. 각 줄의 `?` 를 `note` 나 `literal` 로 정하고 다시 돌린다. 이미 정한 줄은 다시 묻지 않는다.
 
 `note_meta` 의 값은 frontmatter 커스텀 필드로 옮기면 `note_extra` 에 투영돼 `query list --field <key>=<value>` 로 계속 질의된다. 이번엔 파일이 SSoT 다.
+
+## 따라 할 순서
+
+뇌를 옮기는 사람이나 에이전트가 위에서부터 그대로 하면 되는 순서다. `<저장소>` 는 이 저장소를 받은 폴더, `<뇌>` 는 `cortex/` 와 `data/` 가 든 폴더다. `swift` 6.3 이상과 `python3`, `sqlite3` 가 있어야 한다.
+
+1. **멈춘다.** 그 뇌를 쓰는 세션과 예약된 작업을 모두 끝낸다. 쓰기가 끝나지 않았으면 스크립트가 거절한다. 지금 쓰는 `llmemory` 바이너리는 되돌릴 때를 위해 따로 복사해 둔다.
+2. **새 바이너리를 짓는다.** `<저장소>` 에서 `tool/deploy.sh` 를 돌리면 `build/llmemory` 가 생긴다. 아직 옛 바이너리 자리에 놓지 않는다.
+3. **사본으로 해 본다.** 뇌를 폴더째 복사해 그 사본에 돌린다.
+
+   ```
+   cp -Rp <뇌> <사본>
+   CITATIONS=<파일> <저장소>/tool/migrate-legacy.sh <사본> <저장소>/build/llmemory
+   ```
+
+   손으로 정할 것이 있으면 아무것도 건드리지 않고 멈춘다. 멈추는 자리는 둘이다.
+   - `note_meta still holds ...`: 찍힌 줄을 **본래 뇌의** 노트 frontmatter 에 넣고 사본을 다시 뜬다. 그 뒤로는 앞에 `ALLOW_NOTE_META_LOSS=1` 을 붙여 돌린다. 옛 표의 줄은 그대로 남아 있어서, 붙이지 않으면 계속 멈춘다. 필요 없는 값이면 넣지 않고 바로 붙인다.
+   - `... may cite a note or may just use the word`: `<파일>` 의 줄마다 맨 앞의 `?` 를 고친다. 노트를 가리키면 `note`, 그냥 낱말이면 `literal` 이다. 문맥을 읽어야 정해지는 일이라 에이전트에게 맡기기 좋다.
+4. **사본을 확인한다.** 아래 "확인" 을 `<저장소>/build/llmemory` 로 돌리고, 출력에 `<- CHECK` 가 있으면 왜 줄었는지 본다. 늘 묻던 것 몇 개를 `query search` 로 물어본다.
+5. **본래 뇌를 옮긴다.** 3 과 같은 명령을 `<뇌>` 에 돌린다. 정해 둔 `<파일>` 을 그대로 쓰므로 다시 묻지 않는다. 그 사이 노트가 바뀌었으면 새로 생긴 자리만 묻는다. 끝나면 다시 확인한다.
+6. **바이너리를 바꾼다.** `build/llmemory` 를 옛 바이너리 자리에 놓는다. 옮긴 뇌에 옛 바이너리를 부르면 버전이 다르다며 거절하지만, `init` 만은 `cortex/.innate/` 에 파일을 남기므로 부르지 않는다. 남았으면 그 폴더를 지운다.
+7. **에이전트의 글을 맞춘다.** 뇌 밖의 글(`CLAUDE.md`, 부팅 글, 스킬, 워크플로)에 적힌 옛 명령과 옛 id 는 스크립트가 고치지 않는다.
+   - 뇌의 `README.md` 를 읽으라는 말은 `llmemory --help` 로 바꾼다. 부팅과 배선은 [INTEGRATION.md](INTEGRATION.md) 에 있다.
+   - 옛 id 의 새 이름은 `sqlite3 <뇌>/data/memory.legacy-<ts>.db "SELECT old_id, new_id FROM id_map"` 이 말한다.
+   - 없어진 명령은 이렇게 바꾼다.
+
+   | 옛 것 | 새 것 |
+   |------|------|
+   | `query axes` | `query tree` |
+   | `--axis`, `--exclude-axes` (`search`, `list`) | `--tag`, `--exclude-tags` |
+   | `query stats --axis`, `query structure --axis` | `--prefix` |
+   | `query meta`, op `set_note_meta`, `delete_note_meta` | frontmatter 필드. op `set_frontmatter` 로 쓰고 `query list --field` 로 찾는다 |
+   | `create_note` 의 `axis` 와 짧은 `id` | 자리까지 적은 `id` (`journal.2026.12.standup`) |
+   | op `rename_axis`, `set_axis_description`, `mark_used` | 없음 |
+   | `index vector`, `consolidate prune`, `consolidate homeostasis` | 없음. 정리는 `consolidate integrate` 하나다 |
+   | `ruleset`, `--ruleset` | 없음 |
+   | `init --bare` | `init --no-seed` |
+
+8. **치운다.** 한동안 써 보고 괜찮으면 `<뇌>/data/` 의 `memory.legacy-<ts>.db*` 와 `pre-migrate-<ts>/` 를 지운다. 지우면 되돌릴 수 없다.
+
+되돌리려면 `<저장소>/tool/migrate-legacy.sh --undo <뇌>/data/pre-migrate-<ts>` 를 돌리고 1 에서 복사해 둔 옛 바이너리를 제자리에 놓는다. 옮긴 뒤에 적은 것은 사라진다.
 
 ## 실행
 
