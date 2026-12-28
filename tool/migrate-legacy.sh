@@ -73,7 +73,7 @@ REQUIRED = {
     "note_lifecycle_events": "id note_id kind reason created_at",
     "note_links": "src dst kind weight created_at last_activated_at provenance",
     "note_retrieval_terms": "note_id kind term status provenance reject_reason created_at validated_at",
-    "ripple_flags": "note_id flag reason created_at last_flagged_at flag_count resolved_at",
+    "ripple_flags": "note_id flag reason created_at resolved_at",
     "candidate_dismissals": "note_id kind dismiss_count word_count section_count generation reason last_dismissed_at",
     "corpus_dismissals": "target_key kind dismiss_count generation reason last_dismissed_at",
     "events": "id ts kind session_id payload",
@@ -512,20 +512,27 @@ UPDATE notes_fts
   WHERE rowid IN (SELECT id FROM note_entries WHERE section = ''
                   AND note_id IN (SELECT note_id FROM note_retrieval_terms WHERE status = 'active'));
 
--- drift queue + habituation
+-- drift queue + habituation. A resolved flag is told by note_events alone, and a kind that named its finding after a
+-- `#` has it in a column.
 INSERT OR REPLACE INTO ripple_flags
-  (note_id, flag, reason, created_at, last_flagged_at, flag_count, resolved_at)
-  SELECT m.new_id, r.flag, r.reason, r.created_at, r.last_flagged_at, r.flag_count, r.resolved_at
+  (note_id, flag, reason, created_at)
+  SELECT m.new_id, r.flag, r.reason, r.created_at
   FROM old.ripple_flags r JOIN old.id_map m ON m.old_id = r.note_id
-  WHERE m.new_id IN (SELECT id FROM notes) AND r.flag <> 'enrich_review';
+  WHERE m.new_id IN (SELECT id FROM notes) AND r.flag <> 'enrich_review' AND r.resolved_at IS NULL;
 INSERT OR REPLACE INTO candidate_dismissals
-  (note_id, kind, dismiss_count, word_count, section_count, generation, reason, last_dismissed_at)
-  SELECT m.new_id, d.kind, d.dismiss_count, d.word_count, d.section_count, d.generation, d.reason, d.last_dismissed_at
+  (note_id, kind, finding, dismiss_count, word_count, section_count, generation, reason, last_dismissed_at)
+  SELECT m.new_id,
+         CASE WHEN instr(d.kind, '#') THEN substr(d.kind, 1, instr(d.kind, '#') - 1) ELSE d.kind END,
+         CASE WHEN instr(d.kind, '#') THEN substr(d.kind, instr(d.kind, '#') + 1) ELSE '' END,
+         d.dismiss_count, d.word_count, d.section_count, d.generation, d.reason, d.last_dismissed_at
   FROM old.candidate_dismissals d JOIN old.id_map m ON m.old_id = d.note_id
   WHERE m.new_id IN (SELECT id FROM notes);
 INSERT OR REPLACE INTO corpus_dismissals
-  (target_key, kind, dismiss_count, generation, reason, last_dismissed_at)
-  SELECT target_key, kind, dismiss_count, generation, reason, last_dismissed_at
+  (target_key, kind, finding, dismiss_count, generation, reason, last_dismissed_at)
+  SELECT target_key,
+         CASE WHEN instr(kind, '#') THEN substr(kind, 1, instr(kind, '#') - 1) ELSE kind END,
+         CASE WHEN instr(kind, '#') THEN substr(kind, instr(kind, '#') + 1) ELSE '' END,
+         dismiss_count, generation, reason, last_dismissed_at
   FROM old.corpus_dismissals;
 
 -- epigenome
@@ -537,7 +544,7 @@ INSERT INTO genome_events (id, gene_id, old_value, new_value, cause, detail, at)
 -- KV: everything except the retired write-only stamps
 INSERT OR REPLACE INTO meta (key, value)
   SELECT key, value FROM old.meta
-  WHERE key NOT IN ('note_count', 'last_build_at',
+  WHERE key NOT LIKE 'config.%' AND key NOT IN ('note_count', 'last_build_at',
                     'last_consolidation_at', 'last_consolidation_note_count',
                     'vectors.model', 'vectors.dim', 'vectors.built_at');
 
