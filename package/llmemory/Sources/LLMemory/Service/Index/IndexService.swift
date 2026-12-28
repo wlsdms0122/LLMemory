@@ -18,7 +18,7 @@ public struct IndexService: IndexServiceable {
     
     /// The enrichment keys and defaults have one owner; this resolves them
     /// from this brain each time they are needed.
-    private var enrichment: EnrichmentTuning { EnrichmentTuning(brain.config) }
+    private var enrichment: EnrichmentTuning { EnrichmentTuning(brain.genes) }
     
     // MARK: - Initializer
     init(storage: any StoreAccessible, brain: BrainContext, keywords: any KeywordExtracting) {

@@ -50,38 +50,21 @@ struct AbsorbNoteArtifactsForMergeOperation: StoreOperation {
                 """, arguments: [into, self.from])
         }
         
-        do {
-            let winnerIsFrom = """
-                CASE
-                    WHEN excluded.resolved_at IS NULL AND resolved_at IS NOT NULL THEN 1
-                    WHEN excluded.resolved_at IS NOT NULL AND resolved_at IS NULL THEN 0
-                    WHEN excluded.resolved_at IS NULL AND resolved_at IS NULL
-                        THEN excluded.last_flagged_at > last_flagged_at
-                    ELSE excluded.resolved_at > resolved_at
-                END
-                """
-            
-            try db.execute(sql: """
-                INSERT INTO ripple_flags (note_id, flag, reason, created_at, last_flagged_at, flag_count, resolved_at)
-                SELECT ?, f.flag, f.reason, f.created_at, f.last_flagged_at, f.flag_count, f.resolved_at
-                FROM ripple_flags f WHERE f.note_id = ?
-                ON CONFLICT(note_id, flag) DO UPDATE SET
-                    created_at = MIN(created_at, excluded.created_at),
-                    last_flagged_at = MAX(last_flagged_at, excluded.last_flagged_at),
-                    flag_count = flag_count + excluded.flag_count,
-                    resolved_at = CASE WHEN (\(winnerIsFrom)) THEN excluded.resolved_at ELSE resolved_at END,
-                    reason = CASE WHEN (\(winnerIsFrom)) THEN excluded.reason ELSE reason END
-                """, arguments: [into, self.from])
-        }
+        try db.execute(sql: """
+            INSERT INTO ripple_flags (note_id, flag, reason, created_at)
+            SELECT ?, f.flag, f.reason, f.created_at
+            FROM ripple_flags f WHERE f.note_id = ?
+            ON CONFLICT(note_id, flag) DO UPDATE SET created_at = MIN(created_at, excluded.created_at)
+            """, arguments: [into, self.from])
         
         do {
             let winnerIsFrom = "excluded.last_dismissed_at > last_dismissed_at"
             
             try db.execute(sql: """
-                INSERT INTO candidate_dismissals (note_id, kind, dismiss_count, word_count, section_count, generation, reason, last_dismissed_at)
-                SELECT ?, f.kind, f.dismiss_count, f.word_count, f.section_count, f.generation, f.reason, f.last_dismissed_at
+                INSERT INTO candidate_dismissals (note_id, kind, finding, dismiss_count, word_count, section_count, generation, reason, last_dismissed_at)
+                SELECT ?, f.kind, f.finding, f.dismiss_count, f.word_count, f.section_count, f.generation, f.reason, f.last_dismissed_at
                 FROM candidate_dismissals f WHERE f.note_id = ?
-                ON CONFLICT(note_id, kind) DO UPDATE SET
+                ON CONFLICT(note_id, kind, finding) DO UPDATE SET
                     dismiss_count = dismiss_count + excluded.dismiss_count,
                     last_dismissed_at = MAX(last_dismissed_at, excluded.last_dismissed_at),
                     word_count = CASE WHEN (\(winnerIsFrom)) THEN excluded.word_count ELSE word_count END,

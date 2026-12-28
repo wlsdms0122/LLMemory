@@ -7,11 +7,8 @@
 
 import Foundation
 
-/// The thresholds the note rules judge by, resolved from one brain's config.
-///
-/// The keys and their defaults live here and nowhere else. What counts as an
-/// oversized note is a lint judgement, so the store operation that reads the
-/// corpus takes these as numbers rather than answering them for itself.
+/// The thresholds the note rules judge by, resolved from one brain's genes. What counts as an oversized note is a lint
+/// judgement, so the store operation that reads the corpus takes these as numbers.
 struct LintTuning: Sendable {
     // MARK: - Property
     // Word count above which a note is reported as oversized.
@@ -26,11 +23,10 @@ struct LintTuning: Sendable {
     
     // MARK: - Initializer
     init(_ brain: BrainContext) {
-        let config = brain.config
         plasticity = LinkPlasticity(brain.genes)
-        oversizedWords = config.getInt("lint.oversized_words", default: 2_000)
-        growthMinDatedSections = config.getInt("lint.growth_min_dated_sections", default: 8)
-        fragmentMinFamily = config.getInt("lint.fragment_min_family", default: 3)
+        oversizedWords = brain.genes.int("lint.oversized_words")
+        growthMinDatedSections = brain.genes.int("lint.growth_min_dated_sections")
+        fragmentMinFamily = brain.genes.int("lint.fragment_min_family")
     }
     
     // MARK: - Public

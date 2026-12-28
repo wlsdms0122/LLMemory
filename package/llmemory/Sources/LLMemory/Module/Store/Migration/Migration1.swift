@@ -185,32 +185,32 @@ CREATE TABLE IF NOT EXISTS note_events (
 );
 CREATE INDEX IF NOT EXISTS idx_note_events_note ON note_events(note_id, at DESC);
 
--- ripple_flags: notes to look at again, and why. Raising a flag that is there counts it and opens it again.
+-- ripple_flags: notes to look at again, why, and since when. A flag goes when it is resolved, and note_events tells of
+-- both.
 CREATE TABLE IF NOT EXISTS ripple_flags (
   note_id TEXT NOT NULL REFERENCES note_identities(id) ON DELETE CASCADE ON UPDATE CASCADE,
   flag TEXT NOT NULL,
   reason TEXT,
   created_at INTEGER NOT NULL,
-  last_flagged_at INTEGER NOT NULL,
-  flag_count INTEGER NOT NULL DEFAULT 1,
-  resolved_at INTEGER,
   PRIMARY KEY (note_id, flag)
 );
-CREATE INDEX IF NOT EXISTS idx_ripple_flags_unresolved ON ripple_flags(flag, resolved_at);
+CREATE INDEX IF NOT EXISTS idx_ripple_flags_flag ON ripple_flags(flag);
 
--- candidate_dismissals: findings about a note that were judged fine as they are. word_count and section_count are the
+-- candidate_dismissals: findings about a note that were judged fine as they are. finding tells which one it was where a
+-- note may have several of the kind, and is empty where it has one. word_count and section_count are the
 -- note's then, and one that has grown enough since is offered again. generation is the candidate_generation of meta
 -- then.
 CREATE TABLE IF NOT EXISTS candidate_dismissals (
   note_id TEXT NOT NULL REFERENCES note_identities(id) ON DELETE CASCADE ON UPDATE CASCADE,
   kind TEXT NOT NULL,
+  finding TEXT NOT NULL,
   dismiss_count INTEGER NOT NULL DEFAULT 1,
   word_count INTEGER NOT NULL DEFAULT 0,
   section_count INTEGER NOT NULL DEFAULT 0,
   generation INTEGER NOT NULL DEFAULT 0,
   reason TEXT,
   last_dismissed_at INTEGER NOT NULL,
-  PRIMARY KEY (note_id, kind)
+  PRIMARY KEY (note_id, kind, finding)
 );
 
 -- corpus_dismissals: the same of a finding that is about no one note, such as two tags spelled alike. target_key names
@@ -218,11 +218,12 @@ CREATE TABLE IF NOT EXISTS candidate_dismissals (
 CREATE TABLE IF NOT EXISTS corpus_dismissals (
   target_key TEXT NOT NULL,
   kind TEXT NOT NULL,
+  finding TEXT NOT NULL,
   dismiss_count INTEGER NOT NULL DEFAULT 1,
   generation INTEGER NOT NULL DEFAULT 0,
   reason TEXT,
   last_dismissed_at INTEGER NOT NULL,
-  PRIMARY KEY (target_key, kind)
+  PRIMARY KEY (target_key, kind, finding)
 );
 
 -- ── What was asked and given ────────────────────────────

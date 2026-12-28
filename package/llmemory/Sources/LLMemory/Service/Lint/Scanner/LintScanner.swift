@@ -12,7 +12,7 @@ struct LintScanner: LintScanning {
     // MARK: - Property
     let rules: LintRuleRegistry
     
-    /// The brain being inspected. Its config sets the thresholds and its layout locates note files. It is passed in
+    /// The brain being inspected. Its genes set the thresholds and its layout locates note files. It is passed in
     /// because the database transaction provides neither.
     let brain: BrainContext
     
@@ -150,14 +150,13 @@ struct LintScanner: LintScanning {
         return try issues.filter { issue in
             guard issue.severity == "warn" else { return true }
             
-            let fine = LintDismissalKind(code: issue.code, finding: issue.dismissalKey)
-            let coarse = LintDismissalKind(code: issue.code)
+            let key = DismissalKey(
+                target: issue.target,
+                kind: LintDismissalKind(code: issue.code),
+                finding: FindingFingerprint(of: issue.dismissalKey)
+            )
             
-            guard let dismissal = dismissals[DismissalKey(target: issue.target, kind: fine)]
-                ?? dismissals[DismissalKey(target: issue.target, kind: coarse)]
-            else {
-                return true
-            }
+            guard let dismissal = dismissals[key] else { return true }
             
             switch issue.target {
             case .corpus:
@@ -170,7 +169,7 @@ struct LintScanner: LintScanning {
                 
                 return dismissalPolicy.gate(
                     dismissal,
-                    config: brain.config,
+                    genes: brain.genes,
                     currentWords: shape.words,
                     currentSections: shape.sections,
                     globalGeneration: generation
@@ -189,7 +188,9 @@ struct LintScanner: LintScanning {
         return (ofNotes + ofCorpus).reduce(into: [:]) { dismissals, entry in
             guard let kind = LintDismissalKind(rawValue: entry.1.kind) else { return }
             
-            dismissals[DismissalKey(target: entry.0, kind: kind)] = entry.1
+            let finding = FindingFingerprint(rawValue: entry.1.finding)
+            
+            dismissals[DismissalKey(target: entry.0, kind: kind, finding: finding)] = entry.1
         }
     }
     

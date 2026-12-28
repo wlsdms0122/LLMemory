@@ -24,7 +24,7 @@ public struct CandidateDetector: Sendable {
     }
     
     // MARK: - Property
-    // The brain being judged. Its config and genes set the thresholds and its layout locates note files. The
+    // The brain being judged. Its genes set the thresholds and its layout locates note files. The
     // transaction cannot supply these.
     let brain: BrainContext
     let keywords: any KeywordExtracting
@@ -52,9 +52,9 @@ public struct CandidateDetector: Sendable {
     
     // MARK: - Public
     func splitCandidates(_ db: StoreTransaction, limit: Int = 20) throws -> [SplitCandidate] {
-        let minWords = brain.config.getInt("split.min_words", default: 400)
-        let minSections = brain.config.getInt("split.min_sections", default: 4)
-        let minTagDiversity = brain.config.getInt("split.min_tag_diversity", default: 3)
+        let minWords = brain.genes.int("split.min_words")
+        let minSections = brain.genes.int("split.min_sections")
+        let minTagDiversity = brain.genes.int("split.min_tag_diversity")
         let rows = try FetchSplitShapeRowsOperation(minWords: minWords, minSections: minSections).execute(db)
         let dismissals = try FetchNoteDismissalsOperation(kindPattern: "split").execute(db)
             .reduce(into: [String: Dismissal]()) { dismissals, dismissal in dismissals[dismissal.subject] = dismissal }
@@ -66,7 +66,7 @@ public struct CandidateDetector: Sendable {
             
             let verdict = dismissalPolicy.gate(
                 dismissals[row.id],
-                config: brain.config,
+                genes: brain.genes,
                 currentWords: row.wordCount,
                 currentSections: row.sectionCount,
                 globalGeneration: generation
@@ -123,7 +123,7 @@ public struct CandidateDetector: Sendable {
             
             let verdict = dismissalPolicy.gate(
                 dismissals[cost.noteId],
-                config: brain.config,
+                genes: brain.genes,
                 currentWords: shape.wordCount,
                 currentSections: shape.sectionCount,
                 globalGeneration: generation
@@ -168,7 +168,7 @@ public struct CandidateDetector: Sendable {
         maxSize: Int? = nil,
         limit: Int = 20
     ) throws -> [CandidateCluster] {
-        let cap = maxSize ?? brain.config.getInt("candidates.cluster.max_size", default: 12)
+        let cap = maxSize ?? brain.genes.int("candidates.cluster.max_size")
         let free = Set(try FetchFreeNoteIdsOperation().execute(db))
         let links = try links.pairs(db, at: Int(Date().timeIntervalSince1970))
             .filter { pair in free.contains(pair.first) && free.contains(pair.second) }

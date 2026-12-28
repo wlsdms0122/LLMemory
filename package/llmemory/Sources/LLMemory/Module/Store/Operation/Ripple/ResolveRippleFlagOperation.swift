@@ -27,10 +27,7 @@ struct ResolveRippleFlagOperation: StoreOperation {
     // MARK: - Public
     @discardableResult
     func execute(_ db: Database) throws -> Int {
-        try db.execute(sql: """
-            UPDATE ripple_flags SET resolved_at = ?
-            WHERE note_id = ? AND flag = ? AND resolved_at IS NULL
-            """, arguments: [now, noteId, kind])
+        try db.execute(sql: "DELETE FROM ripple_flags WHERE note_id = ? AND flag = ?", arguments: [noteId, kind])
         
         let resolved = db.changesCount
         

@@ -14,7 +14,7 @@ struct AddRetrievalTermsHandler: OperationHandling {
         fields: [
             .required("id", role: .noteId, "target note id"),
             .required("kind", role: .text, "'alias' | 'cue'"),
-            .required("terms", "non-empty string list of alias phrases or cue questions (capped by config enrich.max_terms_per_op, default 12)"),
+            .required("terms", "non-empty string list of alias phrases or cue questions (capped by the gene enrich.max_terms_per_op, default 12)"),
             .optional("provenance", role: .text, "producer id, e.g. 'session:claude-sonnet-5-6'; used for batch audit + purge_enrichment recall")
         ],
         example: ##"{"op":"add_retrieval_terms","id":"my-note","kind":"alias","terms":["find notes","retrieval synonym"],"provenance":"session:claude-sonnet-5-6"}"##
@@ -51,10 +51,10 @@ struct AddRetrievalTermsHandler: OperationHandling {
         
         if phrases.isEmpty { return "terms must contain at least one non-empty string" }
         
-        let capacity = context.brain.config.getInt("enrich.max_terms_per_op", default: 12)
+        let capacity = context.brain.genes.int("enrich.max_terms_per_op")
         
         if phrases.count > capacity {
-            return "too many terms: \(phrases.count) (cap \(capacity), see config enrich.max_terms_per_op)"
+            return "too many terms: \(phrases.count) (cap \(capacity), see the gene enrich.max_terms_per_op)"
         }
         
         return nil

@@ -21,7 +21,7 @@ public struct ConsolidateService: ConsolidateServiceable {
     
     // The enrichment keys and defaults have one owner; this resolves them
     // from this brain each time they are needed.
-    var enrichment: EnrichmentTuning { EnrichmentTuning(brain.config) }
+    var enrichment: EnrichmentTuning { EnrichmentTuning(brain.genes) }
     
     private var plasticity: LinkPlasticity { LinkPlasticity(brain.genes) }
     private let detector: CandidateDetector
@@ -124,11 +124,9 @@ public struct ConsolidateService: ConsolidateServiceable {
         let tagSummary = try FetchTagReportOperation().execute(db)
         let sourceVerify = try SourceVerifier().verifyAll(db, brain)
         
-        let prunedRippleFlags = try PruneResolvedRippleFlagsOperation(now: now).execute(db)
-        
         _ = try PruneNoteEventsOperation(
             now: now,
-            retentionDays: brain.config.getInt("lifecycle.retention_days", default: 180)
+            retentionDays: brain.genes.int("lifecycle.retention_days")
         ).execute(db)
         
         let searchIndex = try corpus.reconcileSearchIndex(db, brain)
@@ -162,7 +160,6 @@ public struct ConsolidateService: ConsolidateServiceable {
         let summary = IntegrateResult.Summary(
             remindersPruned: remindersPruned,
             rareTags: tagSummary.rare.count,
-            resolvedRipplePruned: prunedRippleFlags,
             ftsRefilled: searchIndex.refilled,
             integrityL1Issues: 0,
             linksPruned: linksPruned,

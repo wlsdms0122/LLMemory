@@ -7,40 +7,35 @@
 
 import Foundation
 
-/// One brain apart from its database: file layout, configuration and genes. It is passed as a value in signatures,
+/// One brain apart from its database: file layout and genes. It is passed as a value in signatures,
 /// never looked up from shared state, so a reader cannot be answered by another brain.
 public struct BrainContext: Sendable {
     // MARK: - Property
     let layout: BrainLayout
-    let config: Config
     let genes: Genes
     
     var home: URL { layout.brainRoot }
     
-    /// The same cache that `config` and `genes` were built on. It is reloaded through this type so that no caller can
-    /// pair one brain's `Config` with another brain's `Genes`.
+    /// The cache that `genes` was built on.
     private let cache: ParameterCache
     
     // MARK: - Initializer
     init(home: String) {
         let cache = ParameterCache()
-        let config = Config(cache: cache)
         
         self.cache = cache
         layout = BrainLayout(home: home)
-        self.config = config
-        genes = Genes(cache: cache, config: config)
+        genes = Genes(cache: cache)
     }
     
-    private init(layout: BrainLayout, config: Config, genes: Genes, cache: ParameterCache) {
+    private init(layout: BrainLayout, genes: Genes, cache: ParameterCache) {
         self.layout = layout
-        self.config = config
         self.genes = genes
         self.cache = cache
     }
     
     // MARK: - Public
-    /// Re-reads the caches from committed state. A failed read keeps the current values, which may be behind committed
+    /// Re-reads the cache from committed state. A failed read keeps the current values, which may be behind committed
     /// state but never ahead of it, so do not fall back to defaults.
     /// `notInitialized`, `outdated` and `superseded` are silent because a Session can be constructed before migration,
     /// and bootstrap reloads afterwards. Other failures go to stderr.
@@ -88,13 +83,12 @@ public struct BrainContext: Sendable {
     func shadowing(gene: String, value: Double) -> BrainContext {
         BrainContext(
             layout: layout,
-            config: config,
             genes: genes.shadowing(gene, value),
             cache: cache
         )
     }
     
-    /// This brain with the values that `db` has for its genes, which the caches have only after the commit.
+    /// This brain with the values that `db` has for its genes, which the cache has only after the commit.
     func asWritten(_ db: StoreTransaction) throws -> BrainContext {
         let values = try FetchGenomeValuesOperation().execute(db)
         
@@ -103,13 +97,10 @@ public struct BrainContext: Sendable {
         }
     }
     
-    /// Reads config rows and genome values in one transaction, then swaps both caches in together. It takes the
-    /// transaction because bootstrap has a connection but no store yet.
+    /// Swaps in the committed genome values. It takes the transaction because bootstrap has a connection but no store
+    /// yet.
     func loadCommitted(_ db: StoreTransaction) throws {
-        cache.warm(
-            config: Config.cached(try FetchConfigRowsOperation().execute(db)),
-            genes: try FetchGenomeValuesOperation().execute(db)
-        )
+        cache.warm(genes: try FetchGenomeValuesOperation().execute(db))
     }
     
     // MARK: - Private

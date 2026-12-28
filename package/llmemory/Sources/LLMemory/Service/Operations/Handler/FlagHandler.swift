@@ -10,7 +10,7 @@ import Foundation
 struct FlagHandler: OperationHandling {
     // MARK: - Property
     let schema = OperationSchema(
-        summary: "attach a maintenance flag to a note (no file edit). re-flagging same kind increments flag_count + bumps last_flagged_at + clears resolved_at.",
+        summary: "attach a maintenance flag to a note (no file edit). Flagging the same kind again replaces the reason.",
         fields: [
             .required("id", role: .noteId, "target note id"),
             .required("kind", role: .text, "one of: reconsolidate | stale_ref"),
