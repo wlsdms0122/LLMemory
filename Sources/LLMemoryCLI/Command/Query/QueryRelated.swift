@@ -104,9 +104,9 @@ struct QueryRelated: AsyncParsableCommand {
         let keywords: [String]
         let similar: [SimilarRow]
         let linked: [LinkedRow]
-        let topTags: [TagCount]
         let entityHits: [EntityHit]
         let degraded: [String]?
+        let topTags: [TagCount]?
         let cooccur: [CooccurRow]?
         let vocabulary: [String]?
         let entityHints: [String]?
@@ -148,7 +148,7 @@ struct QueryRelated: AsyncParsableCommand {
     @Option(name: .long, help: "Input JSON. Reads stdin if omitted.")
     var input: String?
     
-    @Flag(name: .long, help: "Raise the data level: adds tags/path/last_seen, the cooccur/vocab/entity_hints sections, and lifts row caps (same fields in plain and --json).")
+    @Flag(name: .long, help: "Raise the data level: adds tags/path/last_seen, the top_tags/cooccur/vocab/entity_hints sections, and lifts row caps (same fields in plain and --json).")
     var verbose: Bool = false
     
     // MARK: - Initializer
@@ -197,7 +197,6 @@ struct QueryRelated: AsyncParsableCommand {
         )
         let snapshot = result.snapshot
         let full = verbose
-        let topTags = full ? snapshot.topTags[...] : snapshot.topTags.prefix(10)
         let entityHits = full ? snapshot.entityHits[...] : snapshot.entityHits.prefix(10)
         let output = Output(
             keywords: snapshot.keywords,
@@ -221,7 +220,6 @@ struct QueryRelated: AsyncParsableCommand {
                     path: full ? NoteAddress.relativeFile(forId: note.id) : nil
                 )
             },
-            topTags: topTags.map { tag in TagCount(tag: tag.0, count: tag.1) },
             entityHits: entityHits.map { hit in
                 EntityHit(
                     entity: hit.entity,
@@ -233,6 +231,9 @@ struct QueryRelated: AsyncParsableCommand {
                 )
             },
             degraded: snapshot.degraded.isEmpty ? nil : snapshot.degraded,
+            topTags: full
+                ? snapshot.topTags.map { tag in TagCount(tag: tag.0, count: tag.1) }
+                : nil,
             cooccur: full
                 ? snapshot.cooccur.map { pair in
                     CooccurRow(a: pair.0, b: pair.1, count: pair.2)
@@ -326,11 +327,11 @@ struct QueryRelated: AsyncParsableCommand {
                 blocks.append(.text("  " + output.keywords.joined(separator: ", ")))
             }
             
-            if !output.topTags.isEmpty {
+            if let topTags = output.topTags, !topTags.isEmpty {
                 blocks.append(.section("top tags"))
                 blocks.append(
                     .table(
-                        output.topTags.map { tag in [tag.tag, String(tag.count)] },
+                        topTags.map { tag in [tag.tag, String(tag.count)] },
                         headers: ["tag", "count"]
                     )
                 )

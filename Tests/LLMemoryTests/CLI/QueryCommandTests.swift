@@ -263,6 +263,26 @@ struct QueryCommandTests {
         #expect(result.standardError.contains(count))
     }
     
+    @Test("related gives the tags the brain has most of only with --verbose, in JSON as in the table")
+    func relatedGivesTheTopTagsWithVerbose() {
+        // Given
+        let query = ["query", "related", "--input", #"{"text":"what hangs by the rope"}"#]
+        
+        // When
+        let plain = brain.run(query + ["--json"])
+        let plainTable = brain.run(query)
+        let verbose = brain.run(query + ["--verbose", "--json"])
+        let verboseTable = brain.run(query + ["--verbose"])
+        
+        // Then
+        let topTags = verbose.jsonObject()?["top_tags"] as? [[Any]] ?? []
+        
+        #expect(plain.succeeded && plain.jsonObject()?["top_tags"] == nil, "\(plain.standardError)")
+        #expect(plainTable.succeeded && !plainTable.standardOutput.contains("top tags"))
+        #expect(topTags.contains { tag in tag.first as? String == "mooring" })
+        #expect(verboseTable.standardOutput.contains("top tags"))
+    }
+    
     @Test("related gives the notes that hold the words of a text")
     func relatedGivesTheNotesATextBringsToMind() {
         // Given
