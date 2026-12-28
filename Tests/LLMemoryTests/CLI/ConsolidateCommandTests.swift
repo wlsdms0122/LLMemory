@@ -5,8 +5,8 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 import Foundation
+import Testing
 
 @Suite("ConsolidateCommand Tests", .serialized)
 struct ConsolidateCommandTests {
@@ -21,6 +21,8 @@ struct ConsolidateCommandTests {
     // MARK: - Test
     @Test("integrate leaves no pass undone")
     func integrateLeavesNoPassUndone() {
+        // Given
+        
         // When
         let result = brain.run(["consolidate", "integrate", "--json"])
         
@@ -31,6 +33,8 @@ struct ConsolidateCommandTests {
     
     @Test("report names the tags of a single note")
     func reportNamesRareTags() {
+        // Given
+        
         // When
         let result = brain.run(["consolidate", "report", "--json"])
         
@@ -43,6 +47,8 @@ struct ConsolidateCommandTests {
     
     @Test("the plain summary writes a count of none as a number")
     func plainSummaryWritesCounts() {
+        // Given
+        
         // When
         let result = brain.run(["consolidate", "integrate"])
         
@@ -51,4 +57,7 @@ struct ConsolidateCommandTests {
         #expect(result.standardOutput.range(of: #"(?m)\s0$"#, options: .regularExpression) != nil, "\(result.standardOutput)")
         #expect(result.standardOutput.range(of: "true|false", options: [.regularExpression, .caseInsensitive]) == nil)
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

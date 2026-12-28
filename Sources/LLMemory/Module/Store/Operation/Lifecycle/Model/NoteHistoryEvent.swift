@@ -12,7 +12,7 @@ public struct NoteHistoryEvent: Encodable, Sendable {
     public let kind: String
     public let reason: String?
     public let at: Int
-
+    
     // MARK: - Initializer
     // MARK: - Public
     // MARK: - Private

@@ -12,7 +12,7 @@ public struct StructureResult: Sendable {
     public let tree: [TreeRow]
     public let distribution: LinkDistribution
     public let prefixStats: PrefixStats?
-
+    
     // MARK: - Initializer
     // MARK: - Public
     // MARK: - Private

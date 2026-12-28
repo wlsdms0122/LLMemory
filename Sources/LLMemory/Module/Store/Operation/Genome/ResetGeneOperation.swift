@@ -16,7 +16,7 @@ struct ResetGeneOperation: StoreOperation {
     let wildType: Double
     let cause: String
     let at: Int
-
+    
     // MARK: - Initializer
     init(
         geneId: String,
@@ -31,11 +31,11 @@ struct ResetGeneOperation: StoreOperation {
         self.cause = cause
         self.at = at
     }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws {
         try db.execute(sql: "DELETE FROM genome WHERE gene_id = ?", arguments: [geneId])
-
+        
         try RecordGenomeEventOperation(event: GenomeEventRecord(
             geneId: geneId,
             oldValue: oldValue,
@@ -46,6 +46,6 @@ struct ResetGeneOperation: StoreOperation {
         ))
             .execute(db)
     }
-
+    
     // MARK: - Private
 }

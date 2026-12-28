@@ -5,8 +5,8 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 import Foundation
+import Testing
 
 @Suite("CandidatesCommand Tests", .serialized)
 struct CandidatesCommandTests {
@@ -21,6 +21,8 @@ struct CandidatesCommandTests {
     // MARK: - Test
     @Test("all gives every kind there is")
     func allGivesEveryKind() {
+        // Given
+        
         // When
         let result = brain.run(["consolidate", "candidates", "--kind", "all", "--json"])
         
@@ -34,7 +36,7 @@ struct CandidatesCommandTests {
     @Test("a kind gives its own candidates alone")
     func aKindGivesItsOwn() {
         // Given
-        brain.applyOps("""
+        brain.applyOperations("""
             {"ops":[{"op":"flag","id":"harbor.pier","kind":"reconsolidate","reason":"test"}],"rationale":"test"}
             """)
         
@@ -55,7 +57,7 @@ struct CandidatesCommandTests {
         
         // When
         let found = brain.run(["consolidate", "candidates", "--kind", "costly", "--verbose", "--json"])
-        let dismissed = brain.applyOps(
+        let dismissed = brain.applyOperations(
             #"{"ops":[{"op":"dismiss_candidate","id":"harbor.pier","kind":"costly"}],"rationale":"test"}"#
         )
         let left = brain.run(["consolidate", "candidates", "--kind", "costly", "--json"])
@@ -71,12 +73,17 @@ struct CandidatesCommandTests {
         #expect(left.jsonArray()?.isEmpty == true)
     }
     
-    @Test("--kind is required — a missing kind is refused, not silently defaulted")
+    @Test("--kind is required: a missing kind is refused, not silently defaulted")
     func missingKindIsRefused() {
+        // Given
+        
         // When
         let result = brain.run(["consolidate", "candidates"])
         
         // Then
         #expect(result.exitCode != 0)
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

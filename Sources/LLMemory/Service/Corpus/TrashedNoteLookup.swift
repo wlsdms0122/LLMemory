@@ -7,25 +7,20 @@
 
 import Foundation
 
-// Reading cortex/.trash/. A trashed file keeps the note's address in its name
-// and gains a counter when the address was already taken, so finding "the
-// trashed copy of this id" means picking the most recently trashed of
-// however many share it.
-//
-// It sits beside Trash for the same reason Trash does: this is filesystem and
-// markdown and nothing else, and restore is not more entitled to it than
-// anything else that needs to look.
+/// Reads `cortex/.trash/`. Several trashed files can share one id, and a repeat carries a counter in its name. The most
+/// recently trashed one wins, with the counter breaking ties. It depends only on the filesystem and markdown, so it is
+/// not tied to restore.
 struct TrashedNoteLookup {
     // MARK: - Property
     private let layout: BrainLayout
-
+    
     private let noteFile = NoteFile()
-
+    
     // MARK: - Initializer
     init(layout: BrainLayout) {
         self.layout = layout
     }
-
+    
     // MARK: - Public
     func trashName(_ url: URL) -> (nid: String, counter: Int) {
         let stem = url.deletingPathExtension().lastPathComponent
@@ -36,10 +31,9 @@ struct TrashedNoteLookup {
         
         return (stem, 0)
     }
-
-    // The trash mirrors the cortex layout, so a trashed file's id is its path
-    // under .trash/ read the same way — leaf label alone would only be the last
-    // label of a dotted address.
+    
+    /// The trash mirrors the cortex layout, so the id comes from the whole path under `.trash/`. The file name alone
+    /// would give only the last label of a dotted id.
     func trashStemId(_ url: URL) -> String {
         guard let relative = layout.relative(of: url) else { return trashName(url).nid }
         
@@ -53,10 +47,10 @@ struct TrashedNoteLookup {
         
         return labels.dropFirst(2).joined(separator: ".")
     }
-
+    
     func findTrashedFile(
         _ nid: String
-    ) throws -> (url: URL, doc: FrontmatterDocument, body: String)? {
+    ) throws -> (url: URL, document: FrontmatterDocument, body: String)? {
         let fileManager = FileManager.default
         
         guard fileManager.fileExists(atPath: layout.trash.path) else { return nil }
@@ -64,24 +58,25 @@ struct TrashedNoteLookup {
         guard let iterator = fileManager.enumerator(
             at: layout.trash,
             includingPropertiesForKeys: nil
-        ) else {
+        )
+        else {
             return nil
         }
         
-        var best: (url: URL, doc: FrontmatterDocument, body: String, key: (Int, Int))?
+        var best: (url: URL, document: FrontmatterDocument, body: String, key: (Int, Int))?
         var unreadable: [String] = []
         
         for case let url as URL in iterator {
             guard url.pathExtension == "md" else { continue }
             
-            let doc: FrontmatterDocument
+            let document: FrontmatterDocument
             let body: String
             do {
                 guard let read = try noteFile.readNoteIfPresent(at: url) else { continue }
                 
                 if let fault = read.faults.first { throw NoteUnreadable(path: url.path, reason: "\(fault)") }
                 
-                (doc, body) = (read.document, read.body)
+                (document, body) = (read.document, read.body)
             } catch let error as NoteUnreadable {
                 if trashStemId(url) == nid {
                     unreadable.append("\(url.lastPathComponent): \(error.reason)")
@@ -92,17 +87,19 @@ struct TrashedNoteLookup {
             
             guard trashStemId(url) == nid else { continue }
             
-            let key = (doc.trashedAt ?? 0, trashName(url).counter)
+            let key = (document.trashedAt ?? 0, trashName(url).counter)
             
-            if best == nil || key > best!.key { best = (url, doc, body, key) }
+            if let best, key <= best.key { continue }
+            
+            best = (url, document, body, key)
         }
         
         if !unreadable.isEmpty {
             throw TrashError.unreadable(nid: nid, files: unreadable, matched: best != nil)
         }
         
-        return best.map { found in (url: found.url, doc: found.doc, body: found.body) }
+        return best.map { found in (url: found.url, document: found.document, body: found.body) }
     }
-
+    
     // MARK: - Private
 }

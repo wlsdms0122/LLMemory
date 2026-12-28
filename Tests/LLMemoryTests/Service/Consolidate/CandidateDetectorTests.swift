@@ -5,26 +5,26 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 import Foundation
-import SQLiteKit
 @testable import LLMemory
+import SQLiteKit
+import Testing
 
 @Suite("CandidateDetector Tests", .serialized)
-struct CandidatesTests {
+struct CandidateDetectorTests {
     // MARK: - Property
     private let home: MemoryHome
     
     private var detector: CandidateDetector { home.candidateDetector }
-
+    
     // MARK: - Initializer
     init() async throws {
         home = try await MemoryHome()
     }
     
     // MARK: - Test
-    @Test("invalidate refuses an eager note — the boot set cannot be emptied by a candidate sweep")
-    func invalidateOpRejectsEagerNote() {
+    @Test("invalidate refuses an eager note: the boot set cannot be emptied by a candidate sweep")
+    func invalidateRejectsEagerNote() {
         // Given
         let created = home.createNote(
             id: "cand-inv-eager1",
@@ -39,7 +39,7 @@ struct CandidatesTests {
         let result = home.apply(["op": "invalidate", "id": "cand-inv-eager1", "reason": "should be blocked"])
         
         // Then
-        #expect(result.status != "ok", "invalidate was allowed on an eager note — the handler guard is missing")
+        #expect(result.status != "ok", "invalidate was allowed on an eager note: the handler guard is missing")
     }
     
     @Test("near-duplicate detection passes over a note whose file goes while it looks")
@@ -87,11 +87,11 @@ struct CandidatesTests {
         }
         
         // Then
-        let touched = Set(duplicates.flatMap { pair in [pair.a.id, pair.b.id] })
+        let touched = Set(duplicates.flatMap { pair in [pair.first.id, pair.second.id] })
         
         #expect(!touched.contains("ndup-stale"), "a stale note surfaced as a near-duplicate candidate")
         #expect(touched.contains("ndup-a") && touched.contains("ndup-b"),
-            "the active pair was not found — the baseline itself is broken")
+            "the active pair was not found: the baseline itself is broken")
     }
     
     @Test("two notes are near-duplicates when they share enough of all their words, though not of the smaller one's")
@@ -106,7 +106,7 @@ struct CandidatesTests {
         let duplicates = try home.readScope { db in try detector.nearDuplicates(db) }
         
         // Then
-        #expect(duplicates.map { pair in [pair.a.id, pair.b.id] } == [["first", "second"]])
+        #expect(duplicates.map { pair in [pair.first.id, pair.second.id] } == [["first", "second"]])
         #expect(duplicates.first.map { pair in pair.containment < 0.85 && pair.jaccard >= 0.6 } == true)
     }
     
@@ -130,7 +130,7 @@ struct CandidatesTests {
         }
         
         // Then
-        let pairs = Set(edges.map { edge in "\(edge.a.id)|\(edge.b.id)" })
+        let pairs = Set(edges.map { edge in "\(edge.first.id)|\(edge.second.id)" })
         #expect(pairs.contains("dead-a|dead-c"),
             "a link to a stale note counted")
     }
@@ -151,6 +151,7 @@ struct CandidatesTests {
         #expect(clusters.map { cluster in cluster.members.map(\.id) } == [["boat", "lamp", "orchard"]])
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func create(id: String, tag: String = "flow", title: String = "title", content: String) throws {
         let result = home.createNote(id: id, title: title, tags: [tag], content: content)

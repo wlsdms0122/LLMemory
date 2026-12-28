@@ -13,13 +13,13 @@ struct SetNoteSourceOperation: StoreOperation {
     typealias Parameter = (String, String, String)
     let noteId: String
     let sourceHash: String
-    let declHash: String
+    let declarationHash: String
     
     // MARK: - Initializer
-    init(noteId: String, sourceHash: String, declHash: String) {
+    init(noteId: String, sourceHash: String, declarationHash: String) {
         self.noteId = noteId
         self.sourceHash = sourceHash
-        self.declHash = declHash
+        self.declarationHash = declarationHash
     }
     
     // MARK: - Public
@@ -30,7 +30,7 @@ struct SetNoteSourceOperation: StoreOperation {
             ON CONFLICT(note_id) DO UPDATE SET
               source_hash = excluded.source_hash,
               source_stale = 0, decl_hash = excluded.decl_hash
-            """, arguments: [noteId, sourceHash, declHash])
+            """, arguments: [noteId, sourceHash, declarationHash])
     }
     
     // MARK: - Private

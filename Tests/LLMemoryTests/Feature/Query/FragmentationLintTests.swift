@@ -5,9 +5,9 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 import Foundation
 @testable import LLMemory
+import Testing
 
 @Suite("FragmentationLint Tests", .serialized)
 struct FragmentationLintTests {
@@ -45,6 +45,8 @@ struct FragmentationLintTests {
         create("seven", content: Self.datedSections(count: 7))
         create("eight", content: Self.datedSections(count: 8))
         
+        // When
+        
         // Then
         #expect(try subjects(of: "growth-unbounded") == ["eight"])
     }
@@ -55,6 +57,8 @@ struct FragmentationLintTests {
         for noteId in ["frag-log-260701", "frag-log-260701-06", "frag-log-260701-06-am"] {
             #expect(create(noteId, content: Self.datedSections(count: 12)).status == "ok")
         }
+        
+        // When
         
         // Then
         #expect(try subjects(of: "growth-unbounded").isEmpty,
@@ -67,6 +71,8 @@ struct FragmentationLintTests {
         let body = (1 ... 10).map { index in "## Background \(index) (decided 2026-07-01)\nprose\n" }.joined()
         
         #expect(create("frag-topics", content: body).status == "ok")
+        
+        // When
         
         // Then
         #expect(try subjects(of: "growth-unbounded").isEmpty)
@@ -98,6 +104,8 @@ struct FragmentationLintTests {
         #expect(create("harbor-run-beta", content: "## A\nsee `harbor-run-alpha`\n").status == "ok")
         #expect(create("harbor-run-gamma", content: "## A\nsee `harbor-run-alpha`\n").status == "ok")
         
+        // When
+        
         // Then
         #expect(try subjects(of: "fragment-unlinked").isEmpty, "members that cite each other are reachable")
         #expect(try subjects(of: "gist-missing").count == 1,
@@ -111,6 +119,8 @@ struct FragmentationLintTests {
         #expect(create("flow.shared-name-two", content: "## A\nb\n").status == "ok")
         #expect(create("persona.shared-name-three", content: "## A\nb\n").status == "ok")
         
+        // When
+        
         // Then
         #expect(try subjects(of: "fragment-unlinked").isEmpty)
     }
@@ -120,11 +130,13 @@ struct FragmentationLintTests {
         // Given
         for suffix in ["one", "two", "three"] { create("harbor-\(suffix)", content: "## A\nb\n") }
         
+        // When
+        
         // Then
         #expect(try subjects(of: "fragment-unlinked").isEmpty)
     }
     
-    @Test("a clique is one family — a longer shared prefix must not split it into a phantom sub-family")
+    @Test("a clique is one family: a longer shared prefix must not split it into a phantom sub-family")
     func siblingCliqueSuppressesPrefixSubFamily() throws {
         // Given
         #expect(create("harbor-x", content: "## Map\nindex\n").status == "ok")
@@ -214,6 +226,7 @@ struct FragmentationLintTests {
         #expect(try subjects(of: "gist-missing").isEmpty)
     }
     
+    // MARK: - Public
     // MARK: - Private
     private static func datedSections(count: Int) -> String {
         (1 ... count)

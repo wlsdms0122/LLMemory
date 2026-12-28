@@ -7,14 +7,10 @@
 
 import Foundation
 
-// The write door — every mutation enters as an op payload, is validated
-// against its schema, and lands as one transaction or not at all.
-//
-// The engine that dispatches those ops is not on the contract. Handing back
-// the collaborator would let anyone holding the contract acquire whatever
-// the engine holds — the op vocabulary is already here as behaviour
-// (`operationNames`/`operationSchema`), and if a scope-level apply is ever
-// needed it belongs here as a method, not as the object that has one.
+/// The write door. Every mutation enters as an op payload, is validated against its schema, and lands as one
+/// transaction or not at all.
+/// Keep the dispatching engine off this protocol, or any holder could reach everything the engine holds. A new
+/// capability, such as a scope-level apply, belongs here as a method.
 protocol OperationsServiceable: Sendable {
     func apply(
         payloadJSON: String,

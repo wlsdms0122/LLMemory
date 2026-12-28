@@ -15,7 +15,7 @@ struct EmptySummaryRule: NoteLintRule {
     // MARK: - Initializer
     // MARK: - Public
     func check(_ note: NoteLintInput, _ index: LintCorpusIndex) -> [LintFinding] {
-        note.doc.summary.isEmpty ? [.init("summary is empty")] : []
+        note.frontmatter.summary.isEmpty ? [.init("summary is empty")] : []
     }
     
     // MARK: - Private

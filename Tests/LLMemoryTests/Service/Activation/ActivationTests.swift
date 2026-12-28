@@ -5,10 +5,10 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 import Foundation
-import SQLiteKit
 @testable import LLMemory
+import SQLiteKit
+import Testing
 
 @Suite("Activation Tests", .serialized)
 struct ActivationTests {
@@ -36,7 +36,7 @@ struct ActivationTests {
         let (notes, links) = try home.read { database in
             (
                 try String.fetchAll(database, sql: "SELECT note_id FROM retrieval_notes ORDER BY note_id"),
-                try FetchLinksOperation(kind: .cooccur).execute(database).map { link in [link.src, link.dst] }
+                try FetchLinksOperation(kind: .cooccur).execute(database).map { link in [link.source, link.destination] }
             )
         }
         
@@ -53,8 +53,8 @@ struct ActivationTests {
         try home.recordSearch(of: ["harbor"], at: home.now - 60)
         
         // When
-        _ = try await home.retrievalService.neighbors(id: "harbor", k: 5, sessionId: nil)
-        _ = try await home.retrievalService.neighbors(id: "orchard", k: 0, sessionId: nil)
+        _ = try await home.retrievalService.neighbors(id: "harbor", limit: 5, sessionId: nil)
+        _ = try await home.retrievalService.neighbors(id: "orchard", limit: 0, sessionId: nil)
         
         // Then
         #expect(try await home.container.stats.overallStats().activation.surfaced == 2)
@@ -77,5 +77,6 @@ struct ActivationTests {
         #expect(activation.surfaced == 2)
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

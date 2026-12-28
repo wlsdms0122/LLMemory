@@ -6,8 +6,8 @@
 //
 
 import Foundation
-import Testing
 @testable import LLMemory
+import Testing
 
 /// A case of a spec, as its file writes it. Times are seconds from the start of the case.
 struct ConformanceCase: Decodable, Sendable, CustomTestStringConvertible {
@@ -304,9 +304,7 @@ struct ConformanceCase: Decodable, Sendable, CustomTestStringConvertible {
         let files = try! FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
             .filter { file in file.pathExtension == "json" }
         
-        precondition(!files.isEmpty, "no case in \(folder.path)")
-        
-        return files
+        return try! #require(files.isEmpty ? nil : files, "no case in \(folder.path)")
             .sorted { lhs, rhs in lhs.path < rhs.path }
             .map { file in try! JSONDecoder().decode(ConformanceCase.self, from: Data(contentsOf: file)) }
     }

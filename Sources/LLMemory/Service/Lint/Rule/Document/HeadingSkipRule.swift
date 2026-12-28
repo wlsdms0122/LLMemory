@@ -16,11 +16,11 @@ struct HeadingSkipRule: LintDocumentRule {
     
     // MARK: - Initializer
     // MARK: - Public
-    func check(_ doc: LintDocument) -> [LintFinding] {
+    func check(_ document: LintDocument) -> [LintFinding] {
         var hits: [(from: Int, to: Int, path: String, line: Int)] = []
         var previousLevel: Int? = nil
         
-        for section in doc.sections.sorted(by: { lhs, rhs in lhs.lineStart < rhs.lineStart }) {
+        for section in document.sections.sorted(by: { lhs, rhs in lhs.lineStart < rhs.lineStart }) {
             if let previousLevel, section.level > previousLevel + 1 {
                 hits.append((previousLevel, section.level, section.path, section.lineStart + 1))
             }

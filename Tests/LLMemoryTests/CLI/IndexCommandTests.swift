@@ -5,8 +5,8 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 import Foundation
+import Testing
 
 @Suite("IndexCommand Tests", .serialized)
 struct IndexCommandTests {
@@ -62,7 +62,7 @@ struct IndexCommandTests {
         let source = brain.file("ladder.txt")
         
         try "short".write(to: source, atomically: true, encoding: .utf8)
-        brain.applyOps("""
+        brain.applyOperations("""
             {"ops":[{"op":"set_frontmatter","id":"orchard.apple","fields":{"source":["\(source.path)"]}}],"rationale":"test"}
             """)
         
@@ -83,7 +83,7 @@ struct IndexCommandTests {
     @Test("verify terms judges the terms that wait")
     func verifyTermsJudgesWhatWaits() {
         // Given
-        brain.applyOps("""
+        brain.applyOperations("""
             {"ops":[{"op":"add_retrieval_terms","id":"harbor.lighthouse","kind":"alias","terms":["beacon"]}],"rationale":"test"}
             """)
         
@@ -94,4 +94,7 @@ struct IndexCommandTests {
         #expect(result.succeeded, "\(result.standardError)")
         #expect(result.jsonObject()?["still_pending"] as? Int == 1, "\(result.standardOutput)")
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

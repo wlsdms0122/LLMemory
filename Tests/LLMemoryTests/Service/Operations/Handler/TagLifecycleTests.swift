@@ -5,13 +5,13 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 import Foundation
-import SQLiteKit
 @testable import LLMemory
+import SQLiteKit
+import Testing
 
-// A tag is in each note's rows and in its frontmatter. Renaming one has to reach both, and the alias trail has to stay
-// usable afterwards.
+/// A tag is in each note's rows and in its frontmatter. Renaming one has to reach both, and the alias trail has to stay
+/// usable afterwards.
 @Suite("TagLifecycle Tests", .serialized)
 struct TagLifecycleTests {
     // MARK: - Property
@@ -66,7 +66,7 @@ struct TagLifecycleTests {
             "the a→b alias must follow b→c")
         #expect(try lifecycle.canonical(ofAlias: "tag-b") == "tag-c")
         
-        // When — renamed back to the original spelling.
+        // When: `tag-a` is still an alias here, so renaming back to it could leave it aliased to itself.
         #expect(home.apply([
             "op": "rename_tag", "from_tag": "tag-c", "to_tag": "tag-a", "add_alias": true
         ]).status == "ok")
@@ -114,7 +114,7 @@ struct TagLifecycleTests {
         let result = home.apply(["op": "rename_tag", "from_tag": "tag-f", "to_tag": "tag-x"])
         
         // Then
-        #expect(result.status != "ok", "'tag-x' now means 'tag-x2' — got \(result.status)")
+        #expect(result.status != "ok", "'tag-x' now means 'tag-x2', got \(result.status)")
         #expect(result.error.contains("alias of"), "the reason must reach the caller: \(result.error)")
     }
     
@@ -127,16 +127,19 @@ struct TagLifecycleTests {
             "op": "rename_tag", "from_tag": "oldspell", "to_tag": "newspell", "add_alias": true
         ]).status == "ok")
         
-        // When — a new note is written with the retired spelling.
+        // When
         lifecycle.create("tdb-nt2", tags: ["oldspell"])
         
         // Then
         let fileTags = try lifecycle.frontmatterTags(of: "tdb-nt2")
         let rowTags = try lifecycle.tags(of: "tdb-nt2")
         
-        #expect(fileTags.contains("newspell"), "the file must converge on the canonical tag — got \(fileTags)")
+        #expect(fileTags.contains("newspell"), "the file must converge on the canonical tag, got \(fileTags)")
         #expect(!fileTags.contains("oldspell"), "the alias spelling must not persist in the file")
         #expect(rowTags.contains("newspell"))
         #expect(!rowTags.contains("oldspell"), "the rows and the file must agree")
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

@@ -22,7 +22,7 @@ struct GenomeHistory: AsyncParsableCommand {
     // MARK: - Property
     static let configuration = CommandConfiguration(
         commandName: "history",
-        abstract: "Gene change provenance — who moved what, when, and why.",
+        abstract: "Gene change provenance: who moved what, when, and why.",
         discussion: """
             Every genome write lands one event row. cause is the operation it
             came through; detail carries the reason.

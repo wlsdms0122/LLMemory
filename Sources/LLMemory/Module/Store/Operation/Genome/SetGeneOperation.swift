@@ -17,7 +17,7 @@ struct SetGeneOperation: StoreOperation {
     let cause: String
     let detail: String?
     let at: Int
-
+    
     // MARK: - Initializer
     init(
         geneId: String,
@@ -34,14 +34,14 @@ struct SetGeneOperation: StoreOperation {
         self.detail = detail
         self.at = at
     }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws {
         try db.execute(sql: """
             INSERT INTO genome (gene_id, value) VALUES (?, ?)
             ON CONFLICT(gene_id) DO UPDATE SET value = excluded.value
             """, arguments: [geneId, value])
-
+        
         try RecordGenomeEventOperation(event: GenomeEventRecord(
             geneId: geneId,
             oldValue: oldValue,
@@ -52,6 +52,6 @@ struct SetGeneOperation: StoreOperation {
         ))
             .execute(db)
     }
-
+    
     // MARK: - Private
 }

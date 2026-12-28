@@ -5,9 +5,9 @@
 //  Created by JSilver on 12/25/26.
 //
 
+@testable import LLMemory
 import SQLiteKit
 import Testing
-@testable import LLMemory
 
 @Suite("Note Entry Tests")
 struct NoteEntryTests {
@@ -27,6 +27,8 @@ struct NoteEntryTests {
         "DELETE FROM note_identities WHERE id = 'harbor.pier'"
     ])
     func wordsGoWithTheNote(deletion: String) throws {
+        // Given
+        
         // When
         try home.write { database in try database.execute(sql: deletion) }
         
@@ -44,6 +46,8 @@ struct NoteEntryTests {
     
     @Test("a note is found by its words under the id it was given last")
     func wordsFollowTheId() throws {
+        // Given
+        
         // When
         try home.write { database in
             try RenameNoteIdentityOperation(from: "harbor.pier", to: "harbor.dock").execute(database)
@@ -59,6 +63,8 @@ struct NoteEntryTests {
     
     @Test("a note indexed again has the entries it has now and no other")
     func indexingAgainReplacesEveryEntry() throws {
+        // Given
+        
         // When
         try home.overwriteBody(of: "harbor.pier", with: "## Rope\nquartz\n\n## Bell\nquartz\n")
         try home.reindexNote(id: "harbor.pier")
@@ -75,5 +81,6 @@ struct NoteEntryTests {
         #expect(stale == 0)
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

@@ -9,17 +9,17 @@ import Foundation
 
 public struct NoteFrontmatter: Encodable, Sendable {
     // MARK: - Property
-    private let doc: FrontmatterDocument
-
+    private let document: FrontmatterDocument
+    
     // MARK: - Initializer
-    init(_ doc: FrontmatterDocument) {
-        self.doc = doc
+    init(_ document: FrontmatterDocument) {
+        self.document = document
     }
-
+    
     // MARK: - Public
     public func encode(to encoder: Encoder) throws {
-        try doc.encode(to: encoder)
+        try document.encode(to: encoder)
     }
-
+    
     // MARK: - Private
 }

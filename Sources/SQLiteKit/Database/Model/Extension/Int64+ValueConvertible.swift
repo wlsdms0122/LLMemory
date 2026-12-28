@@ -12,11 +12,11 @@ extension Int64: ValueConvertible {
         switch value {
         case let .integer(number):
             self = number
-            
+        
         // SUM and ROUND answer a whole number as REAL.
         case let .real(number):
             self.init(exactly: number)
-            
+        
         default:
             return nil
         }

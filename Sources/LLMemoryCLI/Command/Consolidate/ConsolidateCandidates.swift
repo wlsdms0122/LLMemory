@@ -167,25 +167,25 @@ struct ConsolidateCandidates: AsyncParsableCommand {
         
         var count: Int {
             switch self {
-            case .split(let items):
+            case let .split(items):
                 return items.count
             
-            case .costly(let items):
+            case let .costly(items):
                 return items.count
             
-            case .reconsolidate(let items):
+            case let .reconsolidate(items):
                 return items.count
             
-            case .ripple(let items):
+            case let .ripple(items):
                 return items.count
             
-            case .clusters(let items):
+            case let .clusters(items):
                 return items.count
             
-            case .missingEdge(let items):
+            case let .missingEdge(items):
                 return items.count
             
-            case .nearDuplicate(let items):
+            case let .nearDuplicate(items):
                 return items.count
             }
         }
@@ -194,25 +194,25 @@ struct ConsolidateCandidates: AsyncParsableCommand {
             var container = encoder.singleValueContainer()
             
             switch self {
-            case .split(let items):
+            case let .split(items):
                 try container.encode(items)
             
-            case .costly(let items):
+            case let .costly(items):
                 try container.encode(items)
             
-            case .reconsolidate(let items):
+            case let .reconsolidate(items):
                 try container.encode(items)
             
-            case .ripple(let items):
+            case let .ripple(items):
                 try container.encode(items)
             
-            case .clusters(let items):
+            case let .clusters(items):
                 try container.encode(items)
             
-            case .missingEdge(let items):
+            case let .missingEdge(items):
                 try container.encode(items)
             
-            case .nearDuplicate(let items):
+            case let .nearDuplicate(items):
                 try container.encode(items)
             }
         }
@@ -292,7 +292,7 @@ struct ConsolidateCandidates: AsyncParsableCommand {
     @Option(name: .long, help: "Max rows per kind (default 20).")
     var limit: Int = 20
     
-    @Flag(name: .long, help: "Raise the data level: adds per-item diagnostics (word/section counts, sketches, timestamps, cluster edges, score components) — same fields in plain and --json.")
+    @Flag(name: .long, help: "Raise the data level: adds per-item diagnostics (word/section counts, sketches, timestamps, cluster edges, score components), with the same fields in plain and --json.")
     var verbose: Bool = false
     
     // MARK: - Initializer
@@ -363,7 +363,7 @@ struct ConsolidateCandidates: AsyncParsableCommand {
     // MARK: - Private
     private func itemTable(_ batch: KindOutput) -> PlainBlock {
         switch batch {
-        case .split(let items):
+        case let .split(items):
             if items.contains(where: { item in item.wordCount != nil }) {
                 return .table(
                     items.map { item in
@@ -390,7 +390,7 @@ struct ConsolidateCandidates: AsyncParsableCommand {
                 headers: ["id", "reason", "title"]
             )
         
-        case .costly(let items):
+        case let .costly(items):
             let isFull = items.contains { item in item.wordCount != nil }
             
             return .table(
@@ -406,7 +406,7 @@ struct ConsolidateCandidates: AsyncParsableCommand {
                 headers: ["id", "words/day", "words/opening", "reason", "title"] + (isFull ? ["words", "sections"] : [])
             )
         
-        case .reconsolidate(let items), .ripple(let items):
+        case let .reconsolidate(items), let .ripple(items):
             if items.contains(where: { item in item.createdAt != nil }) {
                 return .table(
                     items.map { item in
@@ -429,7 +429,7 @@ struct ConsolidateCandidates: AsyncParsableCommand {
                 headers: ["id", "reason", "title", "summary"]
             )
         
-        case .clusters(let items):
+        case let .clusters(items):
             if items.contains(where: { item in item.edges != nil }) {
                 return .table(
                     items.map { item in
@@ -455,7 +455,7 @@ struct ConsolidateCandidates: AsyncParsableCommand {
                 headers: ["size", "members"]
             )
         
-        case .missingEdge(let items):
+        case let .missingEdge(items):
             return .table(
                 items.map { item in
                     [item.a.id, item.b.id, String(format: "%.2f", item.score)]
@@ -463,7 +463,7 @@ struct ConsolidateCandidates: AsyncParsableCommand {
                 headers: ["a", "b", "score"]
             )
         
-        case .nearDuplicate(let items):
+        case let .nearDuplicate(items):
             if items.contains(where: { item in item.fts != nil }) {
                 return .table(
                     items.map { item in
@@ -497,7 +497,7 @@ struct ConsolidateCandidates: AsyncParsableCommand {
     
     private func mapBatch(_ batch: CandidateBatch, full: Bool) -> KindOutput {
         switch batch {
-        case .split(let items):
+        case let .split(items):
             return .split(
                 items.map { candidate in
                     SplitItem(
@@ -520,7 +520,7 @@ struct ConsolidateCandidates: AsyncParsableCommand {
                 }
             )
         
-        case .costly(let items):
+        case let .costly(items):
             return .costly(
                 items.map { candidate in
                     CostlyItem(
@@ -536,7 +536,7 @@ struct ConsolidateCandidates: AsyncParsableCommand {
                 }
             )
         
-        case .flagged(let items):
+        case let .flagged(items):
             return .reconsolidate(
                 items.map { candidate in
                     FlaggedItem(
@@ -549,7 +549,7 @@ struct ConsolidateCandidates: AsyncParsableCommand {
                 }
             )
         
-        case .clusters(let items):
+        case let .clusters(items):
             return .clusters(
                 items.map { cluster in
                     ClusterItem(
@@ -564,8 +564,8 @@ struct ConsolidateCandidates: AsyncParsableCommand {
                         edges: full
                             ? cluster.edges.map { edge in
                                 ClusterItem.Edge(
-                                    a: edge.a,
-                                    b: edge.b,
+                                    a: edge.first,
+                                    b: edge.second,
                                     fts: edge.fts,
                                     entity: edge.entity,
                                     link: edge.link
@@ -576,38 +576,38 @@ struct ConsolidateCandidates: AsyncParsableCommand {
                 }
             )
         
-        case .missingEdge(let items):
+        case let .missingEdge(items):
             return .missingEdge(
                 items.map { edge in
                     MissingEdgeItem(
                         a: .init(
-                            id: edge.a.id,
-                            title: edge.a.title,
-                            summary: edge.a.summary
+                            id: edge.first.id,
+                            title: edge.first.title,
+                            summary: edge.first.summary
                         ),
                         b: .init(
-                            id: edge.b.id,
-                            title: edge.b.title,
-                            summary: edge.b.summary
+                            id: edge.second.id,
+                            title: edge.second.title,
+                            summary: edge.second.summary
                         ),
                         score: edge.score
                     )
                 }
             )
         
-        case .nearDuplicate(let items):
+        case let .nearDuplicate(items):
             return .nearDuplicate(
                 items.map { duplicate in
                     NearDuplicateItem(
                         a: .init(
-                            id: duplicate.a.id,
-                            title: duplicate.a.title,
-                            summary: duplicate.a.summary
+                            id: duplicate.first.id,
+                            title: duplicate.first.title,
+                            summary: duplicate.first.summary
                         ),
                         b: .init(
-                            id: duplicate.b.id,
-                            title: duplicate.b.title,
-                            summary: duplicate.b.summary
+                            id: duplicate.second.id,
+                            title: duplicate.second.title,
+                            summary: duplicate.second.summary
                         ),
                         jaccard: duplicate.jaccard,
                         containment: duplicate.containment,

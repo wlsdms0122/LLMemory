@@ -7,8 +7,8 @@
 
 import Foundation
 
-// A field that exists but is not this op's to set. Each has an op of its own,
-// and the message says which — the whole point of refusing rather than merging.
+/// A reserved field that this op may not set. It is refused, not merged, and the message says which op owns it or that
+/// it is edited in the file only.
 struct ReservedFieldError: Error, CustomStringConvertible {
     // MARK: - Property
     let field: String
@@ -30,7 +30,7 @@ struct ReservedFieldError: Error, CustomStringConvertible {
             owner = "it is edited in the file only"
         }
         
-        return "reserved field '\(field)' — \(owner)"
+        return "reserved field '\(field)': \(owner)"
     }
     
     // MARK: - Initializer

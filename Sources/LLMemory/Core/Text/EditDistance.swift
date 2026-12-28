@@ -7,8 +7,8 @@
 
 import Foundation
 
-// Whether two strings are one edit apart — the judgement behind "you
-// probably meant this one". Callers decide what a near miss is worth.
+/// Tells whether two strings are exactly one `Character` insertion, deletion or substitution apart. Equal strings give
+/// false. So do two swapped neighbors, which count as two substitutions.
 struct EditDistance {
     // MARK: - Property
     // MARK: - Initializer

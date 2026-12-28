@@ -13,18 +13,18 @@ struct LookupEntitiesOperation: StoreReadOperation {
     typealias Parameter = (String?, Int)
     let name: String?
     let limit: Int
-
+    
     // MARK: - Initializer
     init(name: String?, limit: Int) {
         self.name = name
         self.limit = limit
     }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws -> [EntityHit] {
         let sql: String
         let arguments: [ValueConvertible?]
-
+        
         if let name {
             sql = """
                 SELECT e.entity, e.note_id, n.title, n.summary, \(EntityHit.usageSQL)
@@ -40,7 +40,7 @@ struct LookupEntitiesOperation: StoreReadOperation {
                 """
             arguments = [limit]
         }
-
+        
         return try Row.fetchAll(db, sql: sql, arguments: Arguments(arguments))
             .map { row in
                 EntityHit(
@@ -53,6 +53,6 @@ struct LookupEntitiesOperation: StoreReadOperation {
                 )
             }
     }
-
+    
     // MARK: - Private
 }

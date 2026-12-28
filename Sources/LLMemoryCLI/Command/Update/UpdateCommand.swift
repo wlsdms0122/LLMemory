@@ -13,8 +13,8 @@ struct UpdateCommand: AsyncParsableCommand {
     struct UpdateOutput: Encodable {
         // MARK: - Property
         let home: String
-        // Whether the seeds were attempted at all — three empty lists read the
-        // same whether nothing needed doing or nothing was tried.
+        // Whether seeding was attempted. Empty seed lists alone cannot tell a run that had nothing to do from one that
+        // did not try.
         let seed: Bool
         let planted, refreshed, unchanged, retired, replaced, conflicts: [String]
         let indexed, changed: Int
@@ -28,18 +28,18 @@ struct UpdateCommand: AsyncParsableCommand {
     // MARK: - Property
     static let configuration = CommandConfiguration(
         commandName: "update",
-        abstract: "Carry an existing brain forward to this binary — schema, seed notes.",
+        abstract: "Carry an existing brain forward to this binary: schema, seed notes.",
         discussion: """
             Applies any pending schema migrations, restates the seed notes, and
             reindexes.
             
-            A seed id always carries the shipped copy — an edited one is rewritten
+            A seed id always carries the shipped copy. An edited one is rewritten
             and reported under `refreshed`, so a local fork belongs at its own id
             rather than on top of a seeded note. `--no-seed` leaves them untouched;
             it is a per-invocation choice, not a setting the brain remembers.
             
             An id this release no longer ships, still held by a note carrying
-            `seed: true`, is retired to cortex/.trash/ and reported — a release
+            `seed: true`, is retired to cortex/.trash/ and reported: a release
             unowns its own copy rather than leaving it to claim a provenance
             nothing backs. Authored notes are never touched.
             
@@ -100,7 +100,7 @@ struct UpdateCommand: AsyncParsableCommand {
         }
         
         for error in result.errors {
-            FileHandle.standardError.write("  ERROR \(error)\n".data(using: .utf8)!)
+            FileHandle.standardError.write(Data("  ERROR \(error)\n".utf8))
         }
         
         if !result.errors.isEmpty || !(result.seeding?.conflicts.isEmpty ?? true) { throw ExitCode(1) }

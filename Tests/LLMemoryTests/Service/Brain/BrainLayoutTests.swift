@@ -6,8 +6,8 @@
 //
 
 import Foundation
-import Testing
 @testable import LLMemory
+import Testing
 
 @Suite("BrainLayout Tests", .serialized)
 struct BrainLayoutTests {
@@ -49,5 +49,6 @@ struct BrainLayoutTests {
         #expect(try found.get().allSatisfy { paths in paths.contains("cortex/garden/rose.md") })
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

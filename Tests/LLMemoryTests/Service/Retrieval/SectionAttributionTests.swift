@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import Testing
-import SQLiteKit
 @testable import LLMemory
+import SQLiteKit
+import Testing
 
 @Suite("SectionAttribution Tests", .serialized)
 struct SectionAttributionTests {
@@ -40,7 +40,7 @@ struct SectionAttributionTests {
         #expect(hit?.section == "## Harbor")
     }
     
-    @Test("a match on the title alone names no section — there is none to point at")
+    @Test("a match on the title alone names no section: there is none to point at")
     func headOnlyMatchHasNilSection() throws {
         // Given
         #expect(home.createNote(
@@ -79,6 +79,7 @@ struct SectionAttributionTests {
         #expect(hit?.section == "## Beta")
     }
     
+    // MARK: - Public
     // MARK: - Private
     @discardableResult
     private func create(_ id: String, title: String, body: String) -> OperationsResult {

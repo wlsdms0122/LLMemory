@@ -5,10 +5,10 @@
 //  Created by JSilver on 12/24/26.
 //
 
-import Testing
 import Foundation
-import SQLiteKit
 @testable import LLMemory
+import SQLiteKit
+import Testing
 
 @Suite("Source Drift Tests", .serialized)
 struct SourceDriftTests {
@@ -73,6 +73,8 @@ struct SourceDriftTests {
     
     @Test("a source that names no file on this machine is not tracked")
     func opaqueSourceIsNotTracked() throws {
+        // Given
+        
         // When
         try writeNote("harbor", sources: ["https://example.com/x", "2026-06-25", "folder/x.txt"])
         
@@ -284,6 +286,7 @@ struct SourceDriftTests {
     
     @Test("a source that is no text is refused by a dry run and by the operation")
     func malformedSourceIsRefused() async throws {
+        // Given
         for source in [[123], [NSNull()], [""], [["key": "value"]]] as [Any] {
             // When
             let operation: [String: Any] = [
@@ -330,6 +333,8 @@ struct SourceDriftTests {
     
     @Test("a source given as one text is a list of one")
     func oneTextIsOneSource() throws {
+        // Given
+        
         // When
         let result = home.createNote(id: "harbor", fields: ["source": "/folder/a.txt"])
         
@@ -338,6 +343,7 @@ struct SourceDriftTests {
         #expect(try declared(by: "harbor") == ["/folder/a.txt"])
     }
     
+    // MARK: - Public
     // MARK: - Private
     @discardableResult
     private func writeSource(_ text: String, at name: String = "source.txt") throws -> URL {

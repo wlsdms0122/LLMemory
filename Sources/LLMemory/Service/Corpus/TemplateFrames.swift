@@ -7,31 +7,26 @@
 
 import Foundation
 
-// The heading frame a template note declares.
-//
-// Two questions, one from each side: the database says whether the brain has
-// such a note, the file says what shape it asks for. Neither can answer the
-// other's, which is why this sits above both rather than inside an operation
-// that would have to open a file to finish its answer.
+/// The heading frame a template note declares. The database locates the note and its file holds the frame. This sits
+/// above both so that no database operation has to open a file.
 struct TemplateFrames {
     // MARK: - Property
     private let template = Template()
     private let noteFile = NoteFile()
-
+    
     // MARK: - Initializer
     // MARK: - Public
-    // nil when no such template note exists. A note that exists but cannot be
-    // read throws — a template silently treated as frameless would let every
-    // note that follows it drift unreported.
+    /// Returns nil when no such template note exists. A note that exists but cannot be read throws. Treating it as
+    /// frameless would let notes that follow it drift unreported.
     func frame(
         _ db: StoreTransaction,
         _ brain: BrainContext,
         templateId: String
     ) throws -> [TemplateFrameNode]? {
         guard let file = try brain.notePath(db, templateId) else { return nil }
-
+        
         return template.parseFrame(try noteFile.requireNote(at: file).body)
     }
-
+    
     // MARK: - Private
 }

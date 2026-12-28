@@ -8,9 +8,8 @@
 import Foundation
 import LLMemory
 
-// The plain rendering of an ops result — status, the index that was refused,
-// and whatever the rollback could not put back. apply and dry-run print the
-// same shape because they are the same answer at different commitment.
+/// Plain rendering of apply and dry-run results. Both report the status, any rejected index, dangling citations and
+/// governing notes. Only apply results list what recovery failed on.
 struct OperationsResultBlocks {
     // MARK: - Property
     // MARK: - Initializer
@@ -18,7 +17,7 @@ struct OperationsResultBlocks {
     func blocks(of result: OperationsResult) -> [PlainBlock] {
         var blocks: [PlainBlock] = [
             .text(result.status == "ok"
-                ? "ok  (\(result.opResults.count) ops)"
+                ? "ok  (\(result.operationResults.count) ops)"
                 : "\(result.status)\(result.error.isEmpty ? "" : ": \(result.error)")")
         ]
         
@@ -36,7 +35,7 @@ struct OperationsResultBlocks {
     }
     
     func blocks(of result: OperationsDryRunResult) -> [PlainBlock] {
-        let suffix = result.opCount.map { count in "  (\(count) ops)" } ?? ""
+        let suffix = result.operationCount.map { count in "  (\(count) ops)" } ?? ""
         var blocks: [PlainBlock] = []
         
         if let error = result.error, !error.isEmpty {

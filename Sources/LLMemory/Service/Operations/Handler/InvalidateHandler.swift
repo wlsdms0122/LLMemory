@@ -27,11 +27,11 @@ struct InvalidateHandler: OperationHandling {
     // MARK: - Initializer
     // MARK: - Public
     func validate(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> String? {
-        let noteId = op["id"] as? String ?? ""
+        let noteId = operation["id"] as? String ?? ""
         
         if let rejection = try noteExistence.rejectionForUnknown(noteId, db: db) {
             return rejection
@@ -45,37 +45,37 @@ struct InvalidateHandler: OperationHandling {
     }
     
     func write(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> [String: Any] {
         let now = context.now
-        let noteId = op["id"] as! String
+        let noteId = try operation.text("id")
         
         guard let path = try context.brain.notePath(db, noteId),
             FileManager.default.fileExists(atPath: path.path)
         else {
-            throw OperationError.noteFileMissing(op: "invalidate", id: noteId)
+            throw OperationError.noteFileMissing(operation: "invalidate", id: noteId)
         }
         
-        var (doc, body) = try noteFile.parse(at: path)
-        doc.stale = true
-        doc.invalidatedAt = now
+        var (document, body) = try noteFile.parse(at: path)
+        document.stale = true
+        document.invalidatedAt = now
         
-        if let reason = op["reason"] as? String, !reason.isEmpty {
-            doc.invalidatedReason = frontmatter.reasonLine(reason)
+        if let reason = operation["reason"] as? String, !reason.isEmpty {
+            document.invalidatedReason = frontmatter.reasonLine(reason)
         }
         
-        try context.brain.layout.writer.write(frontmatter.dump(doc) + body, to: path)
+        try context.brain.layout.writer.write(frontmatter.dump(document) + body, to: path)
         try noteIndexer.reindex(db, context.brain, file: path, change: .operation, at: now)
         try SetNoteStaleOperation(nid: noteId, stale: true).execute(db)
         try RecordNoteEventOperation(nid: noteId,
         kind: "invalidated",
-        reason: op["reason"] as? String,
+        reason: operation["reason"] as? String,
         now: now
         ).execute(db)
         
-        let reasonShort = (op["reason"] as? String ?? "").unicodeScalarPrefix(100)
+        let reasonShort = (operation["reason"] as? String ?? "").unicodeScalarPrefix(100)
         
         _ = try FlagInboundReferrersOperation(
             targetId: noteId,
@@ -87,11 +87,11 @@ struct InvalidateHandler: OperationHandling {
     }
     
     func touches(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> [URL] {
-        guard let noteId = op["id"] as? String,
+        guard let noteId = operation["id"] as? String,
             let path = try context.brain.notePath(db, noteId)
         else {
             return []

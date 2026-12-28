@@ -7,16 +7,15 @@
 
 import Foundation
 
-// Catalog maintenance — bringing the DB up to what the cortex says, and the
-// integrity checks that say whether it got there.
+/// Catalog maintenance. Brings the DB up to what the cortex says and checks its integrity.
 protocol IndexServiceable: Sendable {
     func build(rebuild: Bool) async throws -> Indexer.BuildResult
-
+    
     func reindex(filePaths: [String]) async throws -> [Indexer.ReindexOutcome]
-
+    
     func check(level: IntegrityLevel) async throws -> (ok: Bool, msgs: [String])
-
+    
     func verifySources() async throws -> SourceVerifyResult
-
+    
     func validateTerms(rejectStale: Bool) async throws -> ValidateTermsResult
 }

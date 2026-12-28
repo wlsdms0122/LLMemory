@@ -6,8 +6,8 @@
 //
 
 import Foundation
-import Testing
 @testable import LLMemory
+import Testing
 
 @Suite("NoRecord Tests", .serialized)
 struct NoRecordTests {
@@ -28,7 +28,7 @@ struct NoRecordTests {
     // MARK: - Initializer
     init() throws {
         brain = try CLIBrain(seeded: false)
-        brain.applyOps("""
+        brain.applyOperations("""
             {"ops":[
               {"op":"create_note","id":"nr-a","title":"A","summary":"summary",\
             "tags":["harbor"],"content":"## A\\nshared words\\n"},
@@ -56,6 +56,7 @@ struct NoRecordTests {
         #expect(try trace() != before, "the same query leaves a trace when it is recorded")
     }
     
+    // MARK: - Public
     // MARK: - Private
     /// Every row a query can write.
     private func trace() throws -> [String] {

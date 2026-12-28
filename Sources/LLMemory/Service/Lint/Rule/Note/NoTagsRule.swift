@@ -15,7 +15,7 @@ struct NoTagsRule: NoteLintRule {
     // MARK: - Initializer
     // MARK: - Public
     func check(_ note: NoteLintInput, _ index: LintCorpusIndex) -> [LintFinding] {
-        note.doc.tags.isEmpty ? [.init("tags is empty")] : []
+        note.frontmatter.tags.isEmpty ? [.init("tags is empty")] : []
     }
     
     // MARK: - Private

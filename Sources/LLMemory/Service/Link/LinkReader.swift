@@ -10,7 +10,6 @@ import Foundation
 /// Links as they weigh at a time. A forgotten link is not among them, and one to a note that is away only when asked
 /// for.
 struct LinkReader: Sendable {
-    // MARK: - Property
     private struct Pair: Hashable {
         // MARK: - Property
         let first: String
@@ -21,6 +20,7 @@ struct LinkReader: Sendable {
         // MARK: - Private
     }
     
+    // MARK: - Property
     let plasticity: LinkPlasticity
     
     // MARK: - Initializer
@@ -47,8 +47,8 @@ struct LinkReader: Sendable {
         
         return Dictionary(grouping: links) { weighed in
             Pair(
-                first: min(weighed.link.src, weighed.link.dst),
-                second: max(weighed.link.src, weighed.link.dst)
+                first: min(weighed.link.source, weighed.link.destination),
+                second: max(weighed.link.source, weighed.link.destination)
             )
         }
             .map { pair, links in

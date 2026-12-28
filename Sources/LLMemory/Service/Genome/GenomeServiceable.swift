@@ -7,21 +7,16 @@
 
 import Foundation
 
-// The plasticity parameters — the catalog with this brain's current values,
-// the provenance of every mutation, and offline reranking under a candidate
-// value.
-//
-// Writing a gene value is not here: every caller of it is already inside a
-// unit of work and needs the change to belong to that unit, which is what
-// GenomeWriter takes.
+/// Reads the plasticity parameters, their mutation history, and offline reranking under a candidate value. Gene values
+/// are written through `GenomeWriter`, so that each change belongs to the caller's unit of work.
 protocol GenomeServiceable: Sendable {
     func list() async throws -> [GeneListRow]
-
+    
     func history(
         gene: String?,
         limit: Int
     ) async throws -> [GeneHistoryRow]
-
+    
     func shadow(
         gene: String,
         value: Double,

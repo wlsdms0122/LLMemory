@@ -16,24 +16,24 @@ struct RefreshReferenceLinksOperation: StoreOperation {
     let nid: String
     let markers: Set<String>
     let now: Int
-
+    
     // MARK: - Initializer
     init(nid: String, markers: Set<String>, now: Int) {
         self.nid = nid
         self.markers = markers
         self.now = now
     }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws {
         try db.execute(sql: "DELETE FROM note_ref_markers WHERE src = ?", arguments: [nid])
-
+        
         for marker in markers.sorted() {
             try db.execute(sql: """
                 INSERT INTO note_ref_markers (src, marker) VALUES (?, ?)
                 """, arguments: [nid, marker])
         }
-
+        
         try db.execute(
             sql: "DELETE FROM note_links WHERE src = ? AND kind = ?",
             arguments: [nid, LinkKind.reference.rawValue]
@@ -51,6 +51,6 @@ struct RefreshReferenceLinksOperation: StoreOperation {
             WHERE m.marker = ? AND m.src != ?
             """, arguments: [nid, LinkKind.reference.rawValue, now, nid, nid])
     }
-
+    
     // MARK: - Private
 }

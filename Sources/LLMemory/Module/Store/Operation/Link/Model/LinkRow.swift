@@ -10,8 +10,8 @@ import SQLiteKit
 
 struct LinkRow: Sendable {
     // MARK: - Property
-    let src: String
-    let dst: String
+    let source: String
+    let destination: String
     let kind: String
     /// The strength last set and when, or nil for a link that has none.
     let strength: Double?
@@ -21,16 +21,16 @@ struct LinkRow: Sendable {
     
     // MARK: - Initializer
     init(
-        src: String,
-        dst: String,
+        source: String,
+        destination: String,
         kind: String,
         strength: Double?,
         strengthenedAt: Int?,
         createdAt: Int,
         provenance: String?
     ) {
-        self.src = src
-        self.dst = dst
+        self.source = source
+        self.destination = destination
         self.kind = kind
         self.strength = strength
         self.strengthenedAt = strengthenedAt
@@ -40,8 +40,8 @@ struct LinkRow: Sendable {
     
     init(_ row: Row) {
         self.init(
-            src: row["src"],
-            dst: row["dst"],
+            source: row["src"],
+            destination: row["dst"],
             kind: row["kind"],
             strength: row["strength"],
             strengthenedAt: row["strengthened_at"],

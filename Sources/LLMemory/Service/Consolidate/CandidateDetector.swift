@@ -7,30 +7,9 @@
 
 import Foundation
 
-// The restructuring detector — what counts as a candidate (split shapes,
-// stale flags, clusters, missing edges, near-duplicates) is decided here,
-// and the candidate operations only fetch the rows it judges.
-//
-// It is not a service. An XxxService instance is an effectful surface over
-// storage — it owns the async doors and the container wires it. This is
-// stateless judgement over a scope somebody else opened.
+/// Decides what counts as a restructuring candidate. The candidate operations only fetch the rows it judges. It is not
+/// a service: it holds no state and works inside a transaction that the caller has already opened.
 public struct CandidateDetector: Sendable {
-    // MARK: - Property
-    // The brain being judged — its config and genes set the thresholds, and
-    // its layout says where a note id lives. A scope cannot answer either.
-    let brain: BrainContext
-    let keywords: any KeywordExtracting
-
-    private let sectionEdit = SectionEdit()
-    private let noteFile = NoteFile()
-    private let dismissalPolicy = DismissalPolicy()
-    private var links: LinkReader { LinkReader(plasticity: LinkPlasticity(brain.genes)) }
-    private var neighborFinder: NeighborFinder {
-        NeighborFinder(keywords: keywords, tuning: RetrievalTuning(brain.genes))
-    }
-
-    // The closed candidate vocabulary — the compiler owns exhaustiveness;
-    // strings exist only at the API boundary.
     public enum Kind: String, CaseIterable, Sendable {
         case clusters
         case missingEdge = "missing_edge"
@@ -39,25 +18,38 @@ public struct CandidateDetector: Sendable {
         case costly
         case reconsolidate
         case ripple
-
+        
         public static let retrieval: [Kind] = [.clusters, .missingEdge, .nearDuplicate]
         public static let structural: [Kind] = [.split, .costly, .reconsolidate, .ripple]
     }
-
+    
     // MARK: - Property
+    // The brain being judged. Its config and genes set the thresholds and its layout locates note files. The
+    // transaction cannot supply these.
+    let brain: BrainContext
+    let keywords: any KeywordExtracting
+    
+    private let sectionEdit = SectionEdit()
+    private let noteFile = NoteFile()
+    private let dismissalPolicy = DismissalPolicy()
+    private var links: LinkReader { LinkReader(plasticity: LinkPlasticity(brain.genes)) }
+    private var neighborFinder: NeighborFinder {
+        NeighborFinder(keywords: keywords, tuning: RetrievalTuning(brain.genes))
+    }
+    
     static let retrievalKinds: [String] = Kind.retrieval.map { kind in kind.rawValue }
     static let structuralKinds: [String] = Kind.structural.map { kind in kind.rawValue }
     
     static var validKinds: [String] { retrievalKinds + structuralKinds }
     
-    private static let wordRegex = try! NSRegularExpression(pattern: #"[A-Za-z0-9가-힣]{3,}"#)
+    private static let wordRegex = NSRegularExpression.fixed(#"[A-Za-z0-9가-힣]{3,}"#)
     
     // MARK: - Initializer
     init(brain: BrainContext, keywords: any KeywordExtracting) {
         self.brain = brain
         self.keywords = keywords
     }
-
+    
     // MARK: - Public
     func splitCandidates(_ db: StoreTransaction, limit: Int = 20) throws -> [SplitCandidate] {
         let minWords = brain.config.getInt("split.min_words", default: 400)
@@ -254,9 +246,9 @@ public struct CandidateDetector: Sendable {
         let fresh = Set(try FetchNoteIdsOperation(stale: false).execute(db))
         
         for weighed in try links.links(db, at: Int(Date().timeIntervalSince1970))
-        where fresh.contains(weighed.link.src) && fresh.contains(weighed.link.dst) {
-            linked.insert(weighed.link.src)
-            linked.insert(weighed.link.dst)
+        where fresh.contains(weighed.link.source) && fresh.contains(weighed.link.destination) {
+            linked.insert(weighed.link.source)
+            linked.insert(weighed.link.destination)
         }
         
         var meta: [String: CandidateMember] = [:]
@@ -269,17 +261,18 @@ public struct CandidateDetector: Sendable {
             )
         }
         
-        var best: [String: (score: Double, a: String, b: String)] = [:]
+        var best: [String: (score: Double, first: CandidateMember, second: CandidateMember)] = [:]
         
         func offer(_ left: String, _ right: String, score: Double) {
-            guard meta[left] != nil, meta[right] != nil, left != right else { return }
+            guard left != right,
+                let first = meta[min(left, right)], let second = meta[max(left, right)]
+            else { return }
             
-            let (a, b) = left < right ? (left, right) : (right, left)
-            let key = pairKey(a, b)
+            let key = pairKey(first.id, second.id)
             
             if let current = best[key], current.score <= score { return }
             
-            best[key] = (score, a, b)
+            best[key] = (score, first, second)
         }
         
         for anchor in meta.keys where !linked.contains(anchor) {
@@ -303,17 +296,13 @@ public struct CandidateDetector: Sendable {
         let sorted = best.values.sorted { lhs, rhs in
             if lhs.score != rhs.score { return lhs.score < rhs.score }
             
-            if lhs.a != rhs.a { return lhs.a < rhs.a }
+            if lhs.first.id != rhs.first.id { return lhs.first.id < rhs.first.id }
             
-            return lhs.b < rhs.b
+            return lhs.second.id < rhs.second.id
         }
         
         return sorted.prefix(limit).map { entry in
-            MissingEdge(
-                a: meta[entry.a]!,
-                b: meta[entry.b]!,
-                score: entry.score
-            )
+            MissingEdge(first: entry.first, second: entry.second, score: entry.score)
         }
     }
     
@@ -392,8 +381,8 @@ public struct CandidateDetector: Sendable {
                 
                 duplicates.append(
                     NearDuplicate(
-                        a: .init(id: id, title: title, summary: summary),
-                        b: .init(
+                        first: .init(id: id, title: title, summary: summary),
+                        second: .init(
                             id: neighbor.id,
                             title: neighbor.title,
                             summary: summaryById[neighbor.id] ?? nil
@@ -411,9 +400,9 @@ public struct CandidateDetector: Sendable {
         duplicates.sort { lhs, rhs in
             if lhs.fts != rhs.fts { return lhs.fts > rhs.fts }
             
-            if lhs.a.id != rhs.a.id { return lhs.a.id < rhs.a.id }
+            if lhs.first.id != rhs.first.id { return lhs.first.id < rhs.first.id }
             
-            return lhs.b.id < rhs.b.id
+            return lhs.second.id < rhs.second.id
         }
         
         return Array(duplicates.prefix(limit))
@@ -503,8 +492,8 @@ public struct CandidateDetector: Sendable {
             
             edges.append(
                 CandidateCluster.Edge(
-                    a: parts[0],
-                    b: parts[1],
+                    first: parts[0],
+                    second: parts[1],
                     fts: round(score.0 * 1000) / 1000,
                     entity: round(score.1 * 1000) / 1000,
                     link: round(score.2 * 1000) / 1000
@@ -518,7 +507,7 @@ public struct CandidateDetector: Sendable {
             
             if leftTotal != rightTotal { return leftTotal > rightTotal }
             
-            return (lhs.a, lhs.b) < (rhs.a, rhs.b)
+            return (lhs.first, lhs.second) < (rhs.first, rhs.second)
         }
         
         return edges
@@ -550,10 +539,10 @@ public struct CandidateDetector: Sendable {
         
         guard !tokens.isEmpty else { return [] }
         
-        let matchExpr = tokens.sorted().map { token in "\"\(token)\"" }.joined(separator: " OR ")
+        let matchExpression = tokens.sorted().map { token in "\"\(token)\"" }.joined(separator: " OR ")
         // The expression is made here, so one that cannot be read is a miss and not a failure.
         let rows = try? SearchBM25NeighborRowsOperation(
-            matchExpr: matchExpr,
+            matchExpression: matchExpression,
             excludeId: noteId,
             ceiling: maxBm25,
             limit: limit

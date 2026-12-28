@@ -13,13 +13,13 @@ struct RetireTagOperation: StoreOperation {
     typealias Parameter = (String, String)
     let tag: String
     let successor: String
-
+    
     // MARK: - Initializer
     init(tag: String, successor: String) {
         self.tag = tag
         self.successor = successor
     }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws {
         try db.execute(
@@ -31,6 +31,6 @@ struct RetireTagOperation: StoreOperation {
             arguments: [successor, tag]
         )
     }
-
+    
     // MARK: - Private
 }

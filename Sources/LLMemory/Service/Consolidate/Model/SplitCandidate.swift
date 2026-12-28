@@ -16,7 +16,7 @@ public struct SplitCandidate: Sendable {
     public let tagCount: Int
     public let sections: [SectionSketch]
     public let reason: String
-
+    
     // MARK: - Initializer
     // MARK: - Public
     // MARK: - Private

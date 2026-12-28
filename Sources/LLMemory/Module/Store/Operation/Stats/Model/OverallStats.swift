@@ -14,13 +14,13 @@ public struct OverallStats: Sendable {
     public let tree: [TreeRow]
     public let hitNonZero: Int
     public let hitZero: Int
-    public let hitAvg: Double
+    public let averageHits: Double
     public let hitMax: Int
-    public let avgWords: Double
+    public let averageWords: Double
     public let maxWords: Int
-    public let avgSections: Double
+    public let averageSections: Double
     public let activation: ActivationStats
-
+    
     // MARK: - Initializer
     // MARK: - Public
     // MARK: - Private

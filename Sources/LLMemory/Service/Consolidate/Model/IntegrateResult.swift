@@ -13,7 +13,7 @@ public struct IntegrateResult: Encodable, Sendable {
         case tagReport = "tag_report"
         case integrityL1 = "integrity_l1"
     }
-
+    
     public struct Summary: Encodable, Sendable {
         public enum CodingKeys: String, CodingKey {
             case remindersPruned = "reminders_pruned"
@@ -32,7 +32,7 @@ public struct IntegrateResult: Encodable, Sendable {
             case termsRejected = "terms_rejected"
             case degradedPasses = "degraded_passes"
         }
-
+        
         // MARK: - Property
         public let remindersPruned: Int
         public let rareTags: Int
@@ -48,30 +48,30 @@ public struct IntegrateResult: Encodable, Sendable {
         public let sourcesUnreadable: Int
         public let termsActivated: Int
         public let termsRejected: Int
-        // Best-effort passes that failed and rolled back, by name —
-        // distinguishes "nothing to do" from "pass degraded".
+        /// Names of the best-effort passes that failed and rolled back. It distinguishes a degraded pass from one that
+        /// had nothing to do.
         public let degradedPasses: [String]
-
+        
         // MARK: - Initializer
         // MARK: - Public
         // MARK: - Private
     }
-
+    
     public struct IntegrityReport: Encodable, Sendable {
         // MARK: - Property
         public let checked: Int
         public let issues: [String]
-
+        
         // MARK: - Initializer
         // MARK: - Public
         // MARK: - Private
     }
-
+    
     // MARK: - Property
     public var summary: Summary
     public let tagReport: ConsolidateTagReport
     public var integrityL1: IntegrityReport
-
+    
     // MARK: - Initializer
     // MARK: - Public
     // MARK: - Private

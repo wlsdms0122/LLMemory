@@ -5,8 +5,8 @@
 //  Created by JSilver on 12/23/26.
 //
 
-import Testing
 @testable import SQLiteKit
+import Testing
 
 @Suite("Migrator Tests")
 struct MigratorTests {
@@ -61,6 +61,8 @@ struct MigratorTests {
         
         let sut = Migrator([first])
         
+        // When
+        
         // Then
         #expect(try connection.read(sut.status) == .superseded)
     }
@@ -71,6 +73,8 @@ struct MigratorTests {
         try Migrator([first, Step(version: 2, sql: "INSERT INTO item (id) VALUES (1)")]).migrate(connection)
         
         let sut = Migrator([first])
+        
+        // When
         
         // Then
         #expect(throws: MigrationError.superseded(version: 2, latest: 1)) { try sut.migrate(connection) }
@@ -90,4 +94,7 @@ struct MigratorTests {
         #expect(try connection.read(sut.status) == .pending)
         #expect(try connection.read { database in try Schema(database) }.tables.isEmpty)
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

@@ -7,14 +7,9 @@
 
 import Foundation
 
-// The op vocabulary — every op name this build accepts, bound to the handler
-// that answers it.
-//
-// It is assembled per engine rather than held as a type-level table, because
-// one handler needs a collaborator: dismiss_candidate has to see live lint
-// findings before it may record a keep-decision, and which rules are in the
-// catalog is wiring, not a constant. A table built at wiring time can hand
-// that in; a static one could only let the handler reach for it.
+/// Every op name this build accepts, bound to its handler. The table is built per instance because `dismiss_candidate`
+/// must see live lint findings before it records a keep-decision. Which lint rules run is decided at wiring time, so
+/// `lint` is passed in here.
 struct HandlerRegistry: Sendable {
     // MARK: - Property
     let handlers: [String: any OperationHandling]

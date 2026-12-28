@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import Testing
-import SQLiteKit
 @testable import LLMemory
+import SQLiteKit
+import Testing
 
 @Suite("Head Row Integrity Tests", .serialized)
 struct HeadRowIntegrityTests {
@@ -35,5 +35,6 @@ struct HeadRowIntegrityTests {
         #expect(messages.contains { message in message.hasPrefix("L2\tfts-headless\tharbor") })
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

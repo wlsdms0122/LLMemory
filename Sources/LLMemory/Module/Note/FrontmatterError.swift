@@ -11,10 +11,15 @@ import Foundation
 enum FrontmatterError: Error, CustomStringConvertible, Equatable {
     case unwritable(key: String, value: String, expected: String)
     
+    // MARK: - Property
     var description: String {
         switch self {
         case let .unwritable(key, value, expected):
             return "'\(key)' must be \(expected), got: \(value.debugDescription)"
         }
     }
+    
+    // MARK: - Initializer
+    // MARK: - Public
+    // MARK: - Private
 }

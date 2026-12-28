@@ -5,10 +5,10 @@
 //  Created by JSilver on 8/18/26.
 //
 
-import Testing
 import Foundation
-import SQLiteKit
 @testable import LLMemory
+import SQLiteKit
+import Testing
 
 @Suite("ReconcileNoteBoundaryInvariant Tests", .serialized)
 struct ReconcileNoteBoundaryInvariantTests {
@@ -25,7 +25,7 @@ struct ReconcileNoteBoundaryInvariantTests {
     // MARK: - Test
     @Test("a reading that fails partway through leaves nothing of itself behind")
     func aFailedUpsertRollsBackWhole() throws {
-        // Given — files are read in the order of their paths, so the refused note comes last.
+        // Given: files are read in path order, so `anchor` is read before the refused `harbor`.
         for id in ["anchor", "harbor"] {
             try home.writeNoteFile(id: id, body: "words\n")
         }
@@ -49,5 +49,6 @@ struct ReconcileNoteBoundaryInvariantTests {
         #expect(ids.isEmpty, "part of a failed reading was kept: \(ids)")
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

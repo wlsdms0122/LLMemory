@@ -12,16 +12,16 @@ struct FetchClusterMemberRowsOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = [String]
     let ids: [String]
-
+    
     // MARK: - Initializer
     init(ids: [String]) {
         self.ids = ids
     }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws -> [MetaRow] {
         let placeholders = Array(repeating: "?", count: ids.count).joined(separator: ",")
-
+        
         return try Row.fetchAll(
             db,
             sql: "SELECT id, title, summary FROM notes WHERE id IN (\(placeholders)) ORDER BY id",
@@ -34,6 +34,6 @@ struct FetchClusterMemberRowsOperation: StoreReadOperation {
             )
         }
     }
-
+    
     // MARK: - Private
 }

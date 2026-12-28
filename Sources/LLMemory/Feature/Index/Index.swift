@@ -14,11 +14,11 @@ public struct Index {
         public let dataExisted, cortexExisted, dbExisted: Bool
         public let indexed, changed: Int
         public let errors: [String]
-        // nil when the seeds were not attempted (--no-seed). An empty result
-        // means they were attempted and there was nothing to do, and those are
-        // different things to report.
+        /// nil when the seeds were not attempted (--no-seed). An empty result
+        /// means they were attempted and there was nothing to do, and those are
+        /// different things to report.
         public let seeding: Seeding.Result?
-
+        
         public var alreadyInitialized: Bool { dataExisted || cortexExisted || dbExisted }
         
         // MARK: - Initializer
@@ -33,7 +33,7 @@ public struct Index {
         public let seeding: Seeding.Result?
         public let indexed, changed: Int
         public let errors: [String]
-
+        
         // MARK: - Initializer
         // MARK: - Public
         // MARK: - Private
@@ -42,10 +42,10 @@ public struct Index {
     // MARK: - Property
     let session: Session
     let service: any IndexServiceable
-
+    
     private let bootstrapper: Bootstrapper
     private let seeding: Seeding
-
+    
     // MARK: - Initializer
     init(session: Session, service: any IndexServiceable) {
         self.session = session
@@ -54,23 +54,24 @@ public struct Index {
         seeding = Seeding(layout: session.context.layout)
     }
     
+    // MARK: - Public
     public func build(rebuild: Bool = false) async throws -> Indexer.BuildResult {
         try await service.build(rebuild: rebuild)
     }
-
+    
     @discardableResult
     public func reindex(filePaths: [String]) async throws -> [Indexer.ReindexOutcome] {
         try await service.reindex(filePaths: filePaths)
     }
-
+    
     public func check(level: IntegrityLevel = .l1) async throws -> (ok: Bool, msgs: [String]) {
         try await service.check(level: level)
     }
-
+    
     public func verifySources() async throws -> SourceVerifyResult {
         try await service.verifySources()
     }
-
+    
     public func validateTerms(rejectStale: Bool) async throws -> ValidateTermsResult {
         try await service.validateTerms(rejectStale: rejectStale)
     }
@@ -103,10 +104,8 @@ public struct Index {
     }
     
     public func update(seed: Bool = true, force: Bool = false) async throws -> UpdateResult {
-        // update is the migration surface: a brain left behind by a binary upgrade
-        // is carried forward by the bootstrap, before anything else touches the
-        // connection — and before the seeds are restated, so a brain whose schema
-        // did not move forward does not get files that did.
+        // `update` is the migration path for a brain left behind by a binary upgrade. Seeds are planted inside the
+        // bootstrap, after the migration. A brain whose schema did not move forward must not get newer seed files.
         var seeding: Seeding.Result?
         let result = try await bootstrapper.bootstrap { db in
             if seed { seeding = try plant(force: force, db: db) }
@@ -120,7 +119,7 @@ public struct Index {
             errors: result.errors + (seeding?.errors ?? [])
         )
     }
-
+    
     // MARK: - Private
     private func plant(force: Bool, db: BootstrapScope) throws -> Seeding.Result {
         seeding.plant(

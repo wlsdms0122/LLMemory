@@ -13,9 +13,9 @@ struct PatchSectionHandler: OperationHandling {
         summary: "section-level surgical edit (replace/append/prepend/remove)",
         fields: [
             .required("id", role: .noteId, "target note id"),
-            .required("section", ###"section path with heading marker, e.g. "## Title" or "## A > ### B" (level must strictly increase across ' > '). Use "(preamble)" to target the body before the first heading (the whole body when heading-free — e.g. an index/pointer note)."###),
+            .required("section", ###"section path with heading marker, e.g. "## Title" or "## A > ### B" (level must strictly increase across ' > '). Use "(preamble)" to target the body before the first heading (the whole body when heading-free, e.g. an index/pointer note)."###),
             .required("action", role: .text, "one of: replace | append | prepend | remove"),
-            .optional("content", role: .text, "body text; required for all actions except 'remove'. For 'replace': body only — must NOT start with a heading at level ≤ leaf"),
+            .optional("content", role: .text, "body text; required for all actions except 'remove'. For 'replace': body only, must NOT start with a heading at level ≤ leaf"),
             .optional("subtree", ###"bool, default false. 'replace': false replaces the section's own text and keeps the sections below it, true replaces all of it. 'append': false adds at the end of its own text, before the first section below it, true adds after the last one. 'remove': false refuses a section that has others below it, true deletes them with it."###)
         ],
         example: ###"{"op":"patch_section","id":"my-note","section":"## Related","action":"append","content":"- a new item"}"###
@@ -33,38 +33,38 @@ struct PatchSectionHandler: OperationHandling {
     // MARK: - Initializer
     // MARK: - Public
     func validate(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> String? {
-        let action = op["action"] as? String ?? ""
+        let action = operation["action"] as? String ?? ""
         
         if !OperationVocabulary.validPatchActions.contains(action) {
             return "invalid action: \(action) (expected \(OperationVocabulary.validPatchActions.sorted()))"
         }
         
-        if action != "remove" && (op["content"] as? String ?? "").isEmpty {
+        if action != "remove" && (operation["content"] as? String ?? "").isEmpty {
             return "content required for action=\(action)"
         }
         
-        let noteId = op["id"] as? String ?? ""
+        let noteId = operation["id"] as? String ?? ""
         
         if let rejection = try noteExistence.rejectionForUnknown(noteId, db: db) {
             return rejection
         }
         
-        if (op["section"] as? String) == SectionEdit.preambleToken { return try rejectionOfPatch(op, context, db) }
+        if (operation["section"] as? String) == SectionEdit.preambleToken { return try rejectionOfPatch(operation, context, db) }
         
         let sectionPath: SectionEdit.SectionPath
         do {
-            sectionPath = try sectionEdit.parsePath(op["section"] as? String ?? "")
+            sectionPath = try sectionEdit.parsePath(operation["section"] as? String ?? "")
         } catch {
             return "invalid section path: \(error)"
         }
         
         if action == "replace" {
             let leafLevel = sectionPath.parts.last?.level ?? 1
-            let content = op["content"] as? String ?? ""
+            let content = operation["content"] as? String ?? ""
             
             for line in content.textLines() {
                 if line.trimmingCharacters(in: .whitespaces).isEmpty { continue }
@@ -89,28 +89,28 @@ struct PatchSectionHandler: OperationHandling {
             }
         }
         
-        return try rejectionOfPatch(op, context, db)
+        return try rejectionOfPatch(operation, context, db)
     }
     
     func write(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> [String: Any] {
-        let noteId = op["id"] as! String
+        let noteId = try operation.text("id")
         
         guard let path = try context.brain.notePath(db, noteId),
             FileManager.default.fileExists(atPath: path.path)
         else {
-            throw OperationError.noteFileMissing(op: "patch_section", id: noteId)
+            throw OperationError.noteFileMissing(operation: "patch_section", id: noteId)
         }
         
-        let (doc, body) = try noteFile.parse(at: path)
-        let action = op["action"] as! String
-        let subtree = op["subtree"] as? Bool ?? false
-        let newBody = try patched(body, by: op)
+        let (document, body) = try noteFile.parse(at: path)
+        let action = try operation.text("action")
+        let subtree = operation["subtree"] as? Bool ?? false
+        let newBody = try patched(body, by: operation)
         
-        try context.brain.layout.writer.write(frontmatter.dump(doc) + newBody, to: path)
+        try context.brain.layout.writer.write(frontmatter.dump(document) + newBody, to: path)
         
         let now = context.now
         
@@ -118,7 +118,7 @@ struct PatchSectionHandler: OperationHandling {
         try bookkeeper.recordEdit(
             db,
             nid: noteId,
-            opLabel: "patch_section/\(action)",
+            operationLabel: "patch_section/\(action)",
             now: now
         )
         
@@ -134,11 +134,11 @@ struct PatchSectionHandler: OperationHandling {
     }
     
     func touches(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> [URL] {
-        guard let noteId = op["id"] as? String,
+        guard let noteId = operation["id"] as? String,
             let path = try context.brain.notePath(db, noteId)
         else {
             return []
@@ -148,27 +148,27 @@ struct PatchSectionHandler: OperationHandling {
     }
     
     // MARK: - Private
-    private func patched(_ body: String, by op: [String: Any]) throws -> String {
+    private func patched(_ body: String, by operation: OperationPayload) throws -> String {
         try sectionEdit.applyPatch(
             body,
-            section: op["section"] as? String ?? "",
-            action: op["action"] as? String ?? "",
-            content: op["content"] as? String ?? "",
-            subtree: op["subtree"] as? Bool ?? false
+            section: operation["section"] as? String ?? "",
+            action: operation["action"] as? String ?? "",
+            content: operation["content"] as? String ?? "",
+            subtree: operation["subtree"] as? Bool ?? false
         )
     }
     
     private func rejectionOfPatch(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> String? {
-        let file = context.brain.layout.file(forId: op["id"] as? String ?? "")
+        let file = context.brain.layout.file(forId: operation["id"] as? String ?? "")
         
         guard let body = try noteFile.readNoteIfPresent(at: file)?.body else { return nil }
         
         do {
-            _ = try patched(body, by: op)
+            _ = try patched(body, by: operation)
             
             return nil
         } catch {

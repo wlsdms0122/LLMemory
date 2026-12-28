@@ -27,8 +27,8 @@ struct InitCommand: AsyncParsableCommand {
         let indexed: Int
         let changed: Int
         let errors: [String]
-        // Whether the seeds were attempted at all — three empty lists read the
-        // same whether nothing needed doing or nothing was tried.
+        // Whether seeding was attempted. The seed lists are empty both when it was not and when it had nothing to
+        // report.
         let seed: Bool
         let planted, refreshed, unchanged, retired, replaced, conflicts: [String]
         
@@ -42,7 +42,7 @@ struct InitCommand: AsyncParsableCommand {
         commandName: "init",
         abstract: "Make a brain: a bundle with cortex/ and data/memory.db.",
         discussion: """
-            Idempotent — existing state is preserved and only missing pieces are
+            Idempotent: existing state is preserved and only missing pieces are
             created. A fresh brain starts with no notes, and everything grows
             through ops.
             
@@ -93,7 +93,7 @@ struct InitCommand: AsyncParsableCommand {
         CommandOutput().render(output, json: format.json) { output in
             [
                 .text(output.alreadyInitialized
-                    ? "already initialized at \(output.homePath) — preserved existing files "
+                    ? "already initialized at \(output.homePath): preserved existing files "
                         + "(data=\(output.dataExisted), cortex=\(output.cortexExisted), db=\(output.dbExisted))"
                     : "initialized at \(output.homePath)"),
                 .text("indexed \(output.indexed) notes (changed=\(output.changed), errors=\(output.errors.count))")
@@ -109,7 +109,7 @@ struct InitCommand: AsyncParsableCommand {
         }
         
         for error in result.errors {
-            FileHandle.standardError.write("  ERROR \(error)\n".data(using: .utf8)!)
+            FileHandle.standardError.write(Data("  ERROR \(error)\n".utf8))
         }
         
         if !result.errors.isEmpty || !(result.seeding?.conflicts.isEmpty ?? true) { throw ExitCode(1) }

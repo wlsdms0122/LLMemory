@@ -12,12 +12,12 @@ struct NoteSourceTrackedOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = String
     let nid: String
-
+    
     // MARK: - Initializer
     init(nid: String) {
         self.nid = nid
     }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws -> Bool {
         try Int.fetchOne(
@@ -26,6 +26,6 @@ struct NoteSourceTrackedOperation: StoreReadOperation {
             arguments: [nid]
         ) != nil
     }
-
+    
     // MARK: - Private
 }

@@ -6,9 +6,9 @@
 //
 
 import Foundation
+@testable import LLMemory
 import SQLiteKit
 import Testing
-@testable import LLMemory
 
 @Suite("UnreadableNoteGateInvariant Tests", .serialized)
 struct UnreadableNoteGateInvariantTests {
@@ -16,11 +16,11 @@ struct UnreadableNoteGateInvariantTests {
     private let home: MemoryHome
     
     private var trashLookup: TrashedNoteLookup { TrashedNoteLookup(layout: home.layout) }
-
+    
     private let noteFile = NoteFile()
-
+    
     private var detector: CandidateDetector { home.candidateDetector }
-
+    
     // MARK: - Initializer
     init() async throws {
         home = try await MemoryHome()
@@ -35,6 +35,8 @@ struct UnreadableNoteGateInvariantTests {
         
         try "words\n".write(to: unreadable, atomically: true, encoding: .utf8)
         try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: unreadable.path)
+        
+        // When
         
         // Then
         #expect(try noteFile.readNoteIfPresent(at: absent) == nil, "absence is an answer, not an error")
@@ -106,7 +108,7 @@ struct UnreadableNoteGateInvariantTests {
         // When
         let output = try home.write { database -> (refilled: Int, unreadable: [String]) in
             try database.execute(sql: "DELETE FROM note_entries WHERE note_id IN ('fts-ok','fts-bad')")
-
+            
             return try CorpusReconciler().reconcileSearchIndex(StoreTransaction(database), home.brain)
         }
         
@@ -170,6 +172,8 @@ struct UnreadableNoteGateInvariantTests {
         home.createNote(id: "harbor")
         
         let file = try corrupt(id: "harbor")
+        
+        // When
         
         // Then
         #expect(throws: NoteUnreadable.self) { try home.reindexFile(at: file) }
@@ -253,6 +257,7 @@ struct UnreadableNoteGateInvariantTests {
         #expect(result.error.contains("older version"), "unexpected: \(result.error)")
     }
     
+    // MARK: - Public
     // MARK: - Private
     @discardableResult
     private func corrupt(id: String) throws -> URL {

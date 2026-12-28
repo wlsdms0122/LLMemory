@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import Testing
-import SQLiteKit
 @testable import LLMemory
+import SQLiteKit
+import Testing
 
 @Suite("Retrieval Term Tests", .serialized)
 struct RetrievalTermTests {
@@ -61,6 +61,8 @@ struct RetrievalTermTests {
     
     @Test("terms for a note that does not exist are refused")
     func refusesUnknownNote() {
+        // Given
+        
         // When
         let result = add(["x"], to: "nowhere")
         
@@ -238,6 +240,7 @@ struct RetrievalTermTests {
         #expect(rows == ["first maker"])
     }
     
+    // MARK: - Public
     // MARK: - Private
     @discardableResult
     private func add(_ terms: [String], to noteId: String, provenance: String = "test") -> OperationsResult {

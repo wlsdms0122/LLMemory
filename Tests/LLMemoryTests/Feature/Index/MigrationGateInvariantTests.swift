@@ -5,10 +5,10 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 import Foundation
-import SQLiteKit
 @testable import LLMemory
+import SQLiteKit
+import Testing
 
 @Suite("MigrationGateInvariant Tests", .serialized)
 struct MigrationGateInvariantTests {
@@ -30,6 +30,8 @@ struct MigrationGateInvariantTests {
         
         home.storage.disconnect()
         
+        // When
+        
         // Then
         #expect { try home.storage.migrateSchema() } throws: { error in
             guard case let DBError.schemaMismatch(differences) = error else { return false }
@@ -43,6 +45,8 @@ struct MigrationGateInvariantTests {
         // Given
         try setVersion(0)
         
+        // When
+        
         // Then
         #expect { try home.storage.connect() } throws: { error in
             if case DBError.migrationPending = error { true } else { false }
@@ -53,6 +57,8 @@ struct MigrationGateInvariantTests {
     func connectRefusesSupersededDatabase() throws {
         // Given
         try setVersion(999)
+        
+        // When
         
         // Then
         #expect { try home.storage.connect() } throws: { error in
@@ -65,6 +71,8 @@ struct MigrationGateInvariantTests {
         // Given
         try setVersion(999)
         
+        // When
+        
         // Then
         #expect { try home.storage.migrateSchema() } throws: { error in
             if case DBError.migrationSuperseded = error { true } else { false }
@@ -76,6 +84,8 @@ struct MigrationGateInvariantTests {
         // Given
         try await home.store.run(Perform(readOnly: readOnly) { _ in })
         try home.write { database in try database.execute(sql: "PRAGMA user_version = 999") }
+        
+        // When
         
         // Then
         await #expect {
@@ -90,6 +100,8 @@ struct MigrationGateInvariantTests {
         // Given
         let file = home.url.appendingPathComponent("data/other.db")
         
+        // When
+        
         // Then
         #expect { try SQLiteStorage(databaseURL: file).connect() } throws: { error in
             if case DBError.databaseMissing = error { true } else { false }
@@ -97,6 +109,7 @@ struct MigrationGateInvariantTests {
         #expect(!FileManager.default.fileExists(atPath: file.path))
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func setVersion(_ version: Int) throws {
         try home.write { database in try database.execute(sql: "PRAGMA user_version = \(version)") }

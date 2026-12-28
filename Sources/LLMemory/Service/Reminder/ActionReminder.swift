@@ -13,7 +13,7 @@ struct ActionReminder: Sendable {
     let brain: BrainContext
     
     /// How long a session is taken to have a note in mind after opening it or being given it.
-    private var holdSec: Int { ActivationTuning(brain).windowGapSec }
+    private var holdSeconds: Int { ActivationTuning(brain).windowGapSeconds }
     
     // MARK: - Initializer
     init(_ brain: BrainContext) {
@@ -46,7 +46,7 @@ struct ActionReminder: Sendable {
         
         guard let sessionId, !notes.isEmpty else { return notes }
         
-        let held = try heldNoteIds(db, sessionId: sessionId, since: now - holdSec)
+        let held = try heldNoteIds(db, sessionId: sessionId, since: now - holdSeconds)
         
         return notes.filter { note in !held.contains(note.id) }
     }
@@ -60,7 +60,7 @@ struct ActionReminder: Sendable {
     
     /// Removes the reminders that hold nothing back, however long a session is taken to have a note in mind.
     func removePast(_ db: StoreTransaction, now: Int) throws -> Int {
-        try PruneRemindersOperation(before: now - ActivationTuning.longestWindowGapSec).execute(db)
+        try PruneRemindersOperation(before: now - ActivationTuning.longestWindowGapSeconds).execute(db)
     }
     
     // MARK: - Private

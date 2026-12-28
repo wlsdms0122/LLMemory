@@ -1,3 +1,7 @@
+//
+//  GenomeEventRecord.swift
+//
+
 import SQLiteKit
 
 struct GenomeEventRecord {
@@ -8,7 +12,7 @@ struct GenomeEventRecord {
     let cause: String
     let detail: String?
     let at: Int
-
+    
     // MARK: - Initializer
     init(geneId: String, oldValue: Double?, newValue: Double, cause: String, detail: String?, at: Int) {
         self.geneId = geneId
@@ -18,7 +22,7 @@ struct GenomeEventRecord {
         self.detail = detail
         self.at = at
     }
-
+    
     init(_ row: Row) {
         self.init(
             geneId: row["gene_id"],
@@ -29,7 +33,7 @@ struct GenomeEventRecord {
             at: row["at"]
         )
     }
-
+    
     // MARK: - Public
     // MARK: - Private
 }

@@ -7,24 +7,28 @@
 
 import Foundation
 
-// The genome surface vocabulary — flat top-level models with a domain
-// prefix (owner call: a caller must not need the service's name to spell
-// a return type). Errors are flat too, like CandidateError.
+/// Genome models and errors are top-level types with a domain prefix, so a caller can name them without naming the
+/// service.
 public enum GenomeWriteError: Error, CustomStringConvertible {
     case unknownGene(String)
     case outOfBounds(String, Double, Genes.Gene)
     case notInteger(String, Double)
-
+    
+    // MARK: - Property
     public var description: String {
         switch self {
-        case .unknownGene(let id):
-            return "unknown gene: '\(id)' — see `genome list` for the catalog"
-
-        case .outOfBounds(let id, let value, let gene):
+        case let .unknownGene(id):
+            return "unknown gene: '\(id)' (see `genome list` for the catalog)"
+        
+        case let .outOfBounds(id, value, gene):
             return "gene '\(id)' value \(value) is outside bounds [\(gene.min), \(gene.max)]"
-
-        case .notInteger(let id, let value):
-            return "gene '\(id)' takes whole numbers — got \(value)"
+        
+        case let .notInteger(id, value):
+            return "gene '\(id)' takes whole numbers, got \(value)"
         }
     }
+    
+    // MARK: - Initializer
+    // MARK: - Public
+    // MARK: - Private
 }

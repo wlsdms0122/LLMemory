@@ -7,8 +7,8 @@
 
 import Foundation
 
-// Every consolidate pass reports the same way — the result reflected, plain or
-// JSON — so the passes do not each decide what reporting looks like.
+/// Shared reporting for consolidate passes. It renders the summary as a reflected result, plain or JSON, so that each
+/// pass does not decide its own report format.
 struct ConsolidateSummaryOutput {
     // MARK: - Property
     // MARK: - Initializer

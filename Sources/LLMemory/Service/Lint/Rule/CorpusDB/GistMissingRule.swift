@@ -21,7 +21,7 @@ struct GistMissingRule: CorpusDBLintRule {
             guard !family.hasIndex, let stem = family.stem else { return nil }
             
             return .init(
-                "`\(stem)` family (\(family.members.count) members) has no index note — "
+                "`\(stem)` family (\(family.members.count) members) has no index note: "
                     + "a split family needs a note above that says which member to open. "
                     + "Write `\(stem)` as that note and have the members cite it",
                 target: .note(family.key),

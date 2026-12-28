@@ -21,7 +21,7 @@ enum FTSMatch {
             let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
             
             return trimmed.isEmpty ? nil : trimmed
-            
+        
         case let .prefixes(prefixes):
             let parts = prefixes
                 .filter { prefix in !prefix.isEmpty }

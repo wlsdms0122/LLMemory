@@ -5,6 +5,8 @@
 //  Created by JSilver on 12/23/26.
 //
 
+import SQLite3
+
 /// One result row, copied out of the statement that produced it.
 public struct Row: Sendable {
     // MARK: - Property
@@ -26,6 +28,15 @@ public struct Row: Sendable {
         try database.fetch(sql: sql, arguments: arguments, limit: 1).first
     }
     
+    /// The row of a query that always has one, such as an aggregate without a `GROUP BY`.
+    public static func fetchExisting(_ database: Database, sql: String, arguments: Arguments = []) throws -> Row {
+        guard let row = try fetchOne(database, sql: sql, arguments: arguments) else {
+            throw DatabaseError(code: SQLITE_NOTFOUND, message: "no row", sql: sql)
+        }
+        
+        return row
+    }
+    
     /// Nil is SQL's NULL. A column the query did not select, or one holding another type, is a mistake in the
     /// query and stops here.
     public subscript<T: ValueConvertible>(_ column: String) -> T? {
@@ -44,11 +55,11 @@ public struct Row: Sendable {
         return value
     }
     
-    // MARK: - Private
     func first<T: ValueConvertible>(as type: T.Type) -> T? {
         decode(type, at: 0)
     }
     
+    // MARK: - Private
     private func decode<T: ValueConvertible>(_ type: T.Type, at index: Int) -> T? {
         if case .null = values[index] { return nil }
         

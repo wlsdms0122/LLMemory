@@ -7,10 +7,8 @@
 
 import Foundation
 
-// One reading of what seeding did, for every command that does it. `init` and
-// `update` run the same reconciliation, and when each wrote its own summary they
-// drifted — one of them grew a `retired` line and the other went on calling a run
-// that moved files "already current".
+/// The seeding report shared by `init` and `update`. It is kept in one place so the two commands cannot drift apart in
+/// what they report.
 struct SeedingSummary: Sendable {
     // MARK: - Property
     // MARK: - Initializer
@@ -30,7 +28,7 @@ struct SeedingSummary: Sendable {
             return [
                 .text(
                     "CONFLICT: these addresses hold notes that do not carry `seed: true`, so "
-                        + "nothing was planted — move them aside, or rerun with --force to send "
+                        + "nothing was planted. Move them aside, or rerun with --force to send "
                         + "them to .trash/ and take the address:\n  "
                         + conflicts.joined(separator: "\n  ")
                 )

@@ -6,8 +6,8 @@
 //
 
 import Foundation
-import Testing
 @testable import LLMemory
+import Testing
 
 @Suite("SetFrontmatter Tests", .serialized)
 struct SetFrontmatterTests {
@@ -51,5 +51,6 @@ struct SetFrontmatterTests {
         #expect(result.status == "rejected")
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

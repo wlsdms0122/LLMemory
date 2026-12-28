@@ -7,15 +7,10 @@
 
 import Foundation
 
-// The plasticity-parameter substrate. The declaration (gene list, bounds,
-// wild types) is code-owned and species-level; the per-brain current values
-// live in the DB and reach this layer through a cache that is loaded from
-// committed state — at boot and at the end of every write scope. The loader is
-// its only writer, so it is never ahead of the database and a value that
-// belongs to one execution rather than to the brain never lands in it.
-//
-// A caller that must read a value it is itself writing reads the row
-// (FetchGeneValueOperation), not this.
+/// Plasticity parameters. Code declares each gene, its bounds and its wild type. A brain's values live in its DB and
+/// are read here from a cache loaded from committed state at boot and after every write scope. Only the loader writes
+/// the cache, so it is never ahead of the DB and never holds a one-execution value. To read a value you are writing,
+/// use `FetchGeneValueOperation`.
 public struct Genes: Sendable {
     public struct Gene: Sendable {
         // MARK: - Property
@@ -25,7 +20,7 @@ public struct Genes: Sendable {
         public let max: Double
         public let integer: Bool
         public let summary: String
-
+        
         // MARK: - Initializer
         init(
             id: String,
@@ -42,11 +37,11 @@ public struct Genes: Sendable {
             self.integer = integer
             self.summary = summary
         }
-
+        
         // MARK: - Public
         // MARK: - Private
     }
-
+    
     // MARK: - Property
     public static let catalog: [Gene] = [
         Gene(id: "links.sibling_rank_weight", wildType: 0.3, min: 0.0, max: 1.0,
@@ -70,77 +65,71 @@ public struct Genes: Sendable {
         Gene(id: "record.retention_days", wildType: 180, min: 30, max: 3650, integer: true,
              summary: "days a retrieval is kept after the last one of its activity window")
     ]
-
-    // This brain's committed genome state, warmed at boot and at the end of
-    // every write scope, so it is never ahead of the database.
+    
+    /// This brain's committed genome state, warmed at boot and at the end of
+    /// every write scope, so it is never ahead of the database.
     private let cache: ParameterCache
-
-    // The configuration this brain falls back to for a gene the genome has
-    // no row for.
+    
+    /// The configuration this brain falls back to for a gene the genome has
+    /// no row for.
     private let config: Config
-
-    // A candidate value that belongs to one execution rather than to the
-    // brain. It is held here, in the value the execution was handed, so it
-    // cannot be read by anyone who was not handed it — the shadow replay
-    // borrows a genome, it does not change one.
+    
+    /// Gene values for one execution only, such as a shadow replay. They are held in this value and not in the shared
+    /// cache, so only code handed this value sees them.
     private let candidates: [String: Double]
-
+    
     // MARK: - Initializer
     init(cache: ParameterCache, config: Config, candidates: [String: Double] = [:]) {
         self.cache = cache
         self.config = config
         self.candidates = candidates
     }
-
+    
     // MARK: - Public
-    // The catalogue is species-level — it ships with the binary and is the
-    // same for every brain, so it answers without one.
     public static func gene(_ id: String) -> Gene? {
         catalog.first { gene in gene.id == id }
     }
-
+    
     public func double(_ id: String) -> Double {
         guard let gene = Self.gene(id) else {
             assertionFailure("undeclared gene: \(id)")
-
+            
             return config.getDouble(id, default: 0)
         }
-
+        
         return resolve(gene, stored: cache.geneValue(id)).value
     }
-
+    
     public func int(_ id: String) -> Int {
         Int(double(id).rounded())
     }
-
+    
     public func source(_ id: String) -> String {
         guard let gene = Self.gene(id) else { return "config" }
-
+        
         return resolve(gene, stored: cache.geneValue(id)).source
     }
-
-    // Whether the catalog admits this value, answered once. Every caller
-    // that decides admissibility asks here — the write operation, the op
-    // that must refuse with a sentence before writing, and the shadow replay
-    // that only borrows a value. Three copies of the same inequality drift
-    // one bound at a time, and the copy that drifts is the one that refuses.
+    
+    /// Returns why the catalog refuses this value, or nil if it is admitted. A nil `value` only checks that the gene
+    /// exists. Every caller that decides admissibility must ask here, so that separate copies of the bounds checks
+    /// cannot drift apart.
     static func rejection(_ id: String, value: Double?) -> GenomeWriteError? {
         guard let gene = Self.gene(id) else { return .unknownGene(id) }
-
+        
         guard let value else { return nil }
-
+        
         guard value >= gene.min && value <= gene.max else {
             return .outOfBounds(id, value, gene)
         }
-
+        
         if gene.integer && value != value.rounded() { return .notInteger(id, value) }
-
+        
         return nil
     }
-
-    // The same genome answering one gene differently. Whoever holds this
-    // value sees the candidate; whoever holds the original does not, which is
-    // what keeps a replay from leaking into the brain it is measuring.
+    
+    /// The same genome answering one gene differently. Whoever holds this
+    /// value sees the candidate; whoever holds the original does not, which is
+    /// what keeps a replay from leaking into the brain it is measuring.
     func shadowing(_ id: String, _ value: Double) -> Genes {
         Genes(
             cache: cache,
@@ -148,21 +137,19 @@ public struct Genes: Sendable {
             candidates: candidates.merging([id: value]) { _, new in new }
         )
     }
-
-    // The one place a gene value is resolved, so "which value?" and "where
-    // from?" cannot disagree. `stored` is the genome-table value — the warmed
-    // cache for the readers above, an explicit snapshot for the list, which
-    // reports committed state and must not consult a cache to do it. A
-    // candidate belongs to this execution and outranks both.
+    
+    /// The single place a gene's value and source are resolved, so the two cannot disagree. A candidate outranks
+    /// `stored`, the genome table value, which outranks config and wild type. `stored` is a parameter because the list
+    /// reports committed state from its own snapshot and must not consult the cache.
     func resolve(_ gene: Gene, stored: Double?) -> (value: Double, source: String) {
         if let candidate = candidates[gene.id] { return (candidate, "shadow") }
-
+        
         if let stored { return (stored, "genome") }
-
+        
         let configured = config.getDouble(gene.id, default: gene.wildType)
-
+        
         return (configured, configured == gene.wildType ? "wild_type" : "config")
     }
-
+    
     // MARK: - Private
 }

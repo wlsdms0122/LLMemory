@@ -11,7 +11,7 @@ public struct RelatedResult: Sendable {
     // MARK: - Property
     public let snapshot: FramingSnapshot
     public let bodies: [String: String]
-
+    
     // MARK: - Initializer
     // MARK: - Public
     // MARK: - Private

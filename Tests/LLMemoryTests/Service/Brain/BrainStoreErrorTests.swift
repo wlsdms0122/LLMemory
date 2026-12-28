@@ -5,9 +5,9 @@
 //  Created by JSilver on 12/23/26.
 //
 
-import Testing
-import SQLiteKit
 @testable import LLMemory
+import SQLiteKit
+import Testing
 
 @Suite("BrainStoreError Tests")
 struct BrainStoreErrorTests {
@@ -26,10 +26,13 @@ struct BrainStoreErrorTests {
         // Given
         let sut = BrainStoreError(error, brainRoot: "/brain")
         
+        // When
+        
         // Then
         #expect(sut.description.contains("/brain"))
         #expect(sut.description.contains(remedy))
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

@@ -12,13 +12,13 @@ struct EnrichThinRule: NoteDBLintRule {
     let code = "enrich-thin"
     let severity = LintSeverity.warn
     
-    private static let longIdentRegex = try! NSRegularExpression(pattern: #"[A-Za-z]{12,}"#)
-    private static let camelHumpRegex = try! NSRegularExpression(pattern: #"[a-z][A-Z]"#)
+    private static let longIdentifierRegex = NSRegularExpression.fixed(#"[A-Za-z]{12,}"#)
+    private static let camelHumpRegex = NSRegularExpression.fixed(#"[a-z][A-Z]"#)
     
     // MARK: - Initializer
     // MARK: - Public
     func check(_ db: StoreTransaction, _ brain: BrainContext, note: NoteLintInput) throws -> [LintFinding] {
-        let haystack = "\(note.doc.title)\n\(note.body)"
+        let haystack = "\(note.frontmatter.title)\n\(note.body)"
         
         guard hasHangul(haystack) else { return [] }
         
@@ -41,11 +41,10 @@ struct EnrichThinRule: NoteDBLintRule {
     }
     
     // MARK: - Private
-    private static let hangulRegex = try! NSRegularExpression(pattern: #"[가-힣]"#)
+    private static let hangulRegex = NSRegularExpression.fixed(#"[가-힣]"#)
     
-    // Korean text is what the alias/cue vocabulary is thin against — the
-    // particle-agglutinating half of the corpus is where a lexical index
-    // misses most, so the rule only speaks where that half is present.
+    /// The rule reports only on text with Hangul. Korean attaches particles to words, so a lexical index misses most
+    /// there and alias/cue vocabulary matters most.
     private func hasHangul(_ text: String) -> Bool {
         let nsText = text as NSString
         
@@ -60,7 +59,7 @@ struct EnrichThinRule: NoteDBLintRule {
         var found: [String] = []
         var seen = Set<String>()
         
-        Self.longIdentRegex.enumerateMatches(
+        Self.longIdentifierRegex.enumerateMatches(
             in: text,
             range: NSRange(location: 0, length: nsText.length)
         ) { match, _, _ in

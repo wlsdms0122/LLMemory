@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import Testing
-import SQLiteKit
 @testable import LLMemory
+import SQLiteKit
+import Testing
 
 @Suite("Note Time Tests", .serialized)
 struct NoteTimeTests {
@@ -41,6 +41,8 @@ struct NoteTimeTests {
     
     @Test("a tag that is renamed changes no note")
     func renamingATag() throws {
+        // Given
+        
         // When
         let result = home.apply(["op": "rename_tag", "from_tag": "flow", "to_tag": "stream"])
         
@@ -123,6 +125,8 @@ struct NoteTimeTests {
     
     @Test("a list and the statistics of a note give the times it has")
     func givenBack() throws {
+        // Given
+        
         // When
         let row = try #require(try home.read { database in try ListNoteRowsOperation(.init()).execute(database) }.first)
         let stats = try #require(try home.read { database in
@@ -138,6 +142,8 @@ struct NoteTimeTests {
     
     @Test("a request that fails leaves both times")
     func failing() throws {
+        // Given
+        
         // When
         let result = home.apply([
             ["op": "patch_section", "id": "garden.rose", "section": "## A", "action": "append", "content": "more"],
@@ -149,6 +155,7 @@ struct NoteTimeTests {
         #expect(try times(of: "garden.rose") == [100, 200])
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func times(of id: String) throws -> [Int] {
         try home.read { database in

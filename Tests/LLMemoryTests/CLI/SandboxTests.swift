@@ -49,4 +49,7 @@ struct SandboxTests {
         #expect(FileManager.default.fileExists(atPath: trashed.path))
         #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path) == ["brain.llmemory"])
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

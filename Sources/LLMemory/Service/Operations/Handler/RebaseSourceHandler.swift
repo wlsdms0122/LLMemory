@@ -23,11 +23,11 @@ struct RebaseSourceHandler: OperationHandling {
     // MARK: - Initializer
     // MARK: - Public
     func validate(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> String? {
-        let noteId = op["id"] as? String ?? ""
+        let noteId = operation["id"] as? String ?? ""
         
         if let rejection = try noteExistence.rejectionForUnknown(noteId, db: db) {
             return rejection
@@ -41,12 +41,12 @@ struct RebaseSourceHandler: OperationHandling {
     }
     
     func write(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> [String: Any] {
         let now = context.now
-        let noteId = op["id"] as! String
+        let noteId = try operation.text("id")
         
         try SourceBaseline().rebase(
             db,
@@ -55,7 +55,7 @@ struct RebaseSourceHandler: OperationHandling {
         )
         try RecordNoteEventOperation(nid: noteId,
         kind: "source_rebased",
-        reason: op["reason"] as? String,
+        reason: operation["reason"] as? String,
         now: now
         ).execute(db)
         

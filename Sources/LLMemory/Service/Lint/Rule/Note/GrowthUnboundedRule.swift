@@ -12,11 +12,11 @@ struct GrowthUnboundedRule: NoteLintRule {
     let code = "growth-unbounded"
     let severity = LintSeverity.warn
     
-    private static let datedHeadingRegex = try! NSRegularExpression(
-        pattern: #"^\d{4}-\d{2}-\d{2}"#
+    private static let datedHeadingRegex = NSRegularExpression.fixed(
+        #"^\d{4}-\d{2}-\d{2}"#
     )
-    private static let periodIdRegex = try! NSRegularExpression(
-        pattern: #"-\d{6}(-\d{2,6})?(-(am|pm))?$"#
+    private static let periodIdRegex = NSRegularExpression.fixed(
+        #"-\d{6}(-\d{2,6})?(-(am|pm))?$"#
     )
     
     private let sectionEdit = SectionEdit()
@@ -24,7 +24,7 @@ struct GrowthUnboundedRule: NoteLintRule {
     // MARK: - Initializer
     // MARK: - Public
     func check(_ note: NoteLintInput, _ index: LintCorpusIndex) -> [LintFinding] {
-        guard note.doc.template == nil, !note.doc.locked else { return [] }
+        guard note.frontmatter.template == nil, !note.frontmatter.locked else { return [] }
         guard !matches(Self.periodIdRegex, note.nid) else { return [] }
         
         let dated = note.document.sections.filter { section in
@@ -36,7 +36,7 @@ struct GrowthUnboundedRule: NoteLintRule {
         
         return [
             .init(
-                "\(dated.count) dated sections (\(sectionEdit.wordCount(note.body)) words) — "
+                "\(dated.count) dated sections (\(sectionEdit.wordCount(note.body)) words): "
                     + "append-only buffer, so size tracks time not subject; roll to a new period note "
                     + "and keep an index of periods"
             )

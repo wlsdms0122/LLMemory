@@ -14,7 +14,7 @@ public struct NoteListRow: Encodable, Sendable {
         case createdAt = "created_at"
         case editedAt = "edited_at"
     }
-
+    
     // MARK: - Property
     public let id: String
     public let title: String
@@ -24,7 +24,7 @@ public struct NoteListRow: Encodable, Sendable {
     public let sourceStale: Bool
     public let createdAt: Int
     public let editedAt: Int
-
+    
     // MARK: - Initializer
     // MARK: - Public
     // MARK: - Private

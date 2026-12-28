@@ -29,7 +29,7 @@ struct UpsertLinkOperation: StoreOperation {
               strength = excluded.strength,
               strengthened_at = excluded.strengthened_at
             """, arguments: [
-                link.src, link.dst, link.kind, link.strength, link.strengthenedAt, link.createdAt, link.provenance
+                link.source, link.destination, link.kind, link.strength, link.strengthenedAt, link.createdAt, link.provenance
             ])
     }
     

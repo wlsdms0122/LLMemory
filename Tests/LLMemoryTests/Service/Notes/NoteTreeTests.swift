@@ -6,8 +6,8 @@
 //
 
 import Foundation
-import Testing
 @testable import LLMemory
+import Testing
 
 @Suite("Note Tree Tests", .serialized)
 struct NoteTreeTests {
@@ -48,6 +48,7 @@ struct NoteTreeTests {
         #expect(stats.total == 3)
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func tree(below prefix: String? = nil) throws -> [String: Int] {
         try home.read { database in try FetchTreeOperation(prefix: prefix).execute(database) }

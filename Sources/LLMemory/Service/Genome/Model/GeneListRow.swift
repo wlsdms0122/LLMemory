@@ -13,7 +13,7 @@ public struct GeneListRow: Encodable, Sendable {
         case wildType = "wild_type"
         case min, max, source, summary
     }
-
+    
     // MARK: - Property
     public let id: String
     public let value: Double
@@ -22,7 +22,7 @@ public struct GeneListRow: Encodable, Sendable {
     public let max: Double
     public let source: String
     public let summary: String
-
+    
     // MARK: - Initializer
     // MARK: - Public
     // MARK: - Private

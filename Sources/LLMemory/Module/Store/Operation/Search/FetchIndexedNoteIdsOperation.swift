@@ -12,14 +12,14 @@ import SQLiteKit
 struct FetchIndexedNoteIdsOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = Never
-
+    
     // MARK: - Initializer
     init() { }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws -> [String] {
         try String.fetchAll(db, sql: "SELECT DISTINCT e.note_id FROM note_entries e JOIN notes_fts f ON f.rowid = e.id")
     }
-
+    
     // MARK: - Private
 }

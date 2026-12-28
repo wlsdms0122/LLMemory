@@ -5,8 +5,8 @@
 //  Created by JSilver on 8/15/26.
 //
 
-import Foundation
 import CryptoKit
+import Foundation
 
 struct NoteUnreadable: Error, CustomStringConvertible {
     // MARK: - Property

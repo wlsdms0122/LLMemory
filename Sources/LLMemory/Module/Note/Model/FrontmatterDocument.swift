@@ -31,9 +31,8 @@ struct FrontmatterDocument: Equatable, Encodable, Sendable {
     }
     
     // MARK: - Property
-    // No id. The file's location is the note's address, so a struct that mirrors
-    // what the file carries has no field for it — and no caller can read one
-    // that a raw parse never filled.
+    // A note's address is its file location, not part of the file's contents. An `id` field here would stay unfilled
+    // after a raw parse, and a caller could read it anyway.
     var title: String = ""
     var priority: String = "lazy"
     var summary: String = ""

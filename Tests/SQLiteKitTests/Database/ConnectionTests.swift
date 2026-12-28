@@ -6,8 +6,8 @@
 //
 
 import Foundation
-import Testing
 @testable import SQLiteKit
+import Testing
 
 @Suite("Connection Tests")
 struct ConnectionTests {
@@ -29,6 +29,8 @@ struct ConnectionTests {
     // MARK: - Test
     @Test("a write that throws leaves nothing behind")
     func writeRollsBackWhole() throws {
+        // Given
+        
         // When
         #expect(throws: DatabaseError.self) {
             try sut.write { database in
@@ -43,6 +45,8 @@ struct ConnectionTests {
     
     @Test("a write inside a read is refused, and the next write is not")
     func readRefusesWrites() throws {
+        // Given
+        
         // When
         let error = #expect(throws: DatabaseError.self) {
             try sut.read { database in try database.execute(sql: "INSERT INTO parent (name) VALUES ('a')") }
@@ -56,6 +60,8 @@ struct ConnectionTests {
     
     @Test("a failed savepoint rolls back alone and hands back its error")
     func savepointRollsBackAlone() throws {
+        // Given
+        
         // When
         let outcome = try sut.write { database in
             try database.execute(sql: "INSERT INTO parent (name) VALUES ('kept')")
@@ -99,6 +105,11 @@ struct ConnectionTests {
     
     @Test("a statement with too few or too many arguments does not run", arguments: [[1], [1, 2, 3]])
     func argumentCountIsChecked(values: [Int]) {
+        // Given
+        
+        // When
+        
+        // Then
         #expect(throws: DatabaseError.self) {
             try sut.read { database in
                 try Row.fetchAll(database, sql: "SELECT ?, ?", arguments: Arguments(values))
@@ -108,6 +119,8 @@ struct ConnectionTests {
     
     @Test("a migration that leaves a foreign key dangling does not commit")
     func migrationChecksForeignKeys() throws {
+        // Given
+        
         // When
         #expect(throws: DatabaseError.self) {
             try sut.migrate { database in try database.execute(sql: "INSERT INTO child VALUES (42)") }
@@ -120,6 +133,7 @@ struct ConnectionTests {
         }
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func count(_ table: String) throws -> Int {
         try sut.read { database in try Int.fetchOne(database, sql: "SELECT COUNT(*) FROM \(table)") } ?? 0

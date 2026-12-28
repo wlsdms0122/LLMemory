@@ -6,8 +6,8 @@
 //
 
 import Foundation
-import Testing
 @testable import LLMemory
+import Testing
 
 /// What LLMEMORY-4 asks of an implementation that its cases have no form for.
 @Suite("Action Reminder Tests", .serialized)
@@ -30,6 +30,8 @@ struct ActionReminderTests {
     // MARK: - Test
     @Test("applying gives the note, and what it says in a line, beside what it did")
     func applyGives() async {
+        // Given
+        
         // When
         let result = await sut.apply(payloadJSON: Self.payload, sessionId: session)
         
@@ -40,6 +42,8 @@ struct ActionReminderTests {
     
     @Test("a dry run gives the note, and then the session has it for the others")
     func dryRunGives() async throws {
+        // Given
+        
         // When
         let dryRun = await sut.dryRun(payloadJSON: Self.payload, sessionId: session)
         let applied = await sut.apply(payloadJSON: Self.payload, sessionId: session)
@@ -56,6 +60,8 @@ struct ActionReminderTests {
     
     @Test("looking into an operation gives the note, and then the session has it for the others")
     func descriptionGives() async throws {
+        // Given
+        
         // When
         let described = try await sut.remind(of: ["flag"], sessionId: session)
         let dryRun = await sut.dryRun(payloadJSON: Self.payload, sessionId: session)
@@ -86,6 +92,8 @@ struct ActionReminderTests {
     
     @Test("a request that carries no label is given the note each time and leaves no reminder")
     func unlabeledRequestLeavesNoReminder() async throws {
+        // Given
+        
         // When
         let given = [
             try await sut.remind(of: ["flag"], sessionId: nil),
@@ -101,6 +109,8 @@ struct ActionReminderTests {
     
     @Test("a dry run that is rejected gives the note too")
     func rejectedDryRunGives() async {
+        // Given
+        
         // When
         let result = await sut.dryRun(payloadJSON: #"{"ops":[{"op":"flag"}]}"#, sessionId: session)
         
@@ -111,6 +121,8 @@ struct ActionReminderTests {
     
     @Test("a request with no operations takes no action", arguments: ["[]", "{}", #"{"ops":[]}"#])
     func nothingAskedGivesNothing(payload: String) async {
+        // Given
+        
         // When
         let applied = await sut.apply(payloadJSON: payload, sessionId: session)
         let dryRun = await sut.dryRun(payloadJSON: payload, sessionId: session)
@@ -123,6 +135,8 @@ struct ActionReminderTests {
     
     @Test("what was done and then undone does not count")
     func undoneDoesNotCount() {
+        // Given
+        
         // When
         let result = home.apply([
             ["op": "set_frontmatter", "id": "other", "fields": ["governs": ["patch_section"]]],
@@ -152,6 +166,8 @@ struct ActionReminderTests {
     
     @Test("an operation that gives anything but a list of texts is refused", arguments: [#""flag""#, "[1]", "null", "{}"])
     func operationWithAnotherForm(value: String) async {
+        // Given
+        
         // When
         let set = await sut.apply(
             payloadJSON: #"{"ops":[{"op":"set_frontmatter","id":"rule","fields":{"governs":\#(value)}}]}"#,
@@ -183,5 +199,6 @@ struct ActionReminderTests {
         #expect(try home.verify(level: .l2).ok)
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

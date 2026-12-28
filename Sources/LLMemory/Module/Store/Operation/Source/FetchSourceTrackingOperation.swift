@@ -8,15 +8,15 @@
 import Foundation
 import SQLiteKit
 
-// Every note whose sources were ever fingerprinted. A row with no
-// fingerprint is not tracked and never comes back.
+/// Every note whose sources were ever fingerprinted. A row with no
+/// fingerprint is not tracked and never comes back.
 struct FetchSourceTrackingOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = Never
-
+    
     // MARK: - Initializer
     init() { }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws -> [SourceTracking] {
         try Row.fetchAll(db, sql: """
@@ -25,6 +25,6 @@ struct FetchSourceTrackingOperation: StoreReadOperation {
             """)
             .map(SourceTracking.init)
     }
-
+    
     // MARK: - Private
 }

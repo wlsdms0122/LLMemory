@@ -6,8 +6,8 @@
 //
 
 import Foundation
-import Testing
 @testable import LLMemory
+import Testing
 
 @Suite("Atomic File Writer Tests")
 final class AtomicFileWriterTests {
@@ -27,11 +27,6 @@ final class AtomicFileWriterTests {
         sut = AtomicFileWriter(temporaryFile: temporaryFile)
         
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-    }
-    
-    deinit {
-        try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: folder.path)
-        try? FileManager.default.removeItem(at: folder.deletingLastPathComponent())
     }
     
     // MARK: - Test
@@ -78,8 +73,14 @@ final class AtomicFileWriterTests {
         #expect(!FileManager.default.fileExists(atPath: temporaryFile.path))
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func permissions(of file: URL) throws -> Int? {
         try FileManager.default.attributesOfItem(atPath: file.path)[.posixPermissions] as? Int
+    }
+    
+    deinit {
+        try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: folder.path)
+        try? FileManager.default.removeItem(at: folder.deletingLastPathComponent())
     }
 }

@@ -36,28 +36,28 @@ struct IndexVerifyTerms: AsyncParsableCommand {
         abstract: "Run llmemory's own validation pass over pending retrieval terms.",
         discussion: """
             Retrieval terms (alias/cue) emitted by `operations apply add_retrieval_terms`
-            land as status=pending. This pass is the gate that promotes them —
+            land as status=pending. This pass is the gate that promotes them, and
             llmemory decides, never the LLM:
               
               form         all-stopword / malformed terms → rejected.
               IDF (alias)  tokens whose document-frequency exceeds
                            enrich.idf_df_ceiling are too common to discriminate
-                           → rejected (idf_common — the real pollution guard).
+                           → rejected (idf_common: the real pollution guard).
                            Tokens absent from both the corpus and the domain
                            vocab cannot be told apart from hallucination by
-                           code, so they are kept pending as a quarantine —
+                           code, so they are kept pending as a quarantine,
                            never hard-rejected.
               round-trip   the term is provisionally indexed into the note's
                            enrich cell, then searched via the real FTS5
                            pipeline; the note must land in top-K (config
                            enrich.roundtrip_topk). Provisional indexing is what
-                           lets a genuine synonym — one absent from the note
-                           body — still activate.
+                           lets a genuine synonym (one absent from the note
+                           body) still activate.
             
             Outcomes: pass → active (indexed into notes_fts.enrich, searchable
             with zero read-time LLM cost); idf_common / malformed → rejected;
             unverifiable (quarantined) or round-trip fail → kept pending and
-            retried — `--reject-stale` finalizes terms stuck pending past the
+            retried. `--reject-stale` finalizes terms stuck pending past the
             age cutoff as rejected (aging is how an unsubstantiated quarantine
             resolves).
             

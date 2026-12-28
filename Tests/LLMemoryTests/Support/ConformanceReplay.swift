@@ -6,9 +6,9 @@
 //
 
 import Foundation
+@testable import LLMemory
 import SQLiteKit
 import Testing
-@testable import LLMemory
 
 /// Does to a brain what a case says was done, and stops at each time the case expects something.
 struct ConformanceReplay {
@@ -277,7 +277,7 @@ struct ConformanceReplay {
         at now: Int
     ) throws {
         if kind == .sibling {
-            return try InsertLineageLinkOperation(src: pair[0], dst: pair[1], kind: kind, now: now).execute(db)
+            return try InsertLineageLinkOperation(source: pair[0], destination: pair[1], kind: kind, now: now).execute(db)
         }
         guard kind == .reference else {
             return try apply(
@@ -308,7 +308,7 @@ struct ConformanceReplay {
     }
     
     private func near(_ id: String, _ event: ConformanceCase.Event, _ db: StoreTransaction, at now: Int) throws {
-        let ask = { try home.retrievalService.neighbors(db, id: id, k: 10, sessionId: SessionId(event.session), at: now) }
+        let ask = { try home.retrievalService.neighbors(db, id: id, limit: 10, sessionId: SessionId(event.session), at: now) }
         
         guard event.refused != true else {
             #expect(throws: (any Error).self) { try ask() }

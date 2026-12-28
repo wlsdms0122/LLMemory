@@ -16,7 +16,7 @@ struct ConsolidateIntegrate: AsyncParsableCommand {
         abstract: "Non-destructive upkeep.",
         discussion: """
             LLM-free, idempotent. Safe to run frequently (e.g. hourly) and for
-            recovery — it changes no note. A term that waited to be checked is
+            recovery. It changes no note. A term that waited to be checked is
             looked for from then on, or rejected.
             Default output is plain text; --json emits the typed summary.
             

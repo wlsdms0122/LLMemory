@@ -13,13 +13,13 @@ struct InheritSourceObservationOperation: StoreOperation {
     typealias Parameter = (String, String)
     let from: String
     let to: String
-
+    
     // MARK: - Initializer
     init(from: String, to: String) {
         self.from = from
         self.to = to
     }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws {
         try db.execute(sql: """
@@ -29,6 +29,6 @@ struct InheritSourceObservationOperation: StoreOperation {
               ON c.note_id = ? AND p.note_id = ? AND p.decl_hash = c.decl_hash
             """, arguments: [to, from])
     }
-
+    
     // MARK: - Private
 }

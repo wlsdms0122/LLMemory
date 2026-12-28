@@ -7,17 +7,9 @@
 
 import Foundation
 
-// Re-runs the logged retrieval queries under two sets of numbers and reports
-// where the two rankings part.
-//
-// It holds the tunings rather than a brain to read them from, because a replay
-// has to be able to say which numbers it ran with, and one that re-derived
-// them mid-flight could not. Which brain, and which gene, produced them is the
-// caller's business.
-//
-// It takes a transaction rather than opening one: the two passes have to see
-// the same corpus, and whoever wants a replay already has a reason to be
-// reading.
+/// Re-runs logged retrieval queries under two tunings and reports where the result ids differ. Only `related` queries
+/// receive the tuning. The tunings are passed in so a replay can say which numbers it ran with, so do not re-derive
+/// them mid-run. `run` takes the caller's transaction so that both passes see the same corpus.
 struct RetrievalReplay {
     // MARK: - Property
     private let log: RetrievalLog
@@ -25,7 +17,7 @@ struct RetrievalReplay {
     private let candidate: RetrievalTuning
     private let keywords: any KeywordExtracting
     private let entities: any EntityHinting
-
+    
     // MARK: - Initializer
     init(
         log: RetrievalLog,
@@ -40,7 +32,7 @@ struct RetrievalReplay {
         self.keywords = keywords
         self.entities = entities
     }
-
+    
     // MARK: - Public
     func run(
         _ db: StoreTransaction,
@@ -49,18 +41,18 @@ struct RetrievalReplay {
         at now: Int
     ) throws -> RetrievalReplayResult {
         let logged = try log.queries(db, limit: limit, at: now)
-
+        
         var divergences: [RetrievalDivergence] = []
         var changed = 0
-
+        
         for query in logged {
             let baselineIds = try rank(db, query, tuning: baseline, at: now)
             let candidateIds = try rank(db, query, tuning: candidate, at: now)
-
+            
             guard baselineIds != candidateIds else { continue }
-
+            
             changed += 1
-
+            
             if divergences.count < sampleDivergences {
                 divergences.append(
                     RetrievalDivergence(
@@ -71,14 +63,14 @@ struct RetrievalReplay {
                 )
             }
         }
-
+        
         return RetrievalReplayResult(
             replayed: logged.count,
             changed: changed,
             divergences: divergences
         )
     }
-
+    
     // MARK: - Private
     private func rank(
         _ db: StoreTransaction,
@@ -87,7 +79,7 @@ struct RetrievalReplay {
         at now: Int
     ) throws -> [String] {
         let conditions = query.request.conditions
-
+        
         switch query.request.kind {
         case .search:
             return try NoteSearcher(keywords: keywords)
@@ -101,7 +93,7 @@ struct RetrievalReplay {
                     limit: conditions?.limit ?? 5
                 )
                 .map(\.id)
-
+        
         case .related:
             let snapshot = try FramingBuilder(keywords: keywords, entities: entities, tuning: tuning)
                 .snapshot(
@@ -110,9 +102,9 @@ struct RetrievalReplay {
                     kind: conditions?.kind.flatMap(LinkKind.init),
                     at: now
                 )
-
+            
             return snapshot.similar.map(\.id) + snapshot.linked.map(\.id)
-
+        
         case .neighbors, .read:
             return []
         }

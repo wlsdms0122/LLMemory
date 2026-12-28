@@ -6,8 +6,8 @@
 //
 
 import Foundation
-import Testing
 @testable import LLMemory
+import Testing
 
 @Suite("BrainStore Tests", .serialized)
 struct BrainStoreTests {
@@ -55,5 +55,6 @@ struct BrainStoreTests {
         #expect(try home.bodyText(of: "garden.rose").contains("title: after"))
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

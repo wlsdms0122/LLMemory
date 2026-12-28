@@ -9,14 +9,14 @@ import Foundation
 
 public struct PatternEntityHinter: EntityHinting {
     // MARK: - Property
-    private static let ticketRegex = try! NSRegularExpression(pattern: #"\b[A-Z][A-Z0-9]+-\d+\b"#)
-    private static let titleCaseRegex = try! NSRegularExpression(
-        pattern: #"\b[A-Z][a-z]+(?:\s[A-Z][a-z]+){0,3}\b"#
+    private static let ticketRegex = NSRegularExpression.fixed(#"\b[A-Z][A-Z0-9]+-\d+\b"#)
+    private static let titleCaseRegex = NSRegularExpression.fixed(
+        #"\b[A-Z][a-z]+(?:\s[A-Z][a-z]+){0,3}\b"#
     )
     
     // MARK: - Initializer
     public init() { }
-
+    
     // MARK: - Public
     public func hints(in text: String) -> [String] {
         guard !text.isEmpty else { return [] }

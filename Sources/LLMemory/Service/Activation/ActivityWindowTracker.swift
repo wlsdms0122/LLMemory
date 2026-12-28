@@ -11,14 +11,14 @@ struct ActivityWindowTracker: Sendable {
     /// Windows that ended before this time are not continued.
     private static let sealedKey = "activation.sealed_until"
     
-    let windowGapSec: Int
+    let windowGapSeconds: Int
     
     // MARK: - Initializer
     // MARK: - Public
     /// The window of a retrieval made at `time`, which then ends no earlier.
     func window(_ db: StoreTransaction, at time: Int, label: String?) throws -> Int {
         guard let window = try FetchLatestActivityWindowOperation(label: label).execute(db),
-            time - window.endedAt <= windowGapSec,
+            time - window.endedAt <= windowGapSeconds,
             try window.endedAt >= sealedUntil(db)
         else {
             return try InsertActivityWindowOperation(label: label, endedAt: time).execute(db)
@@ -31,7 +31,7 @@ struct ActivityWindowTracker: Sendable {
     
     /// Keeps the windows that have closed by `now` from being continued under a longer gap than they closed under.
     func seal(_ db: StoreTransaction, now: Int) throws {
-        let sealedUntil = max(try sealedUntil(db), now - windowGapSec)
+        let sealedUntil = max(try sealedUntil(db), now - windowGapSeconds)
         
         try SetMetaValueOperation(key: Self.sealedKey, value: String(sealedUntil)).execute(db)
     }

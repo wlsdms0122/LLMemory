@@ -6,9 +6,9 @@
 //
 
 import Foundation
+@testable import LLMemory
 import SQLiteKit
 import Testing
-@testable import LLMemory
 
 /// What LLMEMORY-9 says that a case has no form for.
 @Suite("RetrievalLog Tests")
@@ -61,9 +61,9 @@ struct RetrievalLogTests {
         let text = String(repeating: "rose ", count: 100)
         
         // When
-        _ = try await sut.related(text: text, kind: .assoc, sessionId: nil, includeBodies: false)
+        _ = try await sut.related(text: text, kind: .association, sessionId: nil, includeBodies: false)
         _ = try await sut.related(text: "rose", kind: nil, sessionId: nil, includeBodies: false)
-        _ = try await sut.neighbors(id: "garden.rose", k: 4, sessionId: nil)
+        _ = try await sut.neighbors(id: "garden.rose", limit: 4, sessionId: nil)
         
         // Then
         let kept = try await sut.retrievals(from: .distantPast)
@@ -94,7 +94,7 @@ struct RetrievalLogTests {
         
         _ = try await sut.search(query: "rose", tags: ["plant"], limit: 3, expand: 0, sessionId: nil, includeStale: false, excludeTags: [], raw: false)
         _ = try await sut.related(text: "fish", kind: .sibling, sessionId: SessionId("s"), includeBodies: false)
-        _ = try await sut.neighbors(id: "garden.rose", k: 4, sessionId: nil)
+        _ = try await sut.neighbors(id: "garden.rose", limit: 4, sessionId: nil)
         try home.recordReading(of: ["garden.rose"], at: home.now)
         
         // When
@@ -171,5 +171,6 @@ struct RetrievalLogTests {
         #expect(kept.first?.shown?.first?.ended == true)
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

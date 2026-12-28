@@ -12,7 +12,7 @@ struct FragmentationRow {
     let nid: String
     let entN: Int
     let tagN: Int
-
+    
     // MARK: - Initializer
     // MARK: - Public
     // MARK: - Private

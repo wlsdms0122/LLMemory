@@ -12,12 +12,12 @@ struct FetchNoteEnrichTextOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = String
     let noteId: String
-
+    
     // MARK: - Initializer
     init(noteId: String) {
         self.noteId = noteId
     }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws -> String {
         let terms = try String.fetchAll(db, sql: """
@@ -25,9 +25,9 @@ struct FetchNoteEnrichTextOperation: StoreReadOperation {
             WHERE note_id = ? AND status = 'active'
             ORDER BY kind, term
             """, arguments: [noteId])
-
+        
         return terms.joined(separator: "\n")
     }
-
+    
     // MARK: - Private
 }

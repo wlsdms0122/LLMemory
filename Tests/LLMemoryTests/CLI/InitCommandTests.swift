@@ -5,8 +5,8 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 import Foundation
+import Testing
 
 @Suite("InitCommand Tests", .serialized)
 struct InitCommandTests {
@@ -37,6 +37,8 @@ struct InitCommandTests {
     
     @Test("a bundle holds the notes and the database, and nothing beside them")
     func bundleHoldsNotesAndDatabase() throws {
+        // Given
+        
         // When
         let entries = try FileManager.default.contentsOfDirectory(atPath: brain.path)
         
@@ -58,4 +60,7 @@ struct InitCommandTests {
         #expect(result.succeeded, "\(result.standardError)")
         #expect(try String(contentsOf: other, encoding: .utf8) == "mine")
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

@@ -7,26 +7,21 @@
 
 import Foundation
 
-// How far and how hard retrieval reaches, resolved from one brain's genes.
-//
-// Every gene the read path is tuned by is named here once. The operations
-// take the numbers — how wide to expand is a judgement about association, not
-// something a row reader decides — and the genome shadow replay builds this
-// from a brain with one gene swapped, so a replay says which values it ran
-// with instead of the query re-deriving them mid-flight.
+/// Retrieval tuning values, resolved from one brain's genes. Operations take these numbers instead of deriving them
+/// mid-query. That lets a genome shadow replay swap one gene and state which values it ran with.
 struct RetrievalTuning: Sendable {
     // MARK: - Property
-    // How many FTS hits seed an associative snapshot.
+    /// How many FTS hits seed an associative snapshot.
     let similarLimit: Int
-
-    // How many link hops the snapshot expands through.
+    
+    /// How many link hops the snapshot expands through.
     let expandHops: Int
-
+    
     let plasticity: LinkPlasticity
-
-    // How much a sibling link is discounted against a deliberate one.
+    
+    /// How much a sibling link is discounted against a deliberate one.
     let siblingDiscount: Double
-
+    
     // MARK: - Initializer
     init(
         similarLimit: Int,
@@ -39,7 +34,7 @@ struct RetrievalTuning: Sendable {
         self.plasticity = plasticity
         self.siblingDiscount = siblingDiscount
     }
-
+    
     // MARK: - Public
     // MARK: - Private
 }

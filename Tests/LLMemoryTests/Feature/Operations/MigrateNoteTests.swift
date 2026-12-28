@@ -6,9 +6,9 @@
 //
 
 import Foundation
+@testable import LLMemory
 import SQLiteKit
 import Testing
-@testable import LLMemory
 
 @Suite("MigrateNote Tests", .serialized)
 struct MigrateNoteTests {
@@ -82,5 +82,6 @@ struct MigrateNoteTests {
         #expect(result.error.contains("collision"), "\(result.error)")
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

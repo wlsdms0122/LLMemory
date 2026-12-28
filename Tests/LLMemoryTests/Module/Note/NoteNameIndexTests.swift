@@ -5,8 +5,8 @@
 //  Created by JSilver on 12/25/26.
 //
 
-import Testing
 @testable import LLMemory
+import Testing
 
 @Suite("NoteNameIndex Tests")
 struct NoteNameIndexTests {
@@ -20,6 +20,8 @@ struct NoteNameIndexTests {
         // Given
         let sut = NoteNameIndex(["harbor.lamp", "harbor.orchard", "river.lamp"])
         
+        // When
+        
         // Then
         #expect(Set(sut.addresses.ids(oneEditFrom: token)) == ["harbor.lamp"])
     }
@@ -28,6 +30,8 @@ struct NoteNameIndexTests {
     func leavesOutOtherDistances(token: String) {
         // Given
         let sut = NoteNameIndex(["harbor.lamp", "river.stone"])
+        
+        // When
         
         // Then
         #expect(sut.addresses.ids(oneEditFrom: token).isEmpty)
@@ -38,11 +42,14 @@ struct NoteNameIndexTests {
         // Given
         let sut = NoteNameIndex(["harbor.old-lamp", "river.old-lamp", "river.lamp-post"])
         
+        // When
+        
         // Then
         #expect(Set(sut.ids(named: "old-lamp")) == ["harbor.old-lamp", "river.old-lamp"])
         #expect(sut.lastLabels.ids(startingWith: "lamp-") == ["river.lamp-post"])
         #expect(Set(sut.lastLabels.ids(endingWith: "-lamp")) == ["harbor.old-lamp", "river.old-lamp"])
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

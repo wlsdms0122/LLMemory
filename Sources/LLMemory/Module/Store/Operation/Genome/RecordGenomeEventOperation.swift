@@ -11,12 +11,12 @@ struct RecordGenomeEventOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = GenomeEventRecord
     let event: GenomeEventRecord
-
+    
     // MARK: - Initializer
     init(event: GenomeEventRecord) {
         self.event = event
     }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws {
         try db.execute(sql: """
@@ -24,6 +24,6 @@ struct RecordGenomeEventOperation: StoreOperation {
             VALUES (?, ?, ?, ?, ?, ?)
             """, arguments: [event.geneId, event.oldValue, event.newValue, event.cause, event.detail, event.at])
     }
-
+    
     // MARK: - Private
 }

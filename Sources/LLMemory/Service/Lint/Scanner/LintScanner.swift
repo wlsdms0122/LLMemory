@@ -7,16 +7,13 @@
 
 import Foundation
 
-// The inspector core — runs the rule catalog over a scope, suppresses the
-// findings a person has reviewed and kept, and sorts what is left so the same
-// corpus always reports in the same order.
+/// Runs the lint rules, hides dismissed warnings and returns findings in a stable order.
 struct LintScanner: LintScanning {
     // MARK: - Property
     let rules: LintRuleRegistry
-
-    // The brain being inspected — its config sets the thresholds the rules
-    // judge by, and its layout says where a note id lives. Taken here rather
-    // than off the handle it is given: a database answers neither.
+    
+    /// The brain being inspected. Its config sets the thresholds and its layout locates note files. It is passed in
+    /// because the database transaction provides neither.
     let brain: BrainContext
     
     private let engine = LintEngine()
@@ -28,12 +25,12 @@ struct LintScanner: LintScanning {
     private let noteFile = NoteFile()
     
     private let dismissalPolicy = DismissalPolicy()
-
-    // The thresholds this brain judges by. Read from the cache each time
-    // rather than held: a scanner outlives the scope it was built in, and a
-    // held value would score a later pass against a bar the brain has left.
+    
+    /// The thresholds this brain judges by. Read from the cache each time
+    /// rather than held: a scanner outlives the scope it was built in, and a
+    /// held value would score a later pass against a bar the brain has left.
     private var tuning: LintTuning { LintTuning(brain) }
-
+    
     // MARK: - Initializer
     init(rules: LintRuleRegistry, brain: BrainContext) {
         self.rules = rules
@@ -60,8 +57,8 @@ struct LintScanner: LintScanning {
         return catalog.sorted { lhs, rhs in (lhs.severity, lhs.code) < (rhs.severity, rhs.code) }
     }
     
-    // The inspector core — runs the rule catalog, suppresses habituated
-    // findings, and sorts for stable output.
+    /// With an `id`, corpus rules do not run. Only `warn` findings can be suppressed by a dismissal. `limit` cuts the
+    /// list after sorting, so errors are kept ahead of other findings.
     func scan(
         _ db: StoreTransaction,
         id: String?,
@@ -70,9 +67,7 @@ struct LintScanner: LintScanning {
         limit: Int?,
         includeDismissed: Bool
     ) throws -> [LintIssue] {
-        var issues = try id != nil
-            ? lintNote(db, nid: id!)
-            : lintAll(db)
+        var issues = try id.map { id in try lintNote(db, nid: id) } ?? lintAll(db)
         
         if !includeDismissed {
             issues = try suppressDismissed(db, issues)
@@ -133,7 +128,7 @@ struct LintScanner: LintScanning {
             return LintIssue(
                 "error",
                 "lint-rule-untargeted",
-                "corpus rule '\(code)' emitted a finding with no target — a dismissal "
+                "corpus rule '\(code)' emitted a finding with no target: a dismissal "
                 + "identity cannot be formed, so the finding is unanswerable; the rule "
                 + "must declare `.corpus(<stable key>)`. finding: \(finding.message)",
                 .corpus("rule:\(code)"),
@@ -168,12 +163,10 @@ struct LintScanner: LintScanning {
             case .corpus:
                 return dismissalPolicy.corpusGate(dismissal, globalGeneration: generation).surface
             
-            case .note(let nid):
-                if shapes[nid] == nil {
-                    shapes[nid] = try FetchNoteShapeOperation(nid: nid).execute(db)
-                }
+            case let .note(nid):
+                let shape = try shapes[nid] ?? FetchNoteShapeOperation(nid: nid).execute(db)
                 
-                let shape = shapes[nid]!
+                shapes[nid] = shape
                 
                 return dismissalPolicy.gate(
                     dismissal,
@@ -213,7 +206,7 @@ struct LintScanner: LintScanning {
             }
             
             let keyDescription = issue.key.map { key in "key '\(key)'" }
-                ?? "no key — a rule with several findings per target must declare one"
+                ?? "no key: a rule with several findings per target must declare one"
             
             checkedIssues.append(
                 LintIssue(
@@ -269,7 +262,7 @@ struct LintScanner: LintScanning {
         
         let note = NoteLintInput(
             nid: nid,
-            doc: reading.document,
+            frontmatter: reading.document,
             body: reading.body,
             document: rules.document(nid: nid, body: reading.body)
         )

@@ -6,8 +6,8 @@
 //
 
 import Foundation
-import Testing
 @testable import LLMemory
+import Testing
 
 @Suite("SectionCollision Tests", .serialized)
 struct SectionCollisionTests {
@@ -22,6 +22,8 @@ struct SectionCollisionTests {
     // MARK: - Test
     @Test("a note with two sections on one path is not made, and the path is named")
     func createIsRefused() {
+        // Given
+        
         // When
         let result = home.createNote(id: "harbor", content: "## A\n### X\nfoo\n### X\nbar\n")
         
@@ -131,6 +133,7 @@ struct SectionCollisionTests {
         #expect(try home.noteExists("harbor.pier"))
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func seedCollidingNote() throws {
         home.createNote(id: "harbor.pier")

@@ -13,17 +13,17 @@ struct ActivateNotesOperation: StoreOperation {
     typealias Parameter = ([String], Int)
     let ids: [String]
     let now: Int
-
+    
     // MARK: - Initializer
     init(ids: [String], now: Int) {
         self.ids = ids
         self.now = now
     }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws {
         guard !ids.isEmpty else { return }
-
+        
         for noteId in ids {
             try db.execute(sql: """
                 INSERT INTO note_usage (note_id, hit_count, last_retrieved_at) VALUES (?, 1, ?)
@@ -33,6 +33,6 @@ struct ActivateNotesOperation: StoreOperation {
                 """, arguments: [noteId, now])
         }
     }
-
+    
     // MARK: - Private
 }

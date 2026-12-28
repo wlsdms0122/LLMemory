@@ -9,7 +9,8 @@ import Foundation
 
 enum FileLockError: Error, CustomStringConvertible {
     case failed(errno: Int32)
-
+    
+    // MARK: - Property
     var description: String {
         switch self {
         case let .failed(errorNumber):
@@ -19,4 +20,8 @@ enum FileLockError: Error, CustomStringConvertible {
             return "file lock failed: errno=\(errorNumber)"
         }
     }
+    
+    // MARK: - Initializer
+    // MARK: - Public
+    // MARK: - Private
 }

@@ -8,8 +8,8 @@
 import Foundation
 import SQLiteKit
 
-// Row access for the restructuring detector. What counts as a candidate is
-// CandidateDetector's to decide; this only fetches, returning neutral rows.
+/// Row access for the restructuring detector. What counts as a candidate is
+/// CandidateDetector's to decide; this only fetches, returning neutral rows.
 struct FetchSplitShapeRowsOperation: StoreReadOperation {
     struct SplitShape {
         // MARK: - Property
@@ -18,23 +18,23 @@ struct FetchSplitShapeRowsOperation: StoreReadOperation {
         let wordCount: Int
         let sectionCount: Int
         let tagCount: Int
-
+        
         // MARK: - Initializer
         // MARK: - Public
         // MARK: - Private
     }
-
+    
     // MARK: - Property
     typealias Parameter = (Int, Int)
     let minWords: Int
     let minSections: Int
-
+    
     // MARK: - Initializer
     init(minWords: Int, minSections: Int) {
         self.minWords = minWords
         self.minSections = minSections
     }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws -> [SplitShape] {
         try Row.fetchAll(db, sql: """
@@ -55,6 +55,6 @@ struct FetchSplitShapeRowsOperation: StoreReadOperation {
             )
         }
     }
-
+    
     // MARK: - Private
 }

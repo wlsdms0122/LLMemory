@@ -5,8 +5,8 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 import Foundation
+import Testing
 
 @Suite("QueryCommand Tests", .serialized)
 struct QueryCommandTests {
@@ -21,6 +21,8 @@ struct QueryCommandTests {
     // MARK: - Test
     @Test("a query of several words finds what holds any of them, each with its summary")
     func searchFindsAnyOfTheWords() {
+        // Given
+        
         // When
         let result = brain.run(["query", "search", "rope apple", "--json"])
         
@@ -32,6 +34,8 @@ struct QueryCommandTests {
     
     @Test("--raw hands the operators of FTS5 through")
     func rawSearchKeepsOperators() {
+        // Given
+        
         // When
         let result = brain.run(["query", "search", "lamp NOT rope", "--raw", "--json"])
         
@@ -42,6 +46,8 @@ struct QueryCommandTests {
     
     @Test("--tag leaves out a match without the tag")
     func searchKeepsToTheTag() {
+        // Given
+        
         // When
         let all = brain.run(["query", "search", "lamp", "--json"])
         let tagged = brain.run(["query", "search", "lamp", "--tag", "mooring", "--json"])
@@ -53,6 +59,8 @@ struct QueryCommandTests {
     
     @Test("get gives the body and the core stats, and the times only with --verbose")
     func getGivesTheBodyAndTheStats() throws {
+        // Given
+        
         // When
         let core = brain.run(["query", "get", "harbor.lighthouse", "--json"])
         let verbose = brain.run(["query", "get", "harbor.lighthouse", "--verbose", "--json"])
@@ -72,6 +80,8 @@ struct QueryCommandTests {
     
     @Test("get gives the notes there are, and names an id there is none of")
     func getNamesAnUnknownId() {
+        // Given
+        
         // When
         let known = brain.run(["query", "get", "harbor.pier", "orchard.apple", "--json"])
         let mixed = brain.run(["query", "get", "harbor.pier", "no-such-note", "--json"])
@@ -86,6 +96,8 @@ struct QueryCommandTests {
     
     @Test("get takes several ids given as one argument, as a shell that does not split a variable gives them")
     func getTakesIdsInOneArgument() {
+        // Given
+        
         // When
         let together = brain.run(["query", "get", "harbor.pier  orchard.apple\nharbor.lighthouse", "--json"])
         let contents = brain.run(["query", "get", "harbor.pier orchard.apple", "--toc", "--json"])
@@ -112,6 +124,8 @@ struct QueryCommandTests {
     
     @Test("list --tag gives the notes with that tag")
     func listKeepsToTheTag() {
+        // Given
+        
         // When
         let result = brain.run(["query", "list", "--tag", "harbor", "--json"])
         
@@ -122,6 +136,8 @@ struct QueryCommandTests {
     
     @Test("--verbose adds fields, in JSON as in the table")
     func listLevelIsApartFromFormat() throws {
+        // Given
+        
         // When
         let core = brain.run(["query", "list", "--json"])
         let verbose = brain.run(["query", "list", "--verbose", "--json"])
@@ -144,6 +160,8 @@ struct QueryCommandTests {
     
     @Test("a listing read as text is a note to a line, with nothing to fill it out")
     func listingIsANoteToALine() {
+        // Given
+        
         // When
         let result = brain.run(["query", "search", "lamp", "--tag", "mooring"])
         
@@ -174,6 +192,8 @@ struct QueryCommandTests {
     
     @Test("stats counts the notes, all of them or those of one branch")
     func statsCountsTheNotes() {
+        // Given
+        
         // When
         let all = brain.run(["query", "stats", "--json"])
         let branch = brain.run(["query", "stats", "--prefix", "harbor", "--json"])
@@ -185,6 +205,8 @@ struct QueryCommandTests {
     
     @Test("structure and tree give one level of the ids, with the notes below each", arguments: ["structure", "tree"])
     func givesOneLevelOfTheIds(command: String) {
+        // Given
+        
         // When
         let top = brain.run(["query", command, "--json"])
         let branch = brain.run(["query", command, "--prefix", "harbor", "--json"])
@@ -196,6 +218,8 @@ struct QueryCommandTests {
     
     @Test("entity gives the notes that name it, and every entity when none is asked for")
     func entityGivesTheNotesThatNameIt() {
+        // Given
+        
         // When
         let named = brain.run(["query", "entity", "Keeper", "--json"])
         let all = brain.run(["query", "entity", "--json"])
@@ -229,6 +253,8 @@ struct QueryCommandTests {
     
     @Test("neighbors refuses a number that is not whole or is less than none", arguments: ["-1", "2.5"])
     func neighborsRefuseACountOfAnotherForm(count: String) {
+        // Given
+        
         // When
         let result = brain.run(["query", "neighbors", "--id", "harbor.pier", "--k=\(count)", "--json"])
         
@@ -239,6 +265,8 @@ struct QueryCommandTests {
     
     @Test("related gives the notes that hold the words of a text")
     func relatedGivesTheNotesATextBringsToMind() {
+        // Given
+        
         // When
         let result = brain.run(["query", "related", "--input", #"{"text":"what hangs by the rope"}"#, "--json"])
         
@@ -256,6 +284,8 @@ struct QueryCommandTests {
         (#"{"text":" "}"#, 1)
     ])
     func relatedRefusesAnInputWithoutAText(input: String, exitCode: Int32) {
+        // Given
+        
         // When
         let result = brain.run(["query", "related", "--input", input])
         
@@ -269,6 +299,8 @@ struct QueryCommandTests {
     
     @Test("related read as text gives the notes before what the text was taken for")
     func relatedTextStartsWithTheNotes() throws {
+        // Given
+        
         // When
         let result = brain.run(["query", "related", "--input", #"{"text":"what hangs by the rope"}"#])
         let text = result.standardOutput
@@ -281,6 +313,8 @@ struct QueryCommandTests {
     
     @Test("history gives what happened to a note")
     func historyGivesWhatHappened() {
+        // Given
+        
         // When
         let result = brain.run(["query", "history", "--id", "harbor.pier", "--json"])
         
@@ -293,7 +327,7 @@ struct QueryCommandTests {
         // Given
         let warned = brain.run(["query", "lint", "--json"])
         
-        brain.applyOps("""
+        brain.applyOperations("""
             {"ops":[{"op":"create_note","id":"orchard.pear","title":"Pear","summary":"a fence left open",\
             "tags":["orchard"],"content":"## Fruit\\n```\\nnever closed\\n"}],"rationale":"test"}
             """)
@@ -310,6 +344,8 @@ struct QueryCommandTests {
     
     @Test("enrichment counts the links that were proposed, by who proposed them")
     func enrichmentCountsProposedLinks() throws {
+        // Given
+        
         // When
         let result = brain.run(["query", "enrichment", "--json"])
         
@@ -322,9 +358,10 @@ struct QueryCommandTests {
         #expect(row["assoc_edges"] as? Int == 1)
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func set(_ field: String, to value: String, of id: String) {
-        let result = brain.applyOps(
+        let result = brain.applyOperations(
             #"{"ops":[{"op":"set_frontmatter","id":"\#(id)","fields":{"\#(field)":"\#(value)"}}],"rationale":"test"}"#
         )
         

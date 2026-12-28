@@ -60,8 +60,8 @@ struct IndexBuild: AsyncParsableCommand {
         }
         
         // MARK: - Initializer
-        // The single partition — stderr, both render formats, and the exit
-        // code all derive from this one mapping.
+        /// Stderr, both output formats and the exit code all read this one mapping, so they agree on what failed. A
+        /// file with faults counts in `reindexed` but still makes `returnCode` 1.
         init(outcomes: [Indexer.ReindexOutcome]) {
             let files = outcomes.map { outcome -> File in
                 switch outcome.result {
@@ -74,7 +74,7 @@ struct IndexBuild: AsyncParsableCommand {
                         faults: faults.map(\.description)
                     )
                 
-                case .failure(let message):
+                case let .failure(message):
                     return File(
                         path: outcome.filePath,
                         relativePath: nil,
@@ -115,7 +115,7 @@ struct IndexBuild: AsyncParsableCommand {
             --rebuild recomputes every note row from scratch (markdown is the
             SSoT). DB-only state stays as it does without --rebuild.
             Use it after bulk hand-edits or schema-level resyncs.
-            --path syncs only the given file(s) — single-note sync, for when a
+            --path syncs only the given file(s): single-note sync, for when a
             note was hand-edited. --path and --rebuild are mutually exclusive.
             Paths are relative to the working directory or absolute.
             
@@ -147,13 +147,12 @@ struct IndexBuild: AsyncParsableCommand {
         if !path.isEmpty {
             if rebuild { throw ValidationError("--path and --rebuild are mutually exclusive") }
             
-            // The scope has committed by the time outcomes return — output
-            // here means committed, and the format owns the rendering.
+            // `reindex` has committed by the time it returns, so nothing is reported before it is committed.
             let output = ReindexOutput(outcomes: try await brain.index.reindex(filePaths: path))
             
             for failure in output.failures {
                 FileHandle.standardError.write(
-                    "ERROR \(failure.path): \(failure.error ?? "")\n".data(using: .utf8)!
+                    Data("ERROR \(failure.path): \(failure.error ?? "")\n".utf8)
                 )
             }
             
@@ -178,7 +177,7 @@ struct IndexBuild: AsyncParsableCommand {
         let result = try await brain.index.build(rebuild: rebuild)
         
         for error in result.errors {
-            FileHandle.standardError.write("ERROR \(error)\n".data(using: .utf8)!)
+            FileHandle.standardError.write(Data("ERROR \(error)\n".utf8))
         }
         
         let output = BuildOutput(

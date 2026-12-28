@@ -91,8 +91,8 @@ public final class Connection: @unchecked Sendable {
         return try transaction("BEGIN DEFERRED", body)
     }
     
-    // Taking the write lock up front lets the busy timeout wait for it. A transaction that starts as a read and
-    // turns into a write is refused without waiting when another connection wrote in between.
+    /// Taking the write lock up front lets the busy timeout wait for it. A transaction that starts as a read and
+    /// turns into a write is refused without waiting when another connection wrote in between.
     private func writeTransaction<T>(_ body: (Database) throws -> T) throws -> T {
         try transaction("BEGIN IMMEDIATE", body)
     }

@@ -125,4 +125,7 @@ struct HelpTests {
             #expect(brain.run(command).succeeded, "\(command)")
         }
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

@@ -5,19 +5,19 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 import Foundation
-import SQLiteKit
 @testable import LLMemory
+import SQLiteKit
+import Testing
 
 @Suite("Policy Tests")
 struct PolicyTests {
     // MARK: - Property
     // MARK: - Initializer
     // MARK: - Test
-    @Test("surface and notSurface partition the corpus — every note is on exactly one side")
+    @Test("surface and notSurface partition the corpus: every note is on exactly one side")
     func surfaceAndNotSurfacePartitionAllNotes() throws {
-        // Given — an in-memory table is enough: the subject is the SQL the atoms emit, not the brain.
+        // Given: an in-memory table is enough because the subject is the SQL that `Policy` emits.
         let queue = try Connection()
         
         try queue.write { database in
@@ -83,4 +83,7 @@ struct PolicyTests {
         
         #expect(candidates == ["orchard"], "\(candidates)")
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

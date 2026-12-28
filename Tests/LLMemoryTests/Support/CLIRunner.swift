@@ -9,8 +9,8 @@ import Foundation
 
 struct CLIRunner {
     // MARK: - Property
-    // SwiftPM names the built artifact after the executable product, so this literal is the one place
-    // the harness can drift out of sync with Package.swift — CLIBinaryWiringTests pins it.
+    /// SwiftPM names the built binary after the executable product, so this literal must match Package.swift.
+    /// `CLIBinaryWiringTests` pins it.
     static let product = "llmemory"
     
     let candidates: [URL]
@@ -32,7 +32,7 @@ struct CLIRunner {
     func run(_ arguments: [String], standardInput: String? = nil, sandbox: URL? = nil) -> CLIResult {
         guard let binary else {
             return CLIResult(exitCode: -1, standardOutput: "", standardError: """
-                harness: CLI binary not found — the integration suite drives the real executable, so \
+                harness: CLI binary not found. The integration suite drives the real executable, so \
                 this is a broken harness, not a product failure. Searched:
                 \(candidates.map(\.path).joined(separator: "\n"))
                 """)
@@ -87,7 +87,7 @@ struct CLIRunner {
     }
     
     // MARK: - Private
-    // The shell that runs the tests may itself be in a session.
+    /// The shell that runs the tests may itself be in a session.
     private func isolatedEnvironment() -> [String: String] {
         var environment = ProcessInfo.processInfo.environment
         environment.removeValue(forKey: "MEMORY_SESSION_ID")

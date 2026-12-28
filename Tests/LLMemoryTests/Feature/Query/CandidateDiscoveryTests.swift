@@ -5,9 +5,9 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 import Foundation
 @testable import LLMemory
+import Testing
 
 @Suite("CandidateDiscovery Tests", .serialized)
 struct CandidateDiscoveryTests {
@@ -58,6 +58,8 @@ struct CandidateDiscoveryTests {
         home.createNote(id: "me-a", title: "A", tags: ["tech"], content: "## A\n\(shared) alpha\n")
         home.createNote(id: "me-b", title: "B", tags: ["tech"], content: "## B\n\(shared) beta\n")
         
+        // When
+        
         // Then
         #expect(try missingEdgeHoldsTheSeededPair(), "a cold pair sharing a rare token is a missing edge")
         
@@ -68,6 +70,7 @@ struct CandidateDiscoveryTests {
         #expect(try !missingEdgeHoldsTheSeededPair(), "an already-linked pair is no longer missing an edge")
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func seedEntityGroup(count: Int) {
         for index in 1 ... count {
@@ -84,7 +87,7 @@ struct CandidateDiscoveryTests {
         try home.readScope { db in
             let edges = try detector.missingEdges(db, limit: 20, ftsBm25: 0.0)
             
-            return edges.contains { edge in Set([edge.a.id, edge.b.id]) == ["me-a", "me-b"] }
+            return edges.contains { edge in Set([edge.first.id, edge.second.id]) == ["me-a", "me-b"] }
         }
     }
 }

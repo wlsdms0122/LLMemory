@@ -9,23 +9,23 @@ import Foundation
 import SQLiteKit
 
 struct FetchSurfaceNoteRowsOperation: StoreReadOperation {
-    // MARK: - Property
-    typealias Parameter = Never
-
     struct SurfaceNote {
         // MARK: - Property
         let id: String
         let title: String
         let summary: String?
-
+        
         // MARK: - Initializer
         // MARK: - Public
         // MARK: - Private
     }
-
+    
+    // MARK: - Property
+    typealias Parameter = Never
+    
     // MARK: - Initializer
     init() { }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws -> [SurfaceNote] {
         try Row.fetchAll(db, sql: """
@@ -40,6 +40,6 @@ struct FetchSurfaceNoteRowsOperation: StoreReadOperation {
             )
         }
     }
-
+    
     // MARK: - Private
 }

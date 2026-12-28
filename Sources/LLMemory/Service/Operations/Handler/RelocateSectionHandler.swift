@@ -32,12 +32,12 @@ struct RelocateSectionHandler: OperationHandling {
     // MARK: - Initializer
     // MARK: - Public
     func validate(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> String? {
-        let fromId = op["from_id"] as? String ?? ""
-        let toId = op["to_id"] as? String ?? ""
+        let fromId = operation["from_id"] as? String ?? ""
+        let toId = operation["to_id"] as? String ?? ""
         
         if fromId == toId { return "from_id and to_id must differ" }
         
@@ -50,12 +50,12 @@ struct RelocateSectionHandler: OperationHandling {
         }
         
         do {
-            _ = try sectionEdit.parsePath(op["section"] as? String ?? "")
+            _ = try sectionEdit.parsePath(operation["section"] as? String ?? "")
         } catch {
             return "invalid section path: \(error)"
         }
         
-        let position = op["position"] ?? "end"
+        let position = operation["position"] ?? "end"
         
         if let anchor = position as? String, anchor == "end" || anchor == "start" {
             return nil
@@ -83,47 +83,47 @@ struct RelocateSectionHandler: OperationHandling {
     }
     
     func write(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> [String: Any] {
-        let fromId = op["from_id"] as! String
-        let toId = op["to_id"] as! String
+        let fromId = try operation.text("from_id")
+        let toId = try operation.text("to_id")
         
-        guard let srcPath = try context.brain.notePath(db, fromId),
-            FileManager.default.fileExists(atPath: srcPath.path),
-            let dstPath = try context.brain.notePath(db, toId),
-            FileManager.default.fileExists(atPath: dstPath.path)
+        guard let sourcePath = try context.brain.notePath(db, fromId),
+            FileManager.default.fileExists(atPath: sourcePath.path),
+            let destinationPath = try context.brain.notePath(db, toId),
+            FileManager.default.fileExists(atPath: destinationPath.path)
         else {
-            throw OperationError.noteFileMissing(op: "relocate_section", id: "\(fromId) or \(toId)")
+            throw OperationError.noteFileMissing(operation: "relocate_section", id: "\(fromId) or \(toId)")
         }
         
-        let (srcDoc, srcBody) = try noteFile.parse(at: srcPath)
-        let (dstDoc, dstBody) = try noteFile.parse(at: dstPath)
-        let sectionPath = try sectionEdit.parsePath(op["section"] as! String)
-        let (extracted, srcRemaining) = try sectionEdit.extract(srcBody, paths: [sectionPath])
-        let position = op["position"] ?? "end"
-        let newDst: String
+        let (sourceDocument, sourceBody) = try noteFile.parse(at: sourcePath)
+        let (destinationDocument, destinationBody) = try noteFile.parse(at: destinationPath)
+        let sectionPath = try sectionEdit.parsePath(operation.text("section"))
+        let (extracted, sourceRemainder) = try sectionEdit.extract(sourceBody, paths: [sectionPath])
+        let position = operation["position"] ?? "end"
+        let newDestination: String
         
         if let anchor = position as? String, anchor == "end" {
-            newDst = try sectionEdit.insert(
-                dstBody,
+            newDestination = try sectionEdit.insert(
+                destinationBody,
                 newSectionText: extracted,
                 anchor: .atEnd
             )
         } else if let anchor = position as? String, anchor == "start" {
-            newDst = extracted + (extracted.hasSuffix("\n") ? "" : "\n") + dstBody
+            newDestination = extracted + (extracted.hasSuffix("\n") ? "" : "\n") + destinationBody
         } else if let anchor = position as? [String: Any],
             let after = anchor["after"] as? String {
-            newDst = try sectionEdit.insert(
-                dstBody,
+            newDestination = try sectionEdit.insert(
+                destinationBody,
                 newSectionText: extracted,
                 anchor: .after(try sectionEdit.parsePath(after))
             )
         } else if let anchor = position as? [String: Any],
             let before = anchor["before"] as? String {
-            newDst = try sectionEdit.insert(
-                dstBody,
+            newDestination = try sectionEdit.insert(
+                destinationBody,
                 newSectionText: extracted,
                 anchor: .before(try sectionEdit.parsePath(before))
             )
@@ -131,47 +131,47 @@ struct RelocateSectionHandler: OperationHandling {
             throw OperationError.unreadablePosition(String(describing: position))
         }
         
-        try context.brain.layout.writer.write(frontmatter.dump(srcDoc) + srcRemaining, to: srcPath)
-        try context.brain.layout.writer.write(frontmatter.dump(dstDoc) + newDst, to: dstPath)
+        try context.brain.layout.writer.write(frontmatter.dump(sourceDocument) + sourceRemainder, to: sourcePath)
+        try context.brain.layout.writer.write(frontmatter.dump(destinationDocument) + newDestination, to: destinationPath)
         
         let now = context.now
         
-        try noteIndexer.reindex(db, context.brain, file: srcPath, change: .operation, at: now)
-        try noteIndexer.reindex(db, context.brain, file: dstPath, change: .operation, at: now)
+        try noteIndexer.reindex(db, context.brain, file: sourcePath, change: .operation, at: now)
+        try noteIndexer.reindex(db, context.brain, file: destinationPath, change: .operation, at: now)
         try bookkeeper.recordEdit(
             db,
             nid: fromId,
-            opLabel: "relocate_section/from→\(toId)",
+            operationLabel: "relocate_section/from→\(toId)",
             now: now
         )
         try bookkeeper.recordEdit(
             db,
             nid: toId,
-            opLabel: "relocate_section/from←\(fromId)",
+            operationLabel: "relocate_section/from←\(fromId)",
             now: now
         )
         
         return [
             "status": "ok",
-            "paths": [srcPath.path, dstPath.path],
+            "paths": [sourcePath.path, destinationPath.path],
             "ids": [fromId, toId],
             "note": "relocated section to \(toId)"
         ]
     }
     
     func touches(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> [URL] {
         var paths: [URL] = []
         
-        if let fromId = op["from_id"] as? String,
+        if let fromId = operation["from_id"] as? String,
             let path = try context.brain.notePath(db, fromId) {
             paths.append(path)
         }
         
-        if let toId = op["to_id"] as? String, let path = try context.brain.notePath(db, toId) {
+        if let toId = operation["to_id"] as? String, let path = try context.brain.notePath(db, toId) {
             paths.append(path)
         }
         

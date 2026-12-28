@@ -6,9 +6,9 @@
 //
 
 import Foundation
+@testable import LLMemory
 import SQLiteKit
 import Testing
-@testable import LLMemory
 
 @Suite("SplitRouting Tests", .serialized)
 struct SplitRoutingTests {
@@ -45,10 +45,10 @@ struct SplitRoutingTests {
     }
     
     @Test("a split that says nothing of a proposal names it as a conflict")
-    func unroutedAssocReturnsConflict() throws {
+    func unroutedAssociationReturnsConflict() throws {
         // Given
         try seedSourceAndNeighbor()
-        try seedAssocEdge()
+        try seedAssociationEdge()
         
         // When
         let result = home.apply(["op": "split_note", "from_id": "src", "into": children])
@@ -66,7 +66,7 @@ struct SplitRoutingTests {
     func keepWithEmptyRemainderStillConflictsOnUncovered() throws {
         // Given
         try seedSourceAndNeighbor()
-        try seedAssocEdge()
+        try seedAssociationEdge()
         
         // When
         let result = home.apply([
@@ -79,9 +79,10 @@ struct SplitRoutingTests {
         #expect(result.conflict?.unresolved.contains { item in
             item.type == "link" && item.neighbor == "nbr"
         } == true)
-        #expect(try assocEdges(touching: "src") == 1, "a conflict must roll back, leaving the source's edge intact")
+        #expect(try associationEdges(touching: "src") == 1, "a conflict must roll back, leaving the source's edge intact")
     }
     
+    // MARK: - Public
     // MARK: - Private
     private var children: [[String: Any]] {
         [
@@ -101,7 +102,7 @@ struct SplitRoutingTests {
         home.createNote(id: "nbr", content: "## X\nneighbor\n")
     }
     
-    private func seedAssocEdge() throws {
+    private func seedAssociationEdge() throws {
         try home.linkNotes("nbr", "src", kind: "assoc")
     }
     
@@ -111,7 +112,7 @@ struct SplitRoutingTests {
         }
     }
     
-    private func assocEdges(touching noteId: String) throws -> Int {
+    private func associationEdges(touching noteId: String) throws -> Int {
         try home.read { database in
             try Int.fetchOne(database, sql: """
                 SELECT COUNT(*) FROM note_links WHERE kind='assoc' AND (src = ? OR dst = ?)

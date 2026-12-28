@@ -103,7 +103,6 @@ public final class Database {
         }
     }
     
-    // MARK: - Private
     func fetch(sql: String, arguments: Arguments, limit: Int? = nil) throws -> [Row] {
         var statement: OpaquePointer?
         
@@ -135,6 +134,7 @@ public final class Database {
         return rows
     }
     
+    // MARK: - Private
     private func step(
         _ statement: OpaquePointer,
         sql: String,
@@ -146,10 +146,10 @@ public final class Database {
             switch code {
             case SQLITE_ROW:
                 guard next(statement) else { return }
-                
+            
             case SQLITE_DONE:
                 return
-                
+            
             default:
                 throw error(code, sql: sql)
             }
@@ -179,13 +179,13 @@ public final class Database {
         switch value {
         case .null:
             return sqlite3_bind_null(statement, index)
-            
+        
         case let .integer(number):
             return sqlite3_bind_int64(statement, index, number)
-            
+        
         case let .real(number):
             return sqlite3_bind_double(statement, index, number)
-            
+        
         case let .text(text):
             var text = text
             
@@ -206,7 +206,7 @@ public final class Database {
                     )
                 }
             }
-            
+        
         case let .blob(data):
             guard !data.isEmpty else { return sqlite3_bind_zeroblob(statement, index, 0) }
             
@@ -220,22 +220,22 @@ public final class Database {
         switch sqlite3_column_type(statement, index) {
         case SQLITE_INTEGER:
             return .integer(sqlite3_column_int64(statement, index))
-            
+        
         case SQLITE_FLOAT:
             return .real(sqlite3_column_double(statement, index))
-            
+        
         case SQLITE_TEXT:
             guard let start = sqlite3_column_text(statement, index) else { return .text("") }
             
             let count = Int(sqlite3_column_bytes(statement, index))
             
             return .text(String(decoding: UnsafeBufferPointer(start: start, count: count), as: UTF8.self))
-            
+        
         case SQLITE_BLOB:
             guard let start = sqlite3_column_blob(statement, index) else { return .blob(Data()) }
             
             return .blob(Data(bytes: start, count: Int(sqlite3_column_bytes(statement, index))))
-            
+        
         default:
             return .null
         }

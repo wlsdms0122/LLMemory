@@ -7,9 +7,9 @@
 
 import Foundation
 
-// What one pass of SourceVerifier saw. The counts are of notes, not of
-// files: a note whose declaration itself changed was rebased rather than
-// judged, so it appears under rechecked and never under becameStale.
+/// What one pass of SourceVerifier saw. The counts are of notes, not of
+/// files: a note whose declaration itself changed was rebased rather than
+/// judged, so it appears under rechecked and never under becameStale.
 public struct SourceVerifyResult: Sendable {
     // MARK: - Property
     public var total: Int
@@ -19,7 +19,7 @@ public struct SourceVerifyResult: Sendable {
     public var recovered: Int
     public var missing: Int
     public var unreadable: [String] = []
-
+    
     // MARK: - Initializer
     // MARK: - Public
     // MARK: - Private

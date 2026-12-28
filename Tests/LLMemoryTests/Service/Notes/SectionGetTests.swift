@@ -6,8 +6,8 @@
 //
 
 import Foundation
-import Testing
 @testable import LLMemory
+import Testing
 
 @Suite("SectionGet Tests", .serialized)
 struct SectionGetTests {
@@ -45,6 +45,8 @@ struct SectionGetTests {
         #expect(home.createNote(id: "doc2", tags: ["tech"], content: "## A\nbody\n")
             .status == "ok")
         
+        // When
+        
         // Then
         #expect(throws: SectionError.self) {
             _ = try home.readScope { db in try home.notesService.getSections(db, id: "doc2", sections: ["## Nope"], sessionId: nil) }
@@ -67,4 +69,7 @@ struct SectionGetTests {
         #expect(entries[0].words == 5)
         #expect(entries[1].words == 3)
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

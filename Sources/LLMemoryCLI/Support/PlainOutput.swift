@@ -14,18 +14,18 @@ struct PlainOutput {
     func render(_ blocks: [PlainBlock]) {
         for (index, block) in blocks.enumerated() {
             switch block {
-            case .section(let title):
+            case let .section(title):
                 if index > 0 { print("") }
                 
                 print(title)
             
-            case .table(let rows, let headers):
+            case let .table(rows, headers):
                 table(rows, headers: headers)
             
-            case .keyValue(let pairs):
+            case let .keyValue(pairs):
                 keyValue(pairs)
             
-            case .text(let text):
+            case let .text(text):
                 print(text)
             
             case .blank:

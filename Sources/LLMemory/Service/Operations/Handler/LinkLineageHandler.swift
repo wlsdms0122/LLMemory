@@ -12,9 +12,9 @@ struct LinkLineageHandler: OperationHandling {
     let schema = OperationSchema(
         summary: "record a lineage fact between two notes (promoted_to / supersedes / merge_ancestor) "
         + "at full weight, decay-exempt. Use when a note was extracted from, replaces, or "
-        + "descends from another — not for semantic association (that is propose_link).",
+        + "descends from another, not for semantic association (that is propose_link).",
         fields: [
-            .required("src", role: .noteId, "subject of the relation — read the edge as the sentence "
+            .required("src", role: .noteId, "subject of the relation: read the edge as the sentence "
                 + "`src <kind> dst`, so which note goes here depends on the kind (see below)"),
             .required("dst", role: .noteId, "object of the relation"),
             .required("kind", role: .text, "'promoted_to' (src=origin journal, dst=the note extracted from it) "
@@ -30,46 +30,47 @@ struct LinkLineageHandler: OperationHandling {
     // MARK: - Initializer
     // MARK: - Public
     func validate(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> String? {
-        let rawKind = op["kind"] as? String ?? ""
+        let rawKind = operation["kind"] as? String ?? ""
         let lineage = LinkKind.rawValues { kind in kind.isLineage }
         
         guard lineage.contains(rawKind) else {
             return "invalid lineage kind: \(rawKind) (expected \(lineage.sorted().joined(separator: " | ")))"
         }
         
-        let src = op["src"] as? String ?? ""
-        let dst = op["dst"] as? String ?? ""
+        let source = operation["src"] as? String ?? ""
+        let destination = operation["dst"] as? String ?? ""
         
-        if src == dst { return "src and dst must differ: \(src)" }
+        if source == destination { return "src and dst must differ: \(source)" }
         
-        if let rejection = try noteExistence.rejectionForUnknown(src, db: db) {
+        if let rejection = try noteExistence.rejectionForUnknown(source, db: db) {
             return rejection
         }
         
-        return try noteExistence.rejectionForUnknown(dst, db: db)
+        return try noteExistence.rejectionForUnknown(destination, db: db)
     }
     
     func write(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> [String: Any] {
         let now = context.now
-        let src = op["src"] as! String
-        let dst = op["dst"] as! String
-        // validate() refused every spelling that is not a lineage kind.
-        let kind = LinkKind(rawValue: op["kind"] as! String)!
+        let source = try operation.text("src")
+        let destination = try operation.text("dst")
+        let name = try operation.text("kind")
         
-        try InsertLineageLinkOperation(src: src, dst: dst, kind: kind, now: now).execute(db)
+        guard let kind = LinkKind(rawValue: name) else { throw OperationError.unknownLinkKind(name) }
         
-        let reason = op["reason"] as? String
+        try InsertLineageLinkOperation(source: source, destination: destination, kind: kind, now: now).execute(db)
+        
+        let reason = operation["reason"] as? String
         
         try RecordNoteEventOperation(
-            nid: src,
+            nid: source,
             kind: kind.rawValue,
             reason: reason,
             now: now
@@ -77,8 +78,8 @@ struct LinkLineageHandler: OperationHandling {
         
         return [
             "status": "ok",
-            "ids": [src, dst],
-            "note": "recorded \(kind.rawValue): \(src) → \(dst)"
+            "ids": [source, destination],
+            "note": "recorded \(kind.rawValue): \(source) → \(destination)"
         ]
     }
     

@@ -14,7 +14,7 @@ struct RenameSectionHandler: OperationHandling {
         fields: [
             .required("id", role: .noteId, "target note id"),
             .required("section", ###"section path with heading marker, e.g. "## Old title""###),
-            .required("new_title", role: .text, "new heading text (no marker — level is preserved)")
+            .required("new_title", role: .text, "new heading text (no marker, level is preserved)")
         ],
         example: ###"{"op":"rename_section","id":"my-note","section":"## Old title","new_title":"New title"}"###
     )
@@ -31,25 +31,25 @@ struct RenameSectionHandler: OperationHandling {
     // MARK: - Initializer
     // MARK: - Public
     func validate(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> String? {
-        let noteId = op["id"] as? String ?? ""
+        let noteId = operation["id"] as? String ?? ""
         
         if let rejection = try noteExistence.rejectionForUnknown(noteId, db: db) {
             return rejection
         }
         
         do {
-            _ = try sectionEdit.parsePath(op["section"] as? String ?? "")
+            _ = try sectionEdit.parsePath(operation["section"] as? String ?? "")
         } catch {
             return "invalid section path: \(error)"
         }
         
         let form = FrontmatterValue()
         
-        guard let title = op["new_title"] as? String, !form.trimmed(title).isEmpty, form.isOneLine(title) else {
+        guard let title = operation["new_title"] as? String, !form.trimmed(title).isEmpty, form.isOneLine(title) else {
             return "new_title must be one line with something on it"
         }
         
@@ -57,29 +57,29 @@ struct RenameSectionHandler: OperationHandling {
     }
     
     func write(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> [String: Any] {
-        let noteId = op["id"] as! String
+        let noteId = try operation.text("id")
         
         guard let path = try context.brain.notePath(db, noteId),
             FileManager.default.fileExists(atPath: path.path)
         else {
-            throw OperationError.noteFileMissing(op: "rename_section", id: noteId)
+            throw OperationError.noteFileMissing(operation: "rename_section", id: noteId)
         }
         
-        let (doc, body) = try noteFile.parse(at: path)
-        let sectionPath = try sectionEdit.parsePath(op["section"] as! String)
-        let newTitle = op["new_title"] as! String
+        let (document, body) = try noteFile.parse(at: path)
+        let sectionPath = try sectionEdit.parsePath(operation.text("section"))
+        let newTitle = try operation.text("new_title")
         let newBody = try sectionEdit.rename(body, path: sectionPath, newTitle: newTitle)
         
-        try context.brain.layout.writer.write(frontmatter.dump(doc) + newBody, to: path)
+        try context.brain.layout.writer.write(frontmatter.dump(document) + newBody, to: path)
         
         let now = context.now
         
         try noteIndexer.reindex(db, context.brain, file: path, change: .operation, at: now)
-        try bookkeeper.recordEdit(db, nid: noteId, opLabel: "rename_section", now: now)
+        try bookkeeper.recordEdit(db, nid: noteId, operationLabel: "rename_section", now: now)
         
         return [
             "status": "ok",
@@ -90,11 +90,11 @@ struct RenameSectionHandler: OperationHandling {
     }
     
     func touches(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> [URL] {
-        guard let noteId = op["id"] as? String,
+        guard let noteId = operation["id"] as? String,
             let path = try context.brain.notePath(db, noteId)
         else {
             return []

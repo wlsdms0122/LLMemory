@@ -13,13 +13,13 @@ struct SetNoteStaleOperation: StoreOperation {
     typealias Parameter = (String, Bool)
     let nid: String
     let stale: Bool
-
+    
     // MARK: - Initializer
     init(nid: String, stale: Bool) {
         self.nid = nid
         self.stale = stale
     }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws {
         try db.execute(
@@ -27,6 +27,6 @@ struct SetNoteStaleOperation: StoreOperation {
             arguments: [stale ? 1 : 0, nid]
         )
     }
-
+    
     // MARK: - Private
 }

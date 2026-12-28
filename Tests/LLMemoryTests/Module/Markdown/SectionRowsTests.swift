@@ -6,18 +6,20 @@
 //
 
 import Foundation
-import Testing
 @testable import LLMemory
+import Testing
 
 @Suite("SectionRows Tests")
 struct SectionRowsTests {
     // MARK: - Property
     private let sectionEdit = SectionEdit()
-
+    
     // MARK: - Initializer
     // MARK: - Test
     @Test("lines that end with a carriage return and a line feed are parted the same way")
     func carriageReturnsPartLines() {
+        // Given
+        
         // When
         let (preamble, rows) = sectionEdit.sectionRows("intro\r\n## A\r\na-body\r\n## B\r\nb-body\r\n")
         
@@ -53,7 +55,7 @@ struct SectionRowsTests {
         #expect(rows[2].text.contains("b-body"))
     }
     
-    @Test("every line lands in exactly one row — the decomposition loses nothing")
+    @Test("every line lands in exactly one row: the decomposition loses nothing")
     func everyLineLandsInExactlyOneRow() {
         // Given
         let body = "pre\n## A\nx\n### B\ny\n#### C\nz\n## D\nw\n"
@@ -70,6 +72,8 @@ struct SectionRowsTests {
     
     @Test("a body with no heading is all preamble and no rows")
     func headingFreeBodyIsAllPreamble() {
+        // Given
+        
         // When
         let (preamble, rows) = sectionEdit.sectionRows("just text\nno headings\n")
         
@@ -90,4 +94,7 @@ struct SectionRowsTests {
         #expect(rows.map { row in row.path } == ["## A", "## B"])
         #expect(rows[0].text.contains("## not-a-heading"))
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

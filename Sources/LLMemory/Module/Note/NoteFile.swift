@@ -5,25 +5,23 @@
 //  Created by JSilver on 8/7/26.
 //
 
-import Foundation
 import CryptoKit
+import Foundation
 
-// File-level note mechanics — parsing, hashing, path mapping. Row and FTS
-// projections are note operations.
+/// File-level note mechanics. Row and FTS projections belong to note operations.
 struct NoteFile: Sendable {
     // MARK: - Property
-    // Markers carry dots now that an id does. Widening only adds marker rows —
-    // an edge still needs an exact match against a real id, so a config key
-    // like `links.read_gain` reaching the table costs nothing and links nothing.
-    private static let wikilinkRegex = try! NSRegularExpression(
-        pattern: #"\[\[([a-z0-9][a-z0-9-]*(?:\.[a-z0-9][a-z0-9-]*)*)\]\]"#
+    // Both citation patterns accept dots because an id can contain them. A match that is not a real id may still add a
+    // marker row, but an edge needs an exact match, so it links nothing.
+    private static let wikilinkRegex = NSRegularExpression.fixed(
+        #"\[\[([a-z0-9][a-z0-9-]*(?:\.[a-z0-9][a-z0-9-]*)*)\]\]"#
     )
-    private static let backtickIdRegex = try! NSRegularExpression(
-        pattern: #"`([a-z][a-z0-9-]{2,}(?:\.[a-z0-9][a-z0-9-]*)*)`"#
+    private static let backtickIdRegex = NSRegularExpression.fixed(
+        #"`([a-z][a-z0-9-]{2,}(?:\.[a-z0-9][a-z0-9-]*)*)`"#
     )
     
     private let frontmatter = Frontmatter()
-
+    
     // MARK: - Initializer
     // MARK: - Public
     func contentHash(_ data: Data) -> String {

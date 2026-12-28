@@ -5,10 +5,10 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 import Foundation
-import SQLiteKit
 @testable import LLMemory
+import SQLiteKit
+import Testing
 
 @Suite("NoteArtifactsInvariant Tests", .serialized)
 struct NoteArtifactsInvariantTests {
@@ -16,7 +16,7 @@ struct NoteArtifactsInvariantTests {
     private let home: MemoryHome
     
     private let indexer = Indexer()
-
+    
     // MARK: - Initializer
     init() async throws {
         home = try await MemoryHome()
@@ -26,6 +26,8 @@ struct NoteArtifactsInvariantTests {
     
     @Test("every table that hangs on a note is classified by what it hangs on, its file or its identity")
     func everyNoteCascadeTableIsClassified() throws {
+        // Given
+        
         // When
         let (projected, kept) = try home.read { db in
             (
@@ -52,6 +54,8 @@ struct NoteArtifactsInvariantTests {
     
     @Test("every artifact declares what a split does with it, so none is silently dropped")
     func everyArtifactHasSplitPolicy() throws {
+        // Given
+        
         // When
         let cascade = Set(
             try home.read { db in
@@ -65,7 +69,7 @@ struct NoteArtifactsInvariantTests {
         // Then
         for table in cascade where table != "note_links" {
             #expect(SplitPolicy.byTable[table] != nil,
-                "cascade table '\(table)' has no SplitPolicy — classify it in SplitPolicy.byTable")
+                "cascade table '\(table)' has no SplitPolicy: classify it in SplitPolicy.byTable")
         }
         
         for (table, _) in SplitPolicy.byTable {
@@ -77,6 +81,8 @@ struct NoteArtifactsInvariantTests {
     
     @Test("every declared disposition names a table that actually exists")
     func dispositionEntriesAreRealCascadeTables() throws {
+        // Given
+        
         // When
         let cascade = Set(
             try home.read { db in
@@ -95,6 +101,8 @@ struct NoteArtifactsInvariantTests {
     
     @Test("a rebuild preserves every artifact declared as preserved")
     func rebuildPreservesEveryPreservedTable() throws {
+        // Given
+        
         // When
         home.createNote(id: "rt-a", content: "## Body\nzephyrine quasar distinct content\n")
         home.createNote(id: "rt-b", content: "## Body\nbravo distinct content\n")
@@ -135,7 +143,7 @@ struct NoteArtifactsInvariantTests {
         let before = try counts(preserved)
         
         for table in preserved {
-            #expect(before[table]! > 0, "the round-trip fixture never fills '\(table)' — a newly preserved table needs data added above")
+            #expect(before[table]! > 0, "the round-trip fixture never fills '\(table)': a newly preserved table needs data added above")
         }
         
         _ = try indexer.buildLocked(home.connection(), home.brain, rebuild: true)
@@ -146,4 +154,7 @@ struct NoteArtifactsInvariantTests {
             #expect(after[table]! == before[table]!, "the rebuild lost '\(table)': \(before[table]!) → \(after[table]!)")
         }
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

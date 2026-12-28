@@ -12,16 +12,16 @@ struct FetchNoteCatalogOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = [String]
     let ids: [String]
-
+    
     // MARK: - Initializer
     init(ids: [String]) {
         self.ids = ids
     }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws -> [String: CatalogNote] {
         guard !ids.isEmpty else { return [:] }
-
+        
         let placeholders = ids.map { _ in "?" }.joined(separator: ",")
         let rows = try Row.fetchAll(db, sql: """
             SELECT n.id, n.title, n.summary, n.priority,
@@ -31,7 +31,7 @@ struct FetchNoteCatalogOperation: StoreReadOperation {
             WHERE n.id IN (\(placeholders))
             """, arguments: Arguments(ids))
         var catalog: [String: CatalogNote] = [:]
-
+        
         for row in rows {
             catalog[row["id"] as String] = CatalogNote(
                 id: row["id"],
@@ -43,9 +43,9 @@ struct FetchNoteCatalogOperation: StoreReadOperation {
                 editedAt: row["edited_at"]
             )
         }
-
+        
         return catalog
     }
-
+    
     // MARK: - Private
 }

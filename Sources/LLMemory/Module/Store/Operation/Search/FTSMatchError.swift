@@ -10,11 +10,16 @@ import Foundation
 enum FTSMatchError: LocalizedError {
     case invalidRawQuery(String)
     
+    // MARK: - Property
     var errorDescription: String? {
         switch self {
         case let .invalidRawQuery(query):
             "invalid FTS5 expression (--raw): \(query)"
-                + " — check quotes/operators (see `query search --help`)"
+                + " (check quotes/operators, see `query search --help`)"
         }
     }
+    
+    // MARK: - Initializer
+    // MARK: - Public
+    // MARK: - Private
 }

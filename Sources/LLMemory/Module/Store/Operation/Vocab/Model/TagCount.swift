@@ -7,21 +7,21 @@
 
 import Foundation
 
-// Consolidation result shapes — reports and summaries the consolidate
-// service returns, flat top-level models like the other service results.
+/// Encodes as the two-element array `[tag, count]`. Synthesized encoding would emit a keyed object and change the
+/// output shape.
 public struct TagCount: Encodable, Sendable {
     // MARK: - Property
     public let tag: String
     public let count: Int
-
+    
     // MARK: - Initializer
     // MARK: - Public
     public func encode(to encoder: Encoder) throws {
         var container = encoder.unkeyedContainer()
-
+        
         try container.encode(tag)
         try container.encode(count)
     }
-
+    
     // MARK: - Private
 }

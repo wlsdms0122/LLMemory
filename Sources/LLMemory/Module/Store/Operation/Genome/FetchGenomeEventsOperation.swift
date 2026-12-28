@@ -13,13 +13,13 @@ struct FetchGenomeEventsOperation: StoreReadOperation {
     typealias Parameter = (String?, Int)
     let geneId: String?
     let limit: Int
-
+    
     // MARK: - Initializer
     init(geneId: String?, limit: Int) {
         self.geneId = geneId
         self.limit = limit
     }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws -> [GenomeEventRecord] {
         try Row.fetchAll(
@@ -34,6 +34,6 @@ struct FetchGenomeEventsOperation: StoreReadOperation {
         )
             .map(GenomeEventRecord.init)
     }
-
+    
     // MARK: - Private
 }

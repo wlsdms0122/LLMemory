@@ -6,8 +6,8 @@
 //
 
 import Foundation
-import Testing
 @testable import LLMemory
+import Testing
 
 @Suite("BudgetGet Tests", .serialized)
 struct BudgetGetTests {
@@ -33,6 +33,8 @@ struct BudgetGetTests {
     // MARK: - Test
     @Test("a budget cut lands on a section boundary and keeps a prefix, never a half sentence")
     func budgetCutsAtTopLevelBoundaryPrefixOnly() throws {
+        // Given
+        
         // When
         let (_, cut) = try open(body, budget: 15)
         
@@ -48,6 +50,8 @@ struct BudgetGetTests {
     
     @Test("a budget smaller than the first line gives that line and nothing more")
     func budgetSmallerThanTheFirstLine() throws {
+        // Given
+        
         // When
         let (_, cut) = try open(body, budget: 1)
         
@@ -79,6 +83,8 @@ struct BudgetGetTests {
     
     @Test("a budget wider than the note returns it whole, with nothing marked as omitted")
     func budgetLargeEnoughIsNotTruncated() throws {
+        // Given
+        
         // When
         let (note, cut) = try open(body, budget: 10_000)
         
@@ -144,6 +150,8 @@ struct BudgetGetTests {
     
     @Test("a body with no headings has no boundary to cut on, so it is cut by line")
     func headingFreeBodyIsLineCutUnderBudget() throws {
+        // Given
+        
         // When
         let (_, cut) = try open("three words here\nand five more words now\n", budget: 3)
         
@@ -153,6 +161,7 @@ struct BudgetGetTests {
         #expect(cut.shown == "three words here")
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func open(_ content: String, budget: Int) throws -> (note: NoteView, cut: BudgetCut) {
         #expect(home.createNote(id: "harbor", content: content).status == "ok")

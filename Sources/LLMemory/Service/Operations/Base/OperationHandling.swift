@@ -15,32 +15,32 @@ protocol OperationHandling: Sendable {
     var schema: OperationSchema { get }
     
     func validate(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> String?
     
     func write(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> [String: Any]
     
     /// The notes it ends. A note can be ended without its file, where any other change of it is a change of the file.
-    func ends(_ op: [String: Any]) -> [String]
+    func ends(_ operation: OperationPayload) -> [String]
     
     func touches(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> [URL]
 }
 
 extension OperationHandling {
-    func ends(_ op: [String: Any]) -> [String] { [] }
+    func ends(_ operation: OperationPayload) -> [String] { [] }
     
     func touches(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> [URL] { [] }

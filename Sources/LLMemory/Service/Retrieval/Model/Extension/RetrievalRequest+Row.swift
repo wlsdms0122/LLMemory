@@ -9,9 +9,9 @@ import Foundation
 
 extension RetrievalRequest {
     // MARK: - Property
-    var conditionsJSON: String? { conditions.map(Self.json) }
+    var conditionsJSON: String? { get throws { try conditions.map(Self.json) } }
     
-    var partsJSON: String? { parts.map(Self.json) }
+    var partsJSON: String? { get throws { try parts.map(Self.json) } }
     
     // MARK: - Initializer
     /// Nothing for a kind this build does not know.
@@ -30,12 +30,11 @@ extension RetrievalRequest {
     
     // MARK: - Public
     // MARK: - Private
-    private static func json(_ value: some Encodable) -> String {
+    private static func json(_ value: some Encodable) throws -> String {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
         
-        // Strings, integers and booleans always have a spelling in JSON.
-        return String(decoding: try! encoder.encode(value), as: UTF8.self)
+        return String(decoding: try encoder.encode(value), as: UTF8.self)
     }
     
     private static func value<Value: Decodable>(_ json: String) -> Value? {

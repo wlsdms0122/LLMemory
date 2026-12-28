@@ -17,7 +17,7 @@ struct StaleSourceRule: NoteLintRule {
     // MARK: - Initializer
     // MARK: - Public
     func check(_ note: NoteLintInput, _ index: LintCorpusIndex) -> [LintFinding] {
-        note.doc.source
+        note.frontmatter.source
             .filter { source in
                 sourceFingerprint.isDriftCheckable(source)
                     && !FileManager.default.fileExists(

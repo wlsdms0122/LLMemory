@@ -14,7 +14,7 @@ struct ProposeLinkHandler: OperationHandling {
         fields: [
             .required("src", role: .noteId, "source note id"),
             .required("dst", role: .noteId, "destination note id (must differ from src)"),
-            .optional("kind", role: .text, "link kind — only 'assoc' is accepted; default 'assoc'"),
+            .optional("kind", role: .text, "link kind: only 'assoc' is accepted; default 'assoc'"),
             .optional("provenance", role: .text, "producer id; used for batch audit + purge_enrichment recall"),
             .optional("confidence", "(0,1] how sure you are that work on the one needs the other. By default a link proposed with less than about 0.23 is not followed until the two are read together. Default 1.0.")
         ],
@@ -28,33 +28,33 @@ struct ProposeLinkHandler: OperationHandling {
     // MARK: - Initializer
     // MARK: - Public
     func validate(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> String? {
-        let src = op["src"] as? String ?? ""
-        let dst = op["dst"] as? String ?? ""
+        let source = operation["src"] as? String ?? ""
+        let destination = operation["dst"] as? String ?? ""
         
-        if src == dst { return "src and dst must differ" }
+        if source == destination { return "src and dst must differ" }
         
-        if let rawKind = op["kind"] {
+        if let rawKind = operation["kind"] {
             let kind = rawKind as? String ?? ""
             
-            if kind != LinkKind.assoc.rawValue {
+            if kind != LinkKind.association.rawValue {
                 return "invalid kind: \(kind) (propose_link only supports 'assoc')"
             }
         }
         
-        if let rejection = try noteExistence.rejectionForUnknown(src, db: db) {
+        if let rejection = try noteExistence.rejectionForUnknown(source, db: db) {
             return "src: \(rejection)"
         }
         
-        if let rejection = try noteExistence.rejectionForUnknown(dst, db: db) {
+        if let rejection = try noteExistence.rejectionForUnknown(destination, db: db) {
             return "dst: \(rejection)"
         }
         
-        if op["confidence"] != nil {
-            guard let confidence = number.value(of: op["confidence"]),
+        if operation["confidence"] != nil {
+            guard let confidence = number.value(of: operation["confidence"]),
                 confidence > 0, confidence <= 1
             else {
                 return "confidence must be a number in (0, 1]"
@@ -65,29 +65,29 @@ struct ProposeLinkHandler: OperationHandling {
     }
     
     func write(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> [String: Any] {
         let now = context.now
-        let src = op["src"] as! String
-        let dst = op["dst"] as! String
-        let provenance = (op["provenance"] as? String)
+        let source = try operation.text("src")
+        let destination = try operation.text("dst")
+        let provenance = (operation["provenance"] as? String)
             .flatMap { value in value.isEmpty ? nil : value }
-        let confidence = number.value(of: op["confidence"]) ?? 1.0
+        let confidence = number.value(of: operation["confidence"]) ?? 1.0
         
         // validate() refused every other kind, so there is only this one left.
-        guard let (source, destination) = LinkKind.assoc.endpoints(src: src, dst: dst) else {
-            return ["status": "ok", "ids": [], "note": "skipped self-loop \(src)"]
+        guard let (first, second) = LinkKind.association.endpoints(source: source, destination: destination) else {
+            return ["status": "ok", "ids": [], "note": "skipped self-loop \(source)"]
         }
         
         let weight = try LinkWriter(plasticity: LinkPlasticity(context.brain.genes))
-            .propose(db, src: source, dst: destination, confidence: confidence, provenance: provenance, at: now)
+            .propose(db, source: first, destination: second, confidence: confidence, provenance: provenance, at: now)
         
         return [
             "status": "ok",
-            "ids": [source, destination],
-            "note": "proposed \(LinkKind.assoc.rawValue) edge \(source)→\(destination) (weight \(String(format: "%.2f", weight)))"
+            "ids": [first, second],
+            "note": "proposed \(LinkKind.association.rawValue) edge \(first)→\(second) (weight \(String(format: "%.2f", weight)))"
         ]
     }
     

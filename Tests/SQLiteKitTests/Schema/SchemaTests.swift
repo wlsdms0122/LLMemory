@@ -5,8 +5,8 @@
 //  Created by JSilver on 12/23/26.
 //
 
-import Testing
 @testable import SQLiteKit
+import Testing
 
 @Suite("Schema Tests")
 struct SchemaTests {
@@ -27,6 +27,8 @@ struct SchemaTests {
             );
             CREATE VIRTUAL TABLE item_fts USING fts5(name);
             """)
+        
+        // When
         
         // Then
         #expect(sut == respelled)
@@ -70,6 +72,7 @@ struct SchemaTests {
         #expect(expected.differences(from: expected).isEmpty)
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func schema(_ sql: String) throws -> Schema {
         let connection = try Connection()

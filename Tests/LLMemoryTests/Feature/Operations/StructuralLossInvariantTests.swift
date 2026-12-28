@@ -6,9 +6,9 @@
 //
 
 import Foundation
+@testable import LLMemory
 import SQLiteKit
 import Testing
-@testable import LLMemory
 
 @Suite("StructuralLossInvariant Tests", .serialized)
 struct StructuralLossInvariantTests {
@@ -123,6 +123,7 @@ struct StructuralLossInvariantTests {
         #expect(try home.bodyText(of: "harbor").hasSuffix("## A\nx\n## B\ny\n"))
     }
     
+    // MARK: - Public
     // MARK: - Private
     private static let merge = #"[{"op":"merge_notes","into_id":"orchard","from_ids":["harbor"],"merged_content":"merged","summary":"s","tags":["t"]}]"#
     private static let split = ###"""

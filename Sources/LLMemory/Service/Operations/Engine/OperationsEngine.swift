@@ -9,8 +9,7 @@ import Foundation
 
 public struct OperationsEngine: Sendable {
     // MARK: - Property
-    // Assembled with the engine — handlers needing a collaborator captured
-    // it at wiring time, so the registry is per-engine, not process-global.
+    /// Each engine builds its own registry, because the lint scanner in it is bound to that engine's `brain`.
     let registry: HandlerRegistry
     
     private let lintRules: LintRuleRegistry
@@ -22,7 +21,7 @@ public struct OperationsEngine: Sendable {
     private let noteFile = NoteFile()
     
     private let template = Template()
-
+    
     private let frames = TemplateFrames()
     
     private let changeRecorder = NoteChangeRecorder()
@@ -30,12 +29,12 @@ public struct OperationsEngine: Sendable {
     let keywords: any KeywordExtracting
     
     private let reminder: ActionReminder
-    // The enrichment keys and defaults have one owner; this resolves them
-    // from this brain each time they are needed.
+    /// The enrichment keys and defaults have one owner; this resolves them
+    /// from this brain each time they are needed.
     var enrichment: EnrichmentTuning { EnrichmentTuning(brain.config) }
-
+    
     let brain: BrainContext
-
+    
     // MARK: - Initializer
     init(lintRules: LintRuleRegistry, keywords: any KeywordExtracting, brain: BrainContext) {
         self.registry = HandlerRegistry(lint: LintScanner(rules: lintRules, brain: brain))
@@ -51,7 +50,7 @@ public struct OperationsEngine: Sendable {
         OperationsEngine(lintRules: lintRules, keywords: keywords, brain: brain)
     }
     
-    // The one place the raw payload string re-enters the [String: Any] world.
+    /// The one place the raw payload string re-enters the [String: Any] world.
     func decodePayload(_ json: String) -> [String: Any]? {
         guard
             let data = json.data(using: .utf8),
@@ -62,7 +61,6 @@ public struct OperationsEngine: Sendable {
         return payload
     }
     
-    // Catalog reads — the schema vocabulary the registry carries.
     func operationNames() -> [String] {
         registry.names
     }
@@ -73,11 +71,11 @@ public struct OperationsEngine: Sendable {
     
     /// The names the operations of a payload give, each an action its caller takes.
     func actions(of payload: [String: Any]) -> [String] {
-        (payload["ops"] as? [[String: Any]] ?? []).compactMap { op in op["op"] as? String }
+        (payload["ops"] as? [[String: Any]] ?? []).compactMap { fields in OperationPayload(fields).name }
     }
     
-    // Runs inside the caller's write scope — OperationsService provides the
-    // cross-process write lock via `storage.write`.
+    /// Must run inside the caller's write scope. `OperationsService` provides the cross-process write lock through
+    /// `storage.write`.
     public func apply(
         _ db: StoreTransaction,
         _ payload: [String: Any],
@@ -86,10 +84,10 @@ public struct OperationsEngine: Sendable {
     ) -> OperationsResult {
         let rationale = payload["rationale"] as? String ?? ""
         
-        guard let opsRaw = payload["ops"] as? [[String: Any]], !opsRaw.isEmpty else {
+        guard let operations = payload["ops"] as? [[String: Any]], !operations.isEmpty else {
             return OperationsResult(
                 status: "rejected",
-                opResults: [],
+                operationResults: [],
                 error: "ops must be non-empty list",
                 rejectedIndex: nil,
                 rationale: rationale,
@@ -102,7 +100,7 @@ public struct OperationsEngine: Sendable {
         do {
             result = try applySequence(
                 db,
-                opsRaw: opsRaw,
+                operations: operations.map(OperationPayload.init),
                 sessionId: sessionId,
                 rationale: rationale,
                 now: now
@@ -110,7 +108,7 @@ public struct OperationsEngine: Sendable {
         } catch {
             result = OperationsResult(
                 status: "failed",
-                opResults: [],
+                operationResults: [],
                 error: "\(error)",
                 rejectedIndex: nil,
                 rationale: rationale,
@@ -128,10 +126,11 @@ public struct OperationsEngine: Sendable {
         return result
     }
     
+    // MARK: - Private
     /// Validates, takes snapshots, runs the operations in a savepoint and checks what they left.
     private func applySequence(
         _ db: StoreTransaction,
-        opsRaw: [[String: Any]],
+        operations: [OperationPayload],
         sessionId: SessionId?,
         rationale: String,
         now: Int
@@ -140,10 +139,14 @@ public struct OperationsEngine: Sendable {
         
         let applyContext = HandlerContext(now: now, brain: brain)
         
-        if let (message, index) = rejectionOfForm(opsRaw) {
+        let bound: [BoundOperation]
+        
+        do {
+            bound = try bind(operations)
+        } catch {
             return rejected(
-                message: message,
-                index: index,
+                message: error.message,
+                index: error.index,
                 rationale: rationale,
                 recoveryFailed: []
             )
@@ -159,17 +162,16 @@ public struct OperationsEngine: Sendable {
         
         do {
             applied = try db.savepoint {
-                for (index, op) in opsRaw.enumerated() {
+                for (index, operation) in bound.enumerated() {
                     do {
-                        let handler = registry[op["op"] as! String]!
-                        let rejection = try fileGate(op: op, handler: handler, context: applyContext, db: db)
-                            ?? handler.validate(op, applyContext, db)
+                        let rejection = try fileGate(operation, context: applyContext, db: db)
+                            ?? operation.handler.validate(operation.payload, applyContext, db)
                         
                         if let rejection {
-                            throw ApplyRollback.rejected(index: index, message: "op[\(index)] \(op["op"] ?? ""): \(rejection)")
+                            throw ApplyRollback.rejected(index: index, message: "op[\(index)] \(operation.name): \(rejection)")
                         }
                         
-                        let files = try handler.touches(op, applyContext, db)
+                        let files = try operation.handler.touches(operation.payload, applyContext, db)
                         
                         try changeRecorder.recordHandEdits(db, brain, files: files, at: now)
                         
@@ -181,19 +183,19 @@ public struct OperationsEngine: Sendable {
                             snapshots.append(snapshot)
                         }
                         
-                        results.append(try dispatchApply(op, context: applyContext, db: db))
+                        results.append(try dispatchApply(operation, context: applyContext, db: db))
                     } catch let rollback as ApplyRollback {
                         throw rollback
                     } catch let conflict as SplitConflict {
                         throw ApplyRollback.conflict(index: index, conflict)
                     } catch {
-                        throw ApplyRollback.failed(index: index, message: "\(op["op"] as? String ?? "?"): \(error)")
+                        throw ApplyRollback.failed(index: index, message: "\(operation.name): \(error)")
                     }
                 }
                 
                 let affected = snapshots.map(\.file)
                 
-                if let sectionError = checkSectionInvariants(affected: affected, ops: opsRaw, snapshots: snapshots) {
+                if let sectionError = checkSectionInvariants(affected: affected, operations: bound, snapshots: snapshots) {
                     throw ApplyRollback.failed(index: nil, message: sectionError)
                 }
                 
@@ -205,7 +207,7 @@ public struct OperationsEngine: Sendable {
                     throw ApplyRollback.failed(index: nil, message: capError)
                 }
                 
-                danglingCitations = try citations(ofNotesEndedBy: opsRaw, snapshots: snapshots, db: db)
+                danglingCitations = try citations(ofNotesEndedBy: bound, snapshots: snapshots, db: db)
                 
                 try SetMetaValueOperation(key: JournalKey.id, value: journalId).execute(db)
             }
@@ -218,8 +220,8 @@ public struct OperationsEngine: Sendable {
             
             return OperationsResult(
                 status: "conflict",
-                opResults: [],
-                error: "split_note '\(conflict.fromId)' has \(conflict.unresolved.count) artifact(s) whose ownership across the new notes is a semantic call — re-issue with `routing` assigning each to children (to:[\"id\"]), copying (to:[\"a\",\"b\"]), or dropping (to:[]). Omitted artifacts are dropped; cooccur/reference are auto-handled.",
+                operationResults: [],
+                error: "split_note '\(conflict.fromId)' has \(conflict.unresolved.count) artifact(s) whose ownership across the new notes is a semantic call. Re-issue with `routing` assigning each to children (to:[\"id\"]), copying (to:[\"a\",\"b\"]), or dropping (to:[]). Omitted artifacts are dropped; cooccur/reference are auto-handled.",
                 rejectedIndex: index,
                 rationale: rationale,
                 recoveryFailed: recovery,
@@ -245,7 +247,7 @@ public struct OperationsEngine: Sendable {
             
             return OperationsResult(
                 status: "failed",
-                opResults: results,
+                operationResults: results,
                 error: message,
                 rejectedIndex: index,
                 rationale: rationale,
@@ -254,11 +256,11 @@ public struct OperationsEngine: Sendable {
         }
         
         var degradedPasses: [String] = []
-        let touched = enrichmentTouchedNotes(opsRaw)
+        let touched = enrichmentTouchedNotes(bound)
         
         if !touched.isEmpty {
             // Best-effort, but atomically so: a failed validation pass rolls back whole.
-            if case .failure(let error)? =
+            if case let .failure(error)? =
                 try? db.savepoint({
                     try TermValidator(keywords: keywords, tuning: enrichment).validate(db, noteIds: touched)
                 }) {
@@ -268,7 +270,7 @@ public struct OperationsEngine: Sendable {
         
         return OperationsResult(
             status: "ok",
-            opResults: results,
+            operationResults: results,
             error: "",
             rejectedIndex: nil,
             rationale: rationale,
@@ -278,14 +280,13 @@ public struct OperationsEngine: Sendable {
         )
     }
     
-    // MARK: - Private
     /// The citations left of every note that the request ended, or whose file it touched, and that is no note after it.
     private func citations(
-        ofNotesEndedBy ops: [[String: Any]],
+        ofNotesEndedBy operations: [BoundOperation],
         snapshots: [FileSnapshot],
         db: StoreTransaction
     ) throws -> [DanglingCitation] {
-        let ended = ops.flatMap { op in (op["op"] as? String).flatMap { name in registry[name] }?.ends(op) ?? [] }
+        let ended = operations.flatMap { operation in operation.handler.ends(operation.payload) }
         let touched = snapshots.compactMap { snapshot in brain.layout.id(ofFile: snapshot.file) }
         
         return try Set(ended + touched).sorted().flatMap { formerId -> [DanglingCitation] in
@@ -296,16 +297,16 @@ public struct OperationsEngine: Sendable {
         }
     }
     
-    private func enrichmentTouchedNotes(_ ops: [[String: Any]]) -> [String] {
+    private func enrichmentTouchedNotes(_ operations: [BoundOperation]) -> [String] {
         var touched = Set<String>()
         
-        for op in ops {
-            switch op["op"] as? String {
+        for operation in operations {
+            switch operation.name {
             case "add_retrieval_terms":
-                if let noteId = op["id"] as? String, !noteId.isEmpty { touched.insert(noteId) }
+                if let noteId = operation.payload["id"] as? String, !noteId.isEmpty { touched.insert(noteId) }
             
             case "split_note":
-                for child in (op["into"] as? [[String: Any]]) ?? [] {
+                for child in (operation.payload["into"] as? [[String: Any]]) ?? [] {
                     if let childId = child["id"] as? String, !childId.isEmpty {
                         touched.insert(childId)
                     }
@@ -319,30 +320,45 @@ public struct OperationsEngine: Sendable {
         return Array(touched)
     }
     
-    /// What can be refused before any of the operations is done, whatever those before it leave.
-    private func rejectionOfForm(_ ops: [[String: Any]]) -> (String, Int?)? {
+    /// Finds the handler of each operation, and refuses what can be refused before any of them is done, whatever those
+    /// before it leave.
+    private func bind(_ operations: [OperationPayload]) throws(FormRejection) -> [BoundOperation] {
         // Making the folder again would have the next reading take every note it had for away.
         do {
             _ = try FileManager.default.contentsOfDirectory(atPath: brain.layout.cortexRoot.path)
         } catch {
-            return ("\(BrainLayoutError.unreadableFolder(path: "cortex", reason: error.localizedDescription))", nil)
+            let fault = BrainLayoutError.unreadableFolder(path: "cortex", reason: error.localizedDescription)
+            
+            throw FormRejection(index: nil, message: "\(fault)")
         }
         
-        for (index, op) in ops.enumerated() {
-            guard let name = op["op"] as? String, let handler = registry[name] else {
-                return ("op[\(index)] unknown: \(op["op"] ?? "nil") (there are: \(registry.names.joined(separator: ", ")))", index)
+        var bound: [BoundOperation] = []
+        
+        for (index, operation) in operations.enumerated() {
+            guard let name = operation.name, let handler = registry[name] else {
+                let names = registry.names.joined(separator: ", ")
+                
+                throw FormRejection(
+                    index: index,
+                    message: "op[\(index)] unknown: \(operation["op"] ?? "nil") (there are: \(names))"
+                )
             }
             
-            if let message = handler.schema.missingRequiredField(in: op) {
-                return ("op[\(index)] \(name): \(message) (see `operations describe \(name)`)", index)
+            if let message = handler.schema.missingRequiredField(in: operation) {
+                throw FormRejection(
+                    index: index,
+                    message: "op[\(index)] \(name): \(message) (see `operations describe \(name)`)"
+                )
             }
             
-            if let field = handler.schema.mistypedText(in: op) {
-                return ("op[\(index)] \(name): '\(field)' must be a string", index)
+            if let field = handler.schema.mistypedText(in: operation) {
+                throw FormRejection(index: index, message: "op[\(index)] \(name): '\(field)' must be a string")
             }
+            
+            bound.append(BoundOperation(name: name, payload: operation, handler: handler))
         }
         
-        return nil
+        return bound
     }
     
     private func rejected(
@@ -353,7 +369,7 @@ public struct OperationsEngine: Sendable {
     ) -> OperationsResult {
         OperationsResult(
             status: "rejected",
-            opResults: [],
+            operationResults: [],
             error: message,
             rejectedIndex: index,
             rationale: rationale,
@@ -365,13 +381,12 @@ public struct OperationsEngine: Sendable {
     /// lose, and one that is not where the operation needs it. Asked of the files as they are, since a user changes them
     /// by hand.
     private func fileGate(
-        op: [String: Any],
-        handler: any OperationHandling,
+        _ operation: BoundOperation,
         context: HandlerContext,
         db: StoreTransaction
     ) throws -> String? {
-        let ended = handler.ends(op)
-        let files = try handler.touches(op, context, db)
+        let ended = operation.handler.ends(operation.payload)
+        let files = try operation.handler.touches(operation.payload, context, db)
             .sorted { lhs, rhs in lhs.path.utf8.lexicographicallyPrecedes(rhs.path.utf8) }
         
         for url in files {
@@ -383,7 +398,7 @@ public struct OperationsEngine: Sendable {
             }
             
             if reading?.document.locked == true, let noteId = brain.layout.id(ofFile: url) {
-                return "note is locked (human-only) — edit the file directly, not via ops: \(noteId)"
+                return "note is locked (human-only). Edit the file directly, not via ops: \(noteId)"
             }
             
             if let noteId = brain.layout.id(ofFile: url) {
@@ -439,10 +454,10 @@ public struct OperationsEngine: Sendable {
     /// it can still be edited, moved, deleted and restored.
     private func checkSectionInvariants(
         affected: [URL],
-        ops: [[String: Any]],
+        operations: [BoundOperation],
         snapshots: [FileSnapshot]
     ) -> String? {
-        let formerIds = formerIds(ops)
+        let formerIds = formerIds(operations)
         var violations: [String] = []
         
         for url in affected {
@@ -486,18 +501,18 @@ public struct OperationsEngine: Sendable {
         }
         
         if !violations.isEmpty {
-            return "section invariant violated — " + violations.joined(separator: " | ")
+            return "section invariant violated: " + violations.joined(separator: " | ")
         }
         
         return nil
     }
     
     /// The id each note that was given another one had before the request.
-    private func formerIds(_ ops: [[String: Any]]) -> [String: String] {
-        ops.reduce(into: [:]) { formerIds, op in
-            guard op["op"] as? String == "migrate_note",
-                let id = op["id"] as? String,
-                let newId = op["new_id"] as? String
+    private func formerIds(_ operations: [BoundOperation]) -> [String: String] {
+        operations.reduce(into: [:]) { formerIds, operation in
+            guard operation.name == "migrate_note",
+                let id = operation.payload["id"] as? String,
+                let newId = operation.payload["new_id"] as? String
             else {
                 return
             }
@@ -527,10 +542,9 @@ public struct OperationsEngine: Sendable {
         
         var affectedIds: [String] = []
         
-        // The id is the whole address, so the file name alone is only its last
-        // label — reading it that way made every nested template's reverse
-        // lookup miss, and miss silently, because a gate that finds nothing
-        // looks exactly like a gate that found nothing wrong.
+        // An id is a note's whole address and the file name is only its last part, so take the id from
+        // `brain.layout.id(ofFile:)`. With the file name, the lookup of a nested template's dependents would find
+        // nothing, and the frame check would pass without an error.
         for path in affected where path.pathExtension == "md" {
             enqueue(path)
             
@@ -552,19 +566,19 @@ public struct OperationsEngine: Sendable {
         for path in toCheck {
             if path.path.contains("/.trash/") { continue }
             
-            let doc: FrontmatterDocument
+            let document: FrontmatterDocument
             let body: String
             do {
                 guard let read = try noteFile.readNoteIfPresent(at: path) else { continue }
                 
-                (doc, body) = (read.document, read.body)
+                (document, body) = (read.document, read.body)
             } catch {
                 let noteId = brain.layout.id(ofFile: path) ?? path.lastPathComponent
                 violations.append("\(noteId): unreadable, template frame unverifiable: \(error)")
                 continue
             }
             
-            guard let templateId = doc.template, !templateId.isEmpty else { continue }
+            guard let templateId = document.template, !templateId.isEmpty else { continue }
             
             let noteId = brain.layout.id(ofFile: path) ?? path.lastPathComponent
             
@@ -579,7 +593,7 @@ public struct OperationsEngine: Sendable {
         }
         
         if !violations.isEmpty {
-            return "template frame violated — " + violations.joined(separator: " | ")
+            return "template frame violated: " + violations.joined(separator: " | ")
         }
         
         return nil
@@ -590,16 +604,14 @@ public struct OperationsEngine: Sendable {
         let after = (try? CountEagerNotesOperation().execute(db)) ?? 0
         
         if after > cap && after > before {
-            return "eager cap exceeded (\(after)/\(cap)) — use priority=lazy (eager is the per-session BOOT working set)"
+            return "eager cap exceeded (\(after)/\(cap)): use priority=lazy (eager is the per-session BOOT working set)"
         }
         
         return nil
     }
     
-    private func dispatchApply(_ op: [String: Any], context: HandlerContext, db: StoreTransaction) throws -> OperationOutcome {
-        let name = op["op"] as! String
-        let handler = registry[name]!
-        let raw = try handler.write(op, context, db)
+    private func dispatchApply(_ operation: BoundOperation, context: HandlerContext, db: StoreTransaction) throws -> OperationOutcome {
+        let raw = try operation.handler.write(operation.payload, context, db)
         var paths: [String] = []
         
         if let rawPaths = raw["paths"] as? [Any] {
@@ -613,7 +625,7 @@ public struct OperationsEngine: Sendable {
         let ids = (raw["ids"] as? [Any])?.compactMap { id in id as? String } ?? []
         
         return OperationOutcome(
-            op: name,
+            operation: operation.name,
             status: raw["status"] as? String ?? "ok",
             note: raw["note"] as? String ?? "",
             paths: paths,

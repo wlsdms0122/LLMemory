@@ -6,8 +6,8 @@
 //
 
 import Foundation
-import Testing
 @testable import LLMemory
+import Testing
 
 @Suite("OperationsUnavailable Tests")
 struct OperationsUnavailableTests {
@@ -24,7 +24,7 @@ struct OperationsUnavailableTests {
             layout: brain.layout
         )
         let operations = Container(storage: store, brain: brain, recordsUse: true).operations
-
+        
         // When
         let applied = await operations.apply(
             payloadJSON: #"{"ops":[{"op":"flag","id":"x","kind":"reconsolidate","reason":"r"}],"rationale":"r"}"#,
@@ -34,11 +34,12 @@ struct OperationsUnavailableTests {
             payloadJSON: #"{"ops":[{"op":"flag","id":"x","kind":"reconsolidate","reason":"r"}],"rationale":"r"}"#,
             sessionId: nil
         )
-
+        
         // Then
         #expect(applied.status == "unavailable", "\(applied.status): \(applied.error)")
         #expect(dryRun.status == "unavailable", "\(dryRun.status): \(dryRun.error ?? "")")
     }
-
+    
+    // MARK: - Public
     // MARK: - Private
 }

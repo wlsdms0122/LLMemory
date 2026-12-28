@@ -13,13 +13,13 @@ struct FetchNoteHistoryOperation: StoreReadOperation {
     typealias Parameter = (String, Int)
     let noteId: String
     let limit: Int
-
+    
     // MARK: - Initializer
     init(noteId: String, limit: Int) {
         self.noteId = noteId
         self.limit = limit
     }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws -> [NoteHistoryEvent] {
         try Row.fetchAll(db, sql: """
@@ -34,6 +34,6 @@ struct FetchNoteHistoryOperation: StoreReadOperation {
                 )
             }
     }
-
+    
     // MARK: - Private
 }

@@ -11,7 +11,7 @@ public struct TocEntry: Sendable {
     // MARK: - Property
     public let path: String
     public let words: Int
-
+    
     // MARK: - Initializer
     // MARK: - Public
     // MARK: - Private

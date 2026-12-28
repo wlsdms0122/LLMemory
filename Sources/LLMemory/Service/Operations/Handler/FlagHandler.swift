@@ -24,32 +24,34 @@ struct FlagHandler: OperationHandling {
     // MARK: - Initializer
     // MARK: - Public
     func validate(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> String? {
-        let kind = op["kind"] as? String ?? ""
+        let kind = operation["kind"] as? String ?? ""
         
         if !OperationVocabulary.flagKinds.contains(kind) { return "invalid flag kind: \(kind)" }
         
-        return try noteExistence.rejectionForUnknown(op["id"] as? String ?? "", db: db)
+        return try noteExistence.rejectionForUnknown(operation["id"] as? String ?? "", db: db)
     }
     
     func write(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> [String: Any] {
         let now = context.now
+        let noteId = try operation.text("id")
+        let kind = try operation.text("kind")
         
         try AddRippleFlagOperation(
-            noteId: op["id"] as! String,
-            kind: op["kind"] as! String,
-            reason: op["reason"] as? String ?? "",
+            noteId: noteId,
+            kind: kind,
+            reason: operation["reason"] as? String ?? "",
             now: now
         ).execute(db)
         
-        return ["status": "ok", "ids": [op["id"]!], "note": "flagged \(op["kind"]!)"]
+        return ["status": "ok", "ids": [noteId], "note": "flagged \(kind)"]
     }
     
     // MARK: - Private

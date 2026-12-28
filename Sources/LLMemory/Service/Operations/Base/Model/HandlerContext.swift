@@ -9,16 +9,12 @@ import Foundation
 
 public struct HandlerContext {
     // MARK: - Property
-    // The batch's ambient facts — resolved once at the apply/dry-run entry
-    // so no handler re-derives them from process globals. The initializer
-    // requires them: an unseeded context does not compile.
+    /// Resolved once at the apply or dry-run entry. Handlers read it from here and do not derive it again from process
+    /// globals.
     public let now: Int
-
-    // The brain this batch runs against — where its files live and what its
-    // configuration says. Handlers take it from here rather than from the
-    // scope they write through: a scope is a database handle, and a handle
-    // that also answered "where does note x live" was the store's way of
-    // knowing things only the domain should know.
+    
+    /// The brain this batch runs against, including where its files live and its configuration. Handlers take it from
+    /// here, not from the scope they write through. A scope is only a database handle.
     let brain: BrainContext
     
     // MARK: - Initializer

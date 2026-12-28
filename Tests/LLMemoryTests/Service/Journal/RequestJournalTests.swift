@@ -6,9 +6,9 @@
 //
 
 import Foundation
+@testable import LLMemory
 import SQLiteKit
 import Testing
-@testable import LLMemory
 
 @Suite("Request Journal Tests", .serialized)
 struct RequestJournalTests {
@@ -237,6 +237,7 @@ struct RequestJournalTests {
         #expect(result.recoveryFailed.isEmpty)
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func refusal() async -> String {
         do {
@@ -307,10 +308,10 @@ struct RequestJournalTests {
             switch attributes[.type] as? FileAttributeType {
             case .typeDirectory?:
                 break
-                
+            
             case .typeSymbolicLink?:
                 files[path] = try "to " + fileManager.destinationOfSymbolicLink(atPath: full)
-                
+            
             default:
                 let modifiedAt = (attributes[.modificationDate] as? Date)?.timeIntervalSince1970 ?? 0
                 

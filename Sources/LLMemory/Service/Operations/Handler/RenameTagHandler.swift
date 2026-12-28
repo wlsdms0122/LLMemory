@@ -26,12 +26,12 @@ struct RenameTagHandler: OperationHandling {
     // MARK: - Initializer
     // MARK: - Public
     func validate(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> String? {
-        let fromTag = op["from_tag"] as! String
-        let toTag = op["to_tag"] as! String
+        let fromTag = try operation.text("from_tag")
+        let toTag = try operation.text("to_tag")
         
         if fromTag == toTag { return "from_tag equals to_tag" }
         
@@ -49,34 +49,34 @@ struct RenameTagHandler: OperationHandling {
         let canonical = try CanonicalizeTagOperation(tag: toTag).execute(db)
         
         if canonical != toTag && canonical != fromTag {
-            return "to_tag '\(toTag)' is an alias of '\(canonical)' — rename to '\(canonical)' or drop the alias first"
+            return "to_tag '\(toTag)' is an alias of '\(canonical)'. Rename to '\(canonical)' or drop the alias first"
         }
         
         return nil
     }
     
     func write(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> [String: Any] {
-        let fromTag = op["from_tag"] as! String
-        let toTag = op["to_tag"] as! String
-        let addAlias = (op["add_alias"] as? Bool) ?? false
+        let fromTag = try operation.text("from_tag")
+        let toTag = try operation.text("to_tag")
+        let addAlias = (operation["add_alias"] as? Bool) ?? false
         let affectedIds = try FetchNotesWithTagOperation(tag: fromTag).execute(db)
         
         for noteId in affectedIds {
             guard let path = try context.brain.notePath(db, noteId),
                 FileManager.default.fileExists(atPath: path.path)
             else {
-                throw OperationError.noteFileMissing(op: "rename_tag", id: noteId)
+                throw OperationError.noteFileMissing(operation: "rename_tag", id: noteId)
             }
             
-            var (doc, body) = try noteFile.parse(at: path)
+            var (document, body) = try noteFile.parse(at: path)
             var newTags: [String] = []
             var replaced = false
             
-            for tag in doc.tags {
+            for tag in document.tags {
                 if tag == fromTag && !replaced {
                     newTags.append(toTag)
                     replaced = true
@@ -87,9 +87,9 @@ struct RenameTagHandler: OperationHandling {
                 }
             }
             
-            doc.tags = newTags
+            document.tags = newTags
             
-            try context.brain.layout.writer.write(frontmatter.dump(doc) + body, to: path)
+            try context.brain.layout.writer.write(frontmatter.dump(document) + body, to: path)
         }
         
         try DropTagAliasClaimOperation(alias: toTag).execute(db)
@@ -113,11 +113,11 @@ struct RenameTagHandler: OperationHandling {
     }
     
     func touches(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> [URL] {
-        let ids = try FetchNotesWithTagOperation(tag: op["from_tag"] as! String).execute(db)
+        let ids = try FetchNotesWithTagOperation(tag: try operation.text("from_tag")).execute(db)
         
         return try ids.compactMap { noteId in try context.brain.notePath(db, noteId) }
     }

@@ -7,12 +7,9 @@
 
 import Foundation
 
-// Ops-domain service — the mutation surface. apply runs the atomic write
-// transaction; the op catalog is code-owned and needs no connection.
-// The ops contract is "failure is a status, not an exception": connect/lock
-// errors are normalized here as "unavailable" — a first-class state distinct
-// from "failed" (ran and rolled back) and "rejected" (payload refused),
-// because the database could not be used and nothing of the request was kept.
+/// `apply` and `dryRun` return failure as a status and do not throw. "unavailable" means the database could not be used
+/// and nothing of the request was kept. It is distinct from "failed" (ran and rolled back) and "rejected" (payload
+/// refused).
 public struct OperationsService: OperationsServiceable {
     // MARK: - Property
     let storage: any StoreAccessible
@@ -31,13 +28,12 @@ public struct OperationsService: OperationsServiceable {
         payloadJSON: String,
         sessionId: SessionId?
     ) async -> OperationsResult {
-        // Shape rejection happens before any lock — a malformed payload must
-        // not open the write scope. The string is decoded again inside the
-        // scope because [String: Any] cannot cross the Sendable wall.
+        // A malformed payload is rejected here so that it never opens the write scope. The string is decoded again
+        // inside the scope because `[String: Any]` is not `Sendable`.
         guard engine.decodePayload(payloadJSON) != nil else {
             return OperationsResult(
                 status: "rejected",
-                opResults: [],
+                operationResults: [],
                 error: "payload must be a JSON object",
                 rejectedIndex: nil,
                 rationale: "",
@@ -50,7 +46,7 @@ public struct OperationsService: OperationsServiceable {
                 guard let payload = engine.decodePayload(payloadJSON) else {
                     return OperationsResult(
                         status: "rejected",
-                        opResults: [],
+                        operationResults: [],
                         error: "payload must be a JSON object",
                         rejectedIndex: nil,
                         rationale: "",
@@ -66,7 +62,7 @@ public struct OperationsService: OperationsServiceable {
             // It could not be begun, or could not be committed and was taken back.
             return OperationsResult(
                 status: "unavailable",
-                opResults: [],
+                operationResults: [],
                 error: "\(error)",
                 rejectedIndex: nil,
                 rationale: "",
@@ -101,7 +97,7 @@ public struct OperationsService: OperationsServiceable {
         } catch {
             return OperationsDryRunResult(
                 status: "unavailable",
-                opCount: nil,
+                operationCount: nil,
                 error: "\(error)",
                 rejectedIndex: nil
             )
@@ -124,8 +120,7 @@ public struct OperationsService: OperationsServiceable {
         return notes
     }
     
-    // Code-owned catalog — no connection, no session. Callable directly by any
-    // surface (the CLI included).
+    /// The catalog is owned by code, so reading it needs no connection or session.
     public func operationNames() -> [String] {
         engine.operationNames()
     }

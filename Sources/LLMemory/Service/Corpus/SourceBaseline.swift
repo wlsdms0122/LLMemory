@@ -15,21 +15,21 @@ struct SourceBaseline: Sendable {
     /// Takes the files as they are now as the baseline.
     func rebase(_ db: StoreTransaction, noteId: String, paths: [String]) throws {
         guard let sourceHash = fingerprint.computeFingerprint(paths),
-            let declHash = fingerprint.computeDeclHash(paths)
+            let declarationHash = fingerprint.computeDeclarationHash(paths)
         else {
             try DeleteNoteSourceOperation(noteId: noteId).execute(db)
             
             return
         }
         
-        try SetNoteSourceOperation(noteId: noteId, sourceHash: sourceHash, declHash: declHash).execute(db)
+        try SetNoteSourceOperation(noteId: noteId, sourceHash: sourceHash, declarationHash: declarationHash).execute(db)
     }
     
     /// Follows a changed declaration. While the note declares the same sources the baseline stays, so indexing a note
     /// never hides that its sources drifted.
     func follow(_ db: StoreTransaction, noteId: String, paths: [String]) throws {
-        if let declHash = fingerprint.computeDeclHash(paths),
-            try FetchSourceDeclHashOperation(noteId: noteId).execute(db) == declHash {
+        if let declarationHash = fingerprint.computeDeclarationHash(paths),
+            try FetchSourceDeclarationHashOperation(noteId: noteId).execute(db) == declarationHash {
             return
         }
         

@@ -47,10 +47,10 @@ struct QueryNeighbors: AsyncParsableCommand {
     @Option(name: .long, help: "Anchor note id.")
     var id: String
     
-    @Option(name: .long, help: "Top-K neighbors (default 10).")
-    var k: Int = 10
+    @Option(name: .customLong("k"), help: "Top-K neighbors (default 10).")
+    var limit: Int = 10
     
-    @Flag(name: .long, help: "Raise the data level: adds fts/entity/link score components — same fields in plain and --json.")
+    @Flag(name: .long, help: "Raise the data level: adds fts/entity/link score components (same fields in plain and --json).")
     var verbose: Bool = false
     
     // MARK: - Initializer
@@ -60,7 +60,7 @@ struct QueryNeighbors: AsyncParsableCommand {
         
         let scores = try await brain.query.neighbors(
             id: id,
-            k: k,
+            limit: limit,
             sessionId: global.session
         )
         let items = scores.map { score in

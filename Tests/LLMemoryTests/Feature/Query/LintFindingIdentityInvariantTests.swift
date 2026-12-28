@@ -5,8 +5,8 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 @testable import LLMemory
+import Testing
 
 @Suite("LintFindingIdentityInvariant Tests", .serialized)
 struct LintFindingIdentityInvariantTests {
@@ -21,6 +21,8 @@ struct LintFindingIdentityInvariantTests {
     // MARK: - Test
     @Test("no two findings from the document rules share one identity")
     func repeatedSubjectsDoNotCollideAcrossDocumentRules() {
+        // Given
+        
         // When
         let outputs = Self.findings(in: Self.repeatingBody)
         
@@ -46,6 +48,8 @@ struct LintFindingIdentityInvariantTests {
     
     @Test("repeated occurrences fold into one finding that still names the lines it folded")
     func collapsedFindingStillNamesEveryOccurrence() {
+        // Given
+        
         // When
         let outputs = Self.findings(in: Self.repeatingBody)
         
@@ -107,12 +111,15 @@ struct LintFindingIdentityInvariantTests {
         let noteIssue = LintIssue("warn", "isolated", "n", .note("alpha"), key: nil)
         let corpusIssue = LintIssue("warn", "isolated", "c", .corpus("alpha"), key: nil)
         
+        // When
+        
         // Then
         #expect(home.lintScanner.checked([noteIssue, corpusIssue]).count == 2)
     }
     
+    // MARK: - Public
     // MARK: - Private
-    // Each construct is there twice, so that its findings could collide.
+    /// Each construct is there twice, so that its findings could collide.
     private static let repeatingBody = """
     # Harbor
     #boats come in

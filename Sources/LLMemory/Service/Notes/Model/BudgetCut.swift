@@ -15,9 +15,9 @@ public struct BudgetCut: Sendable {
     public let truncatedWithin: String?
     public let shownWords: Int
     public let totalWords: Int
-
+    
     public var truncated: Bool { !omitted.isEmpty || truncatedWithin != nil }
-
+    
     // MARK: - Initializer
     // MARK: - Public
     // MARK: - Private

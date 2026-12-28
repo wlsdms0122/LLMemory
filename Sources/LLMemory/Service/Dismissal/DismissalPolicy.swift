@@ -13,8 +13,8 @@ struct DismissalPolicy: Sendable {
     
     // MARK: - Initializer
     // MARK: - Public
-    // Habituation grows the bar a re-opened finding has to clear, and by how
-    // much is configuration — so it arrives with the question.
+    /// A dismissed finding surfaces again once its words or sections have grown enough, or after a corpus reorg. Repeat
+    /// dismissals raise that bar by `habituation.growth_factor`, which is held at 1.0 or more so the bar never drops.
     func gate(
         _ dismissal: Dismissal?,
         config: Config,

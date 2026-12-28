@@ -11,7 +11,7 @@ public struct SectionSlice: Sendable {
     // MARK: - Property
     public let path: String
     public let text: String
-
+    
     // MARK: - Initializer
     // MARK: - Public
     // MARK: - Private

@@ -5,12 +5,12 @@
 //  Created by JSilver on 8/9/26.
 //
 
-import Testing
 @testable import LLMemory
 @testable import LLMemoryCLI
+import Testing
 
-// The failure → return-code mapping is what "reindex reports failure" means
-// to the user — pin it on the pure partition, independent of any home.
+/// Checks how reindex outcomes map to the return code and failure list. Any failure or file fault makes the return code
+/// nonzero. `ReindexOutput` is built directly from outcomes, so no home is needed.
 @Suite("ReindexOutput Tests")
 struct ReindexOutputTests {
     // MARK: - Property
@@ -25,10 +25,10 @@ struct ReindexOutputTests {
                 result: .reindexed(noteId: "a", relativePath: "cortex/a.md", faults: [])
             )
         ]
-
+        
         // When
         let output = IndexBuild.ReindexOutput(outcomes: outcomes)
-
+        
         // Then
         #expect(output.returnCode == 0)
         #expect(output.reindexed == 1)
@@ -38,7 +38,7 @@ struct ReindexOutputTests {
         #expect(output.files.first?.noteId == "a")
         #expect(output.files.first?.error == nil)
     }
-
+    
     @Test("one failure flips the return code and stays out of the reindexed count")
     func oneFailureFlipsTheReturnCode() {
         // Given
@@ -52,10 +52,10 @@ struct ReindexOutputTests {
                 result: .failure("not a live note")
             )
         ]
-
+        
         // When
         let output = IndexBuild.ReindexOutput(outcomes: outcomes)
-
+        
         // Then
         #expect(output.returnCode == 1)
         #expect(output.reindexed == 1)
@@ -64,7 +64,7 @@ struct ReindexOutputTests {
         #expect(output.failures.first?.relativePath == nil)
         #expect(output.failures.first?.error == "not a live note")
     }
-
+    
     @Test("a file read with a fault counts as reindexed, and still flips the return code")
     func faultFlipsTheReturnCode() {
         // Given
@@ -86,5 +86,6 @@ struct ReindexOutputTests {
         #expect(output.files.first?.faults == ["cortex/a.md: line 3: not a 'key: value' field"])
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

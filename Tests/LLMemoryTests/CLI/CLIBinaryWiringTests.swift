@@ -5,8 +5,8 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 import Foundation
+import Testing
 
 @Suite("CLIBinaryWiring Tests")
 struct CLIBinaryWiringTests {
@@ -31,7 +31,7 @@ struct CLIBinaryWiringTests {
         #expect(!declared.isEmpty, "no executable product found in \(source.manifest.path)")
         #expect(declared.contains(CLIRunner.product), """
             The runner spawns SwiftPM's build artifact by name, and SwiftPM names it after the \
-            executable product — so a renamed product unplugs the whole integration suite from the \
+            executable product, so a renamed product unplugs the whole integration suite from the \
             product under test. CLIRunner.product is "\(CLIRunner.product)", Package.swift declares \
             \(declared.map { name in "\"\(name)\"" }.joined(separator: ", ")).
             """)
@@ -39,14 +39,19 @@ struct CLIBinaryWiringTests {
     
     @Test("the binary is present, so a missing build reports once instead of once per test")
     func binaryIsBuiltForTheIntegrationSuite() {
+        // Given
+        
         // When
         let runner = CLIRunner(source: source)
         
         // Then
         #expect(runner.binary != nil, """
-            CLI binary not built — every CLI integration test spawns it, so its absence reports as a \
+            CLI binary not built: every CLI integration test spawns it, so its absence reports as a \
             wall of product failures rather than one broken harness. Searched:
             \(runner.candidates.map(\.path).joined(separator: "\n"))
             """)
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

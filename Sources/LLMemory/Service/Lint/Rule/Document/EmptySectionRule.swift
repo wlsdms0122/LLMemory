@@ -16,9 +16,9 @@ struct EmptySectionRule: LintDocumentRule {
     
     // MARK: - Initializer
     // MARK: - Public
-    func check(_ doc: LintDocument) -> [LintFinding] {
-        let hits = doc.sections.filter { section in
-            let inner = doc.lines[(section.lineStart + 1)..<section.lineEnd]
+    func check(_ document: LintDocument) -> [LintFinding] {
+        let hits = document.sections.filter { section in
+            let inner = document.lines[(section.lineStart + 1)..<section.lineEnd]
             
             return !inner.contains(where: { line in
                 !line.trimmingCharacters(in: .whitespaces).isEmpty

@@ -93,7 +93,8 @@ struct QueryRelated: AsyncParsableCommand {
     
     struct Output: Encodable {
         enum CodingKeys: String, CodingKey {
-            case keywords, similar, linked, cooccur, vocab, degraded
+            case keywords, similar, linked, cooccur, degraded
+            case vocabulary = "vocab"
             case topTags = "top_tags"
             case entityHints = "entity_hints"
             case entityHits = "entity_hits"
@@ -107,7 +108,7 @@ struct QueryRelated: AsyncParsableCommand {
         let entityHits: [EntityHit]
         let degraded: [String]?
         let cooccur: [CooccurRow]?
-        let vocab: [String]?
+        let vocabulary: [String]?
         let entityHints: [String]?
         
         // MARK: - Initializer
@@ -118,7 +119,7 @@ struct QueryRelated: AsyncParsableCommand {
     // MARK: - Property
     static let configuration = CommandConfiguration(
         commandName: "related",
-        abstract: "What a free-form text brings to mind — similar notes, linked ones, entity hits.",
+        abstract: "What a free-form text brings to mind: similar notes, linked ones, entity hits.",
         discussion: """
             The place to start from when what is at hand is a text and not a word to
             look up. Reads JSON from --input or stdin.
@@ -147,7 +148,7 @@ struct QueryRelated: AsyncParsableCommand {
     @Option(name: .long, help: "Input JSON. Reads stdin if omitted.")
     var input: String?
     
-    @Flag(name: .long, help: "Raise the data level: adds tags/path/last_seen, the cooccur/vocab/entity_hints sections, and lifts row caps — same fields in plain and --json.")
+    @Flag(name: .long, help: "Raise the data level: adds tags/path/last_seen, the cooccur/vocab/entity_hints sections, and lifts row caps (same fields in plain and --json).")
     var verbose: Bool = false
     
     // MARK: - Initializer
@@ -237,7 +238,7 @@ struct QueryRelated: AsyncParsableCommand {
                     CooccurRow(a: pair.0, b: pair.1, count: pair.2)
                 }
                 : nil,
-            vocab: full ? snapshot.vocab : nil,
+            vocabulary: full ? snapshot.vocabulary : nil,
             entityHints: full ? snapshot.entityHints : nil
         )
         
@@ -245,7 +246,7 @@ struct QueryRelated: AsyncParsableCommand {
             var blocks: [PlainBlock] = []
             
             if let degraded = output.degraded, !degraded.isEmpty {
-                blocks.append(.section("DEGRADED — these parts failed, they are not empty"))
+                blocks.append(.section("DEGRADED: these parts failed, they are not empty"))
                 
                 for reason in degraded { blocks.append(.text("  " + reason)) }
             }
@@ -382,9 +383,9 @@ struct QueryRelated: AsyncParsableCommand {
                 )
             }
             
-            if let vocab = output.vocab, !vocab.isEmpty {
-                blocks.append(.section("vocab (\(vocab.count))"))
-                blocks.append(.text("  " + vocab.joined(separator: ", ")))
+            if let vocabulary = output.vocabulary, !vocabulary.isEmpty {
+                blocks.append(.section("vocab (\(vocabulary.count))"))
+                blocks.append(.text("  " + vocabulary.joined(separator: ", ")))
             }
             
             return blocks

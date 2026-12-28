@@ -5,9 +5,9 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 import Foundation
 @testable import LLMemory
+import Testing
 
 @Suite("PathNormalizationInvariant Tests", .serialized)
 struct PathNormalizationInvariantTests {
@@ -20,10 +20,12 @@ struct PathNormalizationInvariantTests {
     }
     
     // MARK: - Test
-    @Test("relative() answers from the path alone — a note that does not exist yet still has one")
+    @Test("relative() answers from the path alone: a note that does not exist yet still has one")
     func relativeIsExistenceIndependent() {
         // Given
         let root = home.layout.brainRoot
+        
+        // When
         
         // Then
         #expect(home.layout.relative(of: root.appendingPathComponent("cortex")) == "cortex")
@@ -37,11 +39,16 @@ struct PathNormalizationInvariantTests {
     
     @Test("the two spellings of a temporary folder are one place")
     func aliasedRootsAreOnePlace() {
+        // Given
+        
+        // When
+        
         // Then
         for (root, file) in [("/private/tmp/harbor", "/tmp/harbor/cortex/a.md"), ("/tmp/harbor", "/private/tmp/harbor/cortex/a.md")] {
             #expect(BrainLayout(home: root).relative(of: URL(fileURLWithPath: file)) == "cortex/a.md")
         }
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

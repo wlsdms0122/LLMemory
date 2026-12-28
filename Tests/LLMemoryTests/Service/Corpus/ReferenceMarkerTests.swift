@@ -5,10 +5,10 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 import Foundation
-import SQLiteKit
 @testable import LLMemory
+import SQLiteKit
+import Testing
 
 @Suite("ReferenceMarker Tests", .serialized)
 struct ReferenceMarkerTests {
@@ -27,6 +27,8 @@ struct ReferenceMarkerTests {
         "the lamp is lit", "the `lamp_post` is lit", "see `Harbor/lamp.swift`"
     ])
     func unmarkedNameIsNoCitation(text: String) throws {
+        // Given
+        
         // When
         let references = try referencesFrom("\(text), and `orchard`\n", targets: ["lamp", "orchard"])
         
@@ -38,6 +40,8 @@ struct ReferenceMarkerTests {
     func forwardReferenceMaterializesWhenTargetAppears() throws {
         // Given
         try home.reindexFile(at: try home.writeNoteFile(id: "rm-early", body: "see `rm-late` for details\n"))
+        
+        // When
         
         // Then
         #expect(try links.referenceEdges(from: "rm-early", to: "rm-late") == 0)
@@ -52,6 +56,7 @@ struct ReferenceMarkerTests {
             "the edge must materialize once the target exists")
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func referencesFrom(_ body: String, targets: [String]) throws -> Set<String> {
         for target in targets {

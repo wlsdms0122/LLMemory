@@ -17,7 +17,7 @@ struct NoteOversizedRule: NoteLintRule {
     // MARK: - Initializer
     // MARK: - Public
     func check(_ note: NoteLintInput, _ index: LintCorpusIndex) -> [LintFinding] {
-        guard note.doc.template == nil, !note.doc.locked else { return [] }
+        guard note.frontmatter.template == nil, !note.frontmatter.locked else { return [] }
         
         let threshold = index.oversizedWords
         let words = sectionEdit.wordCount(note.body)

@@ -7,42 +7,47 @@
 
 import Foundation
 
-// What an op throws when the world is not what validation found it to be.
-//
-// Every case here is a write-time discovery: validation already read the
-// catalog and said yes, and between then and the write the file was gone, or
-// the finding it was about had stopped being reported.
-//
-// A case carries its subject and nothing else; `description` writes the
-// sentence. The alternative — letting each throw site pass a finished sentence
-// — is how ten call sites end up phrasing the same event ten ways, and how a
-// later case gets added with whichever convention its author happened to read.
+/// Thrown when an op's write finds something that validation did not catch or that has changed since. A case carries
+/// only values and `description` writes the sentence, so every throw site words the same failure the same way.
 enum OperationError: Error, CustomStringConvertible {
-    // A note the op is about has no file, though the catalog says it exists.
-    case noteFileMissing(op: String, id: String)
-    // A restore target is not in cortex/.trash/.
+    /// A note the op is about has no file, though the catalog says it exists.
+    case noteFileMissing(operation: String, id: String)
+    /// A restore target is not in cortex/.trash/.
     case notInTrash(String)
-    // A lint finding a keep-decision was about is no longer being reported.
+    /// A lint finding a keep-decision was about is no longer being reported.
     case findingVanished(code: String, subject: String)
-    // A `position` that validation let through and the write cannot read. It
-    // carries the value as text, because saying what was given is the only
-    // thing done with it — and `Any` would cost the type its Sendable.
+    /// A `position` that passed validation but that the write cannot read. It is carried as text because it is only
+    /// reported back, and an `Any` payload would cost the type its Sendable.
     case unreadablePosition(String)
-
+    /// A text field that a handler needs and its schema let be left out.
+    case textMissing(String)
+    /// A kind of link that validation let through and this build does not know.
+    case unknownLinkKind(String)
+    
+    // MARK: - Property
+    // MARK: - Initializer
     // MARK: - Public
     var description: String {
         switch self {
-        case .noteFileMissing(let op, let id):
-            return "\(op): note file missing: \(id)"
-
-        case .notInTrash(let id):
+        case let .noteFileMissing(operation, id):
+            return "\(operation): note file missing: \(id)"
+        
+        case let .notInTrash(id):
             return "not in trash: \(id)"
-
-        case .findingVanished(let code, let subject):
+        
+        case let .findingVanished(code, subject):
             return "dismiss_candidate: '\(code)' finding on \(subject) is no longer present"
-
-        case .unreadablePosition(let position):
+        
+        case let .unreadablePosition(position):
             return "position must be 'end'/'start' or {after|before: <path>}, got: \(position)"
+        
+        case let .textMissing(field):
+            return "missing/empty field: \(field)"
+        
+        case let .unknownLinkKind(kind):
+            return "unknown link kind: \(kind)"
         }
     }
+    
+    // MARK: - Private
 }

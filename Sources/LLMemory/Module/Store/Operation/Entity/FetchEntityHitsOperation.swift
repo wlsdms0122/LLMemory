@@ -13,19 +13,19 @@ struct FetchEntityHitsOperation: StoreReadOperation {
     typealias Parameter = ([String], Int)
     let entities: [String]
     let limitPerEntity: Int
-
+    
     // MARK: - Initializer
     init(entities: [String], limitPerEntity: Int = 5) {
         self.entities = entities
         self.limitPerEntity = limitPerEntity
     }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws -> [EntityHit] {
         guard !entities.isEmpty else { return [] }
-
+        
         var hits: [EntityHit] = []
-
+        
         for entity in entities where !entity.isEmpty {
             let sql = """
                 SELECT e.note_id, \(EntityHit.usageSQL), n.title, n.summary
@@ -33,9 +33,9 @@ struct FetchEntityHitsOperation: StoreReadOperation {
                 WHERE e.entity = ? AND \(Policy.fresh())
                 ORDER BY last_seen_at DESC, e.note_id ASC LIMIT ?
                 """
-
+            
             let rows = try Row.fetchAll(db, sql: sql, arguments: [entity, limitPerEntity])
-
+            
             for row in rows {
                 hits.append(
                     EntityHit(
@@ -49,9 +49,9 @@ struct FetchEntityHitsOperation: StoreReadOperation {
                 )
             }
         }
-
+        
         return hits
     }
-
+    
     // MARK: - Private
 }

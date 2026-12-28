@@ -18,33 +18,33 @@ public struct FrequencyKeywordExtractor: KeywordExtracting {
         "you", "your", "they", "them", "their", "our", "out", "off", "about",
         "just", "into", "what", "when", "where", "which", "than", "then"
     ]
-
-    private static let wordRegex = try! NSRegularExpression(pattern: #"[\p{L}\p{N}][\p{L}\p{N}\p{M}]+"#)
-
+    
+    private static let wordRegex = NSRegularExpression.fixed(#"[\p{L}\p{N}][\p{L}\p{N}\p{M}]+"#)
+    
     // MARK: - Initializer
     public init() { }
-
+    
     // MARK: - Public
     public func keywords(in text: String, limit: Int) -> [String] {
         var frequency: [String: Int] = [:]
         var words: [String] = []
         let nsText = text as NSString
-
+        
         Self.wordRegex.enumerateMatches(
             in: text,
             range: NSRange(location: 0, length: nsText.length)
         ) { match, _, _ in
             guard let match else { return }
-
+            
             let word = nsText.substring(with: match.range).lowercased()
-
+            
             if Self.stopwords.contains(word) { return }
-
+            
             if frequency[word] == nil { words.append(word) }
             
             frequency[word, default: 0] += 1
         }
-
+        
         // `sorted` does not promise to be stable, so the place in the text is compared too.
         let ranked = words.enumerated().sorted { lhs, rhs in
             let (left, right) = (frequency[lhs.element, default: 0], frequency[rhs.element, default: 0])
@@ -54,7 +54,7 @@ public struct FrequencyKeywordExtractor: KeywordExtracting {
         
         return ranked.prefix(limit).map(\.element)
     }
-
-
+    
+    
     // MARK: - Private
 }

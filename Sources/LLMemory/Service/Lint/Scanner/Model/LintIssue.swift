@@ -7,10 +7,8 @@
 
 import Foundation
 
-// One finding, as it leaves the inspector. `key` is the finding's identity
-// within its code and target — it is what a keep-decision is recorded
-// against, so a rule reporting several findings on one note must give each
-// of them one.
+/// `key` identifies a finding within its code and target, and keep-decisions are recorded against it. A nil `key` falls
+/// back to `code`, so a rule that reports several findings of one code on one note must give each its own `key`.
 public struct LintIssue: Encodable, Sendable {
     public enum CodingKeys: String, CodingKey {
         case severity, code, message, subject

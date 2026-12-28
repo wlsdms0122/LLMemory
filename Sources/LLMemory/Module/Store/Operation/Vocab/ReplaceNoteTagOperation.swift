@@ -14,14 +14,14 @@ struct ReplaceNoteTagOperation: StoreOperation {
     let noteId: String
     let fromTag: String
     let toTag: String
-
+    
     // MARK: - Initializer
     init(noteId: String, fromTag: String, toTag: String) {
         self.noteId = noteId
         self.fromTag = fromTag
         self.toTag = toTag
     }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws {
         try db.execute(
@@ -33,6 +33,6 @@ struct ReplaceNoteTagOperation: StoreOperation {
             arguments: [noteId, toTag]
         )
     }
-
+    
     // MARK: - Private
 }

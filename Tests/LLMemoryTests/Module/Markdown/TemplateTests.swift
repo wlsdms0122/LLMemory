@@ -5,8 +5,8 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 @testable import LLMemory
+import Testing
 
 @Suite("Template Tests")
 struct TemplateTests {
@@ -30,6 +30,8 @@ struct TemplateTests {
     // MARK: - Test
     @Test("a template's headings are the frame, and what is below each is its guide")
     func parsesHeadingsAndGuides() {
+        // Given
+        
         // When
         let frame = sut.parseFrame(text)
         
@@ -45,6 +47,11 @@ struct TemplateTests {
         "# Background\n# Plan\n## Steps\n### Of my own\nx\n## Risks\n# Notes\n"
     ])
     func acceptsWhatFollowsTheFrame(document: String) {
+        // Given
+        
+        // When
+        
+        // Then
         #expect(sut.validate(documentBody: document, frame: sut.parseFrame(text)) == nil)
     }
     
@@ -57,6 +64,8 @@ struct TemplateTests {
         ("# Background\n# Plan\n### Steps\n## Risks\n# Notes\n", "the frame has '# Plan > ## Steps'")
     ])
     func refusesWhatDepartsFromTheFrame(document: String, reason: String) throws {
+        // Given
+        
         // When
         let error = try #require(sut.validate(documentBody: document, frame: sut.parseFrame(text)))
         
@@ -68,6 +77,8 @@ struct TemplateTests {
         "## step", "## 1. Step", "## - Step"
     ])
     func refusesAFrameWithATitleTwice(heading: String) throws {
+        // Given
+        
         // When
         let frame = sut.parseFrame("# Plan\n## Step\n\(heading)\n")
         let error = try #require(sut.validate(documentBody: "# Plan\n## Step\n", frame: frame))
@@ -78,10 +89,16 @@ struct TemplateTests {
     
     @Test("a scaffold is the frame's headings and nothing else")
     func scaffoldsTheHeadings() {
+        // Given
+        
+        // When
+        
+        // Then
         #expect(sut.scaffold(sut.parseFrame(text)).split(separator: "\n") == [
             "# Background", "# Plan", "## Steps", "## Risks", "# Notes"
         ])
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

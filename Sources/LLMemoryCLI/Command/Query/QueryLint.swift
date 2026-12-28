@@ -15,14 +15,14 @@ struct QueryLint: AsyncParsableCommand {
         commandName: "lint",
         abstract: "Rule-based consistency check (frontmatter, tag policy, links).",
         discussion: """
-            Deterministic checks only — reports facts, never decides. Two severities:
+            Deterministic checks only: reports facts, never decides. Two severities:
             `error` = invariant violations (integrity gate), `warn` = quality facts
             (improvement queue). Slice by --severity / --code / --limit so each consumer
             pulls only its rows.
             
             A warn is a judgment request. Once reviewed and kept, close it with
             `dismiss_candidate kind="lint:<code>"` and it stops re-surfacing until the note's
-            shape diverges or a corpus reorg reopens it — otherwise the same finding is
+            shape diverges or a corpus reorg reopens it. Otherwise the same finding is
             re-litigated every cycle. `--include-dismissed` shows the suppressed ones.
             Errors are never dismissible or suppressed.
             

@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import Testing
-import SQLiteKit
 @testable import LLMemory
+import SQLiteKit
+import Testing
 
 @Suite("EnrichmentService Tests", .serialized)
 struct EnrichmentServiceTests {
@@ -36,9 +36,9 @@ struct EnrichmentServiceTests {
         let status = try home.readScope { db in try service.status(db) }
         
         // Then
-        #expect(status.assocTotal == 2)
-        #expect(status.assocActive == 1)
-        #expect(status.assocDormant == 1)
+        #expect(status.associationTotal == 2)
+        #expect(status.associationActive == 1)
+        #expect(status.associationDormant == 1)
         #expect(status.termCounts.map(\.count) == [1])
     }
     
@@ -55,7 +55,7 @@ struct EnrichmentServiceTests {
         
         // Then
         #expect(stats.map(\.provenance) == ["first", "second"])
-        #expect(stats.map(\.assocEdges) == [2, 1])
+        #expect(stats.map(\.associationEdges) == [2, 1])
     }
     
     @Test("a flag of an unknown kind is neither raised nor resolved", arguments: ["flag", "resolve_flag"])
@@ -70,6 +70,7 @@ struct EnrichmentServiceTests {
         #expect(result.status == "rejected")
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func propose(
         _ source: String,

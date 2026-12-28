@@ -6,8 +6,8 @@
 //
 
 import Foundation
-import Testing
 @testable import LLMemory
+import Testing
 
 @Suite("LLMEMORY-5 Conformance Tests")
 struct NoteFileConformanceTests {
@@ -58,6 +58,7 @@ struct NoteFileConformanceTests {
         }
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func check(
         _ fields: [String: JSONValue],

@@ -16,7 +16,7 @@ struct NoteListFilter {
     var stale: Bool
     var sourceStale: Bool
     var limit: Int?
-
+    
     // MARK: - Initializer
     init(
         priority: String? = nil,
@@ -35,7 +35,7 @@ struct NoteListFilter {
         self.sourceStale = sourceStale
         self.limit = limit
     }
-
+    
     // MARK: - Public
     // MARK: - Private
 }

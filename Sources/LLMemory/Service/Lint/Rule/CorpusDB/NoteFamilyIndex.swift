@@ -7,12 +7,10 @@
 
 import Foundation
 
-// Reads fragment families out of the corpus. Family membership is decided by
-// the connected components of the `sibling` edges first — those are a fact the
-// tool planted — and only notes in no component at all fall back to the naming
-// convention, which is our habit rather than evidence. The order matters: it
-// stops members of one family that share a longer prefix from being
-// reinterpreted as a phantom sub-family.
+/// Reads fragment families from the corpus. Connected components of `sibling` edges come first, and the naming
+/// convention only places notes that are in no component. A name group that overlaps a component adds its loose notes
+/// to it and never forms its own family. This keeps members that share a longer prefix from being read again as a
+/// phantom sub-family.
 struct NoteFamilyIndex {
     // MARK: - Property
     // MARK: - Initializer
@@ -23,10 +21,10 @@ struct NoteFamilyIndex {
         var adjacency: [String: [String]] = [:]
         
         for link in graph.siblingLinks {
-            guard allIds.contains(link.src), allIds.contains(link.dst) else { continue }
+            guard allIds.contains(link.source), allIds.contains(link.destination) else { continue }
             
-            adjacency[link.src, default: []].append(link.dst)
-            adjacency[link.dst, default: []].append(link.src)
+            adjacency[link.source, default: []].append(link.destination)
+            adjacency[link.destination, default: []].append(link.source)
         }
         
         var components: [[String]] = []

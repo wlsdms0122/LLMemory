@@ -50,7 +50,7 @@ struct LintDismissalKind: RawRepresentable, Hashable, Sendable {
     
     // MARK: - Public
     // MARK: - Private
-    // FNV-1a. The digest is stored, so it has to stay the same across processes and releases.
+    /// FNV-1a. The digest is stored, so it has to stay the same across processes and releases.
     private static func digest(_ text: String) -> String {
         var hash: UInt64 = 0xcbf2_9ce4_8422_2325
         

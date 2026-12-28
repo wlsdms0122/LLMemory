@@ -15,10 +15,10 @@ struct NoteWriteBookkeeper {
     func recordEdit(
         _ db: StoreTransaction,
         nid: String,
-        opLabel: String,
+        operationLabel: String,
         now: Int
     ) throws {
-        try RecordNoteEventOperation(nid: nid, kind: "edited", reason: opLabel, now: now).execute(db)
+        try RecordNoteEventOperation(nid: nid, kind: "edited", reason: operationLabel, now: now).execute(db)
     }
     
     // MARK: - Private

@@ -11,7 +11,7 @@ extension MemoryHome {
     // MARK: - Public
     var container: Container { Container(storage: store, brain: brain, recordsUse: true) }
     
-    // The container gives contracts, which do not have what runs inside an open scope.
+    /// The container gives contracts, which do not have what runs inside an open scope.
     var retrievalService: RetrievalService { RetrievalService(storage: store, brain: brain, keywords: FrequencyKeywordExtractor(), entities: PatternEntityHinter()) }
     
     var lintScanner: LintScanner { LintScanner(rules: LintRuleRegistry(), brain: brain) }

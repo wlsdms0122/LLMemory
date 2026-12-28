@@ -13,7 +13,7 @@ struct SetFrontmatterHandler: OperationHandling {
         summary: "merge frontmatter fields (any field the note owns)",
         fields: [
             .required("id", role: .noteId, "target note id"),
-            .required("fields", "non-empty dict. Known: title|summary (\(SummaryLongRule.limit) characters or fewer)|tags|priority (eager has cap)|source|promoted_from|entities|governs. governs lists the actions the note is about (op names, or names your callers use): the note is given when one of them is taken. Any other key is a custom field (a one-line string, projected to note_extra); null removes it. Rejected: id/template/locked/stale/invalidated_*/trashed_* — each has its own op")
+            .required("fields", "non-empty dict. Known: title|summary (\(SummaryLongRule.limit) characters or fewer)|tags|priority (eager has cap)|source|promoted_from|entities|governs. governs lists the actions the note is about (op names, or names your callers use): the note is given when one of them is taken. Any other key is a custom field (a one-line string, projected to note_extra); null removes it. Rejected: id/template/locked/stale/invalidated_*/trashed_* (each has its own op)")
         ],
         example: ##"{"op":"set_frontmatter","id":"my-note","fields":{"summary":"updated summary","affect":"high"}}"##
     )
@@ -30,17 +30,17 @@ struct SetFrontmatterHandler: OperationHandling {
     // MARK: - Initializer
     // MARK: - Public
     func validate(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> String? {
-        let noteId = op["id"] as? String ?? ""
+        let noteId = operation["id"] as? String ?? ""
         
         if let rejection = try noteExistence.rejectionForUnknown(noteId, db: db) {
             return rejection
         }
         
-        guard let fields = op["fields"] as? [String: Any], !fields.isEmpty else {
+        guard let fields = operation["fields"] as? [String: Any], !fields.isEmpty else {
             return "fields must be non-empty dict"
         }
         
@@ -73,26 +73,26 @@ struct SetFrontmatterHandler: OperationHandling {
     }
     
     func write(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> [String: Any] {
-        let noteId = op["id"] as! String
+        let noteId = try operation.text("id")
         
         guard let path = try context.brain.notePath(db, noteId),
             FileManager.default.fileExists(atPath: path.path)
         else {
-            throw OperationError.noteFileMissing(op: "set_frontmatter", id: noteId)
+            throw OperationError.noteFileMissing(operation: "set_frontmatter", id: noteId)
         }
         
-        var (doc, body) = try noteFile.parse(at: path)
-        let fields = op["fields"] as! [String: Any]
+        var (document, body) = try noteFile.parse(at: path)
+        let fields = operation["fields"] as? [String: Any] ?? [:]
         
-        try composer.mergeFields(&doc, fields)
+        try composer.mergeFields(&document, fields)
         
-        if fields["tags"] != nil { doc.tags = try composer.canonicalTags(db, doc.tags) }
+        if fields["tags"] != nil { document.tags = try composer.canonicalTags(db, document.tags) }
         
-        try context.brain.layout.writer.write(frontmatter.dump(doc) + body, to: path)
+        try context.brain.layout.writer.write(frontmatter.dump(document) + body, to: path)
         
         let now = context.now
         
@@ -100,7 +100,7 @@ struct SetFrontmatterHandler: OperationHandling {
         
         let keys = fields.keys.sorted().joined(separator: ",")
         
-        try bookkeeper.recordEdit(db, nid: noteId, opLabel: "set_frontmatter/\(keys)", now: now)
+        try bookkeeper.recordEdit(db, nid: noteId, operationLabel: "set_frontmatter/\(keys)", now: now)
         
         return [
             "status": "ok",
@@ -111,11 +111,11 @@ struct SetFrontmatterHandler: OperationHandling {
     }
     
     func touches(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> [URL] {
-        guard let noteId = op["id"] as? String,
+        guard let noteId = operation["id"] as? String,
             let path = try context.brain.notePath(db, noteId)
         else {
             return []

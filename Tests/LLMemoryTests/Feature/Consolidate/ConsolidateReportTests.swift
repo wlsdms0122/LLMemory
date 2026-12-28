@@ -5,10 +5,10 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import SQLiteKit
-import Testing
 import Foundation
 @testable import LLMemory
+import SQLiteKit
+import Testing
 
 @Suite("ConsolidateReport Tests", .serialized)
 struct ConsolidateReportTests {
@@ -34,5 +34,6 @@ struct ConsolidateReportTests {
         #expect(report.rare.map(\.tag) == ["single"])
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

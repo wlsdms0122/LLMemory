@@ -53,7 +53,7 @@ struct FramingBuilder: Sendable {
             linked: linked,
             topTags: try FetchTopTagsOperation().execute(db),
             cooccur: try FetchTagCooccurrenceOperation(tags: Set(similar.flatMap(\.tags)).sorted()).execute(db),
-            vocab: try FetchTagVocabOperation().execute(db),
+            vocabulary: try FetchTagVocabularyOperation().execute(db),
             entityHints: hints,
             entityHits: try FetchEntityHitsOperation(entities: hints).execute(db),
             degraded: degraded

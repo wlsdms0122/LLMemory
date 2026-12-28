@@ -11,10 +11,10 @@ import SQLiteKit
 struct FetchCandidateGenerationOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = Never
-
+    
     // MARK: - Initializer
     init() { }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws -> Int {
         (try Int.fetchOne(
@@ -22,6 +22,6 @@ struct FetchCandidateGenerationOperation: StoreReadOperation {
             sql: "SELECT CAST(value AS INTEGER) FROM meta WHERE key = 'candidate_generation'"
         )) ?? 0
     }
-
+    
     // MARK: - Private
 }

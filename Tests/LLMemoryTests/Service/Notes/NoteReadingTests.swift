@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import Testing
-import SQLiteKit
 @testable import LLMemory
+import SQLiteKit
+import Testing
 
 @Suite("Note Reading Tests", .serialized)
 struct NoteReadingTests {
@@ -43,6 +43,8 @@ struct NoteReadingTests {
     
     @Test("a listed note comes with its summary")
     func listedNoteHasItsSummary() throws {
+        // Given
+        
         // When
         let rows = try list(.init())
         
@@ -69,6 +71,8 @@ struct NoteReadingTests {
     
     @Test("a list is no longer than its limit")
     func listIsLimited() throws {
+        // Given
+        
         // When
         let rows = try list(.init(limit: 1))
         
@@ -76,6 +80,7 @@ struct NoteReadingTests {
         #expect(rows.map(\.id) == ["harbor"])
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func list(_ filter: NoteListFilter) throws -> [NoteListRow] {
         try home.readScope { db in try home.notesService.list(db, filter) }

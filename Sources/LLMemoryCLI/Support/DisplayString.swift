@@ -7,9 +7,9 @@
 
 import Foundation
 
-// A loosely-typed value as a table cell. The JSON world hands back `Any`, and
-// a table has to print something for every one of them — including the
-// distinction between a bool and the number it is bridged as.
+/// Renders a loosely typed value, such as decoded JSON, as table cell text. Booleans bridge to `NSNumber`, so the CF
+/// type ID tells them apart from numbers. Keep the `NSNumber` case above `Bool`, or a bridged 0 or 1 could print as
+/// False or True.
 struct DisplayString {
     // MARK: - Property
     // MARK: - Initializer

@@ -5,9 +5,9 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 import Foundation
 @testable import LLMemory
+import Testing
 
 @Suite("Lint Tests", .serialized)
 struct LintTests {
@@ -58,6 +58,8 @@ struct LintTests {
         // Given
         create("harbor", content: "## 구조\niLamp 등불의 동작.\n")
         
+        // When
+        
         // Then
         #expect(!(try codes(of: "harbor").contains("enrich-thin")))
     }
@@ -67,6 +69,8 @@ struct LintTests {
         // Given
         createTagged("ts-a", tags: ["ci"])
         createTagged("ts-b", tags: ["cli"])
+        
+        // When
         
         // Then
         #expect(!(try allIssues().contains { issue in
@@ -80,6 +84,8 @@ struct LintTests {
         createTagged("ti-a", tags: ["lamp-303"])
         createTagged("ti-b", tags: ["lamp-353"])
         
+        // When
+        
         // Then
         #expect(!(try allIssues().contains { issue in issue.code == "tag-near-duplicate" }))
     }
@@ -91,6 +97,8 @@ struct LintTests {
         create("b-broken", content: "## A\nbody\n")
         
         try home.overwriteBody(of: "b-broken", with: "## A\nx\n## A\ny\n")
+        
+        // When
         
         // Then
         #expect(try Set(scan().map(\.severity)) == ["warn", "error"])
@@ -119,6 +127,8 @@ struct LintTests {
     func closedFenceWithHashInsideIsClean() throws {
         // Given
         create("tlint-fence2", content: "## A\n```sh\n#comment\n```\nbody text\n")
+        
+        // When
         
         // Then
         let found = try codes(of: "tlint-fence2")
@@ -157,6 +167,8 @@ struct LintTests {
         // Given
         create("tlint-skip", content: "## A\nbody one\n#### B\ndeep body\n")
         
+        // When
+        
         // Then
         #expect(try issues(of: "tlint-skip")
             .contains { issue in issue.code == "heading-skip" && issue.message.contains("h2→h4") })
@@ -191,6 +203,8 @@ struct LintTests {
             "fields": ["source": ["/nonexistent/harbor.txt"]]
         ])
         
+        // When
+        
         // Then
         #expect(try issues(of: "tlint-src")
             .contains { issue in issue.code == "stale-source" && issue.message.contains("/nonexistent/") })
@@ -206,7 +220,7 @@ struct LintTests {
         ("`persona.tone-mimic`", "persona.tone-mimic-procedure"),
         ("`tone-mimic`", "persona.tone-mimic-procedure")
     ])
-    func danglingNoteRefReadsAddresses(citation: String, meant: String) throws {
+    func danglingNoteReferenceReadsAddresses(citation: String, meant: String) throws {
         // Given
         create("persona.tone-exemplars", content: "## A\nbody\n")
         create("persona.tone-mimic-procedure", content: "## A\nbody\n")
@@ -223,12 +237,14 @@ struct LintTests {
     @Test("a name of something else, and a note's own name, are no dangling references", arguments: [
         "`config.toml`", "`main.tone-exemplars`", "`links.half-life-days`", "`cites-itself`", "`tone`", "`lamp-post-id`"
     ])
-    func danglingNoteRefLeavesOtherNames(citation: String) throws {
+    func danglingNoteReferenceLeavesOtherNames(citation: String) throws {
         // Given
         create("persona.tone-exemplars", content: "## A\nbody\n")
         create("persona.tone", content: "## A\nbody\n")
         create("skill.skill-cites-itself", content: "## A\nbody\n")
         create("env.cites-itself", content: "## A\nsee \(citation) for detail.\n")
+        
+        // When
         
         // Then
         #expect(!(try codes(of: "env.cites-itself").contains("dangling-note-ref")))
@@ -238,7 +254,7 @@ struct LintTests {
         ("harbor-light", "harbor-ligh"),
         ("stone-wallx", "stone-walla")
     ])
-    func danglingNoteRefPrefersAnEdit(citation: String, meant: String) throws {
+    func danglingNoteReferencePrefersAnEdit(citation: String, meant: String) throws {
         // Given
         for id in ["harbor-ligh", "harbor-light-east", "stone-walla", "stone-wallb", "stone-wallx-north"] {
             create(id, content: "## A\nbody\n")
@@ -255,11 +271,13 @@ struct LintTests {
     }
     
     @Test("a citation that two longer ids begin with is not guessed at")
-    func danglingNoteRefDoesNotGuess() throws {
+    func danglingNoteReferenceDoesNotGuess() throws {
         // Given
         create("lamp-post-east", content: "## A\nbody\n")
         create("lamp-post-west", content: "## A\nbody\n")
         create("cites", content: "## A\nsee `lamp-post` for detail.\n")
+        
+        // When
         
         // Then
         #expect(!(try codes(of: "cites").contains("dangling-note-ref")))
@@ -267,6 +285,8 @@ struct LintTests {
     
     @Test("the catalog's warnings and the dismissal gate come from the same registration")
     func catalogAndDismissGateAgree() {
+        // Given
+        
         // When
         let catalogWarns = Set(
             home.lintScanner.ruleCatalog().filter { rule in rule.severity == "warn" }.map(\.code)
@@ -318,6 +338,7 @@ struct LintTests {
         #expect(!(try scan(code: "isolated").map(\.target.subject).contains("harbor")))
     }
     
+    // MARK: - Public
     // MARK: - Private
     @discardableResult
     private func create(_ id: String, content: String, tag: String = "tech") -> OperationsResult {

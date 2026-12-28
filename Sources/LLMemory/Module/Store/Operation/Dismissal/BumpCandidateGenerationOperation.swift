@@ -11,10 +11,10 @@ import SQLiteKit
 struct BumpCandidateGenerationOperation: StoreOperation {
     // MARK: - Property
     typealias Parameter = Never
-
+    
     // MARK: - Initializer
     init() { }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws {
         let generation = try FetchCandidateGenerationOperation().execute(db)
@@ -24,6 +24,6 @@ struct BumpCandidateGenerationOperation: StoreOperation {
             ON CONFLICT(key) DO UPDATE SET value = excluded.value
             """, arguments: [String(generation + 1)])
     }
-
+    
     // MARK: - Private
 }

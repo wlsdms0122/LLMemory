@@ -6,8 +6,8 @@
 //
 
 import Foundation
-import Testing
 @testable import LLMemory
+import Testing
 
 /// LLMEMORY-1 proves that what is learned does not depend on when upkeep runs. This holds the implementation to it on
 /// records nobody chose.
@@ -81,6 +81,7 @@ struct UpkeepIndependenceTests {
         #expect(stayed == returned)
     }
     
+    // MARK: - Public
     // MARK: - Private
     /// Reads and changes whose times fall on both sides of the window gap, with gains near the forget floor.
     private func record(using random: inout Random) -> [[String: Any]] {
@@ -99,26 +100,26 @@ struct UpkeepIndependenceTests {
                 event["merge"] = picked[0]
                 event["into"] = picked[1]
                 notes.removeAll { note in note == picked[0] }
-                
+            
             case 1, 2:
                 made += 1
                 event["rename"] = picked[0]
                 event["into"] = "m\(made)"
                 notes.removeAll { note in note == picked[0] }
                 notes.append("m\(made)")
-                
+            
             case 3:
                 event["propose"] = Array(picked.prefix(2))
-                
+            
             case 4:
                 event["parameters"] = ["links.half_life_days": Double.random(in: 1 ... 3, using: &random)]
-                
+            
             case 5:
                 event["show"] = picked
-                
+            
             case 6:
                 event["parameters"] = ["activation.window_gap_sec": [60, 500, 900, 2_000, 7_200].randomElement(using: &random)!]
-                
+            
             default:
                 event["read"] = picked
                 event["session"] = ["x", "y"].randomElement(using: &random)!
@@ -150,7 +151,7 @@ struct UpkeepIndependenceTests {
         try ConformanceReplay(home: home).run(sut) { _, db, now in
             links = try LinkReader(plasticity: home.plasticity).links(db, at: now)
                 .map { weighed in
-                    "\(weighed.link.src) \(weighed.link.dst) \(weighed.link.kind) \(weighed.strength ?? -1)"
+                    "\(weighed.link.source) \(weighed.link.destination) \(weighed.link.kind) \(weighed.strength ?? -1)"
                 }
                 .sorted()
         }

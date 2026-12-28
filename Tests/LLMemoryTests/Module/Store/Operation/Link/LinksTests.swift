@@ -5,34 +5,39 @@
 //  Created by JSilver on 8/8/26.
 //
 
-import Testing
 import Foundation
-import SQLiteKit
 @testable import LLMemory
+import SQLiteKit
+import Testing
 
-// Edges come in two families. A learned edge is a statistic that strengthens and decays; a fact edge
-// states something the corpus asserts. They are stored the same way and must not be treated the same.
+/// Edges come in two families. A learned edge is a statistic that strengthens and decays; a fact edge
+/// states something the corpus asserts. They are stored the same way and must not be treated the same.
 @Suite("Links Tests", .serialized)
 struct LinksTests {
     // MARK: - Property
     private let home: MemoryHome
     
-
+    
     // MARK: - Initializer
     init() async throws {
         home = try await MemoryHome()
     }
     
     // MARK: - Test
-    @Test("a kind decides its own endpoints — self-loops drop, undirected kinds order")
+    @Test("a kind decides its own endpoints: self-loops drop, undirected kinds order")
     func endpointsAreDecidedByTheKind() {
-        #expect(LinkKind.assoc.endpoints(src: "a", dst: "a") == nil, "a self-loop must drop")
-        #expect(endpoints(of: LinkKind.assoc.endpoints(src: "b", dst: "a")) == ["a", "b"],
+        // Given
+        
+        // When
+        
+        // Then
+        #expect(LinkKind.association.endpoints(source: "a", destination: "a") == nil, "a self-loop must drop")
+        #expect(endpoints(of: LinkKind.association.endpoints(source: "b", destination: "a")) == ["a", "b"],
             "an undirected assoc canonicalizes to src < dst")
-        #expect(endpoints(of: LinkKind.cooccur.endpoints(src: "b", dst: "a")) == ["a", "b"])
-        #expect(endpoints(of: LinkKind.cooccur.endpoints(src: "a", dst: "b")) == ["a", "b"],
+        #expect(endpoints(of: LinkKind.cooccur.endpoints(source: "b", destination: "a")) == ["a", "b"])
+        #expect(endpoints(of: LinkKind.cooccur.endpoints(source: "a", destination: "b")) == ["a", "b"],
             "an already-ordered pair is left alone")
-        #expect(endpoints(of: LinkKind.reference.endpoints(src: "b", dst: "a")) == ["b", "a"],
+        #expect(endpoints(of: LinkKind.reference.endpoints(source: "b", destination: "a")) == ["b", "a"],
             "a directed reference keeps the direction it was given")
     }
     
@@ -46,14 +51,14 @@ struct LinksTests {
         let result = home.apply(["op": "propose_link", "src": "temp-b", "dst": "temp-a"])
         
         // Then
-        let links = try home.read { database in try FetchLinksOperation(kind: .assoc).execute(database) }
+        let links = try home.read { database in try FetchLinksOperation(kind: .association).execute(database) }
         
         #expect(result.status == "ok", "\(result.error)")
         #expect(links.count == 1)
     }
     
-    @Test("propose_link only proposes an association — a fact edge is not the caller's to assert")
-    func proposeLinkRejectsNonAssocKind() throws {
+    @Test("propose_link only proposes an association: a fact edge is not the caller's to assert")
+    func proposeLinkRejectsOtherKind() throws {
         // Given
         try seedPair()
         
@@ -82,7 +87,7 @@ struct LinksTests {
         for id in ["learn-a", "learn-b"] { try home.recordReading(of: [id], at: home.now - 3600) }
         
         // When
-        _ = try await home.retrievalService.neighbors(id: "learn-a", k: 5, sessionId: nil)
+        _ = try await home.retrievalService.neighbors(id: "learn-a", limit: 5, sessionId: nil)
         
         // Then
         let weight = try home.linkWeight("learn-a", "learn-b", kind: .cooccur) ?? 0
@@ -92,7 +97,7 @@ struct LinksTests {
     
     @Test("the links among some notes are those of the kind with both ends there, however many the notes")
     func linksAmongNotesHaveBothEndsThere() throws {
-        // Given — more notes than one IN (...) takes, so a link may join two chunks.
+        // Given more notes than one `IN (...)` takes, so that a link's two ends can fall in different chunks.
         let noteIds = (0 ..< 1_100).map { index in "among-\(String(index + 1_000))" }
         
         try home.seedBareNotes(ids: noteIds + ["outside"])
@@ -106,7 +111,7 @@ struct LinksTests {
         
         // Then
         #expect(
-            links.map { link in [link.src, link.dst] }.sorted { lhs, rhs in lhs[0] < rhs[0] }
+            links.map { link in [link.source, link.destination] }.sorted { lhs, rhs in lhs[0] < rhs[0] }
                 == [[noteIds[0], noteIds[1]], [noteIds[2], noteIds[1_099]]]
         )
     }
@@ -123,12 +128,13 @@ struct LinksTests {
         let links = try home.read { db in try FetchLinksOperation(noteIds: noteIds).execute(db) }
         
         // Then
-        #expect(links.map { link in [link.src, link.dst] } == [[noteIds[0], noteIds[1_099]]])
+        #expect(links.map { link in [link.source, link.destination] } == [[noteIds[0], noteIds[1_099]]])
     }
     
     @Test("asking for present notes only is never what a query searches by")
     func presenceIsNotSearchedBy() throws {
-        // Given — enough notes, in order, for the planner to weigh a walk of the primary key.
+        // Given several notes and an `ORDER BY` on the primary key, so the planner has reason to weigh walking that key
+        // instead of searching by `source` and `destination`.
         let noteIds = (0 ..< 5).map { index in "'plan-\(index)'" }.joined(separator: ",")
         
         // When
@@ -145,12 +151,13 @@ struct LinksTests {
         #expect(plan.contains { step in step.contains("idx_note_links_dst (dst=?)") }, "\(plan)")
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func seedPair() throws {
         try home.seedBareNotes(ids: ["temp-a", "temp-b"])
     }
     
-    private func endpoints(of pair: (src: String, dst: String)?) -> [String]? {
+    private func endpoints(of pair: (source: String, destination: String)?) -> [String]? {
         pair.map { pair in [pair.0, pair.1] }
     }
 }

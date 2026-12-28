@@ -12,7 +12,7 @@ struct MetaRow {
     let id: String
     let title: String
     let summary: String?
-
+    
     // MARK: - Initializer
     // MARK: - Public
     // MARK: - Private

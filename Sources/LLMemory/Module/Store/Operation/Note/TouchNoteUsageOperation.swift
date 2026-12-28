@@ -13,13 +13,13 @@ struct TouchNoteUsageOperation: StoreOperation {
     typealias Parameter = (String, Int)
     let noteId: String
     let now: Int
-
+    
     // MARK: - Initializer
     init(noteId: String, now: Int) {
         self.noteId = noteId
         self.now = now
     }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws {
         try db.execute(sql: """
@@ -27,6 +27,6 @@ struct TouchNoteUsageOperation: StoreOperation {
             ON CONFLICT(note_id) DO UPDATE SET last_retrieved_at = excluded.last_retrieved_at
             """, arguments: [noteId, now])
     }
-
+    
     // MARK: - Private
 }

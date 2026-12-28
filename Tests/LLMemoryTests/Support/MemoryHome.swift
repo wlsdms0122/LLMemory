@@ -6,8 +6,8 @@
 //
 
 import Foundation
-import SQLiteKit
 @testable import LLMemory
+import SQLiteKit
 
 /// A brain of its own in a temporary folder, which goes with the test.
 final class MemoryHome: @unchecked Sendable {

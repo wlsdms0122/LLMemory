@@ -5,9 +5,9 @@
 //  Created by JSilver on 12/24/26.
 //
 
+@testable import LLMemory
 import SQLiteKit
 import Testing
-@testable import LLMemory
 
 @Suite("TemplateOperation Tests", .serialized)
 struct TemplateOperationTests {
@@ -38,6 +38,8 @@ struct TemplateOperationTests {
     
     @Test("a template that is not there is refused")
     func createRefusesAnUnknownTemplate() {
+        // Given
+        
         // When
         let result = createDocument(content: "# Plan\nx\n")
         
@@ -165,6 +167,7 @@ struct TemplateOperationTests {
         #expect(frame.map(\.guide) == ["How it is done.", "The rest."])
     }
     
+    // MARK: - Public
     // MARK: - Private
     @discardableResult
     private func createTemplate(isLocked: Bool = true) -> OperationsResult {

@@ -15,25 +15,30 @@ public enum CandidateBatch: Sendable {
     case missingEdge([MissingEdge])
     case nearDuplicate([NearDuplicate])
     
+    // MARK: - Property
     public var count: Int {
         switch self {
-        case .split(let items):
+        case let .split(items):
             return items.count
         
-        case .costly(let items):
+        case let .costly(items):
             return items.count
         
-        case .flagged(let items):
+        case let .flagged(items):
             return items.count
         
-        case .clusters(let items):
+        case let .clusters(items):
             return items.count
         
-        case .missingEdge(let items):
+        case let .missingEdge(items):
             return items.count
         
-        case .nearDuplicate(let items):
+        case let .nearDuplicate(items):
             return items.count
         }
     }
+    
+    // MARK: - Initializer
+    // MARK: - Public
+    // MARK: - Private
 }

@@ -7,9 +7,8 @@
 
 import Foundation
 
-// Tags are the only classification a note has, so one tag means one way in.
-// A note that is otherwise connected but carries a single label is reachable
-// from one context only — that is under-classification, not minimalism.
+/// Warns on a note with at most one tag, which leaves it under-classified. A note with no links, no entities and at
+/// most one tag is deliberately skipped.
 struct SingleTagRule: CorpusDBLintRule {
     // MARK: - Property
     let code = "tag-underclassified"
@@ -21,7 +20,7 @@ struct SingleTagRule: CorpusDBLintRule {
         let linked = Set(
             try LinkReader(plasticity: tuning.plasticity)
                 .links(db, at: Int(Date().timeIntervalSince1970))
-                .flatMap { weighed in [weighed.link.src, weighed.link.dst] }
+                .flatMap { weighed in [weighed.link.source, weighed.link.destination] }
         )
         
         return try FetchFragmentationRowsOperation().execute(db)
@@ -29,7 +28,7 @@ struct SingleTagRule: CorpusDBLintRule {
                 !(!linked.contains(row.nid) && row.entN == 0 && row.tagN <= 1) && row.tagN <= 1
             }
             .map { row in
-                .init("a single tag — one label is one way in", target: .note(row.nid))
+                .init("a single tag: one label is one way in", target: .note(row.nid))
             }
     }
     

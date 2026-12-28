@@ -66,7 +66,7 @@ struct QuerySearch: AsyncParsableCommand {
             (AND/OR/NOT/"phrase"/prefix*). Note `-` is the NOT operator, so quote
             hyphenated terms (e.g. '"foo-bar"').
             
-            Tags are not in the FTS index — use `query related` for tag/entity-aware
+            Tags are not in the FTS index. Use `query related` for tag/entity-aware
             retrieval.
             
             EXAMPLES
@@ -83,7 +83,7 @@ struct QuerySearch: AsyncParsableCommand {
     @Argument(help: "FTS5 query string.")
     var query: String
     
-    @Option(name: .long, help: "Restrict to notes carrying this tag. Repeatable — all must be present.")
+    @Option(name: .long, help: "Restrict to notes carrying this tag. Repeatable: all must be present.")
     var tag: [String] = []
     
     @Option(name: .long, help: "Max rows returned (default 5).")
@@ -101,7 +101,7 @@ struct QuerySearch: AsyncParsableCommand {
     @Flag(name: .long, help: "Treat the query as a verbatim FTS5 expression (AND/OR/NOT/\"phrase\"/prefix*) instead of tokenizing into an OR.")
     var raw: Bool = false
     
-    @Flag(name: .long, help: "Raise the data level: adds path, tags, and stale — same fields in plain and --json.")
+    @Flag(name: .long, help: "Raise the data level: adds path, tags, and stale (same fields in plain and --json).")
     var verbose: Bool = false
     
     // MARK: - Initializer
@@ -132,9 +132,7 @@ struct QuerySearch: AsyncParsableCommand {
                     section: row.section,
                     path: verbose ? NoteAddress.relativeFile(forId: row.id) : nil,
                     tags: verbose
-                        ? ((row.tagsCSV ?? "").isEmpty
-                            ? []
-                            : row.tagsCSV!.split(separator: ",").map(String.init))
+                        ? (row.tagsCSV ?? "").split(separator: ",").map(String.init)
                         : nil,
                     stale: verbose ? row.isStale : nil
                 )

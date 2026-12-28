@@ -13,13 +13,13 @@ struct PruneNoteEventsOperation: StoreOperation {
     typealias Parameter = (Int, Int)
     let now: Int
     let retentionDays: Int
-
+    
     // MARK: - Initializer
     init(now: Int, retentionDays: Int = 180) {
         self.now = now
         self.retentionDays = retentionDays
     }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws -> Int {
         let cutoff = now - retentionDays * 86400
@@ -31,6 +31,6 @@ struct PruneNoteEventsOperation: StoreOperation {
         
         return db.changesCount
     }
-
+    
     // MARK: - Private
 }

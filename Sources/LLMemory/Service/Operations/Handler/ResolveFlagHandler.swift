@@ -10,7 +10,7 @@ import Foundation
 struct ResolveFlagHandler: OperationHandling {
     // MARK: - Property
     let schema = OperationSchema(
-        summary: "mark a ripple_flag as resolved (sets resolved_at). idempotent — already-resolved flags are no-op.",
+        summary: "mark a ripple_flag as resolved (sets resolved_at). idempotent: already-resolved flags are no-op.",
         fields: [
             .required("id", role: .noteId, "target note id"),
             .required("kind", role: .text, "flag kind to resolve (reconsolidate / stale_ref)"),
@@ -24,36 +24,38 @@ struct ResolveFlagHandler: OperationHandling {
     // MARK: - Initializer
     // MARK: - Public
     func validate(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> String? {
-        let kind = op["kind"] as? String ?? ""
+        let kind = operation["kind"] as? String ?? ""
         
         if !OperationVocabulary.flagKinds.contains(kind) { return "invalid flag kind: \(kind)" }
         
-        return try noteExistence.rejectionForUnknown(op["id"] as? String ?? "", db: db)
+        return try noteExistence.rejectionForUnknown(operation["id"] as? String ?? "", db: db)
     }
     
     func write(
-        _ op: [String: Any],
+        _ operation: OperationPayload,
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> [String: Any] {
         let now = context.now
+        let noteId = try operation.text("id")
+        let kind = try operation.text("kind")
         let resolved = try ResolveRippleFlagOperation(
-            noteId: op["id"] as! String,
-            kind: op["kind"] as! String,
-            reason: op["reason"] as? String,
+            noteId: noteId,
+            kind: kind,
+            reason: operation["reason"] as? String,
             now: now
         ).execute(db)
         
         return [
             "status": "ok",
-            "ids": [op["id"]!],
+            "ids": [noteId],
             "note": resolved > 0
-                ? "resolved \(op["kind"]!)"
-                : "no unresolved flag of kind \(op["kind"]!)"
+                ? "resolved \(kind)"
+                : "no unresolved flag of kind \(kind)"
         ]
     }
     

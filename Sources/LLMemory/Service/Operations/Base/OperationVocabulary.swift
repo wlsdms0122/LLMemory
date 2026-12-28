@@ -7,33 +7,25 @@
 
 import Foundation
 
-// The closed vocabularies of the op language — the values an op may name, as
-// opposed to the free text it may carry. Nothing here is behaviour, so it is a
-// constant table and stays one: a handler reads the accepted set, it does not
-// negotiate with it.
+/// The closed vocabularies of the op language: the values an op may name, as opposed to the free text it may carry.
 public enum OperationVocabulary {
-    // MARK: - Property
-    public static let tagRegex = try! NSRegularExpression(pattern: #"^[a-z0-9][a-z0-9-]*$"#)
-    public static let headingMarkerRegex = try! NSRegularExpression(
-        pattern: #"^(#{1,6})\s+(.+?)\s*$"#,
+    public static let tagRegex = NSRegularExpression.fixed(#"^[a-z0-9][a-z0-9-]*$"#)
+    public static let headingMarkerRegex = NSRegularExpression.fixed(
+        #"^(#{1,6})\s+(.+?)\s*$"#,
         options: [.dotMatchesLineSeparators]
     )
     
     public static let validPriority: Set<String> = ["eager", "lazy"]
     public static let flagKinds: Set<String> = ["reconsolidate", "stale_ref"]
     public static let validPatchActions: Set<String> = ["replace", "append", "prepend", "remove"]
-    // Frontmatter is the SSoT of a note's knowledge, so set_frontmatter is open by
-    // default: any key it does not recognise lands in `extra` and is projected to
-    // note_extra. Only the fields below stay closed — each is either identity/path
-    // (moved by migrate_note), a lifecycle state owned by its own op, or human-only.
-    // Fields ops may not author. `seed` is here because it is the note's claim
-    // to be a planted copy — a note that could grant itself that claim could
-    // arrange to be overwritten by the next release, which is the one thing the
-    // claim exists to decide.
+    // Frontmatter is the source of truth for a note's knowledge, so `set_frontmatter` accepts unknown keys into `extra`
+    // (`note_extra`). Ops may not author the keys below: identity, lifecycle state owned by other ops, or human-only
+    // fields. `seed` marks a planted copy that the next release overwrites, so a note must not be able to grant itself
+    // that.
     public static let frontmatterReserved: Set<String> = [
         "id", "template", "seed", "locked",
         "stale", "invalidated_at", "invalidated_reason",
         "trashed_at", "trashed_reason"
     ]
-    public static let extraKeyRegex = try! NSRegularExpression(pattern: #"^[A-Za-z_][A-Za-z0-9_]*\z"#)
+    public static let extraKeyRegex = NSRegularExpression.fixed(#"^[A-Za-z_][A-Za-z0-9_]*\z"#)
 }

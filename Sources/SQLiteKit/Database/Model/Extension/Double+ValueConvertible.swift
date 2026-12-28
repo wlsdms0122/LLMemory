@@ -12,10 +12,10 @@ extension Double: ValueConvertible {
         switch value {
         case let .real(number):
             self = number
-            
+        
         case let .integer(number):
             self.init(number)
-            
+        
         default:
             return nil
         }

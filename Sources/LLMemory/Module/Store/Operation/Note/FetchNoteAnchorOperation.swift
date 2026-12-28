@@ -8,23 +8,22 @@
 import Foundation
 import SQLiteKit
 
-// One note's retrieval-facing header — the anchor row for neighbor scoring.
-// Where its body lives is the caller's to work out: the id it asked with is
-// the address, so answering it here would be the store deriving a location.
+/// The title of one note, read as the anchor for neighbor scoring. Nil when no note has this id. The caller works out
+/// where the body lives from the id, so the store does not derive a location.
 struct FetchNoteAnchorOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = String
     let nid: String
-
+    
     // MARK: - Initializer
     init(nid: String) {
         self.nid = nid
     }
-
+    
     // MARK: - Public
     func execute(_ db: Database) throws -> String? {
         try String.fetchOne(db, sql: "SELECT title FROM notes WHERE id = ?", arguments: [nid])
     }
-
+    
     // MARK: - Private
 }

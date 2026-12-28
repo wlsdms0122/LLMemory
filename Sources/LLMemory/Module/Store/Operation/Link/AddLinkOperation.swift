@@ -22,13 +22,13 @@ struct AddLinkOperation: StoreOperation {
     
     // MARK: - Public
     func execute(_ db: Database) throws {
-        guard link.src != link.dst else { return }
+        guard link.source != link.destination else { return }
         
         try db.execute(sql: """
             INSERT OR IGNORE INTO note_links (src, dst, kind, strength, strengthened_at, created_at, provenance)
             VALUES (?, ?, ?, ?, ?, ?, ?)
             """, arguments: [
-                link.src, link.dst, link.kind, link.strength, link.strengthenedAt, link.createdAt, link.provenance
+                link.source, link.destination, link.kind, link.strength, link.strengthenedAt, link.createdAt, link.provenance
             ])
     }
     

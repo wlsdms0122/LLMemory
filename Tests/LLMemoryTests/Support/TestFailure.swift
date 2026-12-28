@@ -7,8 +7,8 @@
 
 import Foundation
 
-// Thrown when a fixture cannot reach the state the test asked for. A fixture that returns a broken
-// object instead reports as a wall of unrelated expectation failures.
+/// Thrown when a fixture cannot reach the state the test asked for. A fixture that returns a broken
+/// object instead reports as a wall of unrelated expectation failures.
 struct TestFailure: Error, CustomStringConvertible {
     // MARK: - Property
     let message: String

@@ -1,9 +1,9 @@
 #!/bin/bash
-# One-time setup after clone (rerun after editing document/) — like tuist generate.
+# One-time setup after clone (rerun after editing document/), like tuist generate.
 #
 #   document/cortex/**/*.md  → Sources/LLMemory/Resource/Seed.swift  (seed brain notes)
 #
-# Resource/ is gitignored — a persistent local artifact like .build. The package does
+# Resource/ is gitignored: a persistent local artifact like .build. The package does
 # not compile without it, so a fresh clone runs this first:
 #
 #   git clone … && tool/set-up.sh && swift build
@@ -16,13 +16,13 @@ mkdir -p Sources/LLMemory/Resource
 
 # Generated into a temporary file and moved into place only on success. `>`
 # truncates the target the moment it opens, so any failure inside a generation
-# block — a document that vanished mid-run, an unreadable file — would otherwise
+# block (a document that vanished mid-run, an unreadable file) would otherwise
 # leave a half-written source behind and destroy the working one.
 scratch=$(mktemp)
 trap 'rm -f "$scratch"' EXIT
 
 # document/cortex/ is the shipped subtree of a brain's cortex/, laid out exactly
-# as it will be planted — so a seed's id is read the one way every id is read,
+# as it will be planted, so a seed's id is read the one way every id is read,
 # off its location: `a/b.md` is `a.b`. Every path component must therefore be a
 # label, the same shape NoteAddress.idRegex spells in Swift and migrate-legacy.sh in
 # python. Checking only for a dot would let `Knowledge_Fragmentation.md` through
@@ -54,10 +54,10 @@ if [ ${#seeds[@]} -eq 0 ]; then
 fi
 
 {
-  echo "// Generated from document/cortex/**/*.md by tool/set-up.sh — do not edit by hand."
+  echo "// Generated from document/cortex/**/*.md by tool/set-up.sh. Do not edit by hand."
   echo "// Drift against the markdown is caught by the Seed byte-equality test."
   echo ""
-  echo "/// The knowledge llmemory ships with — what an agent needs to run a memory"
+  echo "/// The knowledge llmemory ships with: what an agent needs to run a memory"
   echo "/// well (how to fragment, how fragments stay reachable). They are planted into"
   echo "/// the cortex as ordinary notes so the normal retrieval descent finds them, at"
   echo "/// whatever addresses document/cortex/ gives them. They carry \`locked: true\`,"
@@ -70,7 +70,7 @@ fi
   echo ""
   echo "    public static let notes: [Note] = ["
   for relative in "${seeds[@]}"; do
-    # The location is the address — the same rule the cortex follows, so a seed
+    # The location is the address (the same rule the cortex follows), so a seed
     # cannot declare an id that disagrees with where it will be planted.
     id=${relative%.md}
     id=${id//\//.}

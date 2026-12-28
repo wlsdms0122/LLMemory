@@ -19,7 +19,7 @@ struct NoteExistence {
         // A file there is that note's, though it was not read yet.
         return try NoteFile().isPresent(at: context.brain.layout.file(forId: nid))
     }
-
+    
     func rejectionForUnknown(_ nid: String, db: StoreTransaction) throws -> String? {
         try NoteExistsOperation(nid: nid).execute(db) ? nil : "unknown id: \(nid)"
     }

@@ -7,7 +7,7 @@
 
 import Foundation
 
-@_silgen_name("flock") private func c_flock(_ fd: Int32, _ op: Int32) -> Int32
+@_silgen_name("flock") private func fileLock(_ fd: Int32, _ operation: Int32) -> Int32
 
 /// Use of whatever one file stands for, across processes: by one alone, or by several that leave it as it is.
 ///
@@ -51,7 +51,7 @@ final class FileLock: @unchecked Sendable {
         
         try acquire(mode)
         
-        defer { _ = c_flock(descriptor, LOCK_UN) }
+        defer { _ = fileLock(descriptor, LOCK_UN) }
         
         return try await body()
     }
@@ -65,7 +65,7 @@ final class FileLock: @unchecked Sendable {
             descriptor = opened
         }
         
-        guard c_flock(descriptor, mode) == 0 else { throw FileLockError.failed(errno: errno) }
+        guard fileLock(descriptor, mode) == 0 else { throw FileLockError.failed(errno: errno) }
     }
     
     deinit {
