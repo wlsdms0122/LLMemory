@@ -1,0 +1,18 @@
+# The specification is `open-package spec`
+
+[open-package]
+version = "1.0.0"
+
+[package]
+name = "llmemory"
+version = "0.1.0"
+description = "The memory of one agent, kept as Markdown notes, and a command that computes which of them come to mind"
+requires = ["swift", "bash", "python3", "git", "plumb", "plumb-diff", "plumb-jsilver"]
+
+# `build` is what this package is for: the `llmemory` binary, at build/llmemory.
+# The Swift package does not compile before `set-up`, so `build` and `test` begin with it.
+[command]
+set-up = "tool/set-up.sh"
+build = "tool/deploy.sh"
+test = "tool/set-up.sh && swift test"
+lint = "python3 tool/lint-sql.py && plumb-diff check main --plugin \"$(command -v plumb-jsilver)\""
