@@ -14,5 +14,5 @@ requires = ["swift", "bash", "python3", "git", "plumb", "plumb-diff", "plumb-jsi
 [command]
 set-up = "tool/set-up.sh"
 build = "tool/deploy.sh"
-test = "tool/set-up.sh && swift test"
+test = "tool/set-up.sh && swift test --package-path package/llmemory"
 lint = "python3 tool/lint-sql.py && plumb-diff check main --plugin \"$(command -v plumb-jsilver)\""

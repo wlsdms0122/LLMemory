@@ -35,7 +35,7 @@ open-package lint      what the SQL has to keep to, and the style of the files t
 open-package set-up    after cloning, and after editing document/cortex/
 ```
 
-`set-up` writes the notes under `document/cortex/`, which every new brain starts with, into `Sources/LLMemory/Resource/`. The package does not compile without them. `build` and `test` do it first, so it is run by itself only before `swift` or Xcode is used directly.
+`set-up` writes the notes under `document/cortex/`, which every new brain starts with, into `package/llmemory/Sources/LLMemory/Resource/`. The package does not compile without them. `build` and `test` do it first, so it is run by itself only before `swift` or Xcode is used directly.
 
 `lint` needs [plumb](https://github.com/wlsdms0122/plumb), its `plumb-diff` and the style it is linted by, `plumb-jsilver`, on `PATH`.
 
@@ -44,9 +44,11 @@ The binary is one file and needs nothing beside it.
 ## Layout
 
 ```
-Sources/LLMemory/      Feature, Service and Module, each using only what is below it
-Sources/LLMemoryCLI/   the command line
-Tests/                 unit tests, the specification's cases, and tests that run the binary
+package/llmemory/      the Swift package
+  Sources/LLMemory/      Feature, Service and Module, each using only what is below it
+  Sources/LLMemoryCLI/   the command line
+  Sources/SQLiteKit/     what LLMemory speaks to SQLite through
+  Tests/                 unit tests, the specification's cases, and tests that run the binary
 spec/                  the specification, LLMEMORY-N
 document/cortex/       the notes a brain starts with, laid out as in cortex/
 document/*.md          giving an agent a brain, and moving one made before 0.1.0
