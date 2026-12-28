@@ -39,8 +39,7 @@ struct FetchFlaggedRowsOperation: StoreReadOperation {
             SELECT r.note_id, r.reason, r.created_at, n.title, n.summary
             FROM ripple_flags r
             JOIN notes n ON n.id = r.note_id
-            WHERE r.flag = ? AND r.resolved_at IS NULL
-              AND \(Policy.surface())
+            WHERE r.flag = ? AND \(Policy.surface())
             ORDER BY r.created_at ASC, r.note_id ASC
             LIMIT ?
             """, arguments: [flag, limit]).map { row in

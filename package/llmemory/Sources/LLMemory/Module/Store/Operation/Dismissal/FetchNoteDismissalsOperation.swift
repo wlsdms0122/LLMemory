@@ -21,12 +21,13 @@ struct FetchNoteDismissalsOperation: StoreReadOperation {
     // MARK: - Public
     func execute(_ db: Database) throws -> [Dismissal] {
         try Row.fetchAll(db, sql: """
-            SELECT note_id, kind, dismiss_count, word_count, section_count, generation
+            SELECT note_id, kind, finding, dismiss_count, word_count, section_count, generation
             FROM candidate_dismissals WHERE kind GLOB ? AND \(Policy.present("note_id"))
             """, arguments: [kindPattern]).map { row in
             Dismissal(
                 subject: row["note_id"],
                 kind: row["kind"],
+                finding: row["finding"],
                 dismissCount: row["dismiss_count"] as Int? ?? 1,
                 wordCount: row["word_count"] as Int? ?? 0,
                 sectionCount: row["section_count"] as Int? ?? 0,

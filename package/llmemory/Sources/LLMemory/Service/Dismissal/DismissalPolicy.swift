@@ -14,10 +14,10 @@ struct DismissalPolicy: Sendable {
     // MARK: - Initializer
     // MARK: - Public
     /// A dismissed finding surfaces again once its words or sections have grown enough, or after a corpus reorg. Repeat
-    /// dismissals raise that bar by `habituation.growth_factor`, which is held at 1.0 or more so the bar never drops.
+    /// dismissals raise that bar by `habituation.growth_factor`.
     func gate(
         _ dismissal: Dismissal?,
-        config: Config,
+        genes: Genes,
         currentWords: Int,
         currentSections: Int,
         globalGeneration: Int
@@ -31,12 +31,10 @@ struct DismissalPolicy: Sendable {
             )
         }
         
-        let growthFactor = max(1.0, config.getDouble("habituation.growth_factor", default: 1.5))
+        let growthFactor = genes.double("habituation.growth_factor")
         let factor = pow(growthFactor, Double(max(dismissal.dismissCount - 1, 0)))
-        let wordGrowth = max(0.0, config.getDouble("habituation.word_growth", default: 0.5))
-            * factor
-        let sectionGrowth = max(0.0, config.getDouble("habituation.section_growth", default: 2.0))
-            * factor
+        let wordGrowth = genes.double("habituation.word_growth") * factor
+        let sectionGrowth = genes.double("habituation.section_growth") * factor
         let baseWords = max(dismissal.wordCount, 1)
         let wordRatio = Double(currentWords) / Double(baseWords)
         let sectionDelta = currentSections - dismissal.sectionCount

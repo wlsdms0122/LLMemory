@@ -31,7 +31,7 @@ public struct OperationsEngine: Sendable {
     private let reminder: ActionReminder
     /// The enrichment keys and defaults have one owner; this resolves them
     /// from this brain each time they are needed.
-    var enrichment: EnrichmentTuning { EnrichmentTuning(brain.config) }
+    var enrichment: EnrichmentTuning { EnrichmentTuning(brain.genes) }
     
     let brain: BrainContext
     
@@ -600,7 +600,7 @@ public struct OperationsEngine: Sendable {
     }
     
     private func checkEagerCap(db: StoreTransaction, before: Int) -> String? {
-        let cap = brain.config.getInt("eager.max_count", default: 20)
+        let cap = brain.genes.int("eager.max_count")
         let after = (try? CountEagerNotesOperation().execute(db)) ?? 0
         
         if after > cap && after > before {

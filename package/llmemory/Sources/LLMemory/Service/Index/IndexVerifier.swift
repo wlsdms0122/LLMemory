@@ -52,7 +52,7 @@ struct IndexVerifier: Sendable {
                 
                 if level.rawValue >= IntegrityLevel.l3.rawValue {
                     messages += verifyLinkKinds(projection)
-                    messages += try verifyEagerCount(db, cap: brain.config.getInt("eager.max_count", default: 20))
+                    messages += try verifyEagerCount(db, cap: brain.genes.int("eager.max_count"))
                 }
             }
         }

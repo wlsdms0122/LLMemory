@@ -9,16 +9,18 @@ import SQLiteKit
 
 struct RecordNoteDismissalOperation: StoreOperation {
     // MARK: - Property
-    typealias Parameter = (String, String, String?, Int)
+    typealias Parameter = (String, String, String, String?, Int)
     let noteId: String
     let kind: String
+    let finding: String
     let reason: String?
     let now: Int
     
     // MARK: - Initializer
-    init(noteId: String, kind: String, reason: String?, now: Int) {
+    init(noteId: String, kind: String, finding: String, reason: String?, now: Int) {
         self.noteId = noteId
         self.kind = kind
+        self.finding = finding
         self.reason = reason
         self.now = now
     }
@@ -36,16 +38,16 @@ struct RecordNoteDismissalOperation: StoreOperation {
         
         try db.execute(sql: """
             INSERT INTO candidate_dismissals
-                (note_id, kind, dismiss_count, word_count, section_count, generation, reason, last_dismissed_at)
-            VALUES (?, ?, 1, ?, ?, ?, ?, ?)
-            ON CONFLICT(note_id, kind) DO UPDATE SET
+                (note_id, kind, finding, dismiss_count, word_count, section_count, generation, reason, last_dismissed_at)
+            VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?)
+            ON CONFLICT(note_id, kind, finding) DO UPDATE SET
                 dismiss_count = dismiss_count + 1,
                 word_count = excluded.word_count,
                 section_count = excluded.section_count,
                 generation = excluded.generation,
                 reason = excluded.reason,
                 last_dismissed_at = excluded.last_dismissed_at
-            """, arguments: [noteId, kind, wordCount, sectionCount, generation, reason, now])
+            """, arguments: [noteId, kind, finding, wordCount, sectionCount, generation, reason, now])
     }
     
     // MARK: - Private

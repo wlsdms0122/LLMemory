@@ -118,10 +118,10 @@ struct DismissCandidateHandler: OperationHandling {
         } else {
             .note(try operation.text("id"))
         }
-        var kind = try operation.text("kind")
+        let kind = try operation.text("kind")
+        var finding = ""
         
-        if let lintKind = LintDismissalKind(rawValue: kind), lintKind.fingerprint == nil {
-            let code = lintKind.code
+        if let code = LintDismissalKind(rawValue: kind)?.code {
             let liveFindings = try lint.scan(
                 db,
                 id: nil,
@@ -143,7 +143,7 @@ struct DismissCandidateHandler: OperationHandling {
                 throw OperationError.findingVanished(code: code, subject: target.subject)
             }
             
-            kind = LintDismissalKind(code: code, finding: matched.dismissalKey).rawValue
+            finding = FindingFingerprint(of: matched.dismissalKey).rawValue
         }
         
         let reason = operation["reason"] as? String
@@ -151,12 +151,14 @@ struct DismissCandidateHandler: OperationHandling {
         
         switch target {
         case let .note(noteId):
-            try RecordNoteDismissalOperation(noteId: noteId, kind: kind, reason: reason, now: now).execute(db)
+            try RecordNoteDismissalOperation(noteId: noteId, kind: kind, finding: finding, reason: reason, now: now)
+                .execute(db)
             
             ids = [noteId]
         
         case let .corpus(key):
-            try RecordCorpusDismissalOperation(targetKey: key, kind: kind, reason: reason, now: now).execute(db)
+            try RecordCorpusDismissalOperation(targetKey: key, kind: kind, finding: finding, reason: reason, now: now)
+                .execute(db)
             
             ids = []
         }

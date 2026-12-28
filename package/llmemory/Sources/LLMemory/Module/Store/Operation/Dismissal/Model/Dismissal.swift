@@ -13,6 +13,8 @@ struct Dismissal: Sendable {
     /// The note id or the corpus key the decision is about.
     let subject: String
     let kind: String
+    /// Which finding of the kind it is about, where one subject may have several. Empty where it has one.
+    let finding: String
     let dismissCount: Int
     let wordCount: Int
     let sectionCount: Int

@@ -71,7 +71,7 @@ tool/migrate-legacy.sh <bundle> [path-to-llmemory]
 3. **재투영**: `llmemory init` 이 정본 스키마의 새 DB 를 만들고 cortex markdown 에서 notes/tags/entities/FTS/ref markers 를 재구성한다.
 4. **의미층 이식**: markdown 에 없는 상태를 구 DB 에서 옮긴다. **note_id 는 `id_map` 을 조인해 새 id 로 바뀐다**. 이력이 자기 노트를 따라가야 하기 때문이다: `note_usage`, `note_source`(drift 관측), `note_events`, `note_links`(사실 링크와 `assoc`. `cooccur` 는 옮기지 않고 활동 기록에서 다시 배운다), `note_retrieval_terms`, `ripple_flags`, dismissal 2종, 조회 기록(`activity_windows`, `retrievals`, `retrieval_notes`. `tool/carry-record.py` 가 옛 이벤트와 hit 을 합쳐 만든다), `genome`(+events), tag aliases, meta KV(폐기 스탬프 제외). `note_extra` 는 옮기지 않는다. frontmatter 파생이라 재투영이 만든다. 조회 기록만 예외로 사라진 노트의 것도 남긴다. 그 노트는 끝난 것으로 적힌다.
 5. **옛 안내서 정리**: 옛 버전이 뇌 안에 둔 `README.md` 는 옛 버전을 설명하므로 뺀다. 안내는 `llmemory --help` 다.
-6. **재파생**: `llmemory update --force` 로 기본 지식 재적용 + shape 게이트 통과 확인, 이어서 `llmemory consolidate integrate` 로 활동 기록에서 링크를 배우고 벡터를 만든다. `--force` 는 **여기서만** 맞다: 넘어온 기본 지식 파일은 `seed: true` 표식이 생기기 전 것이라 `update` 눈에는 "그 자리를 차지한 저작 노트"로 보인다. 실제로는 아니고, 옛 세계는 그것들을 `.innate/` 예약 구역에 뒀으므로 출처가 자리로 보장돼 있었다. 그 사실이 살아있는 마지막 순간이 여기다. (3단계의 `init` 은 `--no-seed` 로 돈다. 재투영이 할 일은 심는 게 아니고, 심는 건 이 단계다.)
+6. **재파생**: `llmemory update --force` 로 기본 지식 재적용 + shape 게이트 통과 확인, 이어서 `llmemory consolidate integrate` 로 활동 기록에서 링크를 배운다. `--force` 는 **여기서만** 맞다: 넘어온 기본 지식 파일은 `seed: true` 표식이 생기기 전 것이라 `update` 눈에는 "그 자리를 차지한 저작 노트"로 보인다. 실제로는 아니고, 옛 세계는 그것들을 `.innate/` 예약 구역에 뒀으므로 출처가 자리로 보장돼 있었다. 그 사실이 살아있는 마지막 순간이 여기다. (3단계의 `init` 은 `--no-seed` 로 돈다. 재투영이 할 일은 심는 게 아니고, 심는 건 이 단계다.)
 
 ## 확인
 

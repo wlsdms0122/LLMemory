@@ -31,7 +31,7 @@ struct CheckLevelsTests {
         try home.overwriteBody(of: "edited", with: "## A\nother words\n")
         try FileManager.default.removeItem(at: home.indexedPath(of: "gone"))
         try home.writeNoteFile(id: "unread", body: "words\n")
-        try await Config.set(home.session, "eager.max_count", value: 0)
+        try await Genes.set(home.session, "eager.max_count", value: 0)
         
         // When
         let (isIntact, messages) = try home.verify(level: level)

@@ -10,7 +10,7 @@ import Foundation
 struct ResolveFlagHandler: OperationHandling {
     // MARK: - Property
     let schema = OperationSchema(
-        summary: "mark a ripple_flag as resolved (sets resolved_at). idempotent: already-resolved flags are no-op.",
+        summary: "take a maintenance flag off a note. Its history keeps that it was resolved. One that is not there is a no-op.",
         fields: [
             .required("id", role: .noteId, "target note id"),
             .required("kind", role: .text, "flag kind to resolve (reconsolidate / stale_ref)"),
@@ -55,7 +55,7 @@ struct ResolveFlagHandler: OperationHandling {
             "ids": [noteId],
             "note": resolved > 0
                 ? "resolved \(kind)"
-                : "no unresolved flag of kind \(kind)"
+                : "no flag of kind \(kind)"
         ]
     }
     

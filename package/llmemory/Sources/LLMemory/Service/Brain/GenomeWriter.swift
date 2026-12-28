@@ -13,13 +13,7 @@ import Foundation
 /// It writes into the caller's transaction, so a batch that is rejected later does not leave a gene changed.
 struct GenomeWriter: Sendable {
     // MARK: - Property
-    private let config: Config
-    
     // MARK: - Initializer
-    init(config: Config) {
-        self.config = config
-    }
-    
     // MARK: - Public
     @discardableResult
     func set(
@@ -82,7 +76,6 @@ struct GenomeWriter: Sendable {
     /// The row rather than the cache: the caller may have written the gene earlier in this same transaction.
     private func committed(_ db: StoreTransaction, gene: Genes.Gene) throws -> Double {
         try FetchGeneValueOperation(geneId: gene.id).execute(db)
-            ?? config.double(gene.id)
             ?? gene.wildType
     }
 }

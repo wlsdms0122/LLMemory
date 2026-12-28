@@ -23,7 +23,7 @@ struct SessionBindingTests {
         
         // When
         first.createNote(id: "harbor")
-        try first.write { database in try SetMetaValueOperation(key: ConfigKey.prefix + "probe", value: "first").execute(database) }
+        try await Genes.set(first.session, "eager.max_count", value: 7)
         
         // Then
         let counts = try [first, second].map { home in
@@ -31,8 +31,8 @@ struct SessionBindingTests {
         }
         
         #expect(counts == [1, 0])
-        #expect(first.config.getString("probe", default: "none") == "first")
-        #expect(second.config.getString("probe", default: "none") == "none")
+        #expect(first.genes.int("eager.max_count") == 7)
+        #expect(second.genes.int("eager.max_count") == 20)
     }
     
     // MARK: - Public

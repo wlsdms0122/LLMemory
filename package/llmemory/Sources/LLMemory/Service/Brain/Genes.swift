@@ -7,7 +7,7 @@
 
 import Foundation
 
-/// Plasticity parameters. Code declares each gene, its bounds and its wild type. A brain's values live in its DB and
+/// The parameters of a brain. Code declares each gene, its bounds and its wild type. A brain's values live in its DB and
 /// are read here from a cache loaded from committed state at boot and after every write scope. Only the loader writes
 /// the cache, so it is never ahead of the DB and never holds a one-execution value. To read a value you are writing,
 /// use `FetchGeneValueOperation`.
@@ -63,25 +63,50 @@ public struct Genes: Sendable {
         Gene(id: "activation.window_gap_sec", wildType: 900, min: 60, max: 7200, integer: true,
              summary: "seconds of silence that end an activity window; the record keeps what it was cut by"),
         Gene(id: "record.retention_days", wildType: 180, min: 30, max: 3650, integer: true,
-             summary: "days a retrieval is kept after the last one of its activity window")
+             summary: "days a retrieval is kept after the last one of its activity window"),
+        Gene(id: "lifecycle.retention_days", wildType: 180, min: 30, max: 3650, integer: true,
+             summary: "days an event of a note is kept"),
+        Gene(id: "eager.max_count", wildType: 20, min: 0, max: 200, integer: true,
+             summary: "the most notes that may be eager"),
+        Gene(id: "enrich.max_terms_per_op", wildType: 12, min: 1, max: 100, integer: true,
+             summary: "the most retrieval terms one add_retrieval_terms may propose"),
+        Gene(id: "enrich.roundtrip_topk", wildType: 10, min: 1, max: 100, integer: true,
+             summary: "how far down a search for a proposed term its note may stand"),
+        Gene(id: "enrich.idf_df_ceiling", wildType: 0.25, min: 0.01, max: 1,
+             summary: "the share of notes past which a proposed term is too common"),
+        Gene(id: "split.min_words", wildType: 400, min: 50, max: 10_000, integer: true,
+             summary: "words from which a note is offered for a split"),
+        Gene(id: "split.min_sections", wildType: 4, min: 2, max: 50, integer: true,
+             summary: "sections from which a note is offered for a split"),
+        Gene(id: "split.min_tag_diversity", wildType: 3, min: 0, max: 10, integer: true,
+             summary: "tags from which a note is offered for a split"),
+        Gene(id: "candidates.cluster.max_size", wildType: 12, min: 2, max: 100, integer: true,
+             summary: "the most notes a cluster is offered with"),
+        Gene(id: "lint.oversized_words", wildType: 2_000, min: 200, max: 100_000, integer: true,
+             summary: "words from which a note may be too many at once"),
+        Gene(id: "lint.growth_min_dated_sections", wildType: 8, min: 2, max: 100, integer: true,
+             summary: "dated sections from which a note is taken to grow without end"),
+        Gene(id: "lint.fragment_min_family", wildType: 3, min: 2, max: 50, integer: true,
+             summary: "notes with one stem from which they are a family"),
+        Gene(id: "habituation.word_growth", wildType: 0.5, min: 0, max: 10,
+             summary: "how much longer a note has to be before a finding dismissed on it comes back"),
+        Gene(id: "habituation.section_growth", wildType: 2, min: 0, max: 50,
+             summary: "how many more sections it has to have, which brings the finding back too"),
+        Gene(id: "habituation.growth_factor", wildType: 1.5, min: 1, max: 10,
+             summary: "what each further dismissal multiplies both by")
     ]
     
     /// This brain's committed genome state, warmed at boot and at the end of
     /// every write scope, so it is never ahead of the database.
     private let cache: ParameterCache
     
-    /// The configuration this brain falls back to for a gene the genome has
-    /// no row for.
-    private let config: Config
-    
     /// Gene values for one execution only, such as a shadow replay. They are held in this value and not in the shared
     /// cache, so only code handed this value sees them.
     private let candidates: [String: Double]
     
     // MARK: - Initializer
-    init(cache: ParameterCache, config: Config, candidates: [String: Double] = [:]) {
+    init(cache: ParameterCache, candidates: [String: Double] = [:]) {
         self.cache = cache
-        self.config = config
         self.candidates = candidates
     }
     
@@ -94,7 +119,7 @@ public struct Genes: Sendable {
         guard let gene = Self.gene(id) else {
             assertionFailure("undeclared gene: \(id)")
             
-            return config.getDouble(id, default: 0)
+            return 0
         }
         
         return resolve(gene, stored: cache.geneValue(id)).value
@@ -105,7 +130,7 @@ public struct Genes: Sendable {
     }
     
     public func source(_ id: String) -> String {
-        guard let gene = Self.gene(id) else { return "config" }
+        guard let gene = Self.gene(id) else { return "wild_type" }
         
         return resolve(gene, stored: cache.geneValue(id)).source
     }
@@ -133,22 +158,19 @@ public struct Genes: Sendable {
     func shadowing(_ id: String, _ value: Double) -> Genes {
         Genes(
             cache: cache,
-            config: config,
             candidates: candidates.merging([id: value]) { _, new in new }
         )
     }
     
     /// The single place a gene's value and source are resolved, so the two cannot disagree. A candidate outranks
-    /// `stored`, the genome table value, which outranks config and wild type. `stored` is a parameter because the list
+    /// `stored`, the genome table value, which outranks the wild type. `stored` is a parameter because the list
     /// reports committed state from its own snapshot and must not consult the cache.
     func resolve(_ gene: Gene, stored: Double?) -> (value: Double, source: String) {
         if let candidate = candidates[gene.id] { return (candidate, "shadow") }
         
         if let stored { return (stored, "genome") }
         
-        let configured = config.getDouble(gene.id, default: gene.wildType)
-        
-        return (configured, configured == gene.wildType ? "wild_type" : "config")
+        return (gene.wildType, "wild_type")
     }
     
     // MARK: - Private

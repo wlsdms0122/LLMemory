@@ -13,7 +13,7 @@ struct GenomeCommand: ParsableCommand {
     // MARK: - Property
     static let configuration = CommandConfiguration(
         commandName: "genome",
-        abstract: "Plasticity-parameter catalog: per-brain values, history, shadow introspection.",
+        abstract: "The parameters of a brain: per-brain values, history, shadow introspection.",
         discussion: """
             The genome is the substrate's parameter layer made data. The
             *declaration* (which genes exist, bounds, wild-type) is code,

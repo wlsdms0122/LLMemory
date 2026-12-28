@@ -21,8 +21,6 @@ final class MemoryHome: @unchecked Sendable {
     
     var genes: Genes { session.context.genes }
     
-    var config: Config { session.context.config }
-    
     var store: BrainStore { session.store }
     
     var storage: SQLiteStorage { session.store.driver }

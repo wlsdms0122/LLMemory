@@ -58,6 +58,41 @@ struct RippleTests {
         #expect(candidates == ["lamp"])
     }
     
+    @Test("a flag raised again keeps its place with the new reason, and one resolved is gone but for the history")
+    func flagGoesWhenResolved() throws {
+        // Given
+        home.createNote(id: "harbor")
+        
+        let flags = {
+            try home.read { database in
+                try Row.fetchAll(database, sql: "SELECT reason, created_at FROM ripple_flags").map { row in
+                    "\(row["reason"] as String) \(row["created_at"] as Int)"
+                }
+            }
+        }
+        
+        // When
+        try home.write { database in
+            try AddRippleFlagOperation(noteId: "harbor", kind: "stale_ref", reason: "first", now: 10).execute(database)
+            try AddRippleFlagOperation(noteId: "harbor", kind: "stale_ref", reason: "second", now: 20).execute(database)
+        }
+        
+        // Then
+        #expect(try flags() == ["second 10"])
+        
+        // When
+        let resolved = home.apply(["op": "resolve_flag", "id": "harbor", "kind": "stale_ref", "reason": "looked"])
+        
+        // Then
+        let history = try home.read { database in
+            try FetchNoteHistoryOperation(noteId: "harbor", limit: 10).execute(database).map(\.kind)
+        }
+        
+        #expect(resolved.status == "ok", "\(resolved.error)")
+        #expect(try flags().isEmpty)
+        #expect(history.filter { kind in kind.hasPrefix("flag") }.sorted() == ["flag_resolved", "flagged"])
+    }
+    
     // MARK: - Public
     // MARK: - Private
     private func flagReferrers(of noteId: String) throws -> Int {

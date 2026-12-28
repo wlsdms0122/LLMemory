@@ -7,8 +7,7 @@
 
 import Foundation
 
-/// Tuning values for the enrichment passes, resolved from one brain's config. Keep their keys and defaults only here.
-/// The passes take these numbers as parameters, so a default repeated at a call site would drift when one is tuned.
+/// Tuning values for the enrichment passes, resolved from one brain's genes.
 struct EnrichmentTuning: Sendable {
     // MARK: - Property
     /// How deep the round-trip search looks for the note a term claims.
@@ -18,9 +17,9 @@ struct EnrichmentTuning: Sendable {
     let idfDFCeiling: Double
     
     // MARK: - Initializer
-    init(_ config: Config) {
-        roundtripTopK = config.getInt("enrich.roundtrip_topk", default: 10)
-        idfDFCeiling = config.getDouble("enrich.idf_df_ceiling", default: 0.25)
+    init(_ genes: Genes) {
+        roundtripTopK = genes.int("enrich.roundtrip_topk")
+        idfDFCeiling = genes.double("enrich.idf_df_ceiling")
     }
     
     // MARK: - Public

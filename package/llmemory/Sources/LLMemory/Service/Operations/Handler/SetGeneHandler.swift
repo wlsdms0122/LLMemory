@@ -48,7 +48,7 @@ struct SetGeneHandler: OperationHandling {
         _ db: StoreTransaction
     ) throws -> [String: Any] {
         let now = context.now
-        let writer = GenomeWriter(config: context.brain.config)
+        let writer = GenomeWriter()
         let id = try operation.text("gene")
         let reason = operation["reason"] as? String
         

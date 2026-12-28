@@ -18,7 +18,6 @@ public struct IntegrateResult: Encodable, Sendable {
         public enum CodingKeys: String, CodingKey {
             case remindersPruned = "reminders_pruned"
             case rareTags = "rare_tags"
-            case resolvedRipplePruned = "resolved_ripple_pruned"
             case ftsRefilled = "fts_refilled"
             case integrityL1Issues = "integrity_l1_issues"
             case linksPruned = "links_pruned"
@@ -36,7 +35,6 @@ public struct IntegrateResult: Encodable, Sendable {
         // MARK: - Property
         public let remindersPruned: Int
         public let rareTags: Int
-        public let resolvedRipplePruned: Int
         public let ftsRefilled: Int
         public var integrityL1Issues: Int
         public let linksPruned: Int

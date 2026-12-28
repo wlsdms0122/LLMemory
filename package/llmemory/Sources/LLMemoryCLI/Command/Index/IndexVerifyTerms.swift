@@ -49,7 +49,7 @@ struct IndexVerifyTerms: AsyncParsableCommand {
                            never hard-rejected.
               round-trip   the term is provisionally indexed into the note's
                            enrich cell, then searched via the real FTS5
-                           pipeline; the note must land in top-K (config
+                           pipeline; the note must land in top-K (gene
                            enrich.roundtrip_topk). Provisional indexing is what
                            lets a genuine synonym (one absent from the note
                            body) still activate.
