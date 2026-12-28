@@ -69,5 +69,3 @@ llmemory update --home brain.llmemory
 ```
 
 It carries the database forward and restates the notes the binary ships with. Notes written here are left alone. If one of them holds the id of a shipped note, nothing is planted and the ids are listed.
-
-A brain made before 0.1.0 is moved as [`MIGRATION.md`](MIGRATION.md) says.
