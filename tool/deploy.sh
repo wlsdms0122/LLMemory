@@ -9,8 +9,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 tool/set-up.sh
-swift build -c release --product llmemory
+swift build --package-path package/llmemory -c release --product llmemory
 
 mkdir -p build
-cp -f "$(swift build -c release --product llmemory --show-bin-path)/llmemory" build/llmemory
+cp -f "$(swift build --package-path package/llmemory -c release --product llmemory --show-bin-path)/llmemory" build/llmemory
 echo "deployed build/llmemory"

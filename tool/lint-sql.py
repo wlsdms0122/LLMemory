@@ -14,7 +14,7 @@ not a unit test. Both look at the string that reaches SQLite:
 Neither can be a behavioural test: a wrong WHERE clause raises nothing, it
 returns different rows, so there is no red to go green.
 
-    tool/lint-sql.py [--root <package root>]
+    tool/lint-sql.py [--root <repository root>]
 
 Exit 0 clean, 1 with findings.
 """
@@ -43,16 +43,16 @@ GATE_PREDICATES = re.compile(
     r"|NOT EXISTS ?\(SELECT 1 FROM candidate_dismissals"
 )
 
-POLICY_OWNER = "Sources/LLMemory/Module/Store/Clause/Policy.swift"
+POLICY_OWNER = "package/llmemory/Sources/LLMemory/Module/Store/Clause/Policy.swift"
 
 FTS_INSERT = "INSERT INTO notes_fts"
-FTS_OWNER = "Sources/LLMemory/Module/Store/Operation/Search/IndexNoteFTSOperation.swift"
+FTS_OWNER = "package/llmemory/Sources/LLMemory/Module/Store/Operation/Search/IndexNoteFTSOperation.swift"
 
 TRIPLE_QUOTED = re.compile(r'"""(.*?)"""', re.DOTALL)
 
 
 def swift_files(root):
-    for base, _, names in os.walk(os.path.join(root, "Sources")):
+    for base, _, names in os.walk(os.path.join(root, "package/llmemory/Sources")):
         for name in sorted(names):
             if name.endswith(".swift"):
                 yield os.path.join(base, name)

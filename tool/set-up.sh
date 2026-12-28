@@ -1,18 +1,18 @@
 #!/bin/bash
 # One-time setup after clone (rerun after editing document/), like tuist generate.
 #
-#   document/cortex/**/*.md  → Sources/LLMemory/Resource/Seed.swift  (seed brain notes)
+#   document/cortex/**/*.md  → package/llmemory/Sources/LLMemory/Resource/Seed.swift  (seed brain notes)
 #
 # Resource/ is gitignored: a persistent local artifact like .build. The package does
 # not compile without it, so a fresh clone runs this first:
 #
-#   git clone … && tool/set-up.sh && swift build
+#   git clone … && tool/set-up.sh && swift build --package-path package/llmemory
 #
 # Drift between document/ and the generated sources is caught by byte-equality tests.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-mkdir -p Sources/LLMemory/Resource
+mkdir -p package/llmemory/Sources/LLMemory/Resource
 
 # Generated into a temporary file and moved into place only on success. `>`
 # truncates the target the moment it opens, so any failure inside a generation
@@ -82,5 +82,5 @@ fi
   echo "    ]"
   echo "}"
 } > "$scratch"
-mv "$scratch" Sources/LLMemory/Resource/Seed.swift
-echo "generated Sources/LLMemory/Resource/Seed.swift"
+mv "$scratch" package/llmemory/Sources/LLMemory/Resource/Seed.swift
+echo "generated package/llmemory/Sources/LLMemory/Resource/Seed.swift"
