@@ -561,7 +561,8 @@ echo "carried rows (old -> new):"
 for t in note_usage note_source note_events note_retrieval_terms \
          ripple_flags candidate_dismissals corpus_dismissals \
          genome genome_events tag_aliases; do
-  o=$(sqlite3 -bail "$LEGACY" "SELECT COUNT(*) FROM ${t/#note_events/note_lifecycle_events}")
+  where=""; [ "$t" != ripple_flags ] || where="WHERE resolved_at IS NULL AND flag <> 'enrich_review'"
+  o=$(sqlite3 -bail "$LEGACY" "SELECT COUNT(*) FROM ${t/#note_events/note_lifecycle_events} $where")
   n=$(sqlite3 -bail "$DB" "SELECT COUNT(*) FROM $t")
   flag=""; [ "$o" != "$n" ] && flag="  <- CHECK"
   printf '  %-24s %6s -> %-6s%s\n' "$t" "$o" "$n" "$flag"
@@ -571,6 +572,10 @@ terms=$(sqlite3 -bail "$DB" "SELECT COUNT(DISTINCT note_id) FROM note_retrieval_
 indexed=$(sqlite3 -bail "$DB" "SELECT COUNT(*) FROM notes_fts WHERE enrich <> ''")
 flag=""; [ "$terms" != "$indexed" ] && flag="  <- CHECK"
 printf '  %-24s %6s -> %-6s%s\n' "notes found by terms" "$terms" "$indexed" "$flag"
+
+# 4.7. A setting that was put into `meta` by hand is a parameter now, and is set again by a person.
+settings=$(sqlite3 -bail "$LEGACY" "SELECT '  ' || substr(key, 8) || ' = ' || value FROM meta WHERE key LIKE 'config.%' AND key NOT LIKE '%activation.derive_watermark' ORDER BY key")
+[ -z "$settings" ] || printf 'settings not carried, to be set again with the operation set_gene when still wanted:\n%s\n' "$settings"
 
 # 5. The manual the old version kept in the brain describes the old version.
 rm -f "$ROOT/README.md"
