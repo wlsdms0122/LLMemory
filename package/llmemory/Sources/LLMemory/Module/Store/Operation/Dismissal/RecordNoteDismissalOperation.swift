@@ -34,20 +34,18 @@ struct RecordNoteDismissalOperation: StoreOperation {
         )
         let wordCount = (shape?["word_count"] as Int?) ?? 0
         let sectionCount = (shape?["section_count"] as Int?) ?? 0
-        let generation = try FetchCandidateGenerationOperation().execute(db)
         
         try db.execute(sql: """
             INSERT INTO candidate_dismissals
-                (note_id, kind, finding, dismiss_count, word_count, section_count, generation, reason, last_dismissed_at)
-            VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?)
+                (note_id, kind, finding, dismiss_count, word_count, section_count, reason, last_dismissed_at)
+            VALUES (?, ?, ?, 1, ?, ?, ?, ?)
             ON CONFLICT(note_id, kind, finding) DO UPDATE SET
                 dismiss_count = dismiss_count + 1,
                 word_count = excluded.word_count,
                 section_count = excluded.section_count,
-                generation = excluded.generation,
                 reason = excluded.reason,
                 last_dismissed_at = excluded.last_dismissed_at
-            """, arguments: [noteId, kind, finding, wordCount, sectionCount, generation, reason, now])
+            """, arguments: [noteId, kind, finding, wordCount, sectionCount, reason, now])
     }
     
     // MARK: - Private

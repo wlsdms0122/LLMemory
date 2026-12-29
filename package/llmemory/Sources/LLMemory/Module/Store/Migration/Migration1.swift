@@ -197,8 +197,7 @@ CREATE INDEX idx_ripple_flags_flag ON ripple_flags(flag);
 
 -- candidate_dismissals: findings about a note that were judged fine as they are. finding tells which one it was where a
 -- note may have several of the kind, and is empty where it has one. word_count and section_count are the
--- note's then, and one that has grown enough since is offered again. generation is the candidate_generation of meta
--- then.
+-- note's then, and one that has grown enough since is offered again.
 CREATE TABLE candidate_dismissals (
   note_id TEXT NOT NULL REFERENCES note_identities(id) ON DELETE CASCADE ON UPDATE CASCADE,
   kind TEXT NOT NULL,
@@ -206,7 +205,6 @@ CREATE TABLE candidate_dismissals (
   dismiss_count INTEGER NOT NULL DEFAULT 1,
   word_count INTEGER NOT NULL DEFAULT 0,
   section_count INTEGER NOT NULL DEFAULT 0,
-  generation INTEGER NOT NULL DEFAULT 0,
   reason TEXT,
   last_dismissed_at INTEGER NOT NULL,
   PRIMARY KEY (note_id, kind, finding)
@@ -219,7 +217,6 @@ CREATE TABLE corpus_dismissals (
   kind TEXT NOT NULL,
   finding TEXT NOT NULL,
   dismiss_count INTEGER NOT NULL DEFAULT 1,
-  generation INTEGER NOT NULL DEFAULT 0,
   reason TEXT,
   last_dismissed_at INTEGER NOT NULL,
   PRIMARY KEY (target_key, kind, finding)

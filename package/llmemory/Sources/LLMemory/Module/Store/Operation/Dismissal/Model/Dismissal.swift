@@ -16,9 +16,11 @@ struct Dismissal: Sendable {
     /// Which finding of the kind it is about, where one subject may have several. Empty where it has one.
     let finding: String
     let dismissCount: Int
-    let wordCount: Int
-    let sectionCount: Int
-    let generation: Int
+    /// What the note had then. What is about the corpus has neither.
+    let wordCount: Int?
+    let sectionCount: Int?
+    let reason: String?
+    let dismissedAt: Int
     
     // MARK: - Initializer
     // MARK: - Public

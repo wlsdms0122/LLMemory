@@ -61,15 +61,14 @@ struct AbsorbNoteArtifactsForMergeOperation: StoreOperation {
             let winnerIsFrom = "excluded.last_dismissed_at > last_dismissed_at"
             
             try db.execute(sql: """
-                INSERT INTO candidate_dismissals (note_id, kind, finding, dismiss_count, word_count, section_count, generation, reason, last_dismissed_at)
-                SELECT ?, f.kind, f.finding, f.dismiss_count, f.word_count, f.section_count, f.generation, f.reason, f.last_dismissed_at
+                INSERT INTO candidate_dismissals (note_id, kind, finding, dismiss_count, word_count, section_count, reason, last_dismissed_at)
+                SELECT ?, f.kind, f.finding, f.dismiss_count, f.word_count, f.section_count, f.reason, f.last_dismissed_at
                 FROM candidate_dismissals f WHERE f.note_id = ?
                 ON CONFLICT(note_id, kind, finding) DO UPDATE SET
                     dismiss_count = dismiss_count + excluded.dismiss_count,
                     last_dismissed_at = MAX(last_dismissed_at, excluded.last_dismissed_at),
                     word_count = CASE WHEN (\(winnerIsFrom)) THEN excluded.word_count ELSE word_count END,
                     section_count = CASE WHEN (\(winnerIsFrom)) THEN excluded.section_count ELSE section_count END,
-                    generation = CASE WHEN (\(winnerIsFrom)) THEN excluded.generation ELSE generation END,
                     reason = CASE WHEN (\(winnerIsFrom)) THEN excluded.reason ELSE reason END
                 """, arguments: [into, self.from])
         }

@@ -9,29 +9,26 @@ import SQLiteKit
 
 struct FetchCorpusDismissalsOperation: StoreReadOperation {
     // MARK: - Property
-    typealias Parameter = String
-    /// A GLOB pattern over `kind`.
-    let kindPattern: String
+    typealias Parameter = Never
     
     // MARK: - Initializer
-    init(kindPattern: String) {
-        self.kindPattern = kindPattern
-    }
+    init() { }
     
     // MARK: - Public
     func execute(_ db: Database) throws -> [Dismissal] {
         try Row.fetchAll(db, sql: """
-            SELECT target_key, kind, finding, dismiss_count, generation
-            FROM corpus_dismissals WHERE kind GLOB ?
-            """, arguments: [kindPattern]).map { row in
+            SELECT target_key, kind, finding, dismiss_count, reason, last_dismissed_at
+            FROM corpus_dismissals
+            """).map { row in
             Dismissal(
                 subject: row["target_key"],
                 kind: row["kind"],
                 finding: row["finding"],
                 dismissCount: row["dismiss_count"] as Int? ?? 1,
-                wordCount: 0,
-                sectionCount: 0,
-                generation: row["generation"] as Int? ?? 0
+                wordCount: nil,
+                sectionCount: nil,
+                reason: row["reason"] as String?,
+                dismissedAt: row["last_dismissed_at"]
             )
         }
     }
