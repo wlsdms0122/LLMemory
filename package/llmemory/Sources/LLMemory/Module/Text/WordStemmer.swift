@@ -18,13 +18,25 @@ struct WordStemmer: Sendable {
     // MARK: - Initializer
     // MARK: - Public
     /// The stems of `words` in their order, each once.
-    func stems(of words: [String]) -> [String] {
-        var seen = Set<String>()
+    func stems(of words: [String]) -> [WordStem] {
+        var stems: [WordStem] = []
         
-        return words.map(stem).filter { stem in seen.insert(stem).inserted }
+        for word in words {
+            let text = stem(of: word)
+            let asked = endsInHangul(text) ? word : text
+            
+            if let place = stems.firstIndex(where: { stem in stem.text == text }) {
+                if !stems[place].words.contains(asked) { stems[place].words.append(asked) }
+            } else {
+                stems.append(WordStem(text: text, words: [asked]))
+            }
+        }
+        
+        return stems
     }
     
-    func stem(of word: String) -> String {
+    // MARK: - Private
+    private func stem(of word: String) -> String {
         let scalars = word.unicodeScalars
         let ending = scalars.reversed().prefix(Self.longestEnding).prefix(while: Self.syllables.contains).count
         let length = max(scalars.count - ending, min(Self.shortestStem, scalars.count))
@@ -32,5 +44,7 @@ struct WordStemmer: Sendable {
         return String(String.UnicodeScalarView(scalars.prefix(length)))
     }
     
-    // MARK: - Private
+    private func endsInHangul(_ word: String) -> Bool {
+        word.unicodeScalars.last.map(Self.syllables.contains) ?? false
+    }
 }

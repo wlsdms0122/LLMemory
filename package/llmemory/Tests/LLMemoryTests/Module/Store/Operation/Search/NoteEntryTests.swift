@@ -55,7 +55,7 @@ struct NoteEntryTests {
         
         // Then
         let found = try home.read { database in
-            try SearchNotesFTSOperation(match: .prefixes(["zephyrine"]), limit: 5).execute(database)
+            try SearchNotesFTSOperation(match: .terms([FTSTerm(prefix: "zephyrine", words: [])]), limit: 5).execute(database)
         }
         
         #expect(found.map(\.id) == ["harbor.dock"])

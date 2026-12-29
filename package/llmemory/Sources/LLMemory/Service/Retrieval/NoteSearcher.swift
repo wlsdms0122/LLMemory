@@ -30,7 +30,7 @@ struct NoteSearcher: Sendable {
         limit: Int = 5
     ) throws -> [SearchRow] {
         try SearchNotesFTSOperation(
-            match: raw ? .raw(query) : .prefixes(stems(in: query)),
+            match: raw ? .raw(query) : FTSMatch(stemmer.stems(of: cues(in: query))),
             tags: tags,
             excludeTags: excludeTags,
             sinceTs: sinceTs,
@@ -42,10 +42,6 @@ struct NoteSearcher: Sendable {
     
     func cues(in text: String) -> [String] {
         keywords.keywords(in: text, limit: RetrievalCue.limit)
-    }
-    
-    func stems(in text: String) -> [String] {
-        stemmer.stems(of: cues(in: text))
     }
     
     // MARK: - Private
