@@ -24,6 +24,7 @@ struct MergeNotesHandler: OperationHandling {
         example: ##"{"op":"merge_notes","into_id":"umbrella","from_ids":["a","b"],"merged_content":"...","summary":"...","tags":["persona"]}"##
     )
     
+    private let bookkeeper = NoteWriteBookkeeper()
     private let composer = NoteComposer()
     private let noteExistence = NoteExistence()
     private let sourceInput = NoteSourceInput()
@@ -129,6 +130,12 @@ struct MergeNotesHandler: OperationHandling {
         
         try context.brain.layout.writer.write(frontmatter.dump(intoDocument) + body, to: intoPath)
         try noteIndexer.reindex(db, context.brain, file: intoPath, change: .operation, at: now)
+        try bookkeeper.recordEdit(
+            db,
+            nid: intoId,
+            operationLabel: "merge_notes from \(fromIds.joined(separator: ", "))",
+            now: now
+        )
         
         for fromId in fromIds {
             _ = try FlagInboundReferrersOperation(
