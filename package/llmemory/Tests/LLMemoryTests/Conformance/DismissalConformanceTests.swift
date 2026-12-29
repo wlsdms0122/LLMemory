@@ -76,7 +76,7 @@ struct DismissalConformanceTests {
         includeDismissed: Bool
     ) throws -> [String: [PastDismissal]] {
         try home.lintScanner
-            .scan(db, id: nil, code: nil, severity: "warn", limit: nil, includeDismissed: includeDismissed)
+            .scan(db, id: nil, code: nil, severity: nil, limit: nil, includeDismissed: includeDismissed)
             .filter { issue in issue.target.subject == subject }
             .reduce(into: [:]) { found, issue in found["lint:\(issue.code)", default: []] += issue.dismissals }
     }
