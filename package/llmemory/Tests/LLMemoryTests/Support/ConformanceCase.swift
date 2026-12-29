@@ -59,6 +59,22 @@ struct ConformanceCase: Decodable, Sendable, CustomTestStringConvertible {
         let set: String?
         let fields: [String: JSONValue?]?
         let reason: String?
+        let dismiss: String?
+        let finding: String?
+        let message: String?
+        let flags: [Flag]?
+        let flag: String?
+        let rebuild: Bool?
+        
+        // MARK: - Initializer
+        // MARK: - Public
+        // MARK: - Private
+    }
+    
+    struct Flag: Decodable, Equatable, Sendable {
+        // MARK: - Property
+        let kind: String
+        let reason: String?
         
         // MARK: - Initializer
         // MARK: - Public
@@ -177,6 +193,37 @@ struct ConformanceCase: Decodable, Sendable, CustomTestStringConvertible {
             // MARK: - Private
         }
         
+        /// What a finding tells of a dismissal before it.
+        struct Dismissal: Decodable, Equatable, Sendable {
+            enum CodingKeys: String, CodingKey {
+                case finding, reason, stands
+                case wordCount = "word_count"
+                case sectionCount = "section_count"
+                case dismissedAt = "dismissed_at"
+            }
+            
+            // MARK: - Property
+            let finding: String
+            let reason: String?
+            let wordCount: Int?
+            let sectionCount: Int?
+            let dismissedAt: Int
+            let stands: Bool
+            
+            // MARK: - Initializer
+            init(_ dismissal: PastDismissal, from start: Int) {
+                finding = dismissal.finding
+                reason = dismissal.reason
+                wordCount = dismissal.wordCount
+                sectionCount = dismissal.sectionCount
+                dismissedAt = dismissal.dismissedAt - start
+                stands = dismissal.stands
+            }
+            
+            // MARK: - Public
+            // MARK: - Private
+        }
+        
         /// A retrieval as the record is to give it back, without its conditions.
         struct Retrieval: Decodable, Equatable, Sendable {
             struct Note: Decodable, Equatable, Sendable {
@@ -264,6 +311,10 @@ struct ConformanceCase: Decodable, Sendable, CustomTestStringConvertible {
         let note: String?
         let open: String?
         let says: [String: JSONValue?]?
+        let about: String?
+        let of: [String]?
+        let closed: Bool?
+        let offered: [String: [Dismissal]]?
         
         // MARK: - Initializer
         // MARK: - Public

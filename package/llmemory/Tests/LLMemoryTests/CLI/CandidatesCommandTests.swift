@@ -73,6 +73,32 @@ struct CandidatesCommandTests {
         #expect(left.jsonArray()?.isEmpty == true)
     }
     
+    @Test("a finding tells what was decided before, and a dismissal names the flags left on the note")
+    func whatWasDecidedBeforeIsTold() throws {
+        // Given
+        #expect(brain.run(["query", "get", "harbor.pier"]).succeeded)
+        brain.applyOperations("""
+            {"ops":[{"op":"flag","id":"harbor.pier","kind":"reconsolidate","reason":"ask the owner"}],"rationale":"test"}
+            """)
+        
+        // When
+        let dismissed = brain.applyOperations(
+            #"{"ops":[{"op":"dismiss_candidate","id":"harbor.pier","kind":"split","reason":"one subject"}],"rationale":"test"}"#
+        )
+        let plain = brain.run(["consolidate", "candidates", "--kind", "costly"])
+        let json = brain.run(["consolidate", "candidates", "--kind", "costly", "--json"])
+        
+        // Then
+        let told = try #require((json.jsonArray()?.first?["dismissals"] as? [[String: Any]])?.first)
+        
+        #expect(dismissed.standardOutput.contains("ask the owner"), "\(dismissed.standardOutput)")
+        #expect(plain.standardOutput.contains("dismissed before"), "\(plain.standardOutput)")
+        #expect(plain.standardOutput.contains("one subject"), "\(plain.standardOutput)")
+        #expect(told["finding"] as? String == "split")
+        #expect(told["reason"] as? String == "one subject")
+        #expect(told["stands"] as? Bool == true)
+    }
+    
     @Test("--kind is required: a missing kind is refused, not silently defaulted")
     func missingKindIsRefused() {
         // Given

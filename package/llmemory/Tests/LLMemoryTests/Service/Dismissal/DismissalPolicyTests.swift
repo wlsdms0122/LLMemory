@@ -66,8 +66,8 @@ struct DismissalPolicyTests {
         #expect(!(try splitCandidateIds().contains("big-3")), "1.5x growth is under the accumulated 1.75x bar")
     }
     
-    @Test("a rebuild survives the dismissal but reopens it: the corpus itself was reorganised")
-    func rebuildBumpsGenerationAndReopens() throws {
+    @Test("a rebuild ends no dismissal: the notes say what they said before it")
+    func rebuildEndsNoDismissal() throws {
         // Given
         #expect(createSplitCandidate("big-4").status == "ok")
         #expect(dismiss("big-4").status == "ok")
@@ -77,15 +77,8 @@ struct DismissalPolicyTests {
         _ = try indexer.buildLocked(home.connection(), home.brain, rebuild: true)
         
         // Then
-        let survived = try home.read { database in
-            try Int.fetchOne(
-                database,
-                sql: "SELECT COUNT(*) FROM candidate_dismissals WHERE note_id='big-4'"
-            ) ?? 0
-        }
-        
-        #expect(survived == 1, "a dismissal must survive a rebuild")
-        #expect(try splitCandidateIds().contains("big-4"), "the generation bump must reopen it")
+        #expect(try dismissCount(noteId: "big-4", kind: "split") == 1)
+        #expect(!(try splitCandidateIds().contains("big-4")))
     }
     
     @Test("a dismissal silences one candidate surface and nothing else: search is untouched")
@@ -150,8 +143,8 @@ struct DismissalPolicyTests {
             "--include-dismissed must still show it")
     }
     
-    @Test("a corpus dismissal reopens on reorganisation only: usage counts are not evidence")
-    func corpusGateReopensOnGenerationOnly() throws {
+    @Test("a corpus dismissal stands whatever becomes of the notes: usage counts are not evidence")
+    func corpusDismissalStands() throws {
         // Given
         try seedNearDuplicateTagPair()
         
@@ -170,10 +163,10 @@ struct DismissalPolicyTests {
             "a change in tag usage is not evidence about a corpus judgement")
         
         // When
-        try home.database().write { database in try BumpCandidateGenerationOperation().execute(database) }
+        _ = try indexer.buildLocked(home.connection(), home.brain, rebuild: true)
         
         // Then
-        #expect(try lintIssues(code: "tag-near-duplicate").count == 1, "a reorganisation must reopen it")
+        #expect(try lintIssues(code: "tag-near-duplicate").isEmpty)
     }
     
     @Test("a dismissal must be addressed exactly once, with the field its db calls for")
@@ -294,10 +287,8 @@ struct DismissalPolicyTests {
     
     private func lintIssues(code: String, includeDismissed: Bool = false) throws -> [LintIssue] {
         try home.readScope { db in
-            let all = try home.lintScanner.lintAll(db)
-            let visible = includeDismissed ? all : try home.lintScanner.suppressDismissed(db, all)
-            
-            return visible.filter { issue in issue.code == code }
+            try home.lintScanner
+                .scan(db, id: nil, code: code, severity: nil, limit: nil, includeDismissed: includeDismissed)
         }
     }
 }
