@@ -37,16 +37,16 @@ struct SearchNotesFTSOperation: StoreReadOperation {
     
     // MARK: - Public
     func execute(_ db: Database) throws -> [SearchRow] {
-        guard let expression = match.expression else { return [] }
+        guard let query = match.query else { return [] }
         
         var sql = """
-            \(SearchRow.projectionSQL) FROM notes_fts f
-             JOIN note_entries e ON e.id = f.rowid
+            \(SearchRow.projectionSQL) FROM (\(query.sql)) f
+             JOIN note_entries e ON e.id = f.entry
              JOIN notes n ON n.id = e.note_id
              LEFT JOIN note_usage u ON u.note_id = n.id
-             WHERE notes_fts MATCH ?
+             WHERE 1
             """
-        var arguments: [ValueConvertible?] = [expression]
+        var arguments: [ValueConvertible?] = query.arguments
         
         for (clause, tagArguments) in [
             try TagFilter.clause(db, tags: tags),
@@ -71,7 +71,7 @@ struct SearchNotesFTSOperation: StoreReadOperation {
         do {
             return try Row.fetchAll(db, sql: sql, arguments: Arguments(arguments)).map(SearchRow.init)
         } catch {
-            throw match.rejection(expression) ?? error
+            throw match.rejection ?? error
         }
     }
     

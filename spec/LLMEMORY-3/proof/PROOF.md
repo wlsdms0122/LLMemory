@@ -32,9 +32,19 @@ Then (N - n + 0.5) / (n + 0.5) - 1 = (N - 2n) / (n + 0.5) is greater than 0 and 
 
 ## 5. There is one answer
 
-The cues of a text are fixed: its words are longest runs, and two different words do not first occur at one place, so the order of the cues is total. Stems are fixed by cues, occurrences by stems and entries, and scores by these. No two notes have one id, so the order of the notes is total. An answer of k notes is the first k of one order, so it begins every longer one. ∎
+The cues of a text are fixed: its words are longest runs, and two different words do not first occur at one place, so the order of the cues is total. Stems and their own words are fixed by cues, occurrences by these and the entries, and scores by these. No two notes have one id, so the order of the notes is total. An answer of k notes is the first k of one order, so it begins every longer one. ∎
 
 This is of exact arithmetic. In double precision a score is off by a few times 2^(-52) of itself, which for a score under 100 is under 10^(-13), and rounding hides it unless the score is that near to where the rounding turns.
+
+## 6. The own words change the order and not the notes
+
+Let w be an own word of the stem p. By the rules it is a cue that was cut to p, or p itself, so p is a beginning of w. As in 1, what the tokenizer makes of p is what it makes of w but for the last word, and a beginning of that one. So where w occurs p occurs, and f of p is at least f of w in every entry, and n of p at least n of w.
+
+A note matches when a stem occurs in one of its entries, and no own word is in that rule. So they change none of the notes that match. And max(s(p), s(w), ...) ≥ s(p), so no entry scores less than by the stems alone, nor does a note, whose score is that of its best entry. ∎
+
+Where every entry with p has w as often, s(w) = s(p) and nothing changes. A name that no other word starts with, such as `KYC` where no note writes a particle after it, is scored as by its stem.
+
+An entry in which p occurs f times in all, and w each of those times, is raised from idf(p) to idf(w) at the same f. By how much hangs on how few of the entries with p have w: with both logarithms greater than 0.000001 it is ln((N - m + 0.5)(n + 0.5) / ((N - n + 0.5)(m + 0.5))) for m entries with w and n with p. No number is chosen in it, past which a word would begin to count.
 
 ## What is not proven
 

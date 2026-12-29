@@ -105,7 +105,7 @@ struct TermValidator: Sendable {
         var isDistinctive = false
         
         for token in tokens {
-            let frequency = try CountMatchingNotesOperation(match: .prefixes([stemmer.stem(of: token)])).execute(db)
+            let frequency = try CountMatchingNotesOperation(match: FTSMatch(stemmer.stems(of: [token]))).execute(db)
             
             if frequency > 0 {
                 isKnown = true
@@ -133,7 +133,7 @@ struct TermValidator: Sendable {
         
         defer { try? SetNoteFTSEnrichOperation(noteId: term.noteId, enrich: enrich).execute(db) }
         
-        return try SearchNotesFTSOperation(match: .prefixes(stemmer.stems(of: tokens)), limit: roundtripTopK)
+        return try SearchNotesFTSOperation(match: FTSMatch(stemmer.stems(of: tokens)), limit: roundtripTopK)
             .execute(db)
             .contains { hit in hit.id == term.noteId }
     }

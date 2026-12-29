@@ -94,7 +94,7 @@ An answer of at most n notes is the first n in this order. Each is given with it
 
 ## Notes
 
-**Note.** That this order chooses well is measured and not proven. On ten weeks of one agent's record, 637 queries for what a text is related to were asked again with the links learned before each, and the notes read later in the same activity window were looked for among the first ten linked notes. The strongest link alone found 5% of them and this order 13%. Without the forty most read notes it was 3% and 5%. Notes the original answers had shown were read partly for having been shown. Without those it was 3% and 13%. About six in ten of the later reads had no followed link to any starting note, and no order could find them.
+**Note.** That this order chooses well is measured and not proven. On ten weeks of one agent's record, 637 queries for what a text is related to were asked again with the links learned before each, and the notes read later in the same activity window were looked for among the first ten linked notes. The strongest link alone found 5% of them and this order 13%. Without the forty most read notes it was 3% and 5%. Notes the original answers had shown were read partly for having been shown. Without those it was 3% and 13%. About six in ten of the later reads had no followed link to any starting note, and no order could find them. It was measured when a text was matched [by stems alone](../LLMEMORY-3/SPEC.md#the-order-of-the-match).
 
 **Note.** What it costs falls on notes that only one starting note leads to. Of the later reads that were such notes, the strongest link alone found 18% and this order 9%, since notes that several lead to now come before them. Of those that several lead to it was 10% and 56%.
 

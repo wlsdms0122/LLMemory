@@ -20,7 +20,7 @@ struct NoteFamilyIndex {
         let allIds = Set(graph.notes)
         var adjacency: [String: [String]] = [:]
         
-        for link in graph.siblingLinks {
+        for link in graph.siblings {
             guard allIds.contains(link.source), allIds.contains(link.destination) else { continue }
             
             adjacency[link.source, default: []].append(link.destination)
@@ -54,12 +54,15 @@ struct NoteFamilyIndex {
         
         var grouped: [String: [String]] = [:]
         
-        // The naming-convention oracle, now scoped by the parent address:
-        // two notes only look like siblings if they sit in the same branch.
+        // By name, notes only look like the parts of one text when they are in one branch. Notes named by a date were
+        // each written in their own time, and are a series.
         for id in graph.notes {
             let labels = id.split(separator: ".").map(String.init)
             
-            guard let leaf = labels.last, let cut = leaf.lastIndex(of: "-") else { continue }
+            guard let leaf = labels.last,
+                let cut = leaf.lastIndex(of: "-"),
+                !isDate(leaf[leaf.index(after: cut)...])
+            else { continue }
             
             let stem = String(leaf[leaf.startIndex..<cut])
             
@@ -89,14 +92,18 @@ struct NoteFamilyIndex {
             }
         }
         
+        var citing: [String: Set<String>] = [:]
+        
+        for link in graph.references { citing[link.destination, default: []].insert(link.source) }
+        
         var families: [NoteFamily] = []
         
         for (index, component) in components.enumerated() {
             let members = (component + Array(absorbed[index] ?? [])).sorted()
-            families.append(makeFamily(members, allIds: allIds))
+            families.append(makeFamily(members, allIds: allIds, citing: citing))
         }
         
-        families.append(contentsOf: pure.map { members in makeFamily(members, allIds: allIds) })
+        families.append(contentsOf: pure.map { members in makeFamily(members, allIds: allIds, citing: citing) })
         
         return families.sorted { lhs, rhs in
             (lhs.stem ?? "", lhs.key) < (rhs.stem ?? "", rhs.key)
@@ -104,7 +111,7 @@ struct NoteFamilyIndex {
     }
     
     func unlinkedMembers(_ db: StoreTransaction, _ family: NoteFamily) throws -> [String] {
-        let inFamily = Set(family.members).union(family.stem.map { stem in [stem] } ?? [])
+        let inFamily = Set(family.members).union(family.index.map { index in [index] } ?? [])
         var unlinked: [String] = []
         
         for member in family.members {
@@ -119,17 +126,29 @@ struct NoteFamilyIndex {
     }
     
     // MARK: - Private
-    private func makeFamily(_ members: [String], allIds: Set<String>) -> NoteFamily {
+    private func makeFamily(
+        _ members: [String],
+        allIds: Set<String>,
+        citing: [String: Set<String>]
+    ) -> NoteFamily {
         let stem = commonStem(of: members)
-        let hasIndex = stem.map { stem in allIds.contains(stem) } ?? false
-        let first = members.first ?? ""
+        let named = stem.flatMap { stem in allIds.contains(stem) ? stem : nil }
         
-        return NoteFamily(
-            stem: stem,
-            members: members,
-            hasIndex: hasIndex,
-            key: hasIndex ? (stem ?? first) : first
-        )
+        return NoteFamily(stem: stem, members: members, index: named ?? noteCitingAll(of: members, citing: citing))
+    }
+    
+    /// The note that leads to every member, which may be one of them.
+    private func noteCitingAll(of members: [String], citing: [String: Set<String>]) -> String? {
+        let citingEach = members.map { member in citing[member, default: []].union([member]) }
+        
+        guard let first = citingEach.first else { return nil }
+        
+        return citingEach.dropFirst().reduce(first) { common, sources in common.intersection(sources) }.min()
+    }
+    
+    /// A year with a month at least, such as `2607` or `260701`.
+    private func isDate(_ name: Substring) -> Bool {
+        name.count >= 4 && name.allSatisfy { character in character.isASCII && character.isNumber }
     }
     
     private func commonStem(of ids: [String]) -> String? {
