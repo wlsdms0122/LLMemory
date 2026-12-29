@@ -23,12 +23,11 @@ struct WordStemmer: Sendable {
         
         for word in words {
             let text = stem(of: word)
-            let asked = endsInHangul(text) ? word : text
             
             if let place = stems.firstIndex(where: { stem in stem.text == text }) {
-                if !stems[place].words.contains(asked) { stems[place].words.append(asked) }
+                if !stems[place].words.contains(word) { stems[place].words.append(word) }
             } else {
-                stems.append(WordStem(text: text, words: [asked]))
+                stems.append(WordStem(text: text, words: endsInHangul(text) || text == word ? [word] : [text, word]))
             }
         }
         

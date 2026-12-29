@@ -9,7 +9,7 @@
 struct WordStem: Sendable, Equatable {
     // MARK: - Property
     let text: String
-    /// The words as they were asked for, or the stem alone where what was cut off can only have been an ending.
+    /// The words as they were asked for, and the stem where it does not end in Hangul and so is a word by itself.
     var words: [String]
     
     // MARK: - Initializer

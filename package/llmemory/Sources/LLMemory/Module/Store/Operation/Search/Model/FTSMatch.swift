@@ -31,7 +31,8 @@ enum FTSMatch {
             guard !expressions.isEmpty else { return nil }
             
             let scores = expressions.map { expressions in
-                let matches = Array(repeating: Self.matchSQL, count: expressions.count).joined(separator: " UNION ALL ")
+                let matches = Array(repeating: Self.matchSQL, count: expressions.count)
+                    .joined(separator: " UNION ALL ")
                 
                 return "SELECT entry, MIN(score) AS score FROM (\(matches)) GROUP BY entry"
             }
