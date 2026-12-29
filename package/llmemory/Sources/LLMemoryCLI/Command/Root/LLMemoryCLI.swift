@@ -25,7 +25,7 @@ struct LLMemoryCLI: AsyncParsableCommand {
             knowledge a note is, its tags say.
             
             FIND, before starting on anything the brain may know about
-                query related --input '{"text":"<what is at hand>"}'
+                query related "<what is at hand>"
                 query search "<words>"
                     The notes a text brings to mind, or the ones that hold the words.
                     Read the summaries and open the notes that bear on the work.

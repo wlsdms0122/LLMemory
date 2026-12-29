@@ -122,9 +122,10 @@ struct QueryRelated: AsyncParsableCommand {
         abstract: "What a free-form text brings to mind: similar notes, linked ones, entity hits.",
         discussion: """
             The place to start from when what is at hand is a text and not a word to
-            look up. Reads JSON from --input or stdin.
+            look up. The text is the argument. Without one, JSON is read from --input
+            or stdin.
             
-            INPUT
+            INPUT, as JSON
                 text                  free-form input (preferred)
                 user_input            concatenated when `text` is empty
                 agent_output          concatenated when `text` is empty
@@ -136,6 +137,7 @@ struct QueryRelated: AsyncParsableCommand {
                                `activation`, the sum of the links that lead there
             
             EXAMPLES
+                llmemory query related "the build fails after an update" --home brain.llmemory
                 echo '{"text":"the build fails after an update"}' \\
                     | llmemory query related --home brain.llmemory
             """
@@ -145,6 +147,9 @@ struct QueryRelated: AsyncParsableCommand {
     @OptionGroup var recording: RecordingOptions
     @OptionGroup var format: OutputFormat
     
+    @Argument(help: "What is at hand, in any words. Reads JSON if omitted.")
+    var text: String?
+    
     @Option(name: .long, help: "Input JSON. Reads stdin if omitted.")
     var input: String?
     
@@ -153,10 +158,18 @@ struct QueryRelated: AsyncParsableCommand {
     
     // MARK: - Initializer
     // MARK: - Public
+    func validate() throws {
+        if text != nil && input != nil { throw ValidationError("give the text or --input, not both") }
+    }
+    
     func run() async throws {
         let brain = try await Brain.open(home: global.home, recordsUse: recording.recordsUse)
         
-        guard let payload = try CommandInput().readJSON(input) else { throw ExitCode(2) }
+        guard let payload = try text.map({ text in ["text": text] }) ?? CommandInput().readJSON(input) else {
+            FileHandle.standardError.write(Data("a text by itself is an argument: llmemory query related \"<text>\"\n".utf8))
+            
+            throw ExitCode(2)
+        }
         
         var text = payload["text"] as? String ?? ""
         
@@ -169,7 +182,7 @@ struct QueryRelated: AsyncParsableCommand {
         
         guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             FileHandle.standardError.write(
-                "no text to go by; give it as `text`, such as {\"text\":\"...\"}\n".data(using: .utf8) ?? Data()
+                "no text to go by; give it as the argument, or as `text` in the JSON\n".data(using: .utf8) ?? Data()
             )
             
             throw ExitCode(1)
