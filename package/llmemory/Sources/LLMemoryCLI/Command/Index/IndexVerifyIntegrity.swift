@@ -33,7 +33,6 @@ struct IndexVerifyIntegrity: AsyncParsableCommand {
                 1   row presence (frontmatter ↔ DB row parity)
                 2   fields, citations and FTS5 in sync with the files
                 3   semantic checks (link kinds, eager count)
-                4   (no L4 checks: derived caches removed)
             
             EXIT STATUS
                 0   OK
@@ -47,7 +46,7 @@ struct IndexVerifyIntegrity: AsyncParsableCommand {
     @OptionGroup var global: GlobalHomeOptions
     @OptionGroup var format: OutputFormat
     
-    @Option(name: .long, help: "Highest level to run (0..4, default 1).")
+    @Option(name: .long, help: "Highest level to run (0..3, default 1).")
     var level: IntegrityLevel = .l1
     
     // MARK: - Initializer
