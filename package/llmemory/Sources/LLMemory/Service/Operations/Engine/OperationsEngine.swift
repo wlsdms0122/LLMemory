@@ -191,6 +191,8 @@ public struct OperationsEngine: Sendable {
                         throw rollback
                     } catch let conflict as SplitConflict {
                         throw ApplyRollback.conflict(index: index, conflict)
+                    } catch let error as SectionError {
+                        throw ApplyRollback.rejected(index: index, message: "op[\(index)] \(operation.name): \(error)")
                     } catch {
                         throw ApplyRollback.failed(index: index, message: "\(operation.name): \(error)")
                     }
@@ -199,15 +201,15 @@ public struct OperationsEngine: Sendable {
                 let affected = snapshots.map(\.file)
                 
                 if let sectionError = checkSectionInvariants(affected: affected, operations: bound, snapshots: snapshots) {
-                    throw ApplyRollback.failed(index: nil, message: sectionError)
+                    throw ApplyRollback.rejected(index: nil, message: sectionError)
                 }
                 
                 if let templateError = checkTemplateFrames(affected: affected, db: db) {
-                    throw ApplyRollback.failed(index: nil, message: templateError)
+                    throw ApplyRollback.rejected(index: nil, message: templateError)
                 }
                 
                 if let capError = checkEagerCap(db: db, before: eagerBefore) {
-                    throw ApplyRollback.failed(index: nil, message: capError)
+                    throw ApplyRollback.rejected(index: nil, message: capError)
                 }
                 
                 danglingCitations = try citations(ofNotesEndedBy: bound, snapshots: snapshots, db: db)
@@ -244,14 +246,14 @@ public struct OperationsEngine: Sendable {
         
         if case let .failure(error) = applied {
             let (index, message) = if case let ApplyRollback.failed(index, message) = error {
-                (index, message)
+                (index as Int?, message)
             } else {
                 (nil as Int?, "savepoint failed: \(error)")
             }
             
             return OperationsResult(
                 status: "failed",
-                operationResults: results,
+                operationResults: [],
                 error: message,
                 rejectedIndex: index,
                 rationale: rationale,

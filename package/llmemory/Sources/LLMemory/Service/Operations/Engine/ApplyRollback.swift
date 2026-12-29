@@ -7,9 +7,10 @@
 
 /// Why an apply took back everything it had done.
 enum ApplyRollback: Error {
-    /// An operation was refused as things stood when its turn came.
-    case rejected(index: Int, message: String)
-    /// The index is of the operation at fault, and nil when the whole plan broke an invariant.
-    case failed(index: Int?, message: String)
+    /// The request does not fit the brain. The index is of the operation at fault, and nil when it is what all of them
+    /// would leave.
+    case rejected(index: Int?, message: String)
+    /// An operation that was not refused could not be carried out.
+    case failed(index: Int, message: String)
     case conflict(index: Int, SplitConflict)
 }

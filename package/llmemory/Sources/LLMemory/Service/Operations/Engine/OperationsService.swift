@@ -7,9 +7,9 @@
 
 import Foundation
 
-/// `apply` and `dryRun` return failure as a status and do not throw. "unavailable" means the database could not be used
-/// and nothing of the request was kept. It is distinct from "failed" (ran and rolled back) and "rejected" (payload
-/// refused).
+/// `apply` and `dryRun` return failure as a status and do not throw. "rejected" is a request that does not fit the brain,
+/// "failed" one that could not be carried out, and "unavailable" one whose database could not be used. None of them
+/// keeps anything of the request.
 public struct OperationsService: OperationsServiceable {
     // MARK: - Property
     let storage: any StoreAccessible
