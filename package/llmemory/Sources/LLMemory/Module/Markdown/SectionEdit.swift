@@ -572,6 +572,29 @@ struct SectionEdit: Sendable {
         return (preamble, rows)
     }
     
+    /// The paths of the sections below the one at `path` that `body` has and `patched` does not.
+    func sectionsLost(below path: SectionPath, from body: String, to patched: String) throws -> [String] {
+        let section = try findSection(body, path: path)
+        let kept = Set(sectionRows(patched).rows.map(\.path))
+        
+        return zip(splitSections(body), sectionRows(body).rows)
+            .filter { child, row in
+                child.lineStart > section.lineStart && child.lineEnd <= section.lineEnd && !kept.contains(row.path)
+            }
+            .map { _, row in row.path }
+    }
+    
+    /// The paths of the sections that have text of their own, first the preamble where it has any.
+    func sectionsWithText(_ body: String) -> [String] {
+        let (preamble, rows) = sectionRows(body)
+        let isBlank = { (text: String) in text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        
+        return (isBlank(preamble) ? [] : [Self.preambleToken])
+            + rows
+                .filter { row in !isBlank(row.text.textLines().dropFirst().joined(separator: "\n")) }
+                .map(\.path)
+    }
+    
     func subtreeText(_ body: String, path: SectionPath) throws -> String {
         let section = try findSection(body, path: path)
         

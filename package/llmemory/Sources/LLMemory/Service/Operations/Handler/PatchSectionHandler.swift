@@ -16,7 +16,7 @@ struct PatchSectionHandler: OperationHandling {
             .required("section", ###"section path with heading marker, e.g. "## Title" or "## A > ### B" (level must strictly increase across ' > '). Use "(preamble)" to target the body before the first heading (the whole body when heading-free, e.g. an index/pointer note)."###),
             .required("action", role: .text, "one of: replace | append | prepend | remove"),
             .optional("content", role: .text, "body text; required for all actions except 'remove'. For 'replace': body only, must NOT start with a heading at level ≤ leaf"),
-            .optional("subtree", ###"bool, default false. 'replace': false replaces the section's own text and keeps the sections below it, true replaces all of it. 'append': false adds at the end of its own text, before the first section below it, true adds after the last one. 'remove': false refuses a section that has others below it, true deletes them with it."###)
+            .optional("subtree", ###"bool, default false. 'replace': false replaces the section's own text and keeps the sections below it, true replaces all of it, and the answer lists each section below that `content` does not have. 'append': false adds at the end of its own text, before the first section below it, true adds after the last one. 'remove': false refuses a section that has others below it, true deletes them with it."###)
         ],
         example: ###"{"op":"patch_section","id":"my-note","section":"## Related","action":"append","content":"- a new item"}"###
     )
@@ -145,6 +145,29 @@ struct PatchSectionHandler: OperationHandling {
         }
         
         return [path]
+    }
+    
+    func removes(
+        _ operation: OperationPayload,
+        _ context: HandlerContext,
+        _ db: StoreTransaction
+    ) throws -> [RemovedSection] {
+        let noteId = try operation.text("id")
+        
+        guard let section = operation["section"] as? String, section != SectionEdit.preambleToken,
+            let path = try context.brain.notePath(db, noteId)
+        else {
+            return []
+        }
+        
+        let body = try noteFile.parse(at: path).1
+        
+        return try sectionEdit.sectionsLost(
+            below: sectionEdit.parsePath(section),
+            from: body,
+            to: patched(body, by: operation)
+        )
+            .map { lost in RemovedSection(id: noteId, section: lost) }
     }
     
     // MARK: - Private

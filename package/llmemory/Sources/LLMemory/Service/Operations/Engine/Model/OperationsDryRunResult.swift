@@ -15,6 +15,7 @@ public struct OperationsDryRunResult: Encodable, Sendable {
         case rejectedIndex = "rejected_index"
         case governedBy = "governed_by"
         case danglingCitations = "dangling_citations"
+        case removedSections = "removed_sections"
     }
     
     // MARK: - Property
@@ -26,6 +27,7 @@ public struct OperationsDryRunResult: Encodable, Sendable {
     public internal(set) var governedBy: [GoverningNote] = []
     /// What would still cite a note that the request ends.
     public let danglingCitations: [DanglingCitation]
+    public let removedSections: [RemovedSection]
     
     // MARK: - Initializer
     init(
@@ -33,13 +35,15 @@ public struct OperationsDryRunResult: Encodable, Sendable {
         operationCount: Int?,
         error: String?,
         rejectedIndex: Int?,
-        danglingCitations: [DanglingCitation] = []
+        danglingCitations: [DanglingCitation] = [],
+        removedSections: [RemovedSection] = []
     ) {
         self.status = status
         self.operationCount = operationCount
         self.error = error
         self.rejectedIndex = rejectedIndex
         self.danglingCitations = danglingCitations
+        self.removedSections = removedSections
     }
     
     init(_ result: OperationsResult) {
@@ -48,7 +52,8 @@ public struct OperationsDryRunResult: Encodable, Sendable {
             operationCount: result.status == "ok" ? result.operationResults.count : nil,
             error: result.error.isEmpty ? nil : result.error,
             rejectedIndex: result.rejectedIndex,
-            danglingCitations: result.danglingCitations
+            danglingCitations: result.danglingCitations,
+            removedSections: result.removedSections
         )
     }
     
@@ -67,6 +72,8 @@ public struct OperationsDryRunResult: Encodable, Sendable {
         if !governedBy.isEmpty { try container.encode(governedBy, forKey: .governedBy) }
         
         if !danglingCitations.isEmpty { try container.encode(danglingCitations, forKey: .danglingCitations) }
+        
+        if !removedSections.isEmpty { try container.encode(removedSections, forKey: .removedSections) }
     }
     
     // MARK: - Private

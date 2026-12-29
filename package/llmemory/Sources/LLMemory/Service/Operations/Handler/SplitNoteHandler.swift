@@ -14,7 +14,7 @@ struct SplitNoteHandler: OperationHandling {
         fields: [
             .required("from_id", role: .noteId, "source note id"),
             .required("into", role: .childSpecs, "list (≥2) of child specs: each requires {id, title, tags, summary (\(SummaryLongRule.limit) characters or fewer), sections}; optional {priority (eager has cap), source, content_prefix}"),
-            .optional("remainder", ##"{"keep": bool}: if true and remainder is non-empty, keep src note with leftover sections; default false (delete src)"##),
+            .optional("remainder", ##"{"keep": bool}: if true and remainder is non-empty, keep src note with leftover sections; default false (delete src, and the answer lists each section that no child took)"##),
             .optional("routing", ##"list resolving a split conflict: each {type:"link"|"term", <identity>, to:[child ids]}. identity: link→{kind,neighbor}, term→{term}. to=["a"] assign, ["a","b"] copy, []=drop; omitted artifacts drop. cooccur/reference are auto-handled. A source-deleting split with unrouted assoc/lineage links or active aliases returns a `conflict` listing them."##)
         ],
         example: ###"{"op":"split_note","from_id":"persona.big-note","into":[{"id":"persona.big-note.a","title":"A","tags":["persona"],"summary":"...","sections":["## A"]},{"id":"persona.big-note.b","title":"B","tags":["persona"],"summary":"...","sections":["## B"]}]}"###
@@ -174,25 +174,8 @@ struct SplitNoteHandler: OperationHandling {
         var written: [URL] = []
         var newIds: [String] = []
         let now = context.now
-        var remaining = sourceBody
         let intoChildren = (operation["into"] as? [[String: Any]]) ?? []
-        var childTexts: [String] = []
-        
-        for child in intoChildren {
-            let rawSections = (child["sections"] as? [Any])?
-                .compactMap { section in section as? String } ?? []
-            let normalizedSections = rawSections.map { section -> String in
-                let trimmed = section.trimmingCharacters(in: .whitespaces)
-                
-                return (trimmed.hasPrefix("#") || trimmed.isEmpty) ? trimmed : "## \(trimmed)"
-            }
-            let sectionPaths = try normalizedSections.map { section in
-                try sectionEdit.parsePath(section)
-            }
-            let (extracted, rest) = try sectionEdit.extract(remaining, paths: sectionPaths)
-            remaining = rest
-            childTexts.append(extracted)
-        }
+        let (childTexts, remaining) = try carve(sourceBody, for: intoChildren)
         
         let keepRemainder = ((operation["remainder"] as? [String: Any])?["keep"] as? Bool) ?? false
         let sourceSurvives = keepRemainder
@@ -331,7 +314,51 @@ struct SplitNoteHandler: OperationHandling {
         return paths
     }
     
+    func removes(
+        _ operation: OperationPayload,
+        _ context: HandlerContext,
+        _ db: StoreTransaction
+    ) throws -> [RemovedSection] {
+        let fromId = try operation.text("from_id")
+        let keepsSource = (operation["remainder"] as? [String: Any])?["keep"] as? Bool ?? false
+        
+        guard !keepsSource, let path = try context.brain.notePath(db, fromId) else { return [] }
+        
+        let (_, body) = try noteFile.parse(at: path)
+        let (_, remaining) = try carve(body, for: operation["into"] as? [[String: Any]] ?? [])
+        
+        return sectionEdit.sectionsWithText(remaining)
+            .map { section in RemovedSection(id: fromId, section: section) }
+    }
+    
     // MARK: - Private
+    /// The text each child takes of `body`, in the order of the children, and what none of them takes.
+    private func carve(
+        _ body: String,
+        for children: [[String: Any]]
+    ) throws -> (texts: [String], remaining: String) {
+        var remaining = body
+        var texts: [String] = []
+        
+        for child in children {
+            let rawSections = (child["sections"] as? [Any])?
+                .compactMap { section in section as? String } ?? []
+            let normalizedSections = rawSections.map { section -> String in
+                let trimmed = section.trimmingCharacters(in: .whitespaces)
+                
+                return (trimmed.hasPrefix("#") || trimmed.isEmpty) ? trimmed : "## \(trimmed)"
+            }
+            let sectionPaths = try normalizedSections.map { section in
+                try sectionEdit.parsePath(section)
+            }
+            let (extracted, rest) = try sectionEdit.extract(remaining, paths: sectionPaths)
+            remaining = rest
+            texts.append(extracted)
+        }
+        
+        return (texts, remaining)
+    }
+    
     /// The front matter a child is given by the operation.
     private func childDocument(_ child: [String: Any]) throws -> FrontmatterDocument {
         var document = FrontmatterDocument()
