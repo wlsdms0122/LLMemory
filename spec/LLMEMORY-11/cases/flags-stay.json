@@ -28,14 +28,14 @@
     {
       "at": 0,
       "flag": "a",
-      "kind": "reconsolidate",
-      "reason": "the owner has yet to decide"
+      "kind": "stale_ref",
+      "reason": "b moved"
     },
     {
       "at": 0,
       "flag": "a",
-      "kind": "stale_ref",
-      "reason": "b moved"
+      "kind": "reconsolidate",
+      "reason": "the owner has yet to decide"
     },
     {
       "at": 1,

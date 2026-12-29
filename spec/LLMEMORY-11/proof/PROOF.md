@@ -8,7 +8,7 @@ Whether a dismissal stands is told by numbers that are given. D is a union, and 
 
 ## 2. Nothing is hidden that was not declined
 
-Let f be raised and not offered. Then A(f) ⊆ D, so each change in A(f) is in A(g) for some g whose dismissal stands, and whoever dismissed g declined it. ∎
+Let f be raised and not offered. Then A(f) ⊆ D, so each change in A(f) is in A(g) for some g whose dismissal stands, and whoever dismissed g declined it, of this note or of one that was merged into it. ∎
 
 The other way round, no finding that a dismissal of its own would have hidden is offered: when the dismissal of f stands, A(f) ⊆ D. So never more is offered than if each finding were hidden by its own dismissal alone. ∎
 
@@ -24,7 +24,7 @@ What decides whether a dismissal stands is w, s, w₀, s₀, m and the parameter
 
 ## 5. Growth brings the question back ever more rarely
 
-Take one finding of a note that only grows, dismissed again each time it comes back, with φ > 1 and ρ, σ > 0. Let it have w₁ ≥ 1 words and s₁ parts at the first dismissal and w, s now, and let it have come back k times. Each time, the words or the parts had reached the bar. Let i of the k be by the parts. The bar of the m-th dismissal grows with m, so the least that those i can have added is that of the first i dismissals:
+Take one finding of a note of which neither the words nor the parts ever become fewer, dismissed again each time it comes back, with φ > 1 and ρ, σ > 0. Let it have w₁ ≥ 1 words and s₁ parts at the first dismissal and w, s now, and let it have come back k times. Each time, the words or the parts had reached the bar. Let i of the k be by the parts. The bar of the m-th dismissal grows with m, so the least that those i can have added is that of the first i dismissals:
 
 ```
 s - s₁ ≥ σ · (1 + φ + … + φ^(i - 1)) = σ · (φ^i - 1) / (φ - 1)
@@ -32,7 +32,7 @@ s - s₁ ≥ σ · (1 + φ + … + φ^(i - 1)) = σ · (φ^i - 1) / (φ - 1)
 
 so i ≤ log(1 + (s - s₁) · (φ - 1) / σ) / log φ. The other k - i were by the words, and each multiplied them by at least 1 + ρ, so k - i ≤ log(w / w₁) / log(1 + ρ). Both bounds are logarithms of what was added. ∎
 
-This assumes that the note does not get shorter between two dismissals. One that is cut and grows again is measured from the shorter text.
+A note that is cut and grows again is measured from the shorter text, and the bounds do not hold for it. Rounding the bars moves each by less than 10⁻⁹, which can matter only to parameters within as much of the ends of these conditions.
 
 ## What is not proven
 

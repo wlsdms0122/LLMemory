@@ -1,5 +1,5 @@
 {
-  "note": "A parameter outside its range is refused.",
+  "note": "A later dismissal takes the place of the one before, its reason too.",
   "parameters": {
     "split.min_words": 50,
     "split.min_sections": 2,
@@ -21,21 +21,25 @@
   "events": [
     {
       "at": 0,
-      "parameters": {
-        "habituation.growth_factor": 0.5
-      },
-      "refused": true
-    },
-    {
-      "at": 0,
       "read": [
         "a"
       ]
+    },
+    {
+      "at": 1,
+      "dismiss": "a",
+      "finding": "split",
+      "reason": "r"
+    },
+    {
+      "at": 2,
+      "dismiss": "a",
+      "finding": "split"
     }
   ],
   "expect": [
     {
-      "at": 0,
+      "at": 2,
       "about": "a",
       "of": [
         "costly",
@@ -43,9 +47,24 @@
         "split"
       ],
       "offered": {
-        "costly": [],
-        "lint:note-oversized": [],
-        "split": []
+        "costly": [
+          {
+            "finding": "split",
+            "dismissed_at": 2,
+            "stands": true,
+            "word_count": 240,
+            "section_count": 4
+          }
+        ],
+        "lint:note-oversized": [
+          {
+            "finding": "split",
+            "dismissed_at": 2,
+            "stands": true,
+            "word_count": 240,
+            "section_count": 4
+          }
+        ]
       }
     }
   ]

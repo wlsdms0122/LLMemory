@@ -1,0 +1,131 @@
+{
+  "note": "A parameter is set at either end of its range and refused past it.",
+  "parameters": {
+    "split.min_words": 50,
+    "split.min_sections": 2,
+    "lint.oversized_words": 200
+  },
+  "notes": [
+    {
+      "id": "a",
+      "title": "a",
+      "summary": "s",
+      "tags": [
+        "x1",
+        "y2",
+        "z3"
+      ],
+      "text": "## H1\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word\n## H2\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word\n## H3\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word\n## H4\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "parameters": {
+        "habituation.word_growth": -0.01
+      },
+      "refused": true
+    },
+    {
+      "at": 0,
+      "parameters": {
+        "habituation.word_growth": 0
+      }
+    },
+    {
+      "at": 0,
+      "parameters": {
+        "habituation.word_growth": 10
+      }
+    },
+    {
+      "at": 0,
+      "parameters": {
+        "habituation.word_growth": 10.01
+      },
+      "refused": true
+    },
+    {
+      "at": 0,
+      "parameters": {
+        "habituation.section_growth": -0.01
+      },
+      "refused": true
+    },
+    {
+      "at": 0,
+      "parameters": {
+        "habituation.section_growth": 0
+      }
+    },
+    {
+      "at": 0,
+      "parameters": {
+        "habituation.section_growth": 50
+      }
+    },
+    {
+      "at": 0,
+      "parameters": {
+        "habituation.section_growth": 50.01
+      },
+      "refused": true
+    },
+    {
+      "at": 0,
+      "parameters": {
+        "habituation.growth_factor": 0.99
+      },
+      "refused": true
+    },
+    {
+      "at": 0,
+      "parameters": {
+        "habituation.growth_factor": 1
+      }
+    },
+    {
+      "at": 0,
+      "parameters": {
+        "habituation.growth_factor": 10
+      }
+    },
+    {
+      "at": 0,
+      "parameters": {
+        "habituation.growth_factor": 10.01
+      },
+      "refused": true
+    },
+    {
+      "at": 0,
+      "parameters": {
+        "habituation.word_growth": 0.5,
+        "habituation.section_growth": 2,
+        "habituation.growth_factor": 1.5
+      }
+    },
+    {
+      "at": 0,
+      "read": [
+        "a"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "about": "a",
+      "of": [
+        "costly",
+        "lint:note-oversized",
+        "split"
+      ],
+      "offered": {
+        "costly": [],
+        "lint:note-oversized": [],
+        "split": []
+      }
+    }
+  ]
+}

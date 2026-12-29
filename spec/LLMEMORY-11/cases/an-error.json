@@ -1,5 +1,5 @@
 {
-  "note": "An error is not dismissed.",
+  "note": "An error that is raised is not dismissed.",
   "parameters": {
     "split.min_words": 50,
     "split.min_sections": 2,
@@ -21,13 +21,16 @@
   "events": [
     {
       "at": 0,
-      "read": [
-        "a"
-      ]
+      "write": "cortex/b.md",
+      "content": "---\ntitle: b\nsummary: s\ntags: [x1, y2, z3]\npriority: lazy\n---\n## A\n```\nopen\n"
+    },
+    {
+      "at": 0,
+      "reading": true
     },
     {
       "at": 1,
-      "dismiss": "a",
+      "dismiss": "b",
       "finding": "lint:fence-unclosed",
       "refused": true
     }
@@ -35,16 +38,12 @@
   "expect": [
     {
       "at": 1,
-      "about": "a",
+      "about": "b",
       "of": [
-        "costly",
-        "lint:note-oversized",
-        "split"
+        "lint:fence-unclosed"
       ],
       "offered": {
-        "costly": [],
-        "lint:note-oversized": [],
-        "split": []
+        "lint:fence-unclosed": []
       }
     }
   ]

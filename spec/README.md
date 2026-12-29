@@ -8,8 +8,8 @@ This is where what is decided about LLMemory is kept. Whatever is built or done 
 
 LLMemory keeps what one agent knows as notes, and works out from the notes and from how they have been used which of them come to mind.
 
-- **The notes are the knowledge.** What a note says is in its file and nowhere else. What LLMemory holds beside the files is worked out from them, and can be worked out again, or it is learned from use or tells when they changed, and cannot.
-- **Every answer is computed.** The same notes, the same record of use, the same proposals, the same parameters and the same time give the same answer. No language model takes part in an answer or in learning. A caller who [proposes a link](LLMEMORY-1/SPEC.md#proposals) may be one, and what that counts for is computed.
+- **The notes are the knowledge.** What a note says is in its file and nowhere else. What LLMemory holds beside the files is worked out from them, and can be worked out again, or it is learned from use, tells when they changed or is what a caller decided of them, and cannot.
+- **Every answer is computed.** The same notes, the same record of use, the same proposals, the same [dismissals](LLMEMORY-11/SPEC.md), the same parameters and the same time give the same answer. No language model takes part in an answer or in learning. A caller who [proposes a link](LLMEMORY-1/SPEC.md#proposals) may be one, and what that counts for is computed.
 - **Structure follows use.** What LLMemory learns is a function of the record of use and of what its callers propose, and time takes away what use does not bear out. How often its upkeep runs is not use and changes nothing that is learned. What it is asked is use, and what that counts for is said where it counts. A change of the notes is another matter, and a reading of their files is one.
 - **It offers and does not judge.** What a note should say, whether two notes belong together and what to do with a finding are its user's. LLMemory gives what is needed to decide and the next place to look.
 - **It assumes no caller.** It is told where the notes are and nothing else about who calls it or why.
@@ -89,7 +89,7 @@ An event and an expectation have `at`, the seconds from the start of the case. A
 | `remove` | the file or folder at this path is taken away by hand. A `write` puts one back |
 | `reading` | the notes are read from their files, all of them when it is true, and otherwise those at the paths it lists. `faults` are the faults it must name, each a path and a line, and `strays` the paths of the strays |
 | `set` | the note's front matter is set to `fields` |
-| `dismiss` | the finding `finding` is dismissed of this note, or of what a finding about no note is about, for the `reason` when it is given. `message` is a part of what a warning says, where a note has several of its code. `flags` are the flags the answer must name, each with its `kind` and `reason` |
+| `dismiss` | the finding `finding` is dismissed of this note, or of what a finding about no note is about, for the `reason` when it is given. `message` is a part of what a warning says, where a note has several of its code. `flags` are the flags the answer must name, in order, each with its `kind` and `reason` |
 | `flag` | the note is flagged with `kind` for the `reason` |
 | `rebuild` | the index is built anew from the files, when true |
 
@@ -111,7 +111,7 @@ An event with `refused` true is one that must be refused, and changes no note, l
 | `dated`, a note | `created` and `edited`: when it was made and when it was last edited, seconds from the start of the case. `created` may be left out |
 | nothing but `limit`, when given | `costs`: the costliest notes in order, each with its `words_per_day`, its `words_per_opening` and its `share`. `limit` is 20 when not given |
 | `record`, the seconds from the start of the case | `retrievals`: what the record holds from then on, each with the fields that [LLMEMORY-9](LLMEMORY-9/SPEC.md#what-is-kept-of-a-retrieval) gives it. `conditions` are left out and `expression` is `true` or `false` |
-| `about`, a note or what a finding about no note is about, with `of`, names of findings | `offered`: which of those findings are offered, by name, and of each what it tells of dismissals, with the fields that [LLMEMORY-11](LLMEMORY-11/SPEC.md#what-is-offered) gives them and `dismissed_at` counted from the start of the case. When `closed` is true, which of the warnings are raised and not offered |
+| `about`, a note or what a finding about no note is about, with `of`, names of findings | `offered`: which of those findings are offered, or errors raised, by name, and of each what it tells of dismissals, with the fields that [LLMEMORY-11](LLMEMORY-11/SPEC.md#what-is-offered) gives them and `dismissed_at` counted from the start of the case. When `closed` is true, which of the warnings are raised and not offered |
 | nothing at all | `oversized`: every note that is oversized, by id |
 
 In a retrieval of the record, `at` counts from the start of the case, `shown` lists each note as `note` with `by`, which is `matched` or `linked` and which a neighbor has not, and `opened` lists each as `note` with its `words`. `of` is the id the note had then. A note whose id is another now, or was another at last, has that as `now`, and one that has ended has `ended` true. `session` is left out where there was no label, and so is a field that a retrieval of its kind or form does not have. A list that it has is there also when it is empty.
