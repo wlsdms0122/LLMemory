@@ -44,10 +44,6 @@ enum Policy {
         fresh(alias)
     }
     
-    static func notSurface(_ alias: String = "n") -> String {
-        stale(alias)
-    }
-    
     static func decayCandidate(_ alias: String = "n") -> String {
         all(surface(alias), notEager(alias), forgetExempt(alias))
     }

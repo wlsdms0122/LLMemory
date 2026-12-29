@@ -397,7 +397,7 @@ struct SplitNoteHandler: OperationHandling {
             case .rebuild, .drop:
                 continue
             
-            case .route, .routeRevalidate:
+            case .route:
                 let routed = routing[routingKey(type: "link", kind: link.kind, neighbor: other, term: nil)]
                 targets = routed ?? noteIds
                 givenShare = routed == nil ? share : 1

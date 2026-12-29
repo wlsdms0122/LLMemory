@@ -40,11 +40,5 @@ public final class Session {
         return Session(home: context.home, store: store, context: context)
     }
     
-    /// Reloads the parameter caches from the database. Required after init or update creates or migrates it, because
-    /// the caches may have been warmed before the database was there.
-    public func rewarm() async {
-        await context.reloadCommitted(store)
-    }
-    
     // MARK: - Private
 }

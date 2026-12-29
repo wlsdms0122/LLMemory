@@ -655,14 +655,6 @@ struct SectionEdit: Sendable {
         return collisions
     }
     
-    func assertResolvable(_ body: String, noteId: String = "") throws {
-        let collisions = findPathCollisions(body)
-        
-        if !collisions.isEmpty {
-            throw SectionError.invariant(collisions, noteId: noteId)
-        }
-    }
-    
     func wordCount(_ body: String) -> Int {
         let regex = NSRegularExpression.fixed("\\S+")
         

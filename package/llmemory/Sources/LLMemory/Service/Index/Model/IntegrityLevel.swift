@@ -13,5 +13,4 @@ public enum IntegrityLevel: Int, CaseIterable, Sendable {
     case l1 = 1
     case l2 = 2
     case l3 = 3
-    case l4 = 4
 }
