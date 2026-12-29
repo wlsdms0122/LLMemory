@@ -1,0 +1,83 @@
+{
+  "note": "The greater is taken of each stem, and not of the sums over the stems and over the words.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\npr wood\n"
+    },
+    {
+      "id": "b",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nprint woods\n"
+    },
+    {
+      "id": "c",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\npr woods\n"
+    },
+    {
+      "id": "o0",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it\n"
+    },
+    {
+      "id": "o1",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it\n"
+    },
+    {
+      "id": "o2",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it\n"
+    },
+    {
+      "id": "o3",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it\n"
+    },
+    {
+      "id": "o4",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it\n"
+    },
+    {
+      "id": "o5",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it\n"
+    },
+    {
+      "id": "o6",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it\n"
+    },
+    {
+      "id": "o7",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it\n"
+    }
+  ],
+  "events": [],
+  "expect": [
+    {
+      "at": 0,
+      "text": "pr wood",
+      "matches": [
+        "a",
+        "c",
+        "b"
+      ]
+    }
+  ]
+}
