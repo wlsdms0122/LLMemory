@@ -34,6 +34,13 @@ protocol OperationHandling: Sendable {
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> [URL]
+    
+    /// The sections `write` will take out that the operation does not name. Asked before it, like `touches`.
+    func removes(
+        _ operation: OperationPayload,
+        _ context: HandlerContext,
+        _ db: StoreTransaction
+    ) throws -> [RemovedSection]
 }
 
 extension OperationHandling {
@@ -44,4 +51,10 @@ extension OperationHandling {
         _ context: HandlerContext,
         _ db: StoreTransaction
     ) throws -> [URL] { [] }
+    
+    func removes(
+        _ operation: OperationPayload,
+        _ context: HandlerContext,
+        _ db: StoreTransaction
+    ) throws -> [RemovedSection] { [] }
 }

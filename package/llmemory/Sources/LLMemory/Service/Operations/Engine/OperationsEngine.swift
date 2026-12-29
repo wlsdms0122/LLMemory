@@ -157,6 +157,7 @@ public struct OperationsEngine: Sendable {
         var snapshots: [FileSnapshot] = []
         var results: [OperationOutcome] = []
         var danglingCitations: [DanglingCitation] = []
+        var removedSections: [RemovedSection] = []
         let eagerBefore = (try? CountEagerNotesOperation().execute(db)) ?? 0
         let applied: Result<Void, any Error>
         
@@ -183,6 +184,7 @@ public struct OperationsEngine: Sendable {
                             snapshots.append(snapshot)
                         }
                         
+                        removedSections += try operation.handler.removes(operation.payload, applyContext, db)
                         results.append(try dispatchApply(operation, context: applyContext, db: db))
                     } catch let rollback as ApplyRollback {
                         throw rollback
@@ -276,7 +278,8 @@ public struct OperationsEngine: Sendable {
             rationale: rationale,
             recoveryFailed: [],
             degradedPasses: degradedPasses,
-            danglingCitations: danglingCitations
+            danglingCitations: danglingCitations,
+            removedSections: removedSections
         )
     }
     

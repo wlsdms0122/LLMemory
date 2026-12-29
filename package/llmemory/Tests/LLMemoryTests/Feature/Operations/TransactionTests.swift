@@ -168,6 +168,59 @@ struct TransactionTests {
         #expect(mending.danglingCitations.isEmpty)
     }
     
+    @Test("a section that goes with the one above it is told of, and one that the new text has is not")
+    func sectionsTakenOutTogether() async throws {
+        // Given
+        home.createNote(id: "garden.a", content: "# T\n## A\nx\n### Kept\ny\n### Lost\nz\n#### Deep\nw\n## B\nv\n")
+        
+        let replacement: [String: Any] = [
+            "op": "patch_section", "id": "garden.a", "section": "## A", "action": "replace", "content": "new\n### Kept\ny",
+            "subtree": true
+        ]
+        let removal: [String: Any] = [
+            "op": "patch_section", "id": "garden.a", "section": "# T > ## A", "action": "remove", "subtree": true
+        ]
+        
+        // When
+        let ownText = try await home.dryRun([
+            ["op": "patch_section", "id": "garden.a", "section": "## A", "action": "replace", "content": "new"]
+        ])
+        let dryRun = try await home.dryRun([replacement])
+        let applied = home.apply([replacement])
+        let removed = home.apply([removal])
+        
+        // Then
+        #expect(ownText.status == "ok")
+        #expect(ownText.removedSections.isEmpty)
+        #expect(applied.status == "ok", "\(applied.error)")
+        #expect(applied.removedSections == [
+            RemovedSection(id: "garden.a", section: "# T > ## A > ### Lost"),
+            RemovedSection(id: "garden.a", section: "# T > ## A > ### Lost > #### Deep")
+        ])
+        #expect(dryRun.removedSections == applied.removedSections)
+        #expect(removed.removedSections == [RemovedSection(id: "garden.a", section: "# T > ## A > ### Kept")])
+    }
+    
+    @Test("what no child of a split took is told of, unless the note stays to keep it")
+    func sectionsNoChildTook() async throws {
+        // Given
+        home.createNote(id: "garden.a", content: "before\n# T\n## A\nx\n## B\ny\n## C\nown\n### D\nz\n### E\nw\n")
+        
+        let children = ####""into":[{"id":"garden.x","title":"t","summary":"s","tags":["t"],"sections":["## A"]},{"id":"garden.y","title":"t","summary":"s","tags":["t"],"sections":["## B","### D"]}]"####
+        
+        // When
+        let kept = try await home.dryRun(
+            home.operations(#"[{"op":"split_note","from_id":"garden.a",\#(children),"remainder":{"keep":true}}]"#)
+        )
+        let applied = home.apply(try home.operations(#"[{"op":"split_note","from_id":"garden.a",\#(children)}]"#))
+        
+        // Then
+        #expect(kept.status == "ok", "\(kept.error ?? "")")
+        #expect(kept.removedSections.isEmpty)
+        #expect(applied.status == "ok", "\(applied.error)")
+        #expect(applied.removedSections.map(\.section) == ["(preamble)", "# T > ## C", "# T > ## C > ### E"])
+    }
+    
     @Test("a note that ends under the name the same request gave it is told of as still cited")
     func renamedAndEndedNoteIsStillCited() async throws {
         // Given
