@@ -1,0 +1,71 @@
+{
+  "note": "How often the word occurs counts the word itself, and not the others that start with its stem.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\npr print wood\n"
+    },
+    {
+      "id": "b",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\npr wood wood\n"
+    },
+    {
+      "id": "c",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nprint print print tree tree\n"
+    },
+    {
+      "id": "o0",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it\n"
+    },
+    {
+      "id": "o1",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it\n"
+    },
+    {
+      "id": "o2",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it\n"
+    },
+    {
+      "id": "o3",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it\n"
+    },
+    {
+      "id": "o4",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it\n"
+    },
+    {
+      "id": "o5",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it\n"
+    }
+  ],
+  "events": [],
+  "expect": [
+    {
+      "at": 0,
+      "text": "pr wood",
+      "matches": [
+        "b",
+        "a",
+        "c"
+      ]
+    }
+  ]
+}
