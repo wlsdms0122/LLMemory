@@ -1,0 +1,87 @@
+{
+  "note": "A dismissal ends when the note has gained two parts, whatever its words.",
+  "parameters": {
+    "split.min_words": 50,
+    "split.min_sections": 2,
+    "lint.oversized_words": 200
+  },
+  "notes": [
+    {
+      "id": "a",
+      "title": "a",
+      "summary": "s",
+      "tags": [
+        "x1",
+        "y2",
+        "z3"
+      ],
+      "text": "## H1\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word\n## H2\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word\n## H3\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word\n## H4\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a"
+      ]
+    },
+    {
+      "at": 1,
+      "dismiss": "a",
+      "finding": "costly",
+      "reason": "r"
+    },
+    {
+      "at": 2,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: a\nsummary: s\ntags: [x1, y2, z3]\npriority: lazy\n---\n## H1\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word\n## H2\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word\n## H3\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word\n## H4\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word\n## H5\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word\n## H6\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word\n"
+    },
+    {
+      "at": 2,
+      "reading": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 2,
+      "about": "a",
+      "of": [
+        "costly",
+        "lint:note-oversized",
+        "split"
+      ],
+      "offered": {
+        "costly": [
+          {
+            "finding": "costly",
+            "dismissed_at": 1,
+            "stands": false,
+            "word_count": 240,
+            "section_count": 4,
+            "reason": "r"
+          }
+        ],
+        "lint:note-oversized": [
+          {
+            "finding": "costly",
+            "dismissed_at": 1,
+            "stands": false,
+            "word_count": 240,
+            "section_count": 4,
+            "reason": "r"
+          }
+        ],
+        "split": [
+          {
+            "finding": "costly",
+            "dismissed_at": 1,
+            "stands": false,
+            "word_count": 240,
+            "section_count": 4,
+            "reason": "r"
+          }
+        ]
+      }
+    }
+  ]
+}

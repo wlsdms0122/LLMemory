@@ -45,15 +45,15 @@ Two warnings of one kind on one note are two findings, and each asks for a chang
 
 To dismiss a finding is to decline every change it asks for. A dismissal keeps the finding, the reason given for it, and of a note how many words and how many parts its text had. It also keeps m, which is 1 for the first dismissal of a finding and one more for each later one. A later dismissal of a finding takes the place of the one before.
 
-A dismissal of a warning is refused when the warning is not raised, and one of an error always is. `split` and `costly` may be dismissed of any note.
+A dismissal is refused when there is no such note, when the finding is a warning that is not raised, and when it is an error. `split` and `costly` may be dismissed of any note.
 
-The answer to a dismissal names the changes it declined, and every flag the note still carries, with its reason. A dismissal takes no flag away.
+A dismissal takes no flag off a note. Its answer names every flag the note still carries, with its reason, in the order of their names.
 
 **Note.** A flag was put on the note by a caller for a reason of its own, and LLMemory cannot tell whether a dismissal answers that reason.
 
 ### How long a dismissal stands
 
-Let a dismissal keep w₀ words and s₀ parts, and let the note have w words and s parts now. It stands while
+Words and parts are counted as [LLMEMORY-8](../LLMEMORY-8/SPEC.md#what-an-opening-gives) counts them. Let a dismissal keep w₀ words and s₀ parts, and let the note have w words and s parts now. It stands while
 
 ```
 w < (1 + ρ · φ^(m - 1)) · max(w₀, 1)    and    s - s₀ < σ · φ^(m - 1)
@@ -61,13 +61,21 @@ w < (1 + ρ · φ^(m - 1)) · max(w₀, 1)    and    s - s₀ < σ · φ^(m - 1)
 
 A dismissal of a finding that is about no note always stands. Nothing but the notes, the parameters and a further dismissal has a part in whether one stands. Building the index anew has none.
 
-**Open.** Today an index built anew ends every dismissal in the brain at once, as if the notes had been arranged differently. This text ends that.
-
 ### What is offered
 
 A finding that is raised is offered when at least one change it asks for is declined by no standing dismissal of the same note.
 
-An offered finding tells of each dismissal of its note that declined a change it asks for: which finding was dismissed, the reason, the words and parts the note had, and whether it still stands. They come by the time of the dismissal, the latest first, and between equals by the finding's name.
+An offered finding tells of each dismissal of its note that declined a change it asks for:
+
+| Field | What it is |
+|---|---|
+| `finding` | the finding that was dismissed, a warning as `lint:` and its code |
+| `reason` | the reason given, or none |
+| `dismissed_at` | when it was dismissed |
+| `word_count`, `section_count` | how many words and parts the note had then. A finding about no note has neither |
+| `stands` | whether it still stands |
+
+They come by the time of the dismissal, the latest first, and between equals by `finding` in the order of its code points.
 
 A caller may ask for the warnings that are raised and not offered, and they tell the same.
 

@@ -1,0 +1,81 @@
+{
+  "note": "`growth-unbounded` asks for a change of its own, which a dismissal of `costly` does not decline, nor the other way round.",
+  "parameters": {
+    "split.min_words": 50,
+    "split.min_sections": 2,
+    "lint.oversized_words": 200
+  },
+  "notes": [
+    {
+      "id": "a",
+      "title": "a",
+      "summary": "s",
+      "tags": [
+        "x1",
+        "y2",
+        "z3"
+      ],
+      "text": "## 2026-11-01\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word \n## 2026-11-02\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word \n## 2026-11-03\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word \n## 2026-11-04\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word \n## 2026-11-05\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word \n## 2026-11-06\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word \n## 2026-11-07\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word \n## 2026-11-08\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word \n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a"
+      ]
+    },
+    {
+      "at": 1,
+      "dismiss": "a",
+      "finding": "costly"
+    },
+    {
+      "at": 2,
+      "dismiss": "a",
+      "finding": "lint:growth-unbounded"
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "about": "a",
+      "of": [
+        "costly",
+        "lint:note-oversized",
+        "split",
+        "lint:growth-unbounded"
+      ],
+      "offered": {
+        "costly": [],
+        "lint:note-oversized": [],
+        "split": [],
+        "lint:growth-unbounded": []
+      }
+    },
+    {
+      "at": 1,
+      "about": "a",
+      "of": [
+        "costly",
+        "lint:note-oversized",
+        "split",
+        "lint:growth-unbounded"
+      ],
+      "offered": {
+        "lint:growth-unbounded": []
+      }
+    },
+    {
+      "at": 2,
+      "about": "a",
+      "of": [
+        "costly",
+        "lint:note-oversized",
+        "split",
+        "lint:growth-unbounded"
+      ],
+      "offered": {}
+    }
+  ]
+}

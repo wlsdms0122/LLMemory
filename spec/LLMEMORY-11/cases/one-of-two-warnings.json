@@ -1,0 +1,71 @@
+{
+  "note": "Two warnings of one kind are two findings, and a dismissal of one says nothing of the other.",
+  "parameters": {
+    "split.min_words": 50,
+    "split.min_sections": 2,
+    "lint.oversized_words": 200
+  },
+  "notes": [
+    {
+      "id": "a",
+      "title": "a",
+      "summary": "s",
+      "tags": [
+        "x1"
+      ],
+      "text": "## A\nsee `lamp-easx` and `lamp-wesx`\n"
+    },
+    {
+      "id": "lamp-east",
+      "title": "lamp-east",
+      "summary": "s",
+      "tags": [
+        "x1"
+      ],
+      "text": "## H1\nword word word word word word word word\n## H2\nword word word word word word word word\n"
+    },
+    {
+      "id": "lamp-west",
+      "title": "lamp-west",
+      "summary": "s",
+      "tags": [
+        "x1"
+      ],
+      "text": "## H1\nword word word word word word word word\n## H2\nword word word word word word word word\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 1,
+      "dismiss": "a",
+      "finding": "lint:dangling-note-ref",
+      "message": "lamp-easx"
+    },
+    {
+      "at": 2,
+      "dismiss": "a",
+      "finding": "lint:dangling-note-ref",
+      "message": "lamp-wesx"
+    }
+  ],
+  "expect": [
+    {
+      "at": 1,
+      "about": "a",
+      "of": [
+        "lint:dangling-note-ref"
+      ],
+      "offered": {
+        "lint:dangling-note-ref": []
+      }
+    },
+    {
+      "at": 2,
+      "about": "a",
+      "of": [
+        "lint:dangling-note-ref"
+      ],
+      "offered": {}
+    }
+  ]
+}

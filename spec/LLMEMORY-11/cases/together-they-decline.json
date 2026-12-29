@@ -1,0 +1,98 @@
+{
+  "note": "A change stays declined while any one dismissal that declines it stands: the older one was of a shorter note.",
+  "parameters": {
+    "split.min_words": 50,
+    "split.min_sections": 2,
+    "lint.oversized_words": 200
+  },
+  "notes": [
+    {
+      "id": "a",
+      "title": "a",
+      "summary": "s",
+      "tags": [
+        "x1",
+        "y2",
+        "z3"
+      ],
+      "text": "## H1\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word\n## H2\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word\n## H3\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word\n## H4\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a"
+      ]
+    },
+    {
+      "at": 1,
+      "dismiss": "a",
+      "finding": "split"
+    },
+    {
+      "at": 2,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: a\nsummary: s\ntags: [x1, y2, z3]\npriority: lazy\n---\n## H1\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word\n## H2\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word\n## H3\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word\n## H4\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word\n"
+    },
+    {
+      "at": 2,
+      "reading": true
+    },
+    {
+      "at": 3,
+      "dismiss": "a",
+      "finding": "costly"
+    }
+  ],
+  "expect": [
+    {
+      "at": 2,
+      "about": "a",
+      "of": [
+        "costly",
+        "lint:note-oversized",
+        "split"
+      ],
+      "offered": {
+        "split": [
+          {
+            "finding": "split",
+            "dismissed_at": 1,
+            "stands": false,
+            "word_count": 240,
+            "section_count": 4
+          }
+        ],
+        "costly": [
+          {
+            "finding": "split",
+            "dismissed_at": 1,
+            "stands": false,
+            "word_count": 240,
+            "section_count": 4
+          }
+        ],
+        "lint:note-oversized": [
+          {
+            "finding": "split",
+            "dismissed_at": 1,
+            "stands": false,
+            "word_count": 240,
+            "section_count": 4
+          }
+        ]
+      }
+    },
+    {
+      "at": 3,
+      "about": "a",
+      "of": [
+        "costly",
+        "lint:note-oversized",
+        "split"
+      ],
+      "offered": {}
+    }
+  ]
+}

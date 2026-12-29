@@ -1,0 +1,57 @@
+{
+  "note": "A dismissal that does not say which of two warnings it is of is refused.",
+  "parameters": {
+    "split.min_words": 50,
+    "split.min_sections": 2,
+    "lint.oversized_words": 200
+  },
+  "notes": [
+    {
+      "id": "a",
+      "title": "a",
+      "summary": "s",
+      "tags": [
+        "x1"
+      ],
+      "text": "## A\nsee `lamp-easx` and `lamp-wesx`\n"
+    },
+    {
+      "id": "lamp-east",
+      "title": "lamp-east",
+      "summary": "s",
+      "tags": [
+        "x1"
+      ],
+      "text": "## H1\nword word word word word word word word\n## H2\nword word word word word word word word\n"
+    },
+    {
+      "id": "lamp-west",
+      "title": "lamp-west",
+      "summary": "s",
+      "tags": [
+        "x1"
+      ],
+      "text": "## H1\nword word word word word word word word\n## H2\nword word word word word word word word\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 1,
+      "dismiss": "a",
+      "finding": "lint:dangling-note-ref",
+      "refused": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 1,
+      "about": "a",
+      "of": [
+        "lint:dangling-note-ref"
+      ],
+      "offered": {
+        "lint:dangling-note-ref": []
+      }
+    }
+  ]
+}

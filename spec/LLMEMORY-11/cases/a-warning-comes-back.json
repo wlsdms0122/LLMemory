@@ -1,0 +1,100 @@
+{
+  "note": "A warning that asks for a change of its own comes back as the rest do, and tells of itself alone.",
+  "parameters": {
+    "split.min_words": 50,
+    "split.min_sections": 2,
+    "lint.oversized_words": 200
+  },
+  "notes": [
+    {
+      "id": "a",
+      "title": "a",
+      "summary": "s",
+      "tags": [
+        "x1",
+        "y2",
+        "z3"
+      ],
+      "text": "## 2026-11-01\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word \n## 2026-11-02\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word \n## 2026-11-03\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word \n## 2026-11-04\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word \n## 2026-11-05\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word \n## 2026-11-06\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word \n## 2026-11-07\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word \n## 2026-11-08\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word \n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a"
+      ]
+    },
+    {
+      "at": 1,
+      "dismiss": "a",
+      "finding": "costly"
+    },
+    {
+      "at": 2,
+      "dismiss": "a",
+      "finding": "lint:growth-unbounded",
+      "reason": "closed month"
+    },
+    {
+      "at": 3,
+      "write": "cortex/a.md",
+      "content": "---\ntitle: a\nsummary: s\ntags: [x1, y2, z3]\npriority: lazy\n---\n## 2026-11-01\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word \n## 2026-11-02\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word \n## 2026-11-03\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word \n## 2026-11-04\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word \n## 2026-11-05\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word \n## 2026-11-06\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word \n## 2026-11-07\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word \n## 2026-11-08\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word \n## 2026-11-09\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word \n## 2026-11-10\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word \n"
+    },
+    {
+      "at": 3,
+      "reading": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 3,
+      "about": "a",
+      "of": [
+        "costly",
+        "lint:note-oversized",
+        "split",
+        "lint:growth-unbounded"
+      ],
+      "offered": {
+        "costly": [
+          {
+            "finding": "costly",
+            "dismissed_at": 1,
+            "stands": false,
+            "word_count": 240,
+            "section_count": 8
+          }
+        ],
+        "lint:note-oversized": [
+          {
+            "finding": "costly",
+            "dismissed_at": 1,
+            "stands": false,
+            "word_count": 240,
+            "section_count": 8
+          }
+        ],
+        "split": [
+          {
+            "finding": "costly",
+            "dismissed_at": 1,
+            "stands": false,
+            "word_count": 240,
+            "section_count": 8
+          }
+        ],
+        "lint:growth-unbounded": [
+          {
+            "finding": "lint:growth-unbounded",
+            "dismissed_at": 2,
+            "stands": false,
+            "word_count": 240,
+            "section_count": 8,
+            "reason": "closed month"
+          }
+        ]
+      }
+    }
+  ]
+}
