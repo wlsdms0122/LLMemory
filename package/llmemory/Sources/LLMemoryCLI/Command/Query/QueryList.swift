@@ -51,6 +51,7 @@ struct QueryList: AsyncParsableCommand {
     )
     
     @OptionGroup var global: GlobalHomeOptions
+    @OptionGroup var recording: RecordingOptions
     @OptionGroup var format: OutputFormat
     
     @Option(name: .long, help: "Match a priority (e.g. eager).")
@@ -80,7 +81,7 @@ struct QueryList: AsyncParsableCommand {
     // MARK: - Initializer
     // MARK: - Public
     func run() async throws {
-        let brain = try await Brain.open(home: global.home)
+        let brain = try await Brain.open(home: global.home, recordsUse: recording.recordsUse)
         
         let rows = try await brain.query.list(
             priority: priority,

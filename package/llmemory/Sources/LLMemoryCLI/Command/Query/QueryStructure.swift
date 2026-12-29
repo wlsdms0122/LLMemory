@@ -88,6 +88,7 @@ struct QueryStructure: AsyncParsableCommand {
     )
     
     @OptionGroup var global: GlobalHomeOptions
+    @OptionGroup var recording: RecordingOptions
     @OptionGroup var format: OutputFormat
     
     @Option(name: .long, help: "Add stats for everything at or under this id prefix.")
@@ -96,7 +97,7 @@ struct QueryStructure: AsyncParsableCommand {
     // MARK: - Initializer
     // MARK: - Public
     func run() async throws {
-        let brain = try await Brain.open(home: global.home)
+        let brain = try await Brain.open(home: global.home, recordsUse: recording.recordsUse)
         
         let structure = try await brain.query.structure(prefix: prefix)
         let distribution = structure.distribution

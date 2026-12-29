@@ -36,6 +36,7 @@ struct QueryRetrievals: AsyncParsableCommand {
     )
     
     @OptionGroup var global: GlobalHomeOptions
+    @OptionGroup var recording: RecordingOptions
     @OptionGroup var format: OutputFormat
     
     @Option(name: .long, help: "The time to begin from, in seconds since 1970. 0 gives all there is.")
@@ -48,7 +49,7 @@ struct QueryRetrievals: AsyncParsableCommand {
     }
     
     func run() async throws {
-        let brain = try await Brain.open(home: global.home)
+        let brain = try await Brain.open(home: global.home, recordsUse: recording.recordsUse)
         
         let retrievals = try await brain.query.retrievals(from: Date(timeIntervalSince1970: since))
         

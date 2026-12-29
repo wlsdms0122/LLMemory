@@ -45,6 +45,7 @@ struct QueryLint: AsyncParsableCommand {
     )
     
     @OptionGroup var global: GlobalHomeOptions
+    @OptionGroup var recording: RecordingOptions
     @OptionGroup var format: OutputFormat
     
     @Option(name: .long, help: "Lint only this note (default: all).")
@@ -68,7 +69,7 @@ struct QueryLint: AsyncParsableCommand {
     // MARK: - Initializer
     // MARK: - Public
     func run() async throws {
-        let brain = try await Brain.open(home: global.home)
+        let brain = try await Brain.open(home: global.home, recordsUse: recording.recordsUse)
         
         if rules {
             let catalog = brain.query.lintRuleCatalog()

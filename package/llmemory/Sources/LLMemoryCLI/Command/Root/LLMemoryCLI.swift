@@ -79,6 +79,8 @@ struct LLMemoryCLI: AsyncParsableCommand {
                                    array of notes, `search` one in `rows`, and `related`
                                    one each in `similar` and `linked`.
                 --verbose          More fields, in either form.
+            
+            IN EVERY QUERY
                 --no-record        Search or read without it counting as use.
             
                 Input is given by `--input` or on standard input. Exit code 0 is done,
