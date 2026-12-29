@@ -8,8 +8,8 @@
 import Foundation
 import LLMemory
 
-/// Plain rendering of apply and dry-run results. Both report the status, any rejected index, dangling citations and
-/// governing notes. Only apply results list what recovery failed on.
+/// Plain rendering of apply and dry-run results. Both report the status, any rejected index, removed sections,
+/// dangling citations and governing notes. Only apply results list what recovery failed on.
 struct OperationsResultBlocks {
     // MARK: - Property
     // MARK: - Initializer
@@ -31,7 +31,10 @@ struct OperationsResultBlocks {
             )
         }
         
-        return blocks + self.blocks(of: result.danglingCitations) + GoverningNoteBlocks().blocks(of: result.governedBy)
+        return blocks
+            + self.blocks(of: result.removedSections)
+            + self.blocks(of: result.danglingCitations)
+            + GoverningNoteBlocks().blocks(of: result.governedBy)
     }
     
     func blocks(of result: OperationsDryRunResult) -> [PlainBlock] {
@@ -48,10 +51,19 @@ struct OperationsResultBlocks {
             blocks.append(.text("rejected_index: \(rejectedIndex)"))
         }
         
-        return blocks + self.blocks(of: result.danglingCitations) + GoverningNoteBlocks().blocks(of: result.governedBy)
+        return blocks
+            + self.blocks(of: result.removedSections)
+            + self.blocks(of: result.danglingCitations)
+            + GoverningNoteBlocks().blocks(of: result.governedBy)
     }
     
     // MARK: - Private
+    private func blocks(of sections: [RemovedSection]) -> [PlainBlock] {
+        sections.map { removed in
+            .text("\(removed.id) loses the section \(removed.section) too; put back what of it still holds")
+        }
+    }
+    
     private func blocks(of citations: [DanglingCitation]) -> [PlainBlock] {
         citations.map { citation in
             .text("\(citation.id) still cites \(citation.cites), which is a note no more; mend its text")
