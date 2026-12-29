@@ -85,6 +85,21 @@ struct RetrievalTermTests {
         #expect(try noteIds(indexedUnder: "orbital") == ["moon"])
     }
     
+    @Test("an alias in conjoining letters finds the note after it is indexed again")
+    func decomposedAliasOutlivesAnIndexing() throws {
+        // Given
+        home.createNote(id: "moon", content: "## A\nlunar trajectory\n")
+        home.createNote(id: "star", content: "## A\n가중치\n")
+        
+        #expect(add(["가중치".decomposedStringWithCanonicalMapping], to: "moon").status == "ok")
+        
+        // When
+        try home.reindexNote(id: "moon")
+        
+        // Then
+        #expect(try noteIds(indexedUnder: "가중치") == ["moon"])
+    }
+    
     @Test("an alias with no word the corpus knows waits and finds nothing")
     func unknownAliasStaysPending() throws {
         // Given

@@ -5,6 +5,7 @@
 //  Created by JSilver on 8/8/26.
 //
 
+import Foundation
 @testable import LLMemory
 import Testing
 
@@ -29,6 +30,17 @@ struct SearchTests {
         
         // Then
         #expect(try search("harbor NOT orchard", raw: true) == ["one"])
+    }
+    
+    @Test("a raw query in conjoining letters finds the word in syllables")
+    func rawQueryIsComposed() throws {
+        // Given
+        home.createNote(id: "weight", content: "## A\n가중치\n")
+        
+        // When
+        
+        // Then
+        #expect(try search("가중치".decomposedStringWithCanonicalMapping, raw: true) == ["weight"])
     }
     
     @Test("a raw query of nothing finds nothing")
