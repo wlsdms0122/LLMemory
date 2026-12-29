@@ -18,7 +18,7 @@ $ llmemory operations apply --home brain.llmemory --input '{"ops":[{"op":"create
     "id":"env.build-lock","title":"One build at a time","tags":["env"],
     "summary":"Builds share the machine, so take the lock first",
     "content":"Run a build through the lock."}],"rationale":"learned today"}'
-$ llmemory query related --home brain.llmemory --input '{"text":"start a build"}'
+$ llmemory query related "start a build" --home brain.llmemory
 $ llmemory query get env.build-lock --home brain.llmemory
 ```
 
@@ -32,10 +32,10 @@ The repository is an [open-package](https://github.com/wlsdms0122/open-package):
 open-package build     a release build, at build/llmemory
 open-package test
 open-package lint      what the SQL has to keep to, and the style of the files this branch changes
-open-package set-up    after cloning, and after editing document/cortex/
+open-package set-up    after cloning, and after editing document/cortex/ or the version
 ```
 
-`set-up` writes the notes under `document/cortex/`, which every new brain starts with, into `package/llmemory/Sources/LLMemory/Resource/`. The package does not compile without them. `build` and `test` do it first, so it is run by itself only before `swift` or Xcode is used directly.
+`set-up` writes the notes under `document/cortex/`, which every new brain starts with, and the version of `manifest.toml` into `package/llmemory/Sources/LLMemory/Resource/`. The package does not compile without them. `build` and `test` do it first, so it is run by itself only before `swift` or Xcode is used directly.
 
 `lint` needs [plumb](https://github.com/wlsdms0122/plumb), its `plumb-diff` and the style it is linted by, `plumb-jsilver`, on `PATH`.
 
