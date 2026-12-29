@@ -1,0 +1,36 @@
+{
+  "note": "A note written in conjoining letters is near by its words to one written in syllables.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\n가중치\n"
+    },
+    {
+      "id": "b",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\n가중치\n"
+    },
+    {
+      "id": "other",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it\n"
+    }
+  ],
+  "events": [],
+  "expect": [
+    {
+      "at": 0,
+      "near": "a",
+      "neighbors": [
+        {
+          "note": "b",
+          "score": 1
+        }
+      ]
+    }
+  ]
+}

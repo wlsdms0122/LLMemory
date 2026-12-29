@@ -158,8 +158,6 @@ struct BrainLayout: Sendable {
         return "no note's place: each part of the path must be a-z, 0-9 and '-', starting with a letter or a digit"
     }
     
-    func canonicalPath(_ url: URL) -> String { canonical(url) }
-    
     // MARK: - Private
     private func collectNotes(
         in folder: URL,

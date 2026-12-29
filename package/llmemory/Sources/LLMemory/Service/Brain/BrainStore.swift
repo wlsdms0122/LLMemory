@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import Storage
 
 /// A database, the lock file that fences its brain, and the `didCommit` announcement. A brain is markdown under
 /// `cortex/` and a SQLite catalogue derived from it, and the two must move together. A transaction covers only rows.
@@ -19,7 +18,6 @@ public final class BrainStore: StoreAccessible {
     private static let lockFile = ".write.lock"
     
     let driver: SQLiteStorage
-    private let db: DB<SQLiteStorage.Transaction>
     private let lock: FileLock
     private let journal: RequestJournal
     private let brainRoot: String
@@ -29,38 +27,19 @@ public final class BrainStore: StoreAccessible {
     private let didCommit: @Sendable (any StoreAccessible) async -> Void
     
     // MARK: - Initializer
-    private init(
-        driver: SQLiteStorage,
-        db: DB<SQLiteStorage.Transaction>,
-        lock: FileLock,
-        journal: RequestJournal,
-        brainRoot: String,
-        didCommit: @escaping @Sendable (any StoreAccessible) async -> Void
+    init(
+        _ driver: SQLiteStorage,
+        layout: BrainLayout,
+        didCommit: @escaping @Sendable (any StoreAccessible) async -> Void = { _ in }
     ) {
         self.driver = driver
-        self.db = db
-        self.lock = lock
-        self.journal = journal
-        self.brainRoot = brainRoot
+        self.lock = FileLock(url: layout.dataDirectory.appendingPathComponent(Self.lockFile))
+        self.journal = layout.journal
+        self.brainRoot = layout.brainRoot.path
         self.didCommit = didCommit
     }
     
     // MARK: - Public
-    static func open(
-        _ driver: SQLiteStorage,
-        layout: BrainLayout,
-        didCommit: @escaping @Sendable (any StoreAccessible) async -> Void = { _ in }
-    ) async throws -> BrainStore {
-        BrainStore(
-            driver: driver,
-            db: try await DB.connect(driver),
-            lock: FileLock(url: layout.dataDirectory.appendingPathComponent(Self.lockFile)),
-            journal: layout.journal,
-            brainRoot: layout.brainRoot.path,
-            didCommit: didCommit
-        )
-    }
-    
     /// Migrates the schema and runs the body under one lock. This is not part of `run` because migrating is not a
     /// transaction and must not happen to a caller who only meant to read. The body gets a connection because its work
     /// spans several transactions, all of which must run after the migration and inside the lock.
@@ -88,10 +67,10 @@ public final class BrainStore: StoreAccessible {
                 // Its writer ended before it did, or is another process still at it. One of this process settles it.
                 if journal.isPresent, !lock.isHeld { try await exclusive { } }
                 
-                return try await db.run(operation)
+                return try await driver.run(operation)
             }
             
-            return try await exclusive { try await self.db.run(operation) }
+            return try await exclusive { try await driver.run(operation) }
         } catch let error as DBError {
             throw BrainStoreError(error, brainRoot: brainRoot)
         }
@@ -104,7 +83,7 @@ public final class BrainStore: StoreAccessible {
                     // No request is running, so the one that began it was cut short.
                     guard !journal.isPresent else { return nil }
                     
-                    return try await db.run(Perform(readOnly: true, body))
+                    return try await driver.run(Perform(readOnly: true, body))
                 }
                 
                 if let result { return result }

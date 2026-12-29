@@ -30,7 +30,7 @@ struct EagerCapInvariantTests {
         let result = home.apply(notes(cap + 1, priority: "eager"))
         
         // Then
-        #expect(result.status == "failed")
+        #expect(result.status == "rejected")
         #expect(result.error.contains("eager cap"), "\(result.error)")
         #expect(try !home.noteExists("lamp-0"))
     }
@@ -45,7 +45,7 @@ struct EagerCapInvariantTests {
         let result = home.apply(["op": "set_frontmatter", "id": "harbor", "fields": ["priority": "eager"]])
         
         // Then
-        #expect(result.status == "failed")
+        #expect(result.status == "rejected")
         #expect(try home.bodyText(of: "harbor").contains("priority: lazy"))
     }
     

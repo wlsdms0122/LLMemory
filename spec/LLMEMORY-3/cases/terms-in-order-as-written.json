@@ -1,0 +1,49 @@
+{
+  "note": "Terms are ordered as they are written and not as composed.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nx\n",
+      "terms": [
+        "ế word क",
+        "त ब zz"
+      ]
+    },
+    {
+      "id": "other-0",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it\n"
+    },
+    {
+      "id": "other-1",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it\n"
+    },
+    {
+      "id": "other-2",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it\n"
+    },
+    {
+      "id": "other-3",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it\n"
+    }
+  ],
+  "events": [],
+  "expect": [
+    {
+      "at": 0,
+      "text": "किताब",
+      "matches": [
+        "a"
+      ]
+    }
+  ]
+}

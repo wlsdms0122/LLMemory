@@ -144,7 +144,7 @@ struct ActionReminderTests {
         ])
         
         // Then
-        #expect(result.status == "failed", "it has to fail after the first operation was carried out")
+        #expect(result.status == "rejected", "it has to fail after the first operation was carried out")
         #expect(result.governedBy.isEmpty)
     }
     

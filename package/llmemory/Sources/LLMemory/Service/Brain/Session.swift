@@ -27,7 +27,7 @@ public final class Session {
     /// Changing the schema belongs to `Bootstrapper`, only when someone asks for it.
     public static func open(home: String) async throws -> Session {
         let context = BrainContext(home: home)
-        let store = try await BrainStore.open(
+        let store = BrainStore(
             SQLiteStorage(databaseURL: context.layout.db),
             layout: context.layout,
             // The store does not know what a brain is. It only reports that what is committed has changed, so the
@@ -38,12 +38,6 @@ public final class Session {
         await context.reloadCommitted(store)
         
         return Session(home: context.home, store: store, context: context)
-    }
-    
-    /// Reloads the parameter caches from the database. Required after init or update creates or migrates it, because
-    /// the caches may have been warmed before the database was there.
-    public func rewarm() async {
-        await context.reloadCommitted(store)
     }
     
     // MARK: - Private

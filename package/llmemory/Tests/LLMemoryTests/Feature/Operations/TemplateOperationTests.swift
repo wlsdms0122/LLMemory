@@ -57,7 +57,7 @@ struct TemplateOperationTests {
         let result = createDocument(content: "# Plan\n## Steps\n# Extra\n# Notes\n")
         
         // Then
-        #expect(result.status == "failed")
+        #expect(result.status == "rejected")
         #expect(result.error.contains("template frame"))
         #expect(try !home.noteExists("document"))
     }
@@ -78,7 +78,7 @@ struct TemplateOperationTests {
         
         // Then
         #expect(inside.status == "ok", "\(inside.error)")
-        #expect(outside.status == "failed")
+        #expect(outside.status == "rejected")
         #expect(outside.error.contains("template frame"))
         #expect(try home.bodyText(of: "document").contains("## Steps\n\n- first"))
     }
@@ -95,7 +95,7 @@ struct TemplateOperationTests {
         ])
         
         // Then
-        #expect(result.status == "failed")
+        #expect(result.status == "rejected")
         #expect(result.error.contains("template frame"))
         #expect(try !home.bodyText(of: "template").contains("Extra"))
     }

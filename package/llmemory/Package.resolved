@@ -1,15 +1,6 @@
 {
-  "originHash" : "ac0365fb0bc518ca967ca89f3adaf4fc7784f1ec6aeb9fd25c856ac0749db4f6",
+  "originHash" : "e28658c36f60f8b122709f3701019b2d6890396b6096a602eb0bd24289019aa3",
   "pins" : [
-    {
-      "identity" : "storage",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/wlsdms0122/Storage",
-      "state" : {
-        "branch" : "develop",
-        "revision" : "89b6649219efb4f7c650fac1aec4d8c0f2da84b4"
-      }
-    },
     {
       "identity" : "swift-argument-parser",
       "kind" : "remoteSourceControl",

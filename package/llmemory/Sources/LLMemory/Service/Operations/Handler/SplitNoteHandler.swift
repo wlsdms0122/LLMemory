@@ -20,6 +20,7 @@ struct SplitNoteHandler: OperationHandling {
         example: ###"{"op":"split_note","from_id":"persona.big-note","into":[{"id":"persona.big-note.a","title":"A","tags":["persona"],"summary":"...","sections":["## A"]},{"id":"persona.big-note.b","title":"B","tags":["persona"],"summary":"...","sections":["## B"]}]}"###
     )
     
+    private let bookkeeper = NoteWriteBookkeeper()
     private let composer = NoteComposer()
     private let noteExistence = NoteExistence()
     private let sourceInput = NoteSourceInput()
@@ -214,6 +215,8 @@ struct SplitNoteHandler: OperationHandling {
             try DeleteNoteIdentityOperation(nid: childId).execute(db)
             try noteIndexer.reindex(db, context.brain, file: childPath, change: .operation, at: now)
             try InheritSourceObservationOperation(from: fromId, to: childId).execute(db)
+            try RecordNoteEventOperation(nid: childId, kind: "created", reason: "split from \(fromId)", now: now)
+                .execute(db)
             
             written.append(childPath)
             newIds.append(childId)
@@ -226,6 +229,12 @@ struct SplitNoteHandler: OperationHandling {
         if sourceSurvives {
             try context.brain.layout.writer.write(frontmatter.dump(sourceDocument) + remaining, to: sourcePath)
             try noteIndexer.reindex(db, context.brain, file: sourcePath, change: .operation, at: now)
+            try bookkeeper.recordEdit(
+                db,
+                nid: fromId,
+                operationLabel: "split_note into \(newIds.joined(separator: ", "))",
+                now: now
+            )
         } else {
             _ = try FlagInboundReferrersOperation(
                 targetId: fromId,
@@ -397,7 +406,7 @@ struct SplitNoteHandler: OperationHandling {
             case .rebuild, .drop:
                 continue
             
-            case .route, .routeRevalidate:
+            case .route:
                 let routed = routing[routingKey(type: "link", kind: link.kind, neighbor: other, term: nil)]
                 targets = routed ?? noteIds
                 givenShare = routed == nil ? share : 1

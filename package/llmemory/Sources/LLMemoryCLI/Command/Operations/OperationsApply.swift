@@ -24,6 +24,16 @@ struct OperationsApply: AsyncParsableCommand {
                 Each <op> is a dict whose `op` field names a handler.
                 Run `operations vocab` for handlers; `operations describe <op>` for fields.
             
+            STATUS
+                ok            carried out
+                rejected      it does not fit the brain: mend what the error names
+                conflict      a split that has to say where something goes
+                failed        a file or the database would not take it
+                unavailable   the database could not be used
+            
+                Unless it is ok, nothing of the request is kept. A file that could not
+                be put back is named in `recovery_failed`.
+            
             EXIT STATUS
                 0   status == "ok"
                 1   status != "ok"

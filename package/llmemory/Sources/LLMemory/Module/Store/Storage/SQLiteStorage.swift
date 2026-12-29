@@ -7,11 +7,10 @@
 
 import Foundation
 import SQLiteKit
-import Storage
 
 /// How this one database is put together and opened. It connects, migrates and opens transactions; a lock or a cache
 /// around that belongs to whoever holds it.
-public final class SQLiteStorage: DBDriver, DBStorable, @unchecked Sendable {
+public final class SQLiteStorage: @unchecked Sendable {
     // MARK: - Property
     private let databaseURL: URL
     
@@ -23,7 +22,7 @@ public final class SQLiteStorage: DBDriver, DBStorable, @unchecked Sendable {
         self.databaseURL = databaseURL
     }
     
-    // MARK: - Lifecycle
+    // MARK: - Public
     public func connect() throws -> Connection {
         try stateLock.withLock {
             if let cached { return cached }
@@ -42,57 +41,22 @@ public final class SQLiteStorage: DBDriver, DBStorable, @unchecked Sendable {
         }
     }
     
-    /// The schema is compared before the commit, so a database that diverged from it is not recorded as migrated.
-    public func migrate(connection: Connection) throws {
-        do {
-            try Migrator.store.migrate(connection) { db in
-                let differences = try FetchSchemaDifferencesOperation().execute(db)
-                
-                guard differences.isEmpty else { throw DBError.schemaMismatch(differences) }
-            }
-        } catch is MigrationError {
-            throw DBError.migrationSuperseded
-        }
-    }
-    
-    /// Nothing to prepare: `connect` opens the file on first use, and a database that is behind has to refuse there
-    /// rather than be migrated by whoever opened it first.
-    public func initialize() throws { }
-    
-    public func reset() throws {
-        try stateLock.withLock {
-            cached = nil
-            
-            let fileManager = FileManager.default
-            
-            for suffix in ["", "-wal", "-shm"] {
-                let url = URL(fileURLWithPath: databaseURL.path + suffix)
-                
-                if fileManager.fileExists(atPath: url.path) {
-                    try fileManager.removeItem(at: url)
-                }
-            }
-        }
-    }
-    
-    public func open<T>(
-        readOnly: Bool,
-        _ body: @escaping @Sendable (Database) throws -> T
-    ) async throws -> T {
+    /// Runs one operation in a transaction of its own.
+    @discardableResult
+    public func run<T: StoreOperation>(_ operation: T) async throws -> T.Result {
         let connection = try connect()
         // Another process may have migrated the database since it was connected, while this one waited for the lock.
-        let work: @Sendable (Database) throws -> T = { [requireCurrent] db in
+        let work: @Sendable (Database) throws -> T.Result = { [requireCurrent] db in
             try requireCurrent(db)
             
-            return try body(db)
+            return try operation.execute(db)
         }
         
-        return readOnly
+        return operation.readOnly
             ? try await connection.read(work)
             : try await connection.write(work)
     }
     
-    // MARK: - Public
     /// Creates the file if it is missing and migrates it. The connection is kept only once the migration has gone
     /// through, so a later `connect` never hands out one that was refused.
     public func migrateSchema() throws {
@@ -104,7 +68,7 @@ public final class SQLiteStorage: DBDriver, DBStorable, @unchecked Sendable {
         
         let connection = try stateLock.withLock { try cached ?? Connection(path: databaseURL.path) }
         
-        try migrate(connection: connection)
+        try migrate(connection)
         
         stateLock.withLock { cached = connection }
     }
@@ -115,6 +79,19 @@ public final class SQLiteStorage: DBDriver, DBStorable, @unchecked Sendable {
     }
     
     // MARK: - Private
+    /// The schema is compared before the commit, so a database that diverged from it is not recorded as migrated.
+    private func migrate(_ connection: Connection) throws {
+        do {
+            try Migrator.store.migrate(connection) { db in
+                let differences = try FetchSchemaDifferencesOperation().execute(db)
+                
+                guard differences.isEmpty else { throw DBError.schemaMismatch(differences) }
+            }
+        } catch is MigrationError {
+            throw DBError.migrationSuperseded
+        }
+    }
+    
     private func requireCurrent(_ db: Database) throws {
         switch try Migrator.store.status(db) {
         case .current:

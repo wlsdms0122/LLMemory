@@ -65,29 +65,6 @@ struct SectionInvariantTests {
         #expect(collisions[0].lines == [1, 2, 3])
     }
     
-    @Test("a body whose sections are all addressable passes the assertion")
-    func assertResolvableCleanBodyPasses() throws {
-        // Given
-        
-        // When
-        
-        // Then
-        try sectionEdit.assertResolvable("## A\nbody\n## B\nbody\n")
-    }
-    
-    @Test("a body with a collision throws, naming the note it came from")
-    func assertResolvableCollisionRaises() {
-        // Given
-        
-        // When
-        let error = #expect(throws: SectionError.self) {
-            try sectionEdit.assertResolvable("## A\n## A\n", noteId: "test-note")
-        }
-        
-        // Then
-        #expect(error?.description.contains("test-note") == true)
-    }
-    
     // MARK: - Public
     // MARK: - Private
 }

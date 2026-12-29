@@ -135,6 +135,31 @@ struct CandidateDetectorTests {
             "a link to a stale note counted")
     }
     
+    @Test("a note in conjoining letters is near one that has its words in syllables")
+    func decomposedNoteIsNear() throws {
+        // Given
+        let text = "## A\n가중치가 저장소에서 기억으로 옮겨지는 순서와 까닭을 적는다\n"
+        
+        try create(id: "syllables", title: "가중치", content: text)
+        try create(id: "letters", title: "저장소", content: text.decomposedStringWithCanonicalMapping)
+        try create(id: "filler", content: "## A\nplain unrelated filler\n")
+        // A linked note looks for no neighbor, so the one in letters has to find the other.
+        try home.linkNotes("syllables", "filler", kind: "cooccur")
+        
+        // When
+        let found = try home.readScope { db in
+            (
+                near: try detector.nearDuplicates(db, limit: 10).count,
+                edges: try detector.missingEdges(db, limit: 20, perNote: 3, ftsBm25: 0)
+                    .map { edge in "\(edge.first.id)|\(edge.second.id)" }
+            )
+        }
+        
+        // Then
+        #expect(found.near == 1)
+        #expect(found.edges.contains("letters|syllables"))
+    }
+    
     @Test("notes that name one entity are one cluster, and one that names it but is stale is not in it")
     func clustersJoinNotesOfOneEntity() throws {
         // Given

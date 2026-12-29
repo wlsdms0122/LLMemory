@@ -21,7 +21,7 @@ struct NoteRenameTests {
     }
     
     // MARK: - Test
-    @Test("a note keeps its use, flags, dismissals and history when it is renamed")
+    @Test("a note keeps its use, flags, dismissals and history when it is renamed, and the history tells of it")
     func keepsWhatNoFileSays() throws {
         // Given
         home.createNote(id: "harbor")
@@ -31,7 +31,7 @@ struct NoteRenameTests {
             try database.execute(sql: "UPDATE note_usage SET hit_count = 7, last_retrieved_at = 5")
         }
         
-        let before = try kept(of: "harbor")
+        var before = try kept(of: "harbor")
         
         // When
         let result = home.apply(["op": "migrate_note", "id": "harbor", "new_id": "quay"])
@@ -42,6 +42,9 @@ struct NoteRenameTests {
         
         #expect(result.status == "ok", "\(result.error)")
         #expect(before.values.allSatisfy { rows in !rows.isEmpty }, "\(before)")
+        
+        before["note_events"]?.append("renamed")
+        
         #expect(after == before)
         #expect(left.values.allSatisfy { rows in rows.isEmpty }, "\(left)")
     }

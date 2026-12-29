@@ -110,6 +110,7 @@ struct QueryStats: AsyncParsableCommand {
     )
     
     @OptionGroup var global: GlobalHomeOptions
+    @OptionGroup var recording: RecordingOptions
     @OptionGroup var format: OutputFormat
     
     @Option(name: .long, help: "Per-note stats.")
@@ -121,7 +122,7 @@ struct QueryStats: AsyncParsableCommand {
     // MARK: - Initializer
     // MARK: - Public
     func run() async throws {
-        let brain = try await Brain.open(home: global.home)
+        let brain = try await Brain.open(home: global.home, recordsUse: recording.recordsUse)
         
         if let id {
             guard let stats = try await brain.query.noteStats(id: id) else {

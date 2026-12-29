@@ -388,6 +388,7 @@ struct NoteFileOperationTests {
         
         // Then
         #expect(result.status == "failed")
+        #expect(result.operationResults.isEmpty, "the first was carried out, but it was taken back")
         #expect(result.recoveryFailed.isEmpty)
         #expect(try ["garden.a", "sea.b"].map { id in try home.bodyText(of: id) } == before)
     }

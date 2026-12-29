@@ -14,8 +14,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/apple/swift-argument-parser", from: "1.5.0"),
-        .package(url: "https://github.com/jpsim/Yams", from: "5.1.0"),
-        .package(url: "https://github.com/wlsdms0122/Storage", branch: "develop")
+        .package(url: "https://github.com/jpsim/Yams", from: "5.1.0")
     ],
     targets: [
         .target(name: "SQLiteKit"),
@@ -23,8 +22,7 @@ let package = Package(
             name: "LLMemory",
             dependencies: [
                 "SQLiteKit",
-                .product(name: "Yams", package: "Yams"),
-                .product(name: "Storage", package: "Storage")
+                .product(name: "Yams", package: "Yams")
             ]
         ),
         .executableTarget(

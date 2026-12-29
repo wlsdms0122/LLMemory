@@ -47,6 +47,7 @@ struct QueryEntity: AsyncParsableCommand {
     )
     
     @OptionGroup var global: GlobalHomeOptions
+    @OptionGroup var recording: RecordingOptions
     @OptionGroup var format: OutputFormat
     
     @Argument(help: "Entity name (omit to list all entities).")
@@ -58,7 +59,7 @@ struct QueryEntity: AsyncParsableCommand {
     // MARK: - Initializer
     // MARK: - Public
     func run() async throws {
-        let brain = try await Brain.open(home: global.home)
+        let brain = try await Brain.open(home: global.home, recordsUse: recording.recordsUse)
         
         let hits = try await brain.query.entity(name: name, limit: limit)
         let rows = hits.map { hit in

@@ -75,7 +75,7 @@ struct UnreadableNoteGateInvariantTests {
         ])
         
         // Then
-        #expect(result.status == "failed", "the template edit committed over a document it could not read")
+        #expect(result.status == "rejected", "the template edit committed over a document it could not read")
         #expect(result.error.contains("doc-u"), "unexpected: \(result.error)")
         #expect(result.error.contains("unverifiable"), "unexpected: \(result.error)")
     }

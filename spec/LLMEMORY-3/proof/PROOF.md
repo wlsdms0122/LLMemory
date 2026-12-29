@@ -1,6 +1,6 @@
 # Proof
 
-What [the spec](../SPEC.md) says of its rules, proven from them. |w| is how many characters w has. u ≤ w says that w starts with u. Arithmetic is exact except where it says otherwise.
+What [the spec](../SPEC.md) says of its rules, proven from them. A text and an entry are here what they are once put in Normalization Form C, and a word is what was cut from that. |w| is how many characters w has. u ≤ w says that w starts with u. Arithmetic is exact except where it says otherwise.
 
 ## 1. An ending of one or two syllables never hides a word
 

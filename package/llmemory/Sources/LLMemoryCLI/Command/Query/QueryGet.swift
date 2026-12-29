@@ -107,8 +107,8 @@ struct QueryGet: AsyncParsableCommand {
             Unknown ids are reported on stderr and cause a non-zero exit,
             but the known notes are still emitted.
             
-            SECTION-GRANULAR READS (single id only)
-                --toc          list the note's section paths + word counts
+            SECTION-GRANULAR READS (--section and --budget of a single id)
+                --toc          list the section paths + word counts of each note
                                without printing the body. The paths are what
                                --section (and ops like patch_section) accept.
                 --section P    print only that section's subtree (heading
@@ -144,7 +144,7 @@ struct QueryGet: AsyncParsableCommand {
     @Option(name: .long, help: "Section path to read (repeatable; single id only).")
     var section: [String] = []
     
-    @Flag(name: .long, help: "List section paths + word counts instead of the body (single id only).")
+    @Flag(name: .long, help: "List section paths + word counts instead of the body.")
     var toc: Bool = false
     
     @Option(name: .long, help: "Word budget: print whole top-level sections up to this many words, then stop with an explicit omitted-sections marker (single id only).")
@@ -161,8 +161,8 @@ struct QueryGet: AsyncParsableCommand {
     func validate() throws {
         if ids.isEmpty { throw ValidationError("at least one note id required") }
         
-        if (toc || !section.isEmpty || budget != nil) && ids.count != 1 {
-            throw ValidationError("--section/--toc/--budget address one note: pass a single id")
+        if (!section.isEmpty || budget != nil) && ids.count != 1 {
+            throw ValidationError("--section and --budget address one note: pass a single id")
         }
         
         if [toc, !section.isEmpty, budget != nil].filter({ flag in flag }).count > 1 {
@@ -296,7 +296,7 @@ struct QueryGet: AsyncParsableCommand {
             )
         )
         
-        CommandOutput().render(output, json: format.json) { output in
+        CommandOutput().render([output], json: format.json) { _ in
             var blocks: [PlainBlock] = [
                 .keyValue(
                     headerPairs(
@@ -366,32 +366,48 @@ struct QueryGet: AsyncParsableCommand {
     private func runToc() async throws {
         let brain = try await Brain.open(home: global.home, recordsUse: recording.recordsUse)
         
-        let (note, entries) = try await brain.query.toc(id: ids[0], sessionId: global.session)
-        let output = TocOutput(
-            id: note.id,
-            path: note.path,
-            toc: entries.map { entry in TocRow(section: entry.path, words: entry.words) }
-        )
+        var outputs: [TocOutput] = []
+        var isWhole = true
         
-        CommandOutput().render(output, json: format.json) { output in
-            var blocks: [PlainBlock] = [
-                .keyValue([("id", output.id), ("path", output.path)]),
-                .blank
-            ]
-            
-            if output.toc.isEmpty {
-                blocks.append(.text("(no sections)"))
-            } else {
-                blocks.append(
-                    .table(
-                        output.toc.map { row in [row.section, String(row.words)] },
-                        headers: ["section", "words"]
+        for id in ids {
+            do {
+                let (note, entries) = try await brain.query.toc(id: id, sessionId: global.session)
+                
+                outputs.append(
+                    TocOutput(
+                        id: note.id,
+                        path: note.path,
+                        toc: entries.map { entry in TocRow(section: entry.path, words: entry.words) }
                     )
+                )
+            } catch {
+                FileHandle.standardError.write(Data("\(error)\n".utf8))
+                isWhole = false
+            }
+        }
+        
+        CommandOutput().render(outputs, json: format.json) { outputs in
+            var blocks: [PlainBlock] = []
+            
+            for (index, output) in outputs.enumerated() {
+                if index > 0 { blocks.append(.blank) }
+                
+                blocks.append(.keyValue([("id", output.id), ("path", output.path)]))
+                blocks.append(.blank)
+                blocks.append(
+                    output.toc.isEmpty
+                        ? .text("(no sections)")
+                        : .table(
+                            output.toc.map { row in [row.section, String(row.words)] },
+                            headers: ["section", "words"]
+                        )
                 )
             }
             
             return blocks
         }
+        
+        if !isWhole { throw ExitCode(1) }
     }
     
     private func headerPairs(_ output: Output) -> [(String, String)] {

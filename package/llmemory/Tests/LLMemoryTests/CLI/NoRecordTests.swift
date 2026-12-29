@@ -56,6 +56,22 @@ struct NoRecordTests {
         #expect(try trace() != before, "the same query leaves a trace when it is recorded")
     }
     
+    @Test("a query that is never recorded takes the flag too", arguments: [
+        ["list"], ["tree"], ["structure"], ["stats"], ["lint"], ["enrichment"], ["entity"], ["history", "--id", "nr-a"],
+        ["retrievals", "--since", "0"]
+    ])
+    func everyQueryTakesTheFlag(query: [String]) throws {
+        // Given
+        let before = try trace()
+        
+        // When
+        let result = brain.run(["query"] + query + ["--no-record"])
+        
+        // Then
+        #expect(result.succeeded, "\(result.standardError)")
+        #expect(try trace() == before)
+    }
+    
     // MARK: - Public
     // MARK: - Private
     /// Every row a query can write.

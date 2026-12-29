@@ -62,7 +62,7 @@ Look after the brain in brain.llmemory for one round. Run `llmemory consolidate 
 
 ## 5. Update the binary
 
-Put the new binary in place of the old one and run it once on each brain:
+Put the new binary in place of the old one, `llmemory --version` telling which it is, and run it once on each brain:
 
 ```
 llmemory update --home brain.llmemory

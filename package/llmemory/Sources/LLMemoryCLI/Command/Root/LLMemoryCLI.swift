@@ -25,7 +25,7 @@ struct LLMemoryCLI: AsyncParsableCommand {
             knowledge a note is, its tags say.
             
             FIND, before starting on anything the brain may know about
-                query related --input '{"text":"<what is at hand>"}'
+                query related "<what is at hand>"
                 query search "<words>"
                     The notes a text brings to mind, or the ones that hold the words.
                     Read the summaries and open the notes that bear on the work.
@@ -79,6 +79,8 @@ struct LLMemoryCLI: AsyncParsableCommand {
                                    array of notes, `search` one in `rows`, and `related`
                                    one each in `similar` and `linked`.
                 --verbose          More fields, in either form.
+            
+            IN EVERY QUERY
                 --no-record        Search or read without it counting as use.
             
                 Input is given by `--input` or on standard input. Exit code 0 is done,
@@ -91,6 +93,7 @@ struct LLMemoryCLI: AsyncParsableCommand {
             
             `llmemory <subcommand> --help` says the rest.
             """,
+        version: Release.version,
         subcommands: [
             InitCommand.self,
             UpdateCommand.self,

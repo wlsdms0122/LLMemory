@@ -92,6 +92,7 @@ struct MigrateNoteHandler: OperationHandling {
         var rewritten: [String] = []
         
         if newId != targetId {
+            try RecordNoteEventOperation(nid: newId, kind: "renamed", reason: "from \(targetId)", now: now).execute(db)
             try NormalizeUndirectedLinksOperation(nodeId: newId).execute(db)
             
             // After the new id exists, so the rewritten citations resolve

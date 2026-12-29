@@ -10,6 +10,8 @@ import Foundation
 import SQLiteKit
 import Testing
 
+/// A table that hangs on `notes` holds what a file says, and one that hangs on `note_identities` what no file gives
+/// back. The tables are read from the schema, so one that is added is held to the rule of its place.
 @Suite("NoteArtifactsInvariant Tests", .serialized)
 struct NoteArtifactsInvariantTests {
     // MARK: - Property
@@ -23,138 +25,147 @@ struct NoteArtifactsInvariantTests {
     }
     
     // MARK: - Test
-    
-    @Test("every table that hangs on a note is classified by what it hangs on, its file or its identity")
-    func everyNoteCascadeTableIsClassified() throws {
+    @Test("a rebuild gives back what the files say and keeps what they do not, row by row")
+    func rebuildLosesNothing() throws {
         // Given
+        try fillEveryTable(of: "full", beside: "other")
+        
+        let tables = try cascadingTables(of: "notes") + cascadingTables(of: "note_identities")
+        let before = try rows(of: tables)
+        
+        for table in tables {
+            #expect(before[table]?.isEmpty == false, "nothing fills '\(table)': add to `fillEveryTable`")
+        }
         
         // When
-        let (projected, kept) = try home.read { db in
-            (
-                try FetchNoteCascadeTablesOperation(anchor: "notes").execute(db),
-                try FetchNoteCascadeTablesOperation(anchor: "note_identities").execute(db)
-            )
-        }
-        
-        // Then
-        #expect(!projected.isEmpty)
-        #expect(!kept.isEmpty)
-        
-        for table in projected {
-            let disposition = NoteArtifactPolicy.tableDisposition[table]
-            
-            #expect(disposition == .reconstructable || disposition == .acceptedLoss,
-                "'\(table)' goes with the note's file, so nothing in it may be what no file gives back")
-        }
-        for table in kept where table != "notes" {
-            #expect(NoteArtifactPolicy.tableDisposition[table] == .preserved,
-                "'\(table)' stays while the note's file is away, so classify it as preserved")
-        }
-    }
-    
-    @Test("every artifact declares what a split does with it, so none is silently dropped")
-    func everyArtifactHasSplitPolicy() throws {
-        // Given
-        
-        // When
-        let cascade = Set(
-            try home.read { db in
-                try ["notes", "note_identities"].flatMap { anchor in
-                    try FetchNoteCascadeTablesOperation(anchor: anchor).execute(db)
-                }
-            }
-        )
-            .subtracting(["notes"])
-        
-        // Then
-        for table in cascade where table != "note_links" {
-            #expect(SplitPolicy.byTable[table] != nil,
-                "cascade table '\(table)' has no SplitPolicy: classify it in SplitPolicy.byTable")
-        }
-        
-        for (table, _) in SplitPolicy.byTable {
-            #expect(cascade.contains(table), "SplitPolicy.byTable '\(table)' is not a real cascade table")
-            #expect(table != "note_links",
-                "note_links is classified by kind (SplitPolicy.init), not as a table")
-        }
-    }
-    
-    @Test("every declared disposition names a table that actually exists")
-    func dispositionEntriesAreRealCascadeTables() throws {
-        // Given
-        
-        // When
-        let cascade = Set(
-            try home.read { db in
-                try ["notes", "note_identities"].flatMap { anchor in
-                    try FetchNoteCascadeTablesOperation(anchor: anchor).execute(db)
-                }
-            }
-        )
-            .subtracting(["notes"])
-        
-        // Then
-        for (table, _) in NoteArtifactPolicy.tableDisposition {
-            #expect(cascade.contains(table), "tableDisposition names '\(table)', which is not a real cascade table")
-        }
-    }
-    
-    @Test("a rebuild preserves every artifact declared as preserved")
-    func rebuildPreservesEveryPreservedTable() throws {
-        // Given
-        
-        // When
-        home.createNote(id: "rt-a", content: "## Body\nzephyrine quasar distinct content\n")
-        home.createNote(id: "rt-b", content: "## Body\nbravo distinct content\n")
-        
-        // Then
-        #expect(home.apply([["op": "add_retrieval_terms", "id": "rt-a", "kind": "alias",
-            "terms": ["zephyrine quasar"], "provenance": "t"]]).status == "ok")
-        #expect(home.apply([["op": "dismiss_candidate", "id": "rt-a", "kind": "split",
-            "reason": "keep"]]).status == "ok")
-        
-        let source = home.url.appendingPathComponent("rt-src.txt")
-        
-        try "grounding".write(to: source, atomically: true, encoding: .utf8)
-        
-        #expect(home.apply([["op": "create_note", "id": "rt-c", "title": "t",
-            "tags": ["flow"], "summary": "s", "content": "## Body\nc\n",
-            "source": [source.path]]]).status == "ok")
-        
-        try home.write { db in
-            try db.execute(sql: "INSERT INTO ripple_flags (note_id, flag, created_at) VALUES ('rt-a','reconsolidate',1)")
-            try ReadingLedger(home.brain).add(StoreTransaction(db), "rt-a", words: 5, at: 1)
-        }
-        try home.linkNotes("rt-a", "rt-b", kind: "cooccur")
-        try home.linkNotes("rt-a", "rt-b", kind: "assoc")
-        
-        let preserved = NoteArtifactPolicy.tableDisposition.filter { entry in entry.value == .preserved }.map { entry in entry.key }
-        let counts: ([String]) throws -> [String: Int] = { tables in
-            try home.read { db in
-                var counted: [String: Int] = [:]
-                
-                for table in tables {
-                    counted[table] = try Int.fetchOne(db, sql: "SELECT count(*) FROM \(table)") ?? 0
-                }
-                
-                return counted
-            }
-        }
-        let before = try counts(preserved)
-        
-        for table in preserved {
-            #expect(before[table]! > 0, "the round-trip fixture never fills '\(table)': a newly preserved table needs data added above")
-        }
-        
         _ = try indexer.buildLocked(home.connection(), home.brain, rebuild: true)
         
-        let after = try counts(preserved)
+        // Then
+        let after = try rows(of: tables)
         
-        for table in preserved {
-            #expect(after[table]! == before[table]!, "the rebuild lost '\(table)': \(before[table]!) → \(after[table]!)")
+        for table in tables {
+            #expect(after[table] == before[table], "the rebuild changed '\(table)'")
         }
+    }
+    
+    @Test("a split says of everything kept with the note where it goes")
+    func splitPlacesEveryKeptRow() throws {
+        // Given
+        try fillEveryTable(of: "full", beside: "other")
+        
+        // When
+        let result = home.apply([
+            "op": "split_note", "from_id": "full",
+            "into": [
+                ["id": "first", "title": "First", "tags": ["flow"], "summary": "s", "sections": ["## One"]],
+                ["id": "second", "title": "Second", "tags": ["flow"], "summary": "s", "sections": ["## Two"]]
+            ],
+            "routing": [
+                ["type": "term", "term": "zephyrine quasar", "to": ["first"]],
+                ["type": "link", "kind": "assoc", "neighbor": "other", "to": ["second"]]
+            ]
+        ])
+        
+        // Then
+        #expect(result.status == "ok")
+        
+        let holders = try cascadingTables(of: "note_identities")
+            .reduce(into: [String: Set<String>]()) { holders, table in
+                holders[table] = try self.holders(in: table)
+            }
+        
+        #expect(holders == [
+            "note_events": ["first", "second"],
+            "note_links": ["first", "second"],
+            "note_reading_costs": ["first", "second"],
+            "note_retrieval_terms": ["first"],
+            "note_source": ["first", "second"],
+            "note_usage": ["first", "second"],
+            "candidate_dismissals": [],
+            "ripple_flags": []
+        ])
     }
     
     // MARK: - Public
     // MARK: - Private
+    private func fillEveryTable(of id: String, beside other: String) throws {
+        let source = home.url.appendingPathComponent("source.txt")
+        
+        try "grounding".write(to: source, atomically: true, encoding: .utf8)
+        
+        home.createNote(id: other)
+        
+        #expect(home.apply([
+            [
+                "op": "create_note", "id": id, "title": "Full", "tags": ["flow"], "summary": "s",
+                "content": "## One\nzephyrine quasar, see [[\(other)]]\n## Two\nmore\n",
+                "source": [source.path], "entities": ["HarborClient"]
+            ],
+            ["op": "set_frontmatter", "id": id, "fields": ["governs": ["split_note"], "shelf": "top"]],
+            [
+                "op": "add_retrieval_terms", "id": id, "kind": "alias", "terms": ["zephyrine quasar"],
+                "provenance": "t"
+            ],
+            ["op": "dismiss_candidate", "id": id, "kind": "split", "reason": "keep"],
+            ["op": "flag", "id": id, "kind": "reconsolidate", "reason": "look"]
+        ]).status == "ok")
+        
+        try home.write { db in
+            try db.execute(sql: "UPDATE note_retrieval_terms SET status = 'active'")
+            try db.execute(
+                sql: "UPDATE note_usage SET hit_count = 7, last_retrieved_at = 1 WHERE note_id = ?",
+                arguments: [id]
+            )
+            try ReadingLedger(home.brain).add(StoreTransaction(db), id, words: 5, at: 1)
+        }
+        try home.linkNotes(id, other, kind: "cooccur")
+        try home.linkNotes(id, other, kind: "assoc")
+        try home.reindexNote(id: id)
+    }
+    
+    /// The tables whose rows go with those of `anchor`.
+    private func cascadingTables(of anchor: String) throws -> [String] {
+        try home.read { db in
+            try String.fetchAll(
+                db,
+                sql: """
+                    SELECT DISTINCT m.name FROM sqlite_master m, pragma_foreign_key_list(m.name) f
+                    WHERE m.type = 'table' AND m.name != 'notes' AND f."table" = ? AND f.on_delete = 'CASCADE'
+                    ORDER BY m.name
+                    """,
+                arguments: [anchor]
+            )
+        }
+    }
+    
+    /// Every row as text, without the `id` that the database gives and the time a link was written, which is that of the
+    /// rebuild for one that a file gives.
+    private func rows(of tables: [String]) throws -> [String: [String]] {
+        try home.read { db in
+            try tables.reduce(into: [:]) { rows, table in
+                let columns = try String.fetchAll(
+                    db,
+                    sql: """
+                        SELECT name FROM pragma_table_info(?1)
+                        WHERE name != 'id' AND NOT (?1 = 'note_links' AND name = 'created_at') ORDER BY cid
+                        """,
+                    arguments: [table]
+                )
+                let text = columns.map { column in "quote(\(column))" }.joined(separator: " || ' ' || ")
+                
+                rows[table] = try String.fetchAll(db, sql: "SELECT \(text) FROM \(table) ORDER BY 1")
+            }
+        }
+    }
+    
+    private func holders(in table: String) throws -> Set<String> {
+        let columns = table == "note_links" ? ["src", "dst"] : ["note_id"]
+        
+        return try home.read { db in
+            try columns.reduce(into: Set<String>()) { holders, column in
+                holders.formUnion(try String.fetchAll(db, sql: "SELECT DISTINCT \(column) FROM \(table)"))
+            }
+        }
+            .subtracting(["other"])
+    }
 }

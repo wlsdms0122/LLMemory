@@ -57,6 +57,19 @@ struct QueryCommandTests {
         #expect(tagged.ids() == ["harbor.pier"])
     }
     
+    @Test("an answer that says the same is the same text")
+    func sameAnswerIsTheSameText() {
+        // Given
+        let arguments = ["query", "get", "harbor.lighthouse", "--verbose", "--json", "--no-record"]
+        
+        // When
+        let answers = (1...3).map { _ in brain.run(arguments).standardOutput }
+        
+        // Then
+        #expect(answers[0].contains("harbor.lighthouse"))
+        #expect(Set(answers).count == 1)
+    }
+    
     @Test("get gives the body and the core stats, and the times only with --verbose")
     func getGivesTheBodyAndTheStats() throws {
         // Given
@@ -100,13 +113,29 @@ struct QueryCommandTests {
         
         // When
         let together = brain.run(["query", "get", "harbor.pier  orchard.apple\nharbor.lighthouse", "--json"])
-        let contents = brain.run(["query", "get", "harbor.pier orchard.apple", "--toc", "--json"])
+        let part = brain.run(["query", "get", "harbor.pier orchard.apple", "--section", "## A"])
         
         // Then
         #expect(together.succeeded, "\(together.standardError)")
         #expect(together.ids() == ["harbor.pier", "orchard.apple", "harbor.lighthouse"])
-        #expect(contents.exitCode == 64)
-        #expect(contents.standardError.contains("pass a single id"))
+        #expect(part.exitCode == 64)
+        #expect(part.standardError.contains("pass a single id"))
+    }
+    
+    @Test("--toc gives the contents of every note it is asked for, and names those there are not")
+    func contentsOfSeveralNotes() {
+        // Given
+        
+        // When
+        let both = brain.run(["query", "get", "harbor.pier", "orchard.apple", "--toc", "--json"])
+        let mixed = brain.run(["query", "get", "no-such-note", "harbor.pier", "--toc", "--json"])
+        
+        // Then
+        #expect(both.succeeded, "\(both.standardError)")
+        #expect(both.ids() == ["harbor.pier", "orchard.apple"])
+        #expect(mixed.exitCode == 1)
+        #expect(mixed.ids() == ["harbor.pier"])
+        #expect(mixed.standardError.contains("no-such-note"))
     }
     
     @Test("list --priority gives the notes of that priority")
@@ -297,6 +326,32 @@ struct QueryCommandTests {
         #expect(similar.compactMap { row in row["id"] as? String } == ["harbor.pier"])
     }
     
+    @Test("related takes the text as its argument, and records it as it does that of the JSON")
+    func relatedTakesTheTextAsItsArgument() {
+        // Given
+        let text = "what hangs by the \"rope\""
+        
+        // When
+        let argument = brain.run(["query", "related", text, "--json"])
+        let json = brain.run(["query", "related", "--json"], standardInput: #"{"text":"what hangs by the \"rope\""}"#)
+        let both = brain.run(["query", "related", text, "--input", "{}"])
+        let bare = brain.run(["query", "related", "--input", text])
+        
+        // Then
+        let record = brain.run(["query", "retrievals", "--since", "0", "--json"]).jsonArray() ?? []
+        
+        #expect(argument.succeeded, "\(argument.standardError)")
+        let similar = [argument, json].map { result in
+            (result.jsonObject()?["similar"] as? [[String: Any]] ?? []).compactMap { row in row["id"] as? String }
+        }
+        
+        #expect(similar == [["harbor.pier"], ["harbor.pier"]])
+        #expect(record.compactMap { row in row["text"] as? String } == [text, text])
+        #expect(both.exitCode == 64)
+        #expect(bare.exitCode == 2)
+        #expect(bare.standardError.contains("query related \"<text>\""))
+    }
+    
     @Test("related refuses an input without a text, and records nothing of it", arguments: [
         ("{text: rope}", 2),
         (#"["rope"]"#, 2),
@@ -340,6 +395,32 @@ struct QueryCommandTests {
         
         // Then
         #expect((result.jsonArray() ?? []).compactMap { row in row["kind"] as? String } == ["created"])
+    }
+    
+    @Test("history tells of a split, a rename and a merge, and from what the note came")
+    func historyTellsWhereANoteCameFrom() {
+        // Given
+        brain.applyOperations(##"""
+            {"ops":[
+              {"op":"create_note","id":"quay.whole","title":"Whole","summary":"s","tags":["quay"],"content":"## A\nx\n## B\ny\n## C\nz\n"},
+              {"op":"split_note","from_id":"quay.whole","remainder":{"keep":true},"into":[
+                {"id":"quay.a","title":"A","tags":["quay"],"summary":"s","sections":["## A"]},
+                {"id":"quay.b","title":"B","tags":["quay"],"summary":"s","sections":["## B"]}]},
+              {"op":"migrate_note","id":"quay.a","new_id":"quay.first"},
+              {"op":"merge_notes","into_id":"quay.first","from_ids":["quay.b"],"merged_content":"x y","summary":"s","tags":["quay"]}
+            ],"rationale":"test"}
+            """##)
+        
+        // When
+        let histories = ["quay.whole", "quay.first"].map { id in
+            (brain.run(["query", "history", "--id", id, "--json"]).jsonArray() ?? []).reversed().map { row in
+                "\(row["kind"] ?? "") \(row["reason"] ?? "")"
+            }
+        }
+        
+        // Then
+        #expect(histories[0].last == "edited split_note into quay.a, quay.b")
+        #expect(histories[1] == ["created split from quay.whole", "renamed from quay.a", "edited merge_notes from quay.b"])
     }
     
     @Test("lint fails for an error, and not for a warning")

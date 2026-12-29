@@ -52,6 +52,22 @@ struct CLIBinaryWiringTests {
             """)
     }
     
+    @Test("the binary tells the version that manifest.toml has")
+    func versionIsThatOfTheManifest() throws {
+        // Given
+        let manifest = try String(contentsOf: source.file("manifest.toml"), encoding: .utf8)
+        
+        // When
+        let result = CLIRunner(source: source).run(["--version"])
+        
+        // Then
+        let version = result.standardOutput.trimmingCharacters(in: .whitespacesAndNewlines)
+        
+        #expect(result.succeeded, "\(result.standardError)")
+        #expect(manifest.contains("[package]\nname = \"llmemory\"\nversion = \"\(version)\"\n"),
+            "\(version) is not of manifest.toml: run tool/set-up.sh")
+    }
+    
     // MARK: - Public
     // MARK: - Private
 }
