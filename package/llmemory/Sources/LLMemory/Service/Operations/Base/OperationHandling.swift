@@ -29,6 +29,9 @@ protocol OperationHandling: Sendable {
     /// The notes it ends. A note can be ended without its file, where any other change of it is a change of the file.
     func ends(_ operation: OperationPayload) -> [String]
     
+    /// The notes of which it dismisses a finding.
+    func dismisses(_ operation: OperationPayload) -> [String]
+    
     func touches(
         _ operation: OperationPayload,
         _ context: HandlerContext,
@@ -45,6 +48,8 @@ protocol OperationHandling: Sendable {
 
 extension OperationHandling {
     func ends(_ operation: OperationPayload) -> [String] { [] }
+    
+    func dismisses(_ operation: OperationPayload) -> [String] { [] }
     
     func touches(
         _ operation: OperationPayload,

@@ -14,7 +14,7 @@ struct DismissCandidateHandler: OperationHandling {
         + "finding asks for, and a finding all of whose changes are declined is not offered until the note has "
         + "grown enough (each dismissal raises that bar). `split` asks to divide a note; `costly` and "
         + "`lint:note-oversized` ask to divide or shorten it, so a dismissal of either closes all three. "
-        + "No file edit, no effect on retrieval.",
+        + "No file edit, no effect on retrieval, and a flag on the note stays: the answer names it.",
         fields: [
             .required("id", unless: "target", role: .noteId, "target note id (note-db findings)"),
             .optional("target", role: .text, "for a corpus-db lint warn (`query lint` printed db=corpus): the "
@@ -170,6 +170,10 @@ struct DismissCandidateHandler: OperationHandling {
             "ids": ids,
             "note": "dismissed \(kind) candidate on \(target.db) '\(target.subject)'"
         ]
+    }
+    
+    func dismisses(_ operation: OperationPayload) -> [String] {
+        [operation["id"] as? String].compactMap { id in id }
     }
     
     // MARK: - Private
