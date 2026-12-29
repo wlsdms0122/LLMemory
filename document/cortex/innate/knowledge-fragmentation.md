@@ -4,7 +4,7 @@ priority: lazy
 tags: [innate, brain, memory, retrieval, fragmentation]
 seed: true
 locked: true
-summary: When a note is worth dividing, along what line, and how its parts still lead to each other
+summary: When to divide a note, along what line, and how its parts lead to each other
 ---
 
 This is about a note that has grown: when to divide it, where to cut, and what the parts need afterwards.
