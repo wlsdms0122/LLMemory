@@ -21,14 +21,14 @@ struct QueryLint: AsyncParsableCommand {
             pulls only its rows.
             
             A warn is a judgment request. Once reviewed and kept, close it with
-            `dismiss_candidate kind="lint:<code>"` and it stops re-surfacing until the note's
-            shape diverges or a corpus reorg reopens it. Otherwise the same finding is
-            re-litigated every cycle. `--include-dismissed` shows the suppressed ones.
+            `dismiss_candidate kind="lint:<code>"` and it stops re-surfacing until the note
+            has grown enough. What was decided before is told where it comes back.
+            `--include-dismissed` shows the suppressed ones, with why.
             Errors are never dismissible or suppressed.
             
             `subject` is what the finding is about, and `target_scope` (json) says which kind:
             `note` = a note id (dismiss with `id`), `corpus` = a fact no note owns, such as
-            a tag pair (dismiss with `target`, and only a corpus reorg reopens it).
+            a tag pair (dismiss with `target`, and it stays closed).
             
             EXIT STATUS
                 0   no errors in the returned set
@@ -94,12 +94,15 @@ struct QueryLint: AsyncParsableCommand {
         )
         
         CommandOutput().render(issues, json: format.json) { issues in
-            [
+            let isDecidedBefore = issues.contains { issue in !issue.dismissals.isEmpty }
+            
+            return [
                 .table(
                     issues.map { issue in
                         [issue.severity, issue.target.subject, issue.code, issue.message]
+                            + (isDecidedBefore ? [PastDismissalCell().text(issue.dismissals)] : [])
                     },
-                    headers: ["sev", "subject", "code", "message"]
+                    headers: ["sev", "subject", "code", "message"] + (isDecidedBefore ? [PastDismissalCell.header] : [])
                 )
             ]
         }

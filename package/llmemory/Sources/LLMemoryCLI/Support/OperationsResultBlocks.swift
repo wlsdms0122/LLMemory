@@ -34,6 +34,7 @@ struct OperationsResultBlocks {
         return blocks
             + self.blocks(of: result.removedSections)
             + self.blocks(of: result.danglingCitations)
+            + self.blocks(of: result.standingFlags)
             + GoverningNoteBlocks().blocks(of: result.governedBy)
     }
     
@@ -54,10 +55,17 @@ struct OperationsResultBlocks {
         return blocks
             + self.blocks(of: result.removedSections)
             + self.blocks(of: result.danglingCitations)
+            + self.blocks(of: result.standingFlags)
             + GoverningNoteBlocks().blocks(of: result.governedBy)
     }
     
     // MARK: - Private
+    private func blocks(of flags: [StandingFlag]) -> [PlainBlock] {
+        flags.map { flag in
+            .text("\(flag.id) is still flagged \(flag.kind)\(flag.reason.map { reason in ": \(reason)" } ?? ""); `resolve_flag` takes it off")
+        }
+    }
+    
     private func blocks(of sections: [RemovedSection]) -> [PlainBlock] {
         sections.map { removed in
             .text("\(removed.id) loses the section \(removed.section) too; put back what of it still holds")
