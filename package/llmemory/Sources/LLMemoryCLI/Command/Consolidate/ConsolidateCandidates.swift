@@ -263,14 +263,15 @@ struct ConsolidateCandidates: AsyncParsableCommand {
             
             CLOSE what you looked at and keep, or it is asked again
                 split, costly      `dismiss_candidate`, with the reason
-                    `split` asks to divide the note. `costly`, and the warning
-                    `note-oversized`, ask to divide or shorten it. So keeping a
-                    note as long as it is closes all three by dismissing `costly`,
-                    and keeping it in one piece closes `split` alone. What was
-                    decided before is told where the question comes back.
                 reconsolidate      `resolve_flag`, and also after mending the note
                 ripple             `resolve_flag`, where its kind is `stale_ref`
                 The others cannot be closed. They go when the notes change.
+                
+                A note that is to stay as long as it is: dismiss costly. That
+                closes split and the warning note-oversized too, which ask for
+                no more. One that is only to stay in one piece: dismiss split.
+                The others still ask whether it can be shorter.
+                What was decided before is told where a question comes back.
             
             ONE ROUND of looking after a brain, what misleads most first
                 1. `query lint --severity error`. Mend every one.
