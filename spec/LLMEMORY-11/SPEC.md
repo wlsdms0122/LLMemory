@@ -1,6 +1,6 @@
 # LLMEMORY-11: When a finding is asked again
 
-Status: draft
+Status: accepted
 
 ## Summary
 
