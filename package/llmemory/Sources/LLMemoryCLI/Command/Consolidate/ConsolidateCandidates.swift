@@ -247,8 +247,10 @@ struct ConsolidateCandidates: AsyncParsableCommand {
                     other. A note that is read as a whole stays whole.
                 costly
                     The notes that gave back the most words when they were opened, by
-                    what they give back a day. Shorten what no longer matters with
-                    `patch_section`, or divide it.
+                    what they give back a day. A reader that kept only some lines of
+                    an answer read less than is counted, so look first at how the note
+                    is opened. Shorten what no longer matters with `patch_section`, or
+                    divide it.
                 reconsolidate
                     A note that was flagged for another look. The reason says why.
                 ripple
@@ -274,7 +276,8 @@ struct ConsolidateCandidates: AsyncParsableCommand {
                 Change what a note says only after seeing that it is so. When you cannot
                 tell, leave the note as it is, or `invalidate` it with your doubt.
                 A merge, a split and a deletion take something away, so do no more than
-                five in a round, and see that what still holds is kept in a note.
+                five in a round. After these, and after a section is replaced or
+                removed, see that what still holds is kept in a note.
                 Style alone is no reason to edit.
             
             EXAMPLES
