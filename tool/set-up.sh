@@ -1,14 +1,15 @@
 #!/bin/bash
-# One-time setup after clone (rerun after editing document/), like tuist generate.
+# One-time setup after clone (rerun after editing document/cortex/ or the version), like tuist generate.
 #
-#   document/cortex/**/*.md  → package/llmemory/Sources/LLMemory/Resource/Seed.swift  (seed brain notes)
+#   document/cortex/**/*.md  → package/llmemory/Sources/LLMemory/Resource/Seed.swift     (seed brain notes)
+#   manifest.toml            → package/llmemory/Sources/LLMemory/Resource/Release.swift  (the version)
 #
 # Resource/ is gitignored: a persistent local artifact like .build. The package does
 # not compile without it, so a fresh clone runs this first:
 #
 #   git clone … && tool/set-up.sh && swift build --package-path package/llmemory
 #
-# Drift between document/ and the generated sources is caught by byte-equality tests.
+# Drift between the generated sources and what they are made from is caught by tests.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -84,3 +85,20 @@ fi
 } > "$scratch"
 mv "$scratch" package/llmemory/Sources/LLMemory/Resource/Seed.swift
 echo "generated package/llmemory/Sources/LLMemory/Resource/Seed.swift"
+
+version=$(awk -F'"' '/^\[/ { package = ($0 == "[package]") } package && /^version *=/ { print $2; exit }' manifest.toml)
+
+if [[ ! $version =~ ^[0-9]+\.[0-9]+\.[0-9]+ ]]; then
+  echo "manifest.toml has no version under [package]" >&2
+  exit 1
+fi
+
+{
+  echo "// Generated from manifest.toml by tool/set-up.sh. Do not edit by hand."
+  echo ""
+  echo "public enum Release {"
+  echo "    public static let version = \"$version\""
+  echo "}"
+} > "$scratch"
+mv "$scratch" package/llmemory/Sources/LLMemory/Resource/Release.swift
+echo "generated package/llmemory/Sources/LLMemory/Resource/Release.swift"
