@@ -28,7 +28,7 @@ struct SectionCollisionTests {
         let result = home.createNote(id: "harbor", content: "## A\n### X\nfoo\n### X\nbar\n")
         
         // Then
-        #expect(result.status == "failed")
+        #expect(result.status == "rejected")
         #expect(result.error.contains("section invariant violated"))
         #expect(result.error.contains("## A > ### X"), "\(result.error)")
         #expect(!FileManager.default.fileExists(atPath: home.layout.file(forId: "harbor").path))
@@ -48,7 +48,7 @@ struct SectionCollisionTests {
         ])
         
         // Then
-        #expect(result.status == "failed")
+        #expect(result.status == "rejected")
         #expect(result.error.contains("section invariant violated"))
         #expect(try home.bodyText(of: "harbor") == before)
     }
@@ -70,7 +70,7 @@ struct SectionCollisionTests {
         ])
         
         // Then
-        #expect(result.status == "failed")
+        #expect(result.status == "rejected")
         #expect(result.error.contains("section invariant violated"), "\(result.error)")
     }
     
@@ -83,7 +83,7 @@ struct SectionCollisionTests {
         let result = home.apply(["op": "rename_section", "id": "harbor.pier", "section": "## B", "new_title": "A"])
         
         // Then
-        #expect(result.status == "failed")
+        #expect(result.status == "rejected")
     }
     
     @Test("a collision made while a note is given another id is refused")
@@ -98,7 +98,7 @@ struct SectionCollisionTests {
         ])
         
         // Then
-        #expect(result.status == "failed")
+        #expect(result.status == "rejected")
         #expect(result.error.contains("coast.jetty: section path collision: ## A"), "\(result.error)")
     }
     

@@ -14,6 +14,6 @@ extension Genes {
             try SetGeneOperation(geneId: id, value: value, oldValue: value, cause: "test", detail: nil, at: 0).execute(db)
         }
         
-        await session.rewarm()
+        await session.context.reloadCommitted(session.store)
     }
 }
