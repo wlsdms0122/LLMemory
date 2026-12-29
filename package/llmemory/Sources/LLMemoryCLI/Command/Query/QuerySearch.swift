@@ -60,7 +60,9 @@ struct QuerySearch: AsyncParsableCommand {
             
             A term matches every word that starts with it. One that ends in Hangul
             is first cut by up to two syllables, two characters being kept, so a
-            particle on either side does not hide a word.
+            particle on either side does not hide a word. The word as it was asked
+            for counts for more than others with its beginning, the fewer notes
+            have it.
             
             Pass --raw to send the string verbatim as an FTS5 expression
             (AND/OR/NOT/"phrase"/prefix*). Note `-` is the NOT operator, so quote
