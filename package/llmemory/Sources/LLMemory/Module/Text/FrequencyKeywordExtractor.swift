@@ -28,10 +28,11 @@ public struct FrequencyKeywordExtractor: KeywordExtracting {
     public func keywords(in text: String, limit: Int) -> [String] {
         var frequency: [String: Int] = [:]
         var words: [String] = []
-        let nsText = text as NSString
+        let composed = text.composed
+        let nsText = composed as NSString
         
         Self.wordRegex.enumerateMatches(
-            in: text,
+            in: composed,
             range: NSRange(location: 0, length: nsText.length)
         ) { match, _, _ in
             guard let match else { return }

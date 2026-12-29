@@ -21,7 +21,7 @@ enum FTSMatch {
         case let .raw(query):
             let expression = query.trimmingCharacters(in: .whitespacesAndNewlines)
             
-            return expression.isEmpty ? nil : (Self.matchSQL, [expression])
+            return expression.isEmpty ? nil : (Self.matchSQL, [expression.composed])
         
         case let .terms(terms):
             let expressions = terms

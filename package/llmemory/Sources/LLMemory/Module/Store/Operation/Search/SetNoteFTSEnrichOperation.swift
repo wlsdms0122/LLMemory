@@ -23,7 +23,7 @@ struct SetNoteFTSEnrichOperation: StoreOperation {
     func execute(_ db: Database) throws {
         try db.execute(
             sql: "UPDATE notes_fts SET enrich = ? WHERE rowid = (SELECT id FROM note_entries WHERE note_id = ? AND section = '')",
-            arguments: [enrich, noteId]
+            arguments: [enrich.composed, noteId]
         )
     }
     

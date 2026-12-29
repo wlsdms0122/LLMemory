@@ -516,7 +516,7 @@ public struct CandidateDetector: Sendable {
         }
         
         let body = try noteFile.requireNote(at: brain.layout.file(forId: noteId)).body
-        let searchText = "\(title) \(body)"
+        let searchText = "\(title) \(body)".composed
         let nsSearchText = searchText as NSString
         var tokens = Set<String>()
         
@@ -545,11 +545,12 @@ public struct CandidateDetector: Sendable {
     }
     
     private func tokenize(_ text: String) -> Set<String> {
-        let nsText = text as NSString
+        let composed = text.composed
+        let nsText = composed as NSString
         var tokens = Set<String>()
         
         Self.wordRegex.enumerateMatches(
-            in: text,
+            in: composed,
             range: NSRange(location: 0, length: nsText.length)
         ) { match, _, _ in
             guard let match else { return }

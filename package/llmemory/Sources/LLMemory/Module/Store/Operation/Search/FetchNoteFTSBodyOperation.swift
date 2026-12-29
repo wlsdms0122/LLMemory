@@ -7,7 +7,7 @@
 
 import SQLiteKit
 
-/// The text of a note as its file held it when it was last read.
+/// The text of a note as its file held it when it was last read, in the composed form the index keeps.
 struct FetchNoteFTSBodyOperation: StoreReadOperation {
     // MARK: - Property
     typealias Parameter = String

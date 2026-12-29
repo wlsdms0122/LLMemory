@@ -51,7 +51,7 @@ struct IndexNoteFTSOperation: StoreOperation {
         try db.execute(sql: "INSERT INTO note_entries (note_id, section) VALUES (?, ?)", arguments: [noteId, section])
         try db.execute(
             sql: "INSERT INTO notes_fts (rowid, title, summary, body, enrich) VALUES (?, ?, ?, ?, ?)",
-            arguments: [db.lastInsertedRowID, title, summary, body, enrich]
+            arguments: [db.lastInsertedRowID, title.composed, summary?.composed, body.composed, enrich.composed]
         )
     }
 }
