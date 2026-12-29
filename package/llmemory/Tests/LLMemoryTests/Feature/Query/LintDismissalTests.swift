@@ -45,6 +45,23 @@ struct LintDismissalTests {
         #expect(try subjects(of: "note-oversized") == ["harbor"])
     }
     
+    @Test("a flag that the same request takes off is not named as one that is left")
+    func resolvedFlagIsNotNamed() {
+        // Given
+        home.createNote(id: "harbor")
+        #expect(home.apply(["op": "flag", "id": "harbor", "kind": "reconsolidate", "reason": "look again"]).status == "ok")
+        
+        // When
+        let result = home.apply([
+            ["op": "dismiss_candidate", "id": "harbor", "kind": "costly"],
+            ["op": "resolve_flag", "id": "harbor", "kind": "reconsolidate"]
+        ])
+        
+        // Then
+        #expect(result.status == "ok", "\(result.error)")
+        #expect(result.standingFlags.isEmpty)
+    }
+    
     @Test("a finding of a rule over the corpus is kept by the note it names")
     func findingOverTheCorpusIsKeptByItsNote() throws {
         // Given

@@ -27,7 +27,7 @@ struct ConsolidateCandidates: AsyncParsableCommand {
     
     struct SplitItem: Encodable {
         enum CodingKeys: String, CodingKey {
-            case id, title, sections, reason
+            case id, title, sections, reason, dismissals
             case wordCount = "word_count"
             case sectionCount = "section_count"
             case tagCount = "tag_count"
@@ -36,6 +36,7 @@ struct ConsolidateCandidates: AsyncParsableCommand {
         // MARK: - Property
         let id, title: String
         let reason: String
+        let dismissals: [PastDismissal]?
         let wordCount, sectionCount, tagCount: Int?
         let sections: [SectionSketch]?
         
@@ -46,7 +47,7 @@ struct ConsolidateCandidates: AsyncParsableCommand {
     
     struct CostlyItem: Encodable {
         enum CodingKeys: String, CodingKey {
-            case id, title, share, reason
+            case id, title, share, reason, dismissals
             case wordCount = "word_count"
             case sectionCount = "section_count"
             case wordsPerDay = "words_per_day"
@@ -57,6 +58,7 @@ struct ConsolidateCandidates: AsyncParsableCommand {
         let id, title: String
         let wordsPerDay, wordsPerOpening, share: Double
         let reason: String
+        let dismissals: [PastDismissal]?
         let wordCount, sectionCount: Int?
         
         // MARK: - Initializer
@@ -264,6 +266,12 @@ struct ConsolidateCandidates: AsyncParsableCommand {
                 reconsolidate      `resolve_flag`, and also after mending the note
                 ripple             `resolve_flag`, where its kind is `stale_ref`
                 The others cannot be closed. They go when the notes change.
+                
+                A note that is to stay as long as it is: dismiss costly. That
+                closes split and the warning note-oversized too, which ask for
+                no more. One that is only to stay in one piece: dismiss split.
+                The others still ask whether it can be shorter.
+                What was decided before is told where a question comes back.
             
             ONE ROUND of looking after a brain, what misleads most first
                 1. `query lint --severity error`. Mend every one.
@@ -364,23 +372,38 @@ struct ConsolidateCandidates: AsyncParsableCommand {
     }
     
     // MARK: - Private
+    /// A table with a last column for what was decided before, where any row has it.
+    private func dismissible(_ rows: [(cells: [String], dismissals: [PastDismissal]?)], headers: [String]) -> PlainBlock {
+        guard rows.contains(where: { row in row.dismissals != nil }) else {
+            return .table(rows.map(\.cells), headers: headers)
+        }
+        
+        return .table(
+            rows.map { row in row.cells + [PastDismissalCell().text(row.dismissals ?? [])] },
+            headers: headers + [PastDismissalCell.header]
+        )
+    }
+    
     private func itemTable(_ batch: KindOutput) -> PlainBlock {
         switch batch {
         case let .split(items):
             if items.contains(where: { item in item.wordCount != nil }) {
-                return .table(
+                return dismissible(
                     items.map { item in
-                        [
-                            item.id,
-                            String(item.wordCount ?? 0),
-                            String(item.sectionCount ?? 0),
-                            String(item.tagCount ?? 0),
-                            item.reason,
-                            item.title,
-                            (item.sections ?? [])
-                                .map { section in "\(section.path)(\(section.wordCount))" }
-                                .joined(separator: " | ")
-                        ]
+                        (
+                            [
+                                item.id,
+                                String(item.wordCount ?? 0),
+                                String(item.sectionCount ?? 0),
+                                String(item.tagCount ?? 0),
+                                item.reason,
+                                item.title,
+                                (item.sections ?? [])
+                                    .map { section in "\(section.path)(\(section.wordCount))" }
+                                    .joined(separator: " | ")
+                            ],
+                            item.dismissals
+                        )
                     },
                     headers: [
                         "id", "words", "sections", "tags", "reason", "title", "sketch"
@@ -388,23 +411,26 @@ struct ConsolidateCandidates: AsyncParsableCommand {
                 )
             }
             
-            return .table(
-                items.map { item in [item.id, item.reason, item.title] },
+            return dismissible(
+                items.map { item in ([item.id, item.reason, item.title], item.dismissals) },
                 headers: ["id", "reason", "title"]
             )
         
         case let .costly(items):
             let isFull = items.contains { item in item.wordCount != nil }
             
-            return .table(
+            return dismissible(
                 items.map { item in
-                    [
-                        item.id,
-                        String(format: "%.0f", item.wordsPerDay),
-                        String(format: "%.0f", item.wordsPerOpening),
-                        item.reason,
-                        item.title
-                    ] + (isFull ? [String(item.wordCount ?? 0), String(item.sectionCount ?? 0)] : [])
+                    (
+                        [
+                            item.id,
+                            String(format: "%.0f", item.wordsPerDay),
+                            String(format: "%.0f", item.wordsPerOpening),
+                            item.reason,
+                            item.title
+                        ] + (isFull ? [String(item.wordCount ?? 0), String(item.sectionCount ?? 0)] : []),
+                        item.dismissals
+                    )
                 },
                 headers: ["id", "words/day", "words/opening", "reason", "title"] + (isFull ? ["words", "sections"] : [])
             )
@@ -507,6 +533,7 @@ struct ConsolidateCandidates: AsyncParsableCommand {
                         id: candidate.id,
                         title: candidate.title,
                         reason: candidate.reason,
+                        dismissals: candidate.dismissals.isEmpty ? nil : candidate.dismissals,
                         wordCount: full ? candidate.wordCount : nil,
                         sectionCount: full ? candidate.sectionCount : nil,
                         tagCount: full ? candidate.tagCount : nil,
@@ -533,6 +560,7 @@ struct ConsolidateCandidates: AsyncParsableCommand {
                         wordsPerOpening: candidate.wordsPerOpening,
                         share: candidate.share,
                         reason: candidate.reason,
+                        dismissals: candidate.dismissals.isEmpty ? nil : candidate.dismissals,
                         wordCount: full ? candidate.wordCount : nil,
                         sectionCount: full ? candidate.sectionCount : nil
                     )

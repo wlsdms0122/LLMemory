@@ -9,8 +9,9 @@ import Foundation
 
 struct DismissalVerdict: Sendable {
     // MARK: - Property
-    let surface: Bool
-    let annotation: String?
+    let isOffered: Bool
+    /// The latest first.
+    let dismissals: [PastDismissal]
     
     // MARK: - Initializer
     // MARK: - Public

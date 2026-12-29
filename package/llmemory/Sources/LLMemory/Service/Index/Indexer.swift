@@ -142,8 +142,6 @@ public struct Indexer: Sendable {
         for note in changed { try index(note, db, brain, now: now) }
         for noteId in away { try DeleteNoteRowOperation(nid: noteId).execute(db) }
         
-        if rebuild { try BumpCandidateGenerationOperation().execute(db) }
-        
         return BuildResult(
             count: try CountNotesOperation().execute(db),
             changed: changed.count,

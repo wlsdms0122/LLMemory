@@ -1,0 +1,64 @@
+{
+  "note": "When a split ends a note its dismissals go, and no note made of it has them.",
+  "parameters": {
+    "split.min_words": 50,
+    "split.min_sections": 2,
+    "lint.oversized_words": 200
+  },
+  "notes": [
+    {
+      "id": "a",
+      "title": "a",
+      "summary": "s",
+      "tags": [
+        "x1",
+        "y2",
+        "z3"
+      ],
+      "text": "## A\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word \n## B\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word \n## C\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word \n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a"
+      ]
+    },
+    {
+      "at": 1,
+      "dismiss": "a",
+      "finding": "costly"
+    },
+    {
+      "at": 2,
+      "split": "a",
+      "into": [
+        "b",
+        "c"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "at": 2,
+      "about": "b",
+      "of": [
+        "costly"
+      ],
+      "offered": {
+        "costly": []
+      }
+    },
+    {
+      "at": 2,
+      "about": "c",
+      "of": [
+        "costly"
+      ],
+      "offered": {
+        "costly": []
+      }
+    }
+  ]
+}

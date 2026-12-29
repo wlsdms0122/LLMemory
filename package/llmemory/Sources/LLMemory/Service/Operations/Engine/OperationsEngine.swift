@@ -158,6 +158,7 @@ public struct OperationsEngine: Sendable {
         var results: [OperationOutcome] = []
         var danglingCitations: [DanglingCitation] = []
         var removedSections: [RemovedSection] = []
+        var standingFlags: [StandingFlag] = []
         let eagerBefore = (try? CountEagerNotesOperation().execute(db)) ?? 0
         let applied: Result<Void, any Error>
         
@@ -210,6 +211,7 @@ public struct OperationsEngine: Sendable {
                 }
                 
                 danglingCitations = try citations(ofNotesEndedBy: bound, snapshots: snapshots, db: db)
+                standingFlags = try flags(ofNotesDismissedBy: bound, db: db)
                 
                 try SetMetaValueOperation(key: JournalKey.id, value: journalId).execute(db)
             }
@@ -279,8 +281,17 @@ public struct OperationsEngine: Sendable {
             recoveryFailed: [],
             degradedPasses: degradedPasses,
             danglingCitations: danglingCitations,
-            removedSections: removedSections
+            removedSections: removedSections,
+            standingFlags: standingFlags
         )
+    }
+    
+    private func flags(ofNotesDismissedBy operations: [BoundOperation], db: StoreTransaction) throws -> [StandingFlag] {
+        try Set(operations.flatMap { operation in operation.handler.dismisses(operation.payload) }).sorted()
+            .flatMap { noteId in
+                try FetchNoteFlagsOperation(noteId: noteId).execute(db)
+                    .map { flag in StandingFlag(id: noteId, kind: flag.kind, reason: flag.reason) }
+            }
     }
     
     /// The citations left of every note that the request ended, or whose file it touched, and that is no note after it.

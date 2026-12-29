@@ -177,6 +177,26 @@ struct ConformanceReplay {
         if let id = event.govern {
             try apply(["op": "set_frontmatter", "id": id, "fields": ["governs": event.actions ?? []]], event, db, at: now)
         }
+        if let subject = event.dismiss {
+            // What a finding about no note is about has a colon, which no id does.
+            var operation: [String: Any] = [
+                "op": "dismiss_candidate", subject.contains(":") ? "target" : "id": subject, "kind": event.finding ?? ""
+            ]
+            operation["finding"] = event.message
+            operation["reason"] = event.reason
+            
+            let result = try apply(operation, event, db, at: now)
+            
+            #expect(result.standingFlags.map { flag in ConformanceCase.Flag(kind: flag.kind, reason: flag.reason) } == event.flags ?? [])
+        }
+        if let id = event.flag {
+            try apply(["op": "flag", "id": id, "kind": event.kind ?? "", "reason": event.reason ?? ""], event, db, at: now)
+        }
+        if event.rebuild == true {
+            let indexer = Indexer()
+            
+            _ = try indexer.reconcile(home.brain, db, scan: try indexer.scan(home.brain), rebuild: true, now: now)
+        }
         for (gene, value) in event.parameters ?? [:] {
             try apply(["op": "set_gene", "gene": gene, "value": value], event, db, at: now)
         }
@@ -253,12 +273,13 @@ struct ConformanceReplay {
     }
     
     /// Changes a note the way every caller does.
+    @discardableResult
     private func apply(
         _ operation: [String: Any],
         _ event: ConformanceCase.Event,
         _ db: StoreTransaction,
         at now: Int
-    ) throws {
+    ) throws -> OperationsResult {
         let result = home.operationsEngine.apply(db, ["ops": [operation], "rationale": "case"], sessionId: SessionId(event.session), at: now)
         
         #expect((result.status == "ok") != (event.refused == true), "\(operation["op"] ?? ""): \(result.error)")
@@ -266,6 +287,8 @@ struct ConformanceReplay {
         if let given = event.given { #expect(result.governedBy.map(\.id) == given) }
         
         try home.brain.loadCommitted(db)
+        
+        return result
     }
     
     /// Asserts a link by what makes one of its kind. Siblings come of a split, so they are written as one leaves them.
@@ -280,12 +303,13 @@ struct ConformanceReplay {
             return try InsertLineageLinkOperation(source: pair[0], destination: pair[1], kind: kind, now: now).execute(db)
         }
         guard kind == .reference else {
-            return try apply(
+            try apply(
                 ["op": "link_lineage", "src": pair[0], "dst": pair[1], "kind": kind.rawValue],
                 event,
                 db,
                 at: now
             )
+            return
         }
         
         try apply(

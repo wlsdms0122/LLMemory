@@ -19,6 +19,7 @@ public struct CostlyCandidate: Sendable {
     /// Of the words given back of every note.
     public let share: Double
     public let reason: String
+    public let dismissals: [PastDismissal]
     
     // MARK: - Initializer
     // MARK: - Public

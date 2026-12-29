@@ -24,8 +24,6 @@ struct LintScanner: LintScanning {
     
     private let noteFile = NoteFile()
     
-    private let dismissalPolicy = DismissalPolicy()
-    
     /// The thresholds this brain judges by. Read from the cache each time
     /// rather than held: a scanner outlives the scope it was built in, and a
     /// held value would score a later pass against a bar the brain has left.
@@ -67,11 +65,10 @@ struct LintScanner: LintScanning {
         limit: Int?,
         includeDismissed: Bool
     ) throws -> [LintIssue] {
-        var issues = try id.map { id in try lintNote(db, nid: id) } ?? lintAll(db)
-        
-        if !includeDismissed {
-            issues = try suppressDismissed(db, issues)
-        }
+        let found = try id.map { id in try lintNote(db, nid: id) } ?? lintAll(db)
+        var issues = try judged(db, found)
+            .filter { judged in includeDismissed || judged.isOffered }
+            .map(\.issue)
         
         if let code { issues = issues.filter { issue in issue.code == code } }
         
@@ -139,61 +136,6 @@ struct LintScanner: LintScanning {
         return LintIssue(severity, code, finding.message, target, key: finding.key)
     }
     
-    func suppressDismissed(_ db: StoreTransaction, _ issues: [LintIssue]) throws -> [LintIssue] {
-        let dismissals = try dismissals(db)
-        
-        if dismissals.isEmpty { return issues }
-        
-        let generation = try FetchCandidateGenerationOperation().execute(db)
-        var shapes: [String: (words: Int, sections: Int)] = [:]
-        
-        return try issues.filter { issue in
-            guard issue.severity == "warn" else { return true }
-            
-            let key = DismissalKey(
-                target: issue.target,
-                kind: LintDismissalKind(code: issue.code),
-                finding: FindingFingerprint(of: issue.dismissalKey)
-            )
-            
-            guard let dismissal = dismissals[key] else { return true }
-            
-            switch issue.target {
-            case .corpus:
-                return dismissalPolicy.corpusGate(dismissal, globalGeneration: generation).surface
-            
-            case let .note(nid):
-                let shape = try shapes[nid] ?? FetchNoteShapeOperation(nid: nid).execute(db)
-                
-                shapes[nid] = shape
-                
-                return dismissalPolicy.gate(
-                    dismissal,
-                    genes: brain.genes,
-                    currentWords: shape.words,
-                    currentSections: shape.sections,
-                    globalGeneration: generation
-                ).surface
-            }
-        }
-    }
-    
-    func dismissals(_ db: StoreTransaction) throws -> [DismissalKey: Dismissal] {
-        let kindPattern = LintDismissalKind.prefix + "*"
-        let ofNotes = try FetchNoteDismissalsOperation(kindPattern: kindPattern).execute(db)
-            .map { dismissal in (LintTarget.note(dismissal.subject), dismissal) }
-        let ofCorpus = try FetchCorpusDismissalsOperation(kindPattern: kindPattern).execute(db)
-            .map { dismissal in (LintTarget.corpus(dismissal.subject), dismissal) }
-        
-        return (ofNotes + ofCorpus).reduce(into: [:]) { dismissals, entry in
-            guard let kind = LintDismissalKind(rawValue: entry.1.kind) else { return }
-            
-            let finding = FindingFingerprint(rawValue: entry.1.finding)
-            
-            dismissals[DismissalKey(target: entry.0, kind: kind, finding: finding)] = entry.1
-        }
-    }
-    
     func checked(_ issues: [LintIssue]) -> [LintIssue] {
         var seen = Set<String>()
         var checkedIssues: [LintIssue] = []
@@ -226,6 +168,36 @@ struct LintScanner: LintScanning {
     }
     
     // MARK: - Private
+    /// Every warning with the dismissals that bear on it, and whether it is still to be asked.
+    private func judged(_ db: StoreTransaction, _ issues: [LintIssue]) throws -> [(issue: LintIssue, isOffered: Bool)] {
+        let judge = try DismissalJudge(db, genes: brain.genes)
+        var shapes: [String: (words: Int, sections: Int)] = [:]
+        
+        return try issues.map { issue in
+            guard issue.severity == LintSeverity.warn.rawValue else { return (issue, true) }
+            
+            let verdict: DismissalVerdict
+            
+            switch issue.target {
+            case let .corpus(key):
+                verdict = judge.verdict(on: issue.finding, ofCorpus: key)
+            
+            case let .note(noteId):
+                let shape = try shapes[noteId] ?? FetchNoteShapeOperation(nid: noteId).execute(db)
+                
+                shapes[noteId] = shape
+                verdict = judge.verdict(
+                    on: issue.finding,
+                    ofNote: noteId,
+                    wordCount: shape.words,
+                    sectionCount: shape.sections
+                )
+            }
+            
+            return (issue.with(dismissals: verdict.dismissals), verdict.isOffered)
+        }
+    }
+    
     /// One spelling of the corpus read, so a single-note lint and a full pass score against the same thresholds.
     private func corpusIndex(_ db: StoreTransaction) throws -> LintCorpusIndex {
         let costs = try ReadingLedger(brain).costs(db, at: Int(Date().timeIntervalSince1970))

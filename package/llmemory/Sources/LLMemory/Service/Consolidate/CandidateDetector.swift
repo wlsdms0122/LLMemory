@@ -31,7 +31,6 @@ public struct CandidateDetector: Sendable {
     
     private let sectionEdit = SectionEdit()
     private let noteFile = NoteFile()
-    private let dismissalPolicy = DismissalPolicy()
     private var links: LinkReader { LinkReader(plasticity: LinkPlasticity(brain.genes)) }
     private var neighborFinder: NeighborFinder {
         NeighborFinder(keywords: keywords, tuning: RetrievalTuning(brain.genes))
@@ -56,23 +55,20 @@ public struct CandidateDetector: Sendable {
         let minSections = brain.genes.int("split.min_sections")
         let minTagDiversity = brain.genes.int("split.min_tag_diversity")
         let rows = try FetchSplitShapeRowsOperation(minWords: minWords, minSections: minSections).execute(db)
-        let dismissals = try FetchNoteDismissalsOperation(kindPattern: "split").execute(db)
-            .reduce(into: [String: Dismissal]()) { dismissals, dismissal in dismissals[dismissal.subject] = dismissal }
-        let generation = try FetchCandidateGenerationOperation().execute(db)
+        let judge = try DismissalJudge(db, genes: brain.genes)
         var candidates: [SplitCandidate] = []
         
         for row in rows {
             if row.tagCount < minTagDiversity { continue }
             
-            let verdict = dismissalPolicy.gate(
-                dismissals[row.id],
-                genes: brain.genes,
-                currentWords: row.wordCount,
-                currentSections: row.sectionCount,
-                globalGeneration: generation
+            let verdict = judge.verdict(
+                on: Finding(kind: .split),
+                ofNote: row.id,
+                wordCount: row.wordCount,
+                sectionCount: row.sectionCount
             )
             
-            if !verdict.surface { continue }
+            if !verdict.isOffered { continue }
             
             let sections: [SectionSketch]
             do {
@@ -80,8 +76,6 @@ public struct CandidateDetector: Sendable {
             } catch is NoteUnreadable {
                 continue
             }
-            
-            let base = "size=\(row.wordCount)w sections=\(row.sectionCount) tags=\(row.tagCount)"
             
             candidates.append(
                 SplitCandidate(
@@ -91,7 +85,8 @@ public struct CandidateDetector: Sendable {
                     sectionCount: row.sectionCount,
                     tagCount: row.tagCount,
                     sections: sections,
-                    reason: verdict.annotation.map { note in "\(base) · back again: \(note)" } ?? base
+                    reason: "size=\(row.wordCount)w sections=\(row.sectionCount) tags=\(row.tagCount)",
+                    dismissals: verdict.dismissals
                 )
             )
             
@@ -112,27 +107,23 @@ public struct CandidateDetector: Sendable {
         let total = costs.reduce(0) { sum, cost in sum + cost.words }
         let shapes = try FetchNoteShapesOperation().execute(db)
             .reduce(into: [String: NoteShape]()) { shapes, shape in shapes[shape.id] = shape }
-        let dismissals = try FetchNoteDismissalsOperation(kindPattern: Kind.costly.rawValue).execute(db)
-            .reduce(into: [String: Dismissal]()) { dismissals, dismissal in dismissals[dismissal.subject] = dismissal }
-        let generation = try FetchCandidateGenerationOperation().execute(db)
+        let judge = try DismissalJudge(db, genes: brain.genes)
         var candidates: [CostlyCandidate] = []
         
         for cost in costs where cost.words > 0 {
             guard candidates.count < limit else { break }
             guard let shape = shapes[cost.noteId] else { continue }
             
-            let verdict = dismissalPolicy.gate(
-                dismissals[cost.noteId],
-                genes: brain.genes,
-                currentWords: shape.wordCount,
-                currentSections: shape.sectionCount,
-                globalGeneration: generation
+            let verdict = judge.verdict(
+                on: Finding(kind: .costly),
+                ofNote: cost.noteId,
+                wordCount: shape.wordCount,
+                sectionCount: shape.sectionCount
             )
             
-            guard verdict.surface else { continue }
+            guard verdict.isOffered else { continue }
             
             let share = cost.words / total
-            let base = "\(Int((share * 100).rounded()))% of the words given back"
             
             candidates.append(
                 CostlyCandidate(
@@ -143,7 +134,8 @@ public struct CandidateDetector: Sendable {
                     wordsPerDay: ledger.decay.dailyRate(keeping: cost.words),
                     wordsPerOpening: cost.wordsPerOpening,
                     share: share,
-                    reason: verdict.annotation.map { note in "\(base) · back again: \(note)" } ?? base
+                    reason: "\(Int((share * 100).rounded()))% of the words given back",
+                    dismissals: verdict.dismissals
                 )
             )
         }

@@ -11,7 +11,7 @@ import Foundation
 /// back to `code`, so a rule that reports several findings of one code on one note must give each its own `key`.
 public struct LintIssue: Encodable, Sendable {
     public enum CodingKeys: String, CodingKey {
-        case severity, code, message, subject
+        case severity, code, message, subject, dismissals
         case targetScope = "target_scope"
     }
     
@@ -20,9 +20,13 @@ public struct LintIssue: Encodable, Sendable {
     public let code: String
     public let message: String
     public let target: LintTarget
+    /// The past dismissals that declined what this asks for.
+    public private(set) var dismissals: [PastDismissal] = []
     let key: String?
     
-    var dismissalKey: String { key ?? code }
+    var finding: Finding {
+        Finding(kind: .warning(code: code), fingerprint: FindingFingerprint(of: key ?? code))
+    }
     
     // MARK: - Initializer
     public init(
@@ -48,6 +52,15 @@ public struct LintIssue: Encodable, Sendable {
         try container.encode(message, forKey: .message)
         try container.encode(target.db, forKey: .targetScope)
         try container.encode(target.subject, forKey: .subject)
+        
+        if !dismissals.isEmpty { try container.encode(dismissals, forKey: .dismissals) }
+    }
+    
+    func with(dismissals: [PastDismissal]) -> LintIssue {
+        var issue = self
+        issue.dismissals = dismissals
+        
+        return issue
     }
     
     // MARK: - Private

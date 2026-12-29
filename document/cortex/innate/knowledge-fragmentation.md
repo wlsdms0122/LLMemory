@@ -47,7 +47,7 @@ Size is a sign and not a reason. Ask three things:
 2. **Is it made to be added to for ever?** Then divide it now, while that is easy, whatever its size.
 3. **Do different questions lead to different sections?** Then each of them opens all the others.
 
-Leave a long note whole when one question calls for it and it is read from end to end, as one argument or the story of one incident is. Close the finding with `dismiss_candidate`.
+Leave a long note whole when one question calls for it and it is read from end to end, as one argument or the story of one incident is. Close the finding with `dismiss_candidate`: `costly` where the note is to stay as long as it is, which answers every finding about its length, and `split` where it is not to be divided and may still be made shorter.
 
 # Where to cut
 

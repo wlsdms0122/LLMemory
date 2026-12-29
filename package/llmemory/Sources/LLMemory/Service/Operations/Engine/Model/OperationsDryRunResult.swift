@@ -16,6 +16,7 @@ public struct OperationsDryRunResult: Encodable, Sendable {
         case governedBy = "governed_by"
         case danglingCitations = "dangling_citations"
         case removedSections = "removed_sections"
+        case standingFlags = "standing_flags"
     }
     
     // MARK: - Property
@@ -28,6 +29,7 @@ public struct OperationsDryRunResult: Encodable, Sendable {
     /// What would still cite a note that the request ends.
     public let danglingCitations: [DanglingCitation]
     public let removedSections: [RemovedSection]
+    public let standingFlags: [StandingFlag]
     
     // MARK: - Initializer
     init(
@@ -36,7 +38,8 @@ public struct OperationsDryRunResult: Encodable, Sendable {
         error: String?,
         rejectedIndex: Int?,
         danglingCitations: [DanglingCitation] = [],
-        removedSections: [RemovedSection] = []
+        removedSections: [RemovedSection] = [],
+        standingFlags: [StandingFlag] = []
     ) {
         self.status = status
         self.operationCount = operationCount
@@ -44,6 +47,7 @@ public struct OperationsDryRunResult: Encodable, Sendable {
         self.rejectedIndex = rejectedIndex
         self.danglingCitations = danglingCitations
         self.removedSections = removedSections
+        self.standingFlags = standingFlags
     }
     
     init(_ result: OperationsResult) {
@@ -53,7 +57,8 @@ public struct OperationsDryRunResult: Encodable, Sendable {
             error: result.error.isEmpty ? nil : result.error,
             rejectedIndex: result.rejectedIndex,
             danglingCitations: result.danglingCitations,
-            removedSections: result.removedSections
+            removedSections: result.removedSections,
+            standingFlags: result.standingFlags
         )
     }
     
@@ -74,6 +79,8 @@ public struct OperationsDryRunResult: Encodable, Sendable {
         if !danglingCitations.isEmpty { try container.encode(danglingCitations, forKey: .danglingCitations) }
         
         if !removedSections.isEmpty { try container.encode(removedSections, forKey: .removedSections) }
+        
+        if !standingFlags.isEmpty { try container.encode(standingFlags, forKey: .standingFlags) }
     }
     
     // MARK: - Private

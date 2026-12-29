@@ -1,0 +1,85 @@
+{
+  "note": "A dismissal of a finding that is about no note stands, whatever becomes of the notes.",
+  "parameters": {
+    "split.min_words": 50,
+    "split.min_sections": 2,
+    "lint.oversized_words": 200
+  },
+  "notes": [
+    {
+      "id": "a",
+      "title": "a",
+      "summary": "s",
+      "tags": [
+        "orchard"
+      ],
+      "text": "## H1\nword word word word word word word word\n## H2\nword word word word word word word word\n"
+    },
+    {
+      "id": "b",
+      "title": "b",
+      "summary": "s",
+      "tags": [
+        "orcherd"
+      ],
+      "text": "## H1\nword word word word word word word word\n## H2\nword word word word word word word word\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 1,
+      "dismiss": "tag-pair:orchard|orcherd",
+      "finding": "lint:tag-near-duplicate"
+    },
+    {
+      "at": 2,
+      "write": "cortex/c.md",
+      "content": "---\ntitle: c\nsummary: s\ntags: [orcherd]\npriority: lazy\n---\n## H1\nword word word word word word word word\n## H2\nword word word word word word word word\n"
+    },
+    {
+      "at": 2,
+      "reading": true
+    },
+    {
+      "at": 3,
+      "rebuild": true
+    }
+  ],
+  "expect": [
+    {
+      "at": 0,
+      "about": "tag-pair:orchard|orcherd",
+      "of": [
+        "lint:tag-near-duplicate"
+      ],
+      "offered": {
+        "lint:tag-near-duplicate": []
+      }
+    },
+    {
+      "at": 3,
+      "about": "tag-pair:orchard|orcherd",
+      "of": [
+        "lint:tag-near-duplicate"
+      ],
+      "offered": {}
+    },
+    {
+      "at": 3,
+      "about": "tag-pair:orchard|orcherd",
+      "of": [
+        "lint:tag-near-duplicate"
+      ],
+      "closed": true,
+      "offered": {
+        "lint:tag-near-duplicate": [
+          {
+            "finding": "lint:tag-near-duplicate",
+            "dismissed_at": 1,
+            "stands": true
+          }
+        ]
+      }
+    }
+  ]
+}

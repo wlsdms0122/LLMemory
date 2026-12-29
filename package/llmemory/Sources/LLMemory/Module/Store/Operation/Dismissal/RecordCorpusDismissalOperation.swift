@@ -27,18 +27,16 @@ struct RecordCorpusDismissalOperation: StoreOperation {
     
     // MARK: - Public
     func execute(_ db: Database) throws {
-        let generation = try FetchCandidateGenerationOperation().execute(db)
         
         try db.execute(sql: """
             INSERT INTO corpus_dismissals
-                (target_key, kind, finding, dismiss_count, generation, reason, last_dismissed_at)
-            VALUES (?, ?, ?, 1, ?, ?, ?)
+                (target_key, kind, finding, dismiss_count, reason, last_dismissed_at)
+            VALUES (?, ?, ?, 1, ?, ?)
             ON CONFLICT(target_key, kind, finding) DO UPDATE SET
                 dismiss_count = dismiss_count + 1,
-                generation = excluded.generation,
                 reason = excluded.reason,
                 last_dismissed_at = excluded.last_dismissed_at
-            """, arguments: [targetKey, kind, finding, generation, reason, now])
+            """, arguments: [targetKey, kind, finding, reason, now])
     }
     
     // MARK: - Private

@@ -1,0 +1,59 @@
+{
+  "note": "A warning that is not offered can still be asked for, and tells why.",
+  "parameters": {
+    "split.min_words": 50,
+    "split.min_sections": 2,
+    "lint.oversized_words": 200
+  },
+  "notes": [
+    {
+      "id": "a",
+      "title": "a",
+      "summary": "s",
+      "tags": [
+        "x1",
+        "y2",
+        "z3"
+      ],
+      "text": "## H1\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word\n## H2\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word\n## H3\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word\n## H4\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word\n"
+    }
+  ],
+  "events": [
+    {
+      "at": 0,
+      "read": [
+        "a"
+      ]
+    },
+    {
+      "at": 1,
+      "dismiss": "a",
+      "finding": "costly",
+      "reason": "r"
+    }
+  ],
+  "expect": [
+    {
+      "at": 1,
+      "about": "a",
+      "of": [
+        "costly",
+        "lint:note-oversized",
+        "split"
+      ],
+      "closed": true,
+      "offered": {
+        "lint:note-oversized": [
+          {
+            "finding": "costly",
+            "dismissed_at": 1,
+            "stands": true,
+            "word_count": 240,
+            "section_count": 4,
+            "reason": "r"
+          }
+        ]
+      }
+    }
+  ]
+}

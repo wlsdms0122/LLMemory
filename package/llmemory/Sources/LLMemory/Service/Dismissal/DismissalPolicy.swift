@@ -7,64 +7,36 @@
 
 import Foundation
 
+/// How much a note has to grow before what was decided of it is asked again.
 struct DismissalPolicy: Sendable {
     // MARK: - Property
-    static let dismissibleKinds: Set<String> = ["split", "costly"]
+    let wordGrowth: Double
+    let sectionGrowth: Double
+    let growthFactor: Double
     
     // MARK: - Initializer
-    // MARK: - Public
-    /// A dismissed finding surfaces again once its words or sections have grown enough, or after a corpus reorg. Repeat
-    /// dismissals raise that bar by `habituation.growth_factor`.
-    func gate(
-        _ dismissal: Dismissal?,
-        genes: Genes,
-        currentWords: Int,
-        currentSections: Int,
-        globalGeneration: Int
-    ) -> DismissalVerdict {
-        guard let dismissal else { return DismissalVerdict(surface: true, annotation: nil) }
-        
-        if dismissal.generation < globalGeneration {
-            return DismissalVerdict(
-                surface: true,
-                annotation: "dismissed \(dismissal.dismissCount)x → reopened by a corpus reorg"
-            )
-        }
-        
-        let growthFactor = genes.double("habituation.growth_factor")
-        let factor = pow(growthFactor, Double(max(dismissal.dismissCount - 1, 0)))
-        let wordGrowth = genes.double("habituation.word_growth") * factor
-        let sectionGrowth = genes.double("habituation.section_growth") * factor
-        let baseWords = max(dismissal.wordCount, 1)
-        let wordRatio = Double(currentWords) / Double(baseWords)
-        let sectionDelta = currentSections - dismissal.sectionCount
-        let neededRatio = 1.0 + wordGrowth
-        
-        if wordRatio >= neededRatio || Double(sectionDelta) >= sectionGrowth {
-            let percent = Int((wordRatio - 1.0) * 100)
-            
-            return DismissalVerdict(
-                surface: true,
-                annotation: "dismissed \(dismissal.dismissCount)x at \(dismissal.wordCount)w/\(dismissal.sectionCount)s → "
-                    + "now \(currentWords)w/\(currentSections)s (\(percent >= 0 ? "+" : "")\(percent)%w)"
-            )
-        }
-        
-        return DismissalVerdict(surface: false, annotation: nil)
+    init(_ genes: Genes) {
+        wordGrowth = genes.double("habituation.word_growth")
+        sectionGrowth = genes.double("habituation.section_growth")
+        growthFactor = genes.double("habituation.growth_factor")
     }
     
-    func corpusGate(_ dismissal: Dismissal?, globalGeneration: Int) -> DismissalVerdict {
-        guard let dismissal else { return DismissalVerdict(surface: true, annotation: nil) }
+    // MARK: - Public
+    /// Each further dismissal of a finding raises both bars by `growthFactor`. One that kept no size has nothing to be
+    /// outgrown.
+    func stands(_ dismissal: Dismissal, wordCount: Int, sectionCount: Int) -> Bool {
+        guard let dismissedWords = dismissal.wordCount, let dismissedSections = dismissal.sectionCount else { return true }
         
-        if dismissal.generation < globalGeneration {
-            return DismissalVerdict(
-                surface: true,
-                annotation: "dismissed \(dismissal.dismissCount)x → reopened by a corpus reorg"
-            )
-        }
+        let factor = pow(growthFactor, Double(max(dismissal.dismissCount - 1, 0)))
+        let wordBar = rounded((1 + wordGrowth * factor) * Double(max(dismissedWords, 1)))
+        let sectionBar = rounded(sectionGrowth * factor)
         
-        return DismissalVerdict(surface: false, annotation: nil)
+        return Double(wordCount) < wordBar && Double(sectionCount - dismissedSections) < sectionBar
     }
     
     // MARK: - Private
+    /// Nine decimal places, so that a bar that is a whole number is met by that number.
+    private func rounded(_ bar: Double) -> Double {
+        (bar * 1e9).rounded() / 1e9
+    }
 }

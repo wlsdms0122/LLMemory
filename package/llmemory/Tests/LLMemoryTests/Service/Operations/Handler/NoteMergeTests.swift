@@ -117,10 +117,10 @@ struct NoteMergeTests {
                 try database.execute(
                     sql: """
                         INSERT INTO candidate_dismissals
-                          (note_id, kind, finding, dismiss_count, word_count, section_count, generation, reason, last_dismissed_at)
-                        VALUES (?, 'split', '', ?, ?, ?, ?, ?, ?)
+                          (note_id, kind, finding, dismiss_count, word_count, section_count, reason, last_dismissed_at)
+                        VALUES (?, 'split', '', ?, ?, ?, ?, ?)
                         """,
-                    arguments: isLater ? [noteId, 2, 50, 4, 5, noteId, 200] : [noteId, 1, 10, 1, 3, noteId, 100]
+                    arguments: isLater ? [noteId, 2, 50, 4, noteId, 200] : [noteId, 1, 10, 1, noteId, 100]
                 )
             }
         }
@@ -137,7 +137,6 @@ struct NoteMergeTests {
         #expect(row["dismiss_count"] as Int == 3)
         #expect(row["word_count"] as Int == 50)
         #expect(row["section_count"] as Int == 4)
-        #expect(row["generation"] as Int == 5)
         #expect(row["reason"] as String? == later)
         #expect(row["last_dismissed_at"] as Int == 200)
     }

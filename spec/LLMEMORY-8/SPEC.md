@@ -48,7 +48,7 @@ An opening that gave none has no part in either. When h is changed, both are wor
 
 The costliest notes are those of which C is greater than 0, ordered by the greater C, and between equals by the id that comes first by code point. An answer of at most k is the first k.
 
-**Note.** An implementation may let its caller set a note aside, as one that is long for a reason. For how long is not decided here.
+**Note.** A caller may dismiss a note that is among them, as one that is long for a reason. For how long that holds is in [LLMEMORY-11](../LLMEMORY-11/SPEC.md).
 
 **Note.** A note that gives the same words every day comes to give that many words a day by this count, as long as h stays what it is ([proof](proof/PROOF.md#3-words-a-day-are-words-a-day)).
 

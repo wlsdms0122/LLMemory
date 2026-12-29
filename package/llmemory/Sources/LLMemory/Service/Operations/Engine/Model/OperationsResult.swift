@@ -18,6 +18,7 @@ public struct OperationsResult: Encodable, Sendable {
         case governedBy = "governed_by"
         case danglingCitations = "dangling_citations"
         case removedSections = "removed_sections"
+        case standingFlags = "standing_flags"
     }
     
     // MARK: - Property
@@ -35,6 +36,7 @@ public struct OperationsResult: Encodable, Sendable {
     /// What still cites a note that the request ended.
     public let danglingCitations: [DanglingCitation]
     public let removedSections: [RemovedSection]
+    public let standingFlags: [StandingFlag]
     
     // MARK: - Initializer
     public init(
@@ -47,7 +49,8 @@ public struct OperationsResult: Encodable, Sendable {
         conflict: SplitConflict? = nil,
         degradedPasses: [String] = [],
         danglingCitations: [DanglingCitation] = [],
-        removedSections: [RemovedSection] = []
+        removedSections: [RemovedSection] = [],
+        standingFlags: [StandingFlag] = []
     ) {
         self.status = status
         self.operationResults = operationResults
@@ -59,6 +62,7 @@ public struct OperationsResult: Encodable, Sendable {
         self.degradedPasses = degradedPasses
         self.danglingCitations = danglingCitations
         self.removedSections = removedSections
+        self.standingFlags = standingFlags
     }
     
     // MARK: - Public
@@ -88,6 +92,8 @@ public struct OperationsResult: Encodable, Sendable {
         if !danglingCitations.isEmpty { try container.encode(danglingCitations, forKey: .danglingCitations) }
         
         if !removedSections.isEmpty { try container.encode(removedSections, forKey: .removedSections) }
+        
+        if !standingFlags.isEmpty { try container.encode(standingFlags, forKey: .standingFlags) }
     }
     
     // MARK: - Private
