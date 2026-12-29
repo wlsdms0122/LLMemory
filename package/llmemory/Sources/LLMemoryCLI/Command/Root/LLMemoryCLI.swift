@@ -91,6 +91,7 @@ struct LLMemoryCLI: AsyncParsableCommand {
             
             `llmemory <subcommand> --help` says the rest.
             """,
+        version: Release.version,
         subcommands: [
             InitCommand.self,
             UpdateCommand.self,
