@@ -1,0 +1,45 @@
+{
+  "note": "A word is not composed again after it is put in lower case, so it finds itself.",
+  "notes": [
+    {
+      "id": "a",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nΜΑΪ́ΟΥ\n"
+    },
+    {
+      "id": "other-0",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it\n"
+    },
+    {
+      "id": "other-1",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it\n"
+    },
+    {
+      "id": "other-2",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it\n"
+    },
+    {
+      "id": "other-3",
+      "title": "t",
+      "summary": "s",
+      "text": "## A\nnothing of it\n"
+    }
+  ],
+  "events": [],
+  "expect": [
+    {
+      "at": 0,
+      "text": "ΜΑΪ́ΟΥ",
+      "matches": [
+        "a"
+      ]
+    }
+  ]
+}

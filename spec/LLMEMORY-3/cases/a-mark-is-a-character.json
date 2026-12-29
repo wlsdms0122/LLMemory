@@ -1,11 +1,11 @@
 {
-  "note": "A letter and a mark after it are two characters, so they are a word.",
+  "note": "A letter and a mark that no one character stands for are two characters, so they are a word.",
   "notes": [
     {
       "id": "a",
       "title": "t",
       "summary": "s",
-      "text": "## A\nedge\n"
+      "text": "## A\nxylem\n"
     },
     {
       "id": "other-0",
@@ -36,7 +36,7 @@
   "expect": [
     {
       "at": 0,
-      "text": "é",
+      "text": "x́",
       "matches": [
         "a"
       ]

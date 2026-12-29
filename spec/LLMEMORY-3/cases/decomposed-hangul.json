@@ -1,5 +1,5 @@
 {
-  "note": "A word written in conjoining jamo is not the same word in syllables, and nothing is cut from it.",
+  "note": "A word asked for in conjoining letters is the word in syllables, and its ending is cut.",
   "notes": [
     {
       "id": "a",
@@ -17,7 +17,7 @@
       "id": "c",
       "title": "t",
       "summary": "s",
-      "text": "## A\n가중치\n"
+      "text": "## A\n가중치\n"
     },
     {
       "id": "other-0",
@@ -50,7 +50,9 @@
       "at": 0,
       "text": "가중치를",
       "matches": [
-        "b"
+        "a",
+        "b",
+        "c"
       ]
     }
   ]

@@ -14,13 +14,15 @@ Suppose a word is met only by the very same word. Korean writes a particle or an
 
 Suppose then that every word with the same beginning counts alike. `PR` is met by `project`, `print` and `process`, and since so many notes have one of them, that a note writes `PR` itself counts for nothing. The one who asks cannot mend this either, not knowing what else the notes say.
 
+Suppose last that a text is taken as its characters were stored. Unicode has two ways to store `가`, as one character or as two letters that join, and they look the same. On macOS an application that names a file through the system's frameworks has its name stored the second way, so a word copied from there does not find a note that has it, and no one can see why.
+
 ## Rules
 
 ### The words of a text
 
 A query is given as a text, or as an expression of the index's own language when its caller says so. This spec is about texts.
 
-A word of a text is a letter or a number and then the longest run, of at least one character, of letters, marks and numbers after it. Those are the general categories L, M and N of Unicode 15, and a character that a later Unicode adds may be taken either way. A character is a code point, and a text is taken as it is written, without composing or decomposing it. A word is taken in lower case, each character by itself whatever stands beside it, so `ΟΔΟΣ` is `οδοσ`. Then the words in this table are left out:
+A word of a text is a letter or a number and then the longest run, of at least one character, of letters, marks and numbers after it. Those are the general categories L, M and N of Unicode 15, and a character that a later Unicode adds may be taken either way. A character is a code point. A text is put in Normalization Form C of Unicode before its words are cut, so a syllable written as conjoining letters is the same as one written as a single character. What is cut from it is not put in that form again. A word is taken in lower case, each character by itself whatever stands beside it, so `ΟΔΟΣ` is `οδοσ`. Then the words in this table are left out:
 
 | | |
 |---|---|
@@ -63,7 +65,7 @@ These are given, beside [what a note has](../LLMEMORY-1/SPEC.md#what-a-note-has)
 
 Fenced code begins at a line of at most three spaces, then three or more `` ` `` or three or more `~`, and then anything, but no `` ` `` after a fence of them. It goes on to the next line of at most three spaces, then at least as many of the same character, and then nothing but white space, or to the end of the text when there is none.
 
-Each note is searched as several entries: one that holds its title, its summary, its whole text and its retrieval terms, and one for each heading that holds the text from that line to the next heading, of whatever level. An entry's words are what the `unicode61` tokenizer of SQLite's FTS5 makes of it with `remove_diacritics 2`. A stem is made into words the same way. A stem of one word occurs in an entry at every word that starts with it. A stem of several occurs where the entry has those words one after another in its title, its summary, its text or its terms, the last of them starting with the stem's last. A stem of none occurs nowhere. An own word is searched in the same way, but the last of what it is made into has to be met whole. The terms are one after another in the entry, the aliases and then the cues, each kind by code point.
+Each note is searched as several entries: one that holds its title, its summary, its whole text and its retrieval terms, and one for each heading that holds the text from that line to the next heading, of whatever level. An entry's words are what the `unicode61` tokenizer of SQLite's FTS5 makes of it, put in Normalization Form C as a text is, with `remove_diacritics 2`. A stem is made into words the same way. A stem of one word occurs in an entry at every word that starts with it. A stem of several occurs where the entry has those words one after another in its title, its summary, its text or its terms, the last of them starting with the stem's last. A stem of none occurs nowhere. An own word is searched in the same way, but the last of what it is made into has to be met whole. The terms are one after another in the entry, the aliases and then the cues, each kind by code point as they are written.
 
 **Note.** The tokenizer's words are the longest runs of letters and numbers, in one case and without diacritics, by the tables of Unicode 6.1. It takes a character those tables do not know, such as a recent emoji, for a letter. It parts a word at some marks, which is the only way a stem is made into several.
 
@@ -95,7 +97,7 @@ A note that is [away](../LLMEMORY-1/SPEC.md#notes-that-are-away) is no note: it 
 |---|---|
 | a note is made | it has none |
 | rename or move a to x | they go with it |
-| merge a into b | b has its own and those of a. One of the same kind and words that both had is one |
+| merge a into b | b has its own and those of a. One of the same kind and the same code points that both had is one |
 | split a into n notes | they stay with a when it keeps some of its text. Otherwise the caller says of each to which of the notes made it goes, or to none, and it is a term of theirs once it is accepted for them. The split is refused while nothing is said of one |
 | delete a | they go |
 
