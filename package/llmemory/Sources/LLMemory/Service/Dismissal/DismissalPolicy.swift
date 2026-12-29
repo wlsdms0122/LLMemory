@@ -28,11 +28,15 @@ struct DismissalPolicy: Sendable {
         guard let dismissedWords = dismissal.wordCount, let dismissedSections = dismissal.sectionCount else { return true }
         
         let factor = pow(growthFactor, Double(max(dismissal.dismissCount - 1, 0)))
-        let wordBar = (1 + wordGrowth * factor) * Double(max(dismissedWords, 1))
-        let sectionBar = sectionGrowth * factor
+        let wordBar = rounded((1 + wordGrowth * factor) * Double(max(dismissedWords, 1)))
+        let sectionBar = rounded(sectionGrowth * factor)
         
         return Double(wordCount) < wordBar && Double(sectionCount - dismissedSections) < sectionBar
     }
     
     // MARK: - Private
+    /// Nine decimal places, so that a bar that is a whole number is met by that number.
+    private func rounded(_ bar: Double) -> Double {
+        (bar * 1e9).rounded() / 1e9
+    }
 }
