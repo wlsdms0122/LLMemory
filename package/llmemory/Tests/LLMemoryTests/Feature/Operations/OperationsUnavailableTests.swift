@@ -19,7 +19,7 @@ struct OperationsUnavailableTests {
         // Given
         let home = "/nonexistent-\(UUID().uuidString)"
         let brain = BrainContext(home: home)
-        let store = try await BrainStore.open(
+        let store = BrainStore(
             SQLiteStorage(databaseURL: brain.layout.db),
             layout: brain.layout
         )

@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import Storage
 
 /// A brain's store, as the services above it use it. `run` is one operation in one database transaction. `exclusive`
 /// fences the whole brain, for work spanning the catalogue and the notes beside it, which a transaction cannot cover. A

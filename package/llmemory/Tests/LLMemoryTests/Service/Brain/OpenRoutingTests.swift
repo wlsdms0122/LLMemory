@@ -20,7 +20,7 @@ struct OpenRoutingTests {
     init() async throws {
         home = try await MemoryHome()
         // Another store over the same brain contends for the fence as another process does.
-        rival = try await BrainStore.open(
+        rival = BrainStore(
             SQLiteStorage(databaseURL: home.layout.db),
             layout: home.layout
         )
