@@ -16,17 +16,21 @@ struct FetchFamilyGraphOperation: StoreReadOperation {
     init() { }
     
     // MARK: - Public
-    func execute(_ db: Database) throws -> (notes: [String], siblingLinks: [(source: String, destination: String)]) {
-        let notes = try String.fetchAll(db, sql: "SELECT id FROM notes")
-        let links = try Row.fetchAll(
-            db,
-            sql: "SELECT src, dst FROM note_links WHERE kind = ? AND \(Policy.present("src", "dst"))",
-            arguments: [LinkKind.sibling.rawValue]
+    func execute(_ db: Database) throws -> FamilyGraph {
+        FamilyGraph(
+            notes: try String.fetchAll(db, sql: "SELECT id FROM notes"),
+            siblings: try links(db, of: .sibling),
+            references: try links(db, of: .reference)
         )
-            .map { row in (source: row["src"] as String, destination: row["dst"] as String) }
-        
-        return (notes, links)
     }
     
     // MARK: - Private
+    private func links(_ db: Database, of kind: LinkKind) throws -> [(source: String, destination: String)] {
+        try Row.fetchAll(
+            db,
+            sql: "SELECT src, dst FROM note_links WHERE kind = ? AND \(Policy.present("src", "dst"))",
+            arguments: [kind.rawValue]
+        )
+            .map { row in (source: row["src"] as String, destination: row["dst"] as String) }
+    }
 }

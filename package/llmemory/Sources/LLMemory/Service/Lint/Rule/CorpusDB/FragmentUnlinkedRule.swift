@@ -32,7 +32,7 @@ struct FragmentUnlinkedRule: CorpusDBLintRule {
                 .init(
                     "`\(name)` family: \(unlinked.count)/\(family.members.count) members "
                         + "hold no deliberate link to a sibling or to "
-                        + (family.hasIndex ? "the `\(name)` index" : "an index note")
+                        + (family.index.map { index in "the `\(index)` index" } ?? "an index note")
                         + ": a split without links is knowledge lost, not organized (\(sample)\(more))",
                     target: .note(family.key),
                     key: "unlinked:\(name)"

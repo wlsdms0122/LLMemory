@@ -112,6 +112,81 @@ struct FragmentationLintTests {
             "a missing gist is a different failure from being isolated")
     }
     
+    @Test("a note that cites every member is the index, whatever its name and branch")
+    func noteCitingEveryMemberIsTheIndex() throws {
+        // Given
+        for suffix in ["alpha", "beta", "gamma"] {
+            create("log.harbor-run-\(suffix)", content: "## A\nbody\n")
+        }
+        
+        #expect(try subjects(of: "gist-missing") == ["log.harbor-run-alpha"])
+        #expect(try subjects(of: "fragment-unlinked") == ["log.harbor-run-alpha"])
+        
+        // When
+        create("harbor", content: """
+            ## Runs
+            `log.harbor-run-alpha`, `log.harbor-run-beta` and `log.harbor-run-gamma`
+            
+            """)
+        
+        // Then
+        #expect(try subjects(of: "gist-missing").isEmpty)
+        #expect(try subjects(of: "fragment-unlinked").isEmpty)
+    }
+    
+    @Test("a note that cites only some of the members is no index")
+    func noteCitingSomeMembersIsNoIndex() throws {
+        // Given
+        for suffix in ["alpha", "beta", "gamma"] {
+            create("harbor-run-\(suffix)", content: "## A\nbody\n")
+        }
+        
+        // When
+        create("harbor", content: "## Runs\n`harbor-run-alpha` and `harbor-run-beta`\n")
+        
+        // Then
+        #expect(try subjects(of: "gist-missing") == ["harbor-run-alpha"])
+        #expect(try lint(code: "fragment-unlinked").first?.message.contains("3/3") == true)
+    }
+    
+    @Test("a member that cites all the others is the index of the family")
+    func memberCitingTheOthersIsTheIndex() throws {
+        // Given
+        create("pair-src", content: "## A\nalpha\n## B\nbeta, see `pair-src-one`\n")
+        
+        // When
+        let result = split(from: "pair-src", into: [("pair-src-one", "## A"), ("pair-src-two", "## B")])
+        
+        // Then
+        #expect(result.status == "ok", "\(result.error)")
+        #expect(try subjects(of: "gist-missing").isEmpty)
+    }
+    
+    @Test("notes named by a date are a series, not the parts of one text", arguments: [
+        ["260701", "260702", "260703"], ["20260701", "20260702", "20260703"], ["2607", "2608", "2609"]
+    ])
+    func datedNotesAreNoFamily(dates: [String]) throws {
+        // Given
+        for date in dates { create("harbor-log-\(date)", content: "## A\nbody\n") }
+        
+        // When
+        
+        // Then
+        #expect(try subjects(of: "gist-missing").isEmpty)
+        #expect(try subjects(of: "fragment-unlinked").isEmpty)
+    }
+    
+    @Test("notes numbered in order are the parts of one text")
+    func numberedNotesAreAFamily() throws {
+        // Given
+        for number in 1 ... 3 { create("harbor-tale-\(number)", content: "## A\nbody\n") }
+        
+        // When
+        
+        // Then
+        #expect(try subjects(of: "gist-missing") == ["harbor-tale-1"])
+    }
+    
     @Test("a name prefix shared across branches is coincidence, not a family")
     func fragmentIgnoresCrossBranchPrefixCoincidence() throws {
         // Given
